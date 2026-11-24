@@ -1,3 +1,9 @@
+# bage 0.10.11.9000
+
+## Bug fixes
+
+* Fixed a segfault when fitting models with `AR(con = "by")` or
+  `AR1(con = "by")` priors (#127).
 
 # bage 0.10.11
 
