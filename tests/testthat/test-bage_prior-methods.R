@@ -14252,7 +14252,10 @@ test_that("'uses_hyperrandfree' returns TRUE with priors do use hyperrandfree pa
 ## uses_matrix_effectfree_effect ----------------------------------------------
 
 test_that("'uses_matrix_effectfree_effect' works with valid inputs", {
-  expect_false(uses_matrix_effectfree_effect(AR()))
+  expect_true(uses_matrix_effectfree_effect(AR()))
+  expect_true(uses_matrix_effectfree_effect(AR(con = "by")))
+  expect_true(uses_matrix_effectfree_effect(AR1()))
+  expect_true(uses_matrix_effectfree_effect(AR1(con = "by")))
   expect_true(uses_matrix_effectfree_effect(DRW()))
   expect_true(uses_matrix_effectfree_effect(DRW(sd=0)))
   expect_true(uses_matrix_effectfree_effect(DRW2()))

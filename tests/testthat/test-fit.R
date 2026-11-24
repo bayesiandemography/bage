@@ -63,6 +63,24 @@ test_that("'extract_est_prec' works", {
 
 ## 'fit_default' --------------------------------------------------------------
 
+test_that("AR and AR1 by constraints give finite TMB objectives (#127)", {
+  set.seed(0)
+  mod <- make_small_mod_pois(use_exposure = TRUE, use_interaction = TRUE)
+  for (formula in list(age:time ~ AR(con = "by"),
+                        age:time ~ AR1(con = "by"))) {
+    mod <- set_prior(mod, formula)
+    f <- TMB::MakeADFun(data = make_fit_data(mod, aggregate = FALSE),
+                        parameters = make_fit_parameters(mod),
+                        map = make_fit_map(mod),
+                        DLL = "bage",
+                        random = make_fit_random(mod),
+                        silent = TRUE)
+    expect_true(is.finite(f$fn()))
+    expect_true(all(is.finite(f$gr())))
+    TMB::FreeADFun(f)
+  }
+})
+
 test_that("'fit_default' works with pois, optimzier is 'multi'", {
   set.seed(10)
   data <- expand.grid(age = 0:4, time = 2000:2005, sex = c("F", "M"))

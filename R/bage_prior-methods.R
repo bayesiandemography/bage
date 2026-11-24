@@ -12207,6 +12207,10 @@ uses_matrix_effectfree_effect.bage_prior <- function(prior) FALSE
 
 ## HAS_TESTS
 #' @export
+uses_matrix_effectfree_effect.bage_prior_ar <- function(prior) TRUE
+
+## HAS_TESTS
+#' @export
 uses_matrix_effectfree_effect.bage_prior_drwrandom <- function(prior) TRUE
 
 ## HAS_TESTS
