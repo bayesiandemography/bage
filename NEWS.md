@@ -4,6 +4,13 @@
 
 * Fixed a segfault when fitting models with `AR(con = "by")` or
   `AR1(con = "by")` priors (#127).
+* Fixed incorrect indexing and segfaults when fitting interaction terms
+  with `RW2_AR()`, `RW2_AR1()`, or `RW2_Seas()` priors, including cases
+  with `con = "by"`.
+* Corrected reconstruction of trend and AR-error components for
+  `RW2_AR()` and `RW2_AR1()` priors with `con = "by"`.
+
+
 
 # bage 0.10.11
 

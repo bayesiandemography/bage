@@ -10880,6 +10880,25 @@ test_that("'make_matrix_along_by_effectfree' works - bage_prior_rw2randomseasvar
   expect_identical(ans_obtained, ans_expected)
 })
 
+test_that("'make_matrix_along_by_effectfree' respects along and con for RW2_Seas", {
+  dimnames_term <- list(age = 0:2, time = 2021:2026)
+  for (sd in c(0, 1)) {
+    for (s_seas in c(0, 1)) {
+      for (con in c("none", "by")) {
+        prior <- RW2_Seas(n_seas = 3, sd = sd, s_seas = s_seas, con = con)
+        ans_obtained <- make_matrix_along_by_effectfree(prior = prior,
+                                                        dimnames_term = dimnames_term,
+                                                        var_time = "time",
+                                                        var_age = "age",
+                                                        var_sexgender = NULL)
+        n_by <- if (con == "by") 2L else 3L
+        ans_expected <- t(matrix(seq_len(6L * n_by) - 1L, nrow = n_by))
+        expect_identical(ans_obtained, ans_expected)
+      }
+    }
+  }
+})
+
 test_that("'make_matrix_along_by_effectfree' works - bage_prior_rw2zero, 1 dimension", {
   prior <- RW2(sd = 0)
   ans_obtained <- make_matrix_along_by_effectfree(prior = prior,
@@ -10904,7 +10923,7 @@ test_that("'make_matrix_along_by_effectfree' works with 'bage_prior_rw2zero', 2 
 })
 
 test_that("'make_matrix_along_by_effectfree' works - bage_prior_rw2zeroseasfix", {
-  prior <- RW2_Seas(n_seas = 5, s_seas = 0)
+  prior <- RW2_Seas(n_seas = 5, s_seas = 0, sd = 0)
   ans_obtained <- make_matrix_along_by_effectfree(prior = prior,
                                                   dimnames_term = list(time = 2001:2010),
                                                   var_time = "time",
@@ -10915,7 +10934,7 @@ test_that("'make_matrix_along_by_effectfree' works - bage_prior_rw2zeroseasfix",
 })
 
 test_that("'make_matrix_along_by_effectfree' works - bage_prior_rw2zeroseasvary", {
-  prior <- RW2_Seas(n_seas = 4, s_seas = 1)
+  prior <- RW2_Seas(n_seas = 4, s_seas = 1, sd = 0)
   ans_obtained <- make_matrix_along_by_effectfree(prior = prior,
                                                   dimnames_term = list(time = 2001:2010),
                                                   var_time = "time",

@@ -6671,7 +6671,12 @@ length_hyperrandfree.bage_prior_rw2randomar <- function(prior,
                                                         var_time,
                                                         var_age,
                                                         var_sexgender) {
-  as.integer(prod(lengths(dimnames_term)))
+  matrix_along_by <- make_matrix_along_by_effectfree(prior = prior,
+                                                     dimnames_term = dimnames_term,
+                                                     var_time = var_time,
+                                                     var_age = var_age,
+                                                     var_sexgender = var_sexgender)
+  length(matrix_along_by)
 }
 
 
@@ -7394,8 +7399,15 @@ make_hyperrand_one.bage_prior_rw2randomar <- function(prior,
                                                       var_time,
                                                       var_age,
                                                       var_sexgender) {
+  matrix_effectfree_effect <- make_matrix_effectfree_effect(prior = prior,
+                                                            dimnames_term = dimnames_term,
+                                                            var_time = var_time,
+                                                            var_age = var_age,
+                                                            var_sexgender = var_sexgender)
   trend <- effectfree - hyperrandfree
-  vctrs::vec_c(trend, hyperrandfree)
+  trend <- rvec_matmult(matrix_effectfree_effect, trend)
+  error <- rvec_matmult(matrix_effectfree_effect, hyperrandfree)
+  vctrs::vec_c(trend, error)
 }
 
 ## HAS_TESTS
@@ -7466,6 +7478,13 @@ make_hyperrand_one.bage_prior_rw2zeroar <- function(prior,
       }
     }
   }
+  matrix_effectfree_effect <- make_matrix_effectfree_effect(prior = prior,
+                                                            dimnames_term = dimnames_term,
+                                                            var_time = var_time,
+                                                            var_age = var_age,
+                                                            var_sexgender = var_sexgender)
+  trend <- rvec_matmult(matrix_effectfree_effect, trend)
+  error <- rvec_matmult(matrix_effectfree_effect, error)
   vctrs::vec_c(trend, error)
 }
 
@@ -8102,7 +8121,22 @@ make_matrix_along_by_effectfree.bage_prior_rw2random <- function(prior,
 
 ## HAS_TESTS
 #' @export
-make_matrix_along_by_effectfree.bage_prior_rw2zeroseasfix <- function(prior,
+make_matrix_along_by_effectfree.bage_prior_rw2randomar <- function(prior,
+                                                                 dimnames_term,
+                                                                 var_time,
+                                                                 var_age,
+                                                                 var_sexgender) {
+  make_matrix_along_by_effectfree_inner(prior = prior,
+                                        dimnames_term = dimnames_term,
+                                        var_time = var_time,
+                                        var_age = var_age,
+                                        var_sexgender = var_sexgender,
+                                        append_zero = FALSE)
+}
+
+## HAS_TESTS
+#' @export
+make_matrix_along_by_effectfree.bage_prior_rw2randomseasfix <- function(prior,
                                                           dimnames_term,
                                                           var_time,
                                                           var_age,
@@ -8117,7 +8151,7 @@ make_matrix_along_by_effectfree.bage_prior_rw2zeroseasfix <- function(prior,
 
 ## HAS_TESTS
 #' @export
-make_matrix_along_by_effectfree.bage_prior_rw2zeroseasvary <- function(prior,
+make_matrix_along_by_effectfree.bage_prior_rw2randomseasvary <- function(prior,
                                                                   dimnames_term,
                                                                   var_time,
                                                                   var_age,
@@ -8143,6 +8177,21 @@ make_matrix_along_by_effectfree.bage_prior_rw2zero <- function(prior,
                                         var_age = var_age,
                                         var_sexgender = var_sexgender,
                                         append_zero = TRUE)
+}
+
+## HAS_TESTS
+#' @export
+make_matrix_along_by_effectfree.bage_prior_rw2zeroar <- function(prior,
+                                                               dimnames_term,
+                                                               var_time,
+                                                               var_age,
+                                                               var_sexgender) {
+  make_matrix_along_by_effectfree_inner(prior = prior,
+                                        dimnames_term = dimnames_term,
+                                        var_time = var_time,
+                                        var_age = var_age,
+                                        var_sexgender = var_sexgender,
+                                        append_zero = FALSE)
 }
 
 ## HAS_TESTS
