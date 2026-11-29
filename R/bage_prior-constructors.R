@@ -113,11 +113,7 @@ AR <- function(n_coef = 2,
                shape2 = 5,
                along = NULL,
                con = c("none", "by")) {
-  poputils::check_n(n = n_coef,
-                    nm_n = "n_coef",
-                    min = 1L,
-                    max = NULL,
-                    divisible_by = NULL)
+  check_n(n = n_coef, nm_n = "n_coef")
   check_scale(s, nm_x = "s", zero_ok = FALSE)
   check_scale(shape1, nm_x = "shape1", zero_ok = FALSE)
   check_scale(shape2, nm_x = "shape2", zero_ok = FALSE)
@@ -788,11 +784,7 @@ Lin_AR <- function(n_coef = 2,
                    sd_slope = 1,
                    along = NULL,
                    con = c("none", "by")) {
-  poputils::check_n(n = n_coef,
-                    nm_n = "n_coef",
-                    min = 1L,
-                    max = NULL,
-                    divisible_by = NULL)
+  check_n(n = n_coef, nm_n = "n_coef")
   check_scale(s, nm_x = "s", zero_ok = FALSE)
   check_scale(shape1, nm_x = "shape1", zero_ok = FALSE)
   check_scale(shape2, nm_x = "shape2", zero_ok = FALSE)
@@ -1252,11 +1244,7 @@ RW_Seas <- function(n_seas,
                     sd_seas = 1,
                     along = NULL,
                     con = c("none", "by")) {
-  poputils::check_n(n = n_seas,
-                    nm_n = "n_seas",
-                    min = 2L,
-                    max = NULL,
-                    divisible_by = NULL)
+  check_n(n = n_seas, nm_n = "n_seas", min = 2L)
   check_scale(s, nm_x = "s", zero_ok = FALSE)
   check_scale(sd, nm_x = "sd", zero_ok = TRUE)
   check_scale(s_seas, nm_x = "s_seas", zero_ok = TRUE)
@@ -1520,11 +1508,7 @@ RW2_AR <- function(s_rw = 1,
   check_scale(s_rw, nm_x = "s_rw", zero_ok = FALSE)
   check_scale(sd, nm_x = "sd", zero_ok = TRUE)
   check_scale(sd_slope, nm_x = "sd_slope", zero_ok = FALSE)
-  poputils::check_n(n = n_coef,
-                    nm_n = "n_coef",
-                    min = 1L,
-                    max = NULL,
-                    divisible_by = NULL)
+  check_n(n = n_coef, nm_n = "n_coef")
   check_scale(s_ar, nm_x = "s_rw", zero_ok = FALSE)
   check_scale(shape1, nm_x = "shape1", zero_ok = FALSE)
   check_scale(shape2, nm_x = "shape2", zero_ok = FALSE)
@@ -1922,11 +1906,7 @@ RW2_Seas <- function(n_seas,
                      sd_seas = 1,
                      along = NULL,
                      con = c("none", "by")) {
-  poputils::check_n(n = n_seas,
-                    nm_n = "n_seas",
-                    min = 2L,
-                    max = NULL,
-                    divisible_by = NULL)
+  check_n(n = n_seas, nm_n = "n_seas", min = 2L)
   check_scale(s, nm_x = "s", zero_ok = FALSE)
   check_scale(sd, nm_x = "sd", zero_ok = TRUE)
   check_scale(sd_slope, nm_x = "sd_slope", zero_ok = FALSE)
@@ -2056,11 +2036,7 @@ Sp <- function(n_comp = NULL,
                along = NULL,
                con = c("none", "by")) {
   if (!is.null(n_comp)) {
-    poputils::check_n(n = n_comp,
-                      nm_n = "n_comp",
-                      min = 4L,
-                      max = NULL,
-                      divisible_by = NULL)
+    check_n(n = n_comp, nm_n = "n_comp", min = 4L)
     n_comp <- as.integer(n_comp)
   }
   check_scale(s, nm_x = "s", zero_ok = FALSE)
@@ -2485,11 +2461,7 @@ SVD_AR <- function(ssvd,
   check_n_comp_svd(n_comp = n_comp, ssvd = ssvd)
   n_comp <- as.integer(n_comp)
   check_flag(x = indep, nm_x = "indep")
-  poputils::check_n(n = n_coef,
-                    nm_n = "n_coef",
-                    min = 1L,
-                    max = NULL,
-                    divisible_by = NULL)
+  check_n(n = n_coef, nm_n = "n_coef")
   check_scale(x = s, nm_x = "s", zero_ok = FALSE)
   check_scale(shape1, nm_x = "shape1", zero_ok = FALSE)
   check_scale(shape2, nm_x = "shape2", zero_ok = FALSE)

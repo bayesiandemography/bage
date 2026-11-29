@@ -1550,19 +1550,11 @@ report_sim <- function(mod_est,
       cli::cli_alert("Unfitting {.arg mod_sim}.")
     }
   }    
-  poputils::check_n(n = n_sim,
-                    nm_n = "n_sim",
-                    min = 1L,
-                    max = NULL,
-                    divisible_by = NULL)
+  check_n(n = n_sim, nm_n = "n_sim")
   point_est_fun <- match.arg(point_est_fun)
    check_widths(widths)
   report_type <- match.arg(report_type)
-  poputils::check_n(n = n_core,
-                    nm_n = "n_core",
-                    min = 1L,
-                    max = NULL,
-                    divisible_by = NULL)
+  check_n(n = n_core, nm_n = "n_core")
   ## use 'mod_sim' to generate 'n_sim' sets of simulation-truth
   mod_sim$n_draw <- n_sim
   comp_sim <- components(mod_sim, quiet = TRUE)

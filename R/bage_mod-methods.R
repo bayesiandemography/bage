@@ -3191,11 +3191,7 @@ replicate_data.bage_mod_pois <- function(x, condition_on = NULL, n = 19) {
     if (condition_on == "expected")
       check_has_disp_if_condition_on_expected(x)
   }
-  poputils::check_n(n = n,
-                    nm_n = "n",
-                    min = 1L,
-                    max = NULL,
-                    divisible_by = NULL)
+  check_n(n = n, nm_n = "n")
   check_is_fitted(x = x, nm_x = "x")
   data <- x$data
   outcome <- x$outcome
@@ -3274,11 +3270,7 @@ replicate_data.bage_mod_binom <- function(x, condition_on = NULL, n = 19) {
     if (condition_on == "expected")
       check_has_disp_if_condition_on_expected(x)
   }
-  poputils::check_n(n = n,
-                    nm_n = "n",
-                    min = 1L,
-                    max = NULL,
-                    divisible_by = NULL)
+  check_n(n = n, nm_n = "n")
   check_is_fitted(x = x, nm_x = "x")
   data <- x$data
   outcome <- x$outcome
@@ -3338,11 +3330,7 @@ replicate_data.bage_mod_norm <- function(x, condition_on = NULL, n = 19) {
     cli::cli_warn(c("Ignoring value for {.arg condition_on}.",
                     i = paste("No need to choose which values to condition on",
                               "when {.arg x} created with {.fun mod_norm}.")))
-  poputils::check_n(n = n,
-                    nm_n = "n",
-                    min = 1L,
-                    max = NULL,
-                    divisible_by = NULL)
+  check_n(n = n, nm_n = "n")
   check_is_fitted(x = x, nm_x = "x")
   data <- x$data
   formula <- x$formula

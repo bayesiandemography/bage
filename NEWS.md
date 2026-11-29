@@ -9,6 +9,9 @@
   with `con = "by"`.
 * Corrected reconstruction of trend and AR-error components for
   `RW2_AR()` and `RW2_AR1()` priors with `con = "by"`.
+* Replaced deprecated `poputils::check_n()` calls with an internal
+  validator. Count arguments now require exact whole numbers, avoiding
+  unintended truncation of nearly whole values.
 
 
 

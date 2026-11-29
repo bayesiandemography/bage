@@ -889,6 +889,62 @@ test_that("'check_mult_high_rate' throws correct error if non-positive", {
 })
 
 
+## 'check_n' ------------------------------------------------------------------
+
+test_that("'check_n' accepts integer and double whole numbers invisibly", {
+  for (n in list(1L, 1, c(count = 3), 1e8)) {
+    ans <- withVisible(check_n(n, nm_n = "count"))
+    expect_identical(ans$value, TRUE)
+    expect_false(ans$visible)
+  }
+})
+
+test_that("'check_n' enforces the default and non-default minima", {
+  for (min in c(0L, 1L, 2L, 4L)) {
+    expect_true(check_n(min, nm_n = "count", min = min))
+    expect_error(check_n(min - 1L, nm_n = "count", min = min),
+                 paste("`count` is less than", min), fixed = TRUE)
+  }
+  expect_error(check_n(0, nm_n = "count"), "`count` is less than 1", fixed = TRUE)
+})
+
+test_that("'check_n' rejects rvecs and non-numeric inputs", {
+  expect_error(check_n(rvec::rvec(matrix(1:3, nrow = 1)), nm_n = "count"),
+               "`count` is an rvec", fixed = TRUE)
+  for (n in list("3", TRUE, factor("3"), 3 + 0i, list(3), NULL))
+    expect_error(check_n(n, nm_n = "count"), "`count` is non-numeric", fixed = TRUE)
+})
+
+test_that("'check_n' rejects numeric inputs that are not scalar", {
+  for (n in list(integer(), numeric(), 1:2))
+    expect_error(check_n(n, nm_n = "count"), "`count` does not have length 1", fixed = TRUE)
+})
+
+test_that("'check_n' rejects missing and infinite values", {
+  for (n in list(NA_integer_, NA_real_, NaN))
+    expect_error(check_n(n, nm_n = "count"), "`count` is NA", fixed = TRUE)
+  for (n in c(-Inf, Inf))
+    expect_error(check_n(n, nm_n = "count"), "`count` is Inf", fixed = TRUE)
+})
+
+test_that("'check_n' rejects fractional values without numerical tolerance", {
+  for (n in c(1.5, 3 - 1e-8, 3 + 1e-8, 1e8 + 0.1))
+    expect_error(check_n(n, nm_n = "count"), "`count` is not an integer", fixed = TRUE)
+})
+
+test_that("count arguments retain their minima and reject unintended truncation", {
+  mod <- make_small_mod_pois(use_exposure = TRUE)
+  expect_no_warning(mod <- set_n_draw(mod, n_draw = 0))
+  expect_identical(n_draw(mod), 0L)
+  expect_error(set_n_draw(mod, n_draw = 3 - 1e-8),
+               "`n_draw` is not an integer", fixed = TRUE)
+  expect_no_warning(AR(n_coef = 2))
+  expect_error(RW_Seas(n_seas = 1), "`n_seas` is less than 2", fixed = TRUE)
+  expect_error(RW2_Seas(n_seas = 1), "`n_seas` is less than 2", fixed = TRUE)
+  expect_error(Sp(n_comp = 3), "`n_comp` is less than 4", fixed = TRUE)
+})
+
+
 ## 'check_n_along_ge' ---------------------------------------------------------
 
 test_that("'check_n_along_ge' returns TRUE with valid inputs", {

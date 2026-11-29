@@ -757,6 +757,40 @@ check_mult_high_rate <- function(mult_high_rate) {
 
 
 ## HAS_TESTS
+#' Check a Whole-Number Count
+#'
+#' @param n A finite numeric scalar equal to a whole number.
+#' @param nm_n Name of the argument, for error messages.
+#' @param min Minimum permitted value. Defaults to 1.
+#'
+#' @returns TRUE, invisibly.
+#'
+#' @noRd
+check_n <- function(n, nm_n, min = 1L) {
+  # Adapted from the validation in poputils::check_n().
+  if (rvec::is_rvec(n))
+    cli::cli_abort("{.arg {nm_n}} is an rvec.")
+  if (!is.numeric(n))
+    cli::cli_abort(c("{.arg {nm_n}} is non-numeric.",
+                     i = "{.arg {nm_n}} has class {.cls {class(n)}}."))
+  if (length(n) != 1L)
+    cli::cli_abort(c("{.arg {nm_n}} does not have length 1.",
+                     i = "{.arg {nm_n}} has length {length(n)}."))
+  if (is.na(n))
+    cli::cli_abort("{.arg {nm_n}} is {.val {NA}}.")
+  if (is.infinite(n))
+    cli::cli_abort("{.arg {nm_n}} is {.val {Inf}}.")
+  if (n != round(n))
+    cli::cli_abort(c("{.arg {nm_n}} is not an integer.",
+                     i = "{.arg {nm_n}} is {.val {n}}."))
+  if (n < min)
+    cli::cli_abort(c("{.arg {nm_n}} is less than {min}.",
+                     i = "{.arg {nm_n}} is {.val {n}}."))
+  invisible(TRUE)
+}
+
+
+## HAS_TESTS
 #' Check that Along Dimension of Interaction has at Least 'min' Elements
 #'
 #' @param n_along Number of elements
@@ -789,11 +823,7 @@ check_n_along_ge <- function(n_along, min, nm, prior) {
 #' @noRd
 check_n_comp_svd <- function(n_comp, ssvd) {
   n_comp_ssvd <- get_n_comp(ssvd)
-  poputils::check_n(n = n_comp,
-                    nm_n = "n_comp",
-                    min = 1L,
-                    max = NULL,
-                    divisible_by = NULL)
+  check_n(n = n_comp, nm_n = "n_comp")
   if (n_comp > n_comp_ssvd)
     cli::cli_abort(c("{.arg n_comp} larger than number of components of {.arg ssvd}.",
                      i = "{.arg n_comp}: {.val {n_comp}}.",

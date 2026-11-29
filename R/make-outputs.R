@@ -186,28 +186,12 @@ draw_vals_components_fitted <- function(mod) {
 generate_prior_helper <- function(x, n_element, n_along, n_by, n_draw) {
   uses_along_by <- missing(n_element)
   if (uses_along_by) {
-    poputils::check_n(n = n_along,
-                      nm_n = "n_along",
-                      min = 1L,
-                      max = NULL,
-                      divisible_by = NULL)
-    poputils::check_n(n = n_by,
-                      nm_n = "n_by",
-                      min = 1L,
-                      max = NULL,
-                      divisible_by = NULL)
+    check_n(n = n_along, nm_n = "n_along")
+    check_n(n = n_by, nm_n = "n_by")
   }
   else
-    poputils::check_n(n = n_element,
-                      nm_n = "n_element",
-                      min = 1L,
-                      max = NULL,
-                      divisible_by = NULL)
-  poputils::check_n(n = n_draw,
-                    nm_n = "n_draw",
-                    min = 1L,
-                    max = NULL,
-                    divisible_by = NULL)
+    check_n(n = n_element, nm_n = "n_element")
+  check_n(n = n_draw, nm_n = "n_draw")
   if (uses_along_by) {
     ans <- vctrs::vec_expand_grid(draw = paste("Draw", seq_len(n_draw)),
                                   by = paste("By", seq_len(n_by)),
@@ -329,38 +313,18 @@ generate_ssvd_helper <- function(ssvd,
   }
   uses_along_by <- missing(n_element)
   if (uses_along_by) {
-    poputils::check_n(n = n_along,
-                      nm_n = "n_along",
-                      min = 1L,
-                      max = NULL,
-                      divisible_by = NULL)
-    poputils::check_n(n = n_by,
-                      nm_n = "n_by",
-                      min = 1L,
-                      max = NULL,
-                      divisible_by = NULL)
+    check_n(n = n_along, nm_n = "n_along")
+    check_n(n = n_by, nm_n = "n_by")
     n_element <- n_by * n_along
   }
   else
-    poputils::check_n(n = n_element,
-                      nm_n = "n_element",
-                      min = 1L,
-                      max = NULL,
-                      divisible_by = NULL)
-  poputils::check_n(n = n_draw,
-                    nm_n = "n_draw",
-                    min = 1L,
-                    max = NULL,
-                    divisible_by = NULL)
+    check_n(n = n_element, nm_n = "n_element")
+  check_n(n = n_draw, nm_n = "n_draw")
   n_comp_ssvd <- get_n_comp(ssvd)
   if (is.null(n_comp))
     n_comp <- ceiling(n_comp_ssvd / 2)
   else {
-    poputils::check_n(n = n_comp,
-                      nm_n = "n_comp",
-                      min = 1L,
-                      max = NULL,
-                      divisible_by = NULL)
+    check_n(n = n_comp, nm_n = "n_comp")
     if (n_comp > n_comp_ssvd)
       cli::cli_abort(c("{.arg n_comp} larger than number of components of {.arg x}.",
                        i = "{.arg n_comp}: {.val {n_comp}}.",

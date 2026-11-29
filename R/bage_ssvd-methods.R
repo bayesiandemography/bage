@@ -66,11 +66,7 @@ components.bage_ssvd <- function(object,
   if (is.null(n_comp))
     n_comp <- ceiling(n_comp_obj / 2)
   else {
-    poputils::check_n(n = n_comp,
-                      nm_n = "n_comp",
-                      min = 1L,
-                      max = NULL,
-                      divisible_by = NULL)
+    check_n(n = n_comp, nm_n = "n_comp")
     if (n_comp > n_comp_obj)
       cli::cli_abort(c("{.arg n_comp} larger than number of components of {.arg object}.",
                        i = "{.arg n_comp}: {.val {n_comp}}.",
