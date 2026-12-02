@@ -1040,3 +1040,26 @@ to_factor <- function(x) {
   else
     factor(x, levels = unique(x))
 }
+
+
+## HAS_TESTS
+#' Apply a List of Functions to the Rows of a Matrix
+#'
+#' Applies the i'th function to the i'th row.
+#' Rows with a NULL function are left unchanged.
+#'
+#' @param x A matrix
+#' @param transforms A list of functions (or NULLs),
+#' with one element per row of 'x'
+#'
+#' @returns A matrix with the same dimensions as 'x'
+#'
+#' @noRd
+transform_rows <- function(x, transforms) {
+  for (i in seq_along(transforms)) {
+    transform <- transforms[[i]]
+    if (!is.null(transform))
+      x[i, ] <- transform(x[i, ])
+  }
+  x
+}

@@ -14195,6 +14195,46 @@ test_that("'transform_hyper' works with 'bage_prior_svd_rw2zero'", {
 })
 
 
+## transform_hyper_draws ------------------------------------------------------
+
+test_that("'transform_hyper_draws' default method applies transforms row by row", {
+  x <- matrix(c(0.35, -1.2, 0.4), nrow = 1)
+  ans <- transform_hyper_draws(prior = RW(), x = x)
+  expect_equal(ans, exp(x))
+  x <- matrix(double(), nrow = 0, ncol = 3)
+  expect_identical(transform_hyper_draws(prior = NFix(), x = x), x)
+})
+
+test_that("'transform_hyper_draws' leaves AR1 coefficient as partial autocorrelation", {
+  x <- rbind(c(0.35, -1.2), c(0.1, 0.2))
+  ans <- transform_hyper_draws(prior = AR1(), x = x)
+  expect_equal(ans[1, ], 0.18 * plogis(x[1, ]) + 0.8)
+  expect_equal(ans[2, ], exp(x[2, ]))
+})
+
+test_that("'transform_hyper_draws' converts partial autocorrelations - AR, Lin_AR, SVD_AR", {
+  x <- rbind(c(0.35, -1.2), c(1, -0.5), c(0.1, 0.2))
+  r <- 2 * plogis(x[1:2, ]) - 1
+  phi <- rbind(r[1, ] * (1 - r[2, ]), r[2, ])
+  for (prior in list(AR(), Lin_AR(), SVD_AR(HMD))) {
+    ans <- transform_hyper_draws(prior = prior, x = x)
+    expect_equal(ans[1:2, ], phi)
+    expect_equal(ans[3, ], exp(x[3, ]))
+  }
+})
+
+test_that("'transform_hyper_draws' converts partial autocorrelations - RW2_AR", {
+  x <- rbind(c(0.3, 0.4), c(0.35, -1.2), c(1, -0.5), c(0.1, 0.2))
+  r <- 2 * plogis(x[2:3, ]) - 1
+  phi <- rbind(r[1, ] * (1 - r[2, ]), r[2, ])
+  for (prior in list(RW2_AR(), RW2_AR(sd = 0))) {
+    ans <- transform_hyper_draws(prior = prior, x = x)
+    expect_equal(ans[1, ], exp(x[1, ]))
+    expect_equal(ans[2:3, ], phi)
+    expect_equal(ans[4, ], exp(x[4, ]))
+  }
+})
+
 ## uses_along -----------------------------------------------------------------
 
 test_that("'uses_along' works with valid inputs", {

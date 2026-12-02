@@ -1556,3 +1556,11 @@ test_that("'to_factor' orders non-numeric non-factor by order of appearance", {
   expect_identical(to_factor(x), factor(x, levels = c("b", "a", 1)))
 })
 
+
+## 'transform_rows' -----------------------------------------------------------
+
+test_that("'transform_rows' applies functions to rows, skipping NULL", {
+  x <- matrix(1:6 / 10, nrow = 3)
+  ans <- transform_rows(x = x, transforms = list(exp, NULL, function(y) -y))
+  expect_equal(ans, rbind(exp(x[1, ]), x[2, ], -x[3, ]))
+})

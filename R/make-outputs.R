@@ -984,26 +984,20 @@ make_draws_effectfree <- function(est, draws_post) {
 #' Does not include hyperrand or disp.
 #' Includes transforming back to natural units.
 #'
+#' @param mod Object of class 'bage_mod'
 #' @param est Named list. Output from TMB.
-#' @param transforms_hyper List of transforms to be
-#' applied to hyper-parameters
 #' @param draws_post Posterior draws for all parameters
 #' estimated in TMB. Output from 'make_draws_post'.
 #'
 #' @returns A matrix
 #' 
 #' @noRd
-make_draws_hyper <- function(est, transforms_hyper, draws_post) {
+make_draws_hyper <- function(mod, est, draws_post) {
   n_effectfree <- length(est$effectfree)
   n_hyper <- length(est$hyper)
   i_hyper <- seq.int(from = n_effectfree + 1L, length.out = n_hyper)
   ans <- draws_post[i_hyper, , drop = FALSE]
-  for (i in seq_along(transforms_hyper)) {
-    transform <- transforms_hyper[[i]]
-    if (!is.null(transform))
-      ans[i, ] <- transform(ans[i, ])
-  }
-  ans
+  transform_hyper_all(mod = mod, x = ans)
 }
 
 
@@ -2277,7 +2271,6 @@ rescale_components <- function(components, mod) {
 #' @noRd
 make_stored_draws <- function(mod, est, prec, map, max_jitter) {
   n_draw <- mod$n_draw
-  transforms_hyper <- make_transforms_hyper(mod)
   seed_components <- mod$seed_components
   seed_restore <- make_seed() ## create randomly-generated seed
   set.seed(seed_components) ## set pre-determined seed
@@ -2289,8 +2282,8 @@ make_stored_draws <- function(mod, est, prec, map, max_jitter) {
   set.seed(seed_restore) ## set randomly-generated seed, to restore randomness
   mod$draws_effectfree <- make_draws_effectfree(est = est,
                                                 draws_post = draws_post)
-  mod$draws_hyper <- make_draws_hyper(est = est,
-                                      transforms_hyper = transforms_hyper,
+  mod$draws_hyper <- make_draws_hyper(mod = mod,
+                                      est = est,
                                       draws_post = draws_post)
   mod$draws_hyperrandfree <- make_draws_hyperrandfree(est = est,
                                                       draws_post = draws_post)
@@ -2324,11 +2317,11 @@ make_stored_draws <- function(mod, est, prec, map, max_jitter) {
 #'
 #' @noRd
 make_stored_point <- function(mod, est) {
-  transforms_hyper <- make_transforms_hyper(mod)
   mod$point_effectfree <- est$effectfree
   point_hyper <- est$hyper
-  for (i in seq_along(point_hyper))
-    point_hyper[[i]] <- transforms_hyper[[i]](point_hyper[[i]])
+  point_hyper_mat <- matrix(point_hyper, ncol = 1L)
+  point_hyper_mat <- transform_hyper_all(mod = mod, x = point_hyper_mat)
+  point_hyper[] <- point_hyper_mat[, 1L]
   mod$point_hyper <- point_hyper
   mod$point_hyperrandfree <- est$hyperrandfree
   if (has_covariates(mod))
@@ -2415,27 +2408,6 @@ make_term_datamod <- function(mod) {
 
 
 ## HAS_TESTS
-#' Make List of Transforms to be Applied to
-#' Hyper-Parameters
-#'
-#' Does not include hyper-parameters
-#' that can be treated as random effects
-#'  ("hyperrand") or dispersion.
-#'
-#' @param mod Object of class 'bage_mod'
-#'
-#' @returns A list, each element of which is a function or NULL
-#'
-#' @noRd
-make_transforms_hyper <- function(mod) {
-  priors <- mod$priors
-  ans <- lapply(priors, transform_hyper)
-  ans <- unlist(ans, recursive = FALSE)
-  ans
-}
-
-
-## HAS_TESTS
 #' Order 'components' Data Frame by 'term' and 'component'
 #'
 #' @param components A tibble - typically the output
@@ -2498,8 +2470,44 @@ transfer_draws_disp <- function(mod, mod_disp) {
 
 
 ## HAS_TESTS
+#' Convert Draws of Hyper-Parameters for All Priors
+#' from TMB Working Values to Original Units
+#'
+#' Splits rows of 'x' by prior, and applies
+#' 'transform_hyper_draws()' to each block.
+#' Does not include hyper-parameters
+#' that can be treated as random effects
+#' ("hyperrand") or dispersion.
+#'
+#' @param mod Object of class 'bage_mod'
+#' @param x Matrix with one row per hyper-parameter
+#' (in the order used by TMB) and one column per draw
+#'
+#' @returns A matrix with the same dimensions as 'x'
+#'
+#' @noRd
+transform_hyper_all <- function(mod, x) {
+  priors <- mod$priors
+  terms_hyper <- make_terms_hyper(mod)
+  rows <- split(seq_along(terms_hyper), terms_hyper)
+  for (nm in names(priors)) {
+    i <- rows[[nm]]
+    if (length(i) > 0L)
+      x[i, ] <- transform_hyper_draws(prior = priors[[nm]],
+                                      x = x[i, , drop = FALSE])
+  }
+  x
+}
+
+
+## HAS_TESTS
 #' Create Functions Needed to Transform Hyper-Parameters
 #' from AR-Based Prior
+#'
+#' The functions for "coef" return partial
+#' autocorrelations, not AR coefficients.
+#' Function 'transform_hyper_draws_ar()' converts
+#' these to AR coefficients.
 #'
 #' @param prior Object of class 'bage_prior'
 #'
@@ -2519,6 +2527,32 @@ transform_hyper_ar <- function(prior) {
   rep(list(coef = shifted_inv_logit, sd = exp),
       times = c(n_coef, 1L))
 }
+
+
+## HAS_TESTS
+#' Convert Draws of Hyper-Parameters from a Prior
+#' with AR Coefficients to Original Units
+#'
+#' Applies the functions from 'transform_hyper()',
+#' which give partial autocorrelations for rows
+#' named "coef", then converts the partial
+#' autocorrelations to AR coefficients.
+#'
+#' @param prior Object of class 'bage_prior'
+#' @param x Matrix with one row per hyper-parameter
+#' and one column per draw
+#'
+#' @returns A matrix with the same dimensions as 'x'
+#'
+#' @noRd
+transform_hyper_draws_ar <- function(prior, x) {
+  transforms <- transform_hyper(prior)
+  x <- transform_rows(x = x, transforms = transforms)
+  is_coef <- names(transforms) == "coef"
+  x[is_coef, ] <- pacf_to_ar(x[is_coef, , drop = FALSE])
+  x
+}
+
 
 ## HAS_TESTS
 #' Create Functions Needed to Transform Hyper-Parameters
@@ -2544,6 +2578,11 @@ transform_hyper_drw <- function(prior) {
 ## HAS_TESTS
 #' Create Functions Needed to Transform Hyper-Parameters
 #' from Random Walk with AR Errors
+#'
+#' The functions for "coef" return partial
+#' autocorrelations, not AR coefficients.
+#' Function 'transform_hyper_draws_ar()' converts
+#' these to AR coefficients.
 #'
 #' @param prior Object of class 'bage_prior'
 #'

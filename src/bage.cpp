@@ -454,6 +454,37 @@ Type log_dskellam_rr3(Type x, Type mu1, Type mu2) {
 }
 
 
+// AR priors ------------------------------------------------------------------
+
+// Convert partial autocorrelations to AR coefficients,
+// using the Durbin-Levinson recursion:
+//   phi^(1) = r_1, and for k = 2, ..., K,
+//   phi^(k)_j = phi^(k-1)_j - r_k phi^(k-1)_(k-j), j < k,
+//   phi^(k)_k = r_k.
+// If every r_k lies in (-1, 1), the AR process is stationary.
+// Mirrors R function 'pacf_to_ar()'.
+template <class Type>
+vector<Type> pacf_to_ar(const vector<Type>& pacf) {
+  int n_coef = pacf.size();
+  vector<Type> ans(n_coef);
+  vector<Type> prev(n_coef);
+  ans[0] = pacf[0];
+  for (int k = 1; k < n_coef; k++) {
+    for (int j = 0; j < k; j++)
+      prev[j] = ans[j];
+    for (int j = 0; j < k; j++)
+      ans[j] = prev[j] - pacf[k] * prev[k - 1 - j];
+    ans[k] = pacf[k];
+  }
+  return ans;
+}
+
+// Log posterior for AR prior, parameterised
+// by partial autocorrelations, which guarantees
+// stationarity. Partial autocorrelations have
+// shifted Beta priors, with limits 'min' and 'max'.
+// 'sd' is the marginal standard deviation of the
+// AR process.
 template <class Type>
 Type logpost_ar_inner(const vector<Type>& effectfree,
 		      const vector<Type>& hyper,
@@ -467,22 +498,24 @@ Type logpost_ar_inner(const vector<Type>& effectfree,
   int n_along = matrix_along_by_effectfree.rows();
   int n_by = matrix_along_by_effectfree.cols();
   int n_coef = hyper.size() - 1;
-  vector<Type> logit_coef = hyper.head(n_coef);
+  vector<Type> logit_pacf = hyper.head(n_coef);
   Type log_sd = hyper[n_coef];
-  vector<Type> coef_raw = invlogit(logit_coef);
-  vector<Type> coef = (max - min) * coef_raw + min;
+  vector<Type> pacf_raw = invlogit(logit_pacf);
+  vector<Type> pacf = (max - min) * pacf_raw + min;
+  vector<Type> coef = pacf_to_ar(pacf);
   Type sd = exp(log_sd);
   Type ans = Type(0);
-  ans += dbeta(coef_raw, shape1, shape2, true).sum() +
-    (log(coef_raw) + log1p(-coef_raw)).sum();
+  ans += dbeta(pacf_raw, shape1, shape2, true).sum() +
+    (log(pacf_raw) + log1p(-pacf_raw)).sum();
   ans += dnorm(sd, Type(0), scale, true) + log_sd;
+  SCALE_t< ARk_t<Type> > neg_loglik = SCALE(ARk(coef), sd);
   for (int i_by = 0; i_by < n_by; i_by++) {
     vector<Type> effect_along(n_along);
     for (int i_along = 0; i_along < n_along; i_along++) {
       int i = matrix_along_by_effectfree(i_along, i_by);
       effect_along[i_along] = effectfree[i];
     }
-    ans -= SCALE(ARk(coef), sd)(effect_along); // ARk returns neg log-lik
+    ans -= neg_loglik(effect_along);
   }
   return ans;
 }
