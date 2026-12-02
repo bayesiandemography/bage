@@ -97,3 +97,17 @@ sim_ssvd <- function() {
                         "Male.5-9" = 14))
   ssvd(data)
 }
+
+
+## Draw stationary AR coefficients for test fixtures. Partial
+## autocorrelations are drawn from U(-max_pacf, max_pacf) and converted
+## with 'pacf_to_ar()', so every draw is stationary, and draws cover
+## the whole stationary region (including negative coefficients).
+## Returns an rvec with 'n_coef' elements and 'n_draw' draws.
+rvec_ar_coef <- function(n_coef, n_draw, max_pacf = 0.9) {
+  pacf <- matrix(stats::runif(n = n_coef * n_draw, min = -max_pacf, max = max_pacf),
+                 nrow = n_coef,
+                 ncol = n_draw)
+  coef <- pacf_to_ar(pacf)
+  rvec::rvec_dbl(coef)
+}

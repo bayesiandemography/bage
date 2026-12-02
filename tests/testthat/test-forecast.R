@@ -4,7 +4,7 @@
 test_that("'forecast_ar' works, n_by = 1", {
   set.seed(0)
   ar_est <- rvec::rnorm_rvec(n = 5, n_draw = 10)
-  coef <- rvec::runif_rvec(n = 3, n_draw = 10, max = 0.3)
+  coef <- rvec_ar_coef(n_coef = 3, n_draw = 10)
   psi_sq <- function(phi) sum(stats::ARMAtoMA(ar = phi, lag.max = 1000)^2)
   ratio <- apply(as.matrix(coef), 2, function(phi) 1 / sqrt(1 + psi_sq(phi)))
   sd_marg <- rvec::runif_rvec(n = 1, n_draw = 10)
@@ -45,7 +45,7 @@ test_that("'forecast_ar' works, n_by = 1", {
 test_that("'forecast_ar' works, n_by = 2", {
   set.seed(0)
   ar_est <- rvec::rnorm_rvec(n = 10, n_draw = 10)
-  coef <- rvec::runif_rvec(n = 2, n_draw = 10, max = 0.3)
+  coef <- rvec_ar_coef(n_coef = 2, n_draw = 10)
   psi_sq <- function(phi) sum(stats::ARMAtoMA(ar = phi, lag.max = 1000)^2)
   ratio <- apply(as.matrix(coef), 2, function(phi) 1 / sqrt(1 + psi_sq(phi)))
   sd_marg <- rvec::runif_rvec(n = 1, n_draw = 10)
