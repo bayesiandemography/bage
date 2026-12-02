@@ -1,4 +1,28 @@
 
+## 'ar_to_pacf' ---------------------------------------------------------------
+
+test_that("'ar_to_pacf' returns AR coefficient unchanged with one lag", {
+  coef <- matrix(c(-0.9, 0, 0.5), nrow = 1)
+  expect_identical(ar_to_pacf(coef), coef)
+})
+
+test_that("'ar_to_pacf' inverts 'pacf_to_ar'", {
+  set.seed(0)
+  for (n_coef in 2:6) {
+    r <- matrix(runif(n_coef * 20, min = -0.99, max = 0.99), nrow = n_coef,
+                dimnames = list(paste0("coef", seq_len(n_coef)), NULL))
+    expect_equal(ar_to_pacf(pacf_to_ar(r)), r)
+  }
+})
+
+test_that("'ar_to_pacf' agrees with 'stats::ARMAacf'", {
+  coef <- cbind(c(0.6, -0.2, 0.3), c(1.2, -0.5, 0.1))
+  ans <- ar_to_pacf(coef)
+  for (i in 1:2)
+    expect_equal(ans[, i], stats::ARMAacf(ar = coef[, i], lag.max = 3, pacf = TRUE))
+})
+
+
 ## 'as_cholmod_preferred' -----------------------------------------------------
 
 test_that("as_cholmod_preferred keeps dsCMatrix as-is", {
@@ -807,6 +831,58 @@ test_that("'make_scaled_eigen' works with non-negative definite matrix", {
 })
 
 
+## 'pacf_to_ar' ---------------------------------------------------------------
+
+test_that("'pacf_to_ar' returns partial autocorrelation unchanged with one lag", {
+  r <- matrix(c(-0.9, 0, 0.5, 0.98), nrow = 1)
+  expect_identical(pacf_to_ar(r), r)
+})
+
+test_that("'pacf_to_ar' gives hand-calculated values with two and three lags", {
+  r1 <- c(0.5, -0.3)
+  r2 <- c(-0.4, 0.8)
+  r3 <- c(0.2, -0.6)
+  ans_obtained <- pacf_to_ar(rbind(r1, r2))
+  ans_expected <- rbind(r1 * (1 - r2), r2)
+  expect_equal(unname(ans_obtained), unname(ans_expected))
+  ans_obtained <- pacf_to_ar(rbind(r1, r2, r3))
+  ans_expected <- rbind(r1 * (1 - r2) - r3 * r2,
+                        r2 - r3 * r1 * (1 - r2),
+                        r3)
+  expect_equal(unname(ans_obtained), unname(ans_expected))
+})
+
+test_that("'pacf_to_ar' is inverted by 'stats::ARMAacf'", {
+  set.seed(0)
+  n_coef <- 5L
+  r <- matrix(runif(n_coef * 20, min = -0.95, max = 0.95), nrow = n_coef)
+  phi <- pacf_to_ar(r)
+  for (i in seq_len(ncol(r))) {
+    r_back <- stats::ARMAacf(ar = phi[, i], lag.max = n_coef, pacf = TRUE)
+    expect_equal(r_back, r[, i])
+  }
+})
+
+test_that("'pacf_to_ar' gives stationary coefficients, including near boundary", {
+  set.seed(0)
+  for (n_coef in 2:6) {
+    r <- matrix(runif(n_coef * 50, min = -0.99, max = 0.99), nrow = n_coef)
+    r[, 1] <- 0.99
+    r[, 2] <- -0.99
+    phi <- pacf_to_ar(r)
+    min_root <- apply(phi, 2, function(x) min(Mod(polyroot(c(1, -x)))))
+    expect_true(all(min_root > 1))
+  }
+})
+
+test_that("'pacf_to_ar' keeps dimnames and works with one draw", {
+  r <- matrix(c(0.5, -0.4), nrow = 2, dimnames = list(c("coef1", "coef2"), NULL))
+  ans <- pacf_to_ar(r)
+  expect_identical(dimnames(ans), dimnames(r))
+  expect_equal(ans[, 1], c(coef1 = 0.7, coef2 = -0.4))
+})
+
+
 ## 'paste_dot' ----------------------------------------------------------------
 
 test_that("'paste_dot' works with valid inputs", {
@@ -1504,3 +1580,11 @@ test_that("'to_factor' orders non-numeric non-factor by order of appearance", {
   expect_identical(to_factor(x), factor(x, levels = c("b", "a", 1)))
 })
 
+
+## 'transform_rows' -----------------------------------------------------------
+
+test_that("'transform_rows' applies functions to rows, skipping NULL", {
+  x <- matrix(1:6 / 10, nrow = 3)
+  ans <- transform_rows(x = x, transforms = list(exp, NULL, function(y) -y))
+  expect_equal(ans, rbind(exp(x[1, ]), x[2, ], -x[3, ]))
+})

@@ -4,96 +4,132 @@
 test_that("'forecast_ar' works, n_by = 1", {
   set.seed(0)
   ar_est <- rvec::rnorm_rvec(n = 5, n_draw = 10)
-  coef <- rvec::runif_rvec(n = 3, n_draw = 10)
-  sd <- rvec::runif_rvec(n = 1, n_draw = 10)
+  coef <- rvec::runif_rvec(n = 3, n_draw = 10, max = 0.3)
+  psi_sq <- function(phi) sum(stats::ARMAtoMA(ar = phi, lag.max = 1000)^2)
+  ratio <- apply(as.matrix(coef), 2, function(phi) 1 / sqrt(1 + psi_sq(phi)))
+  sd_marg <- rvec::runif_rvec(n = 1, n_draw = 10)
+  sd_innov <- sd_marg * rvec::rvec_dbl(matrix(ratio, nrow = 1))
   matrix_along_by_est <- matrix(0:4, nr = 5)
   matrix_along_by_forecast <- matrix(0:5, nr = 6)
   levels_forecast <- letters[6:11]
   set.seed(1)
   ans_obtained <- forecast_ar(ar_est = ar_est,
                               coef = coef,
-                              sd = sd,
+                              sd = sd_marg,
                               matrix_along_by_est = matrix_along_by_est,
                               matrix_along_by_forecast = matrix_along_by_forecast)
   set.seed(1)
   ans_expected <- rep(ar_est[1], 6)
   ans_expected[1] <- rvec::rnorm_rvec(n = 1,
                                       mean = sum(rev(coef) * ar_est[3:5]),
-                                      sd = sd)
+                                      sd = sd_innov)
   ans_expected[2] <- rvec::rnorm_rvec(n = 1,
                                       mean = sum(rev(coef) * c(ar_est[4:5],
                                                           ans_expected[1])),
-                                      sd = sd)
+                                      sd = sd_innov)
   ans_expected[3] <- rvec::rnorm_rvec(n = 1,
                                       mean = sum(rev(coef) * c(ar_est[5], ans_expected[1:2])),
-                                      sd = sd)
+                                      sd = sd_innov)
   ans_expected[4] <- rvec::rnorm_rvec(n = 1,
                                       mean = sum(rev(coef) * ans_expected[1:3]),
-                                      sd = sd)
+                                      sd = sd_innov)
   ans_expected[5] <- rvec::rnorm_rvec(n = 1,
                                       mean = sum(rev(coef) * ans_expected[2:4]),
-                                      sd = sd)
+                                      sd = sd_innov)
   ans_expected[6] <- rvec::rnorm_rvec(n = 1,
                                       mean = sum(rev(coef) * ans_expected[3:5]),
-                                      sd = sd)
+                                      sd = sd_innov)
   expect_equal(ans_obtained, ans_expected)
 })
 
 test_that("'forecast_ar' works, n_by = 2", {
   set.seed(0)
   ar_est <- rvec::rnorm_rvec(n = 10, n_draw = 10)
-  coef <- rvec::runif_rvec(n = 2, n_draw = 10)
-  sd <- rvec::runif_rvec(n = 1, n_draw = 10)
+  coef <- rvec::runif_rvec(n = 2, n_draw = 10, max = 0.3)
+  psi_sq <- function(phi) sum(stats::ARMAtoMA(ar = phi, lag.max = 1000)^2)
+  ratio <- apply(as.matrix(coef), 2, function(phi) 1 / sqrt(1 + psi_sq(phi)))
+  sd_marg <- rvec::runif_rvec(n = 1, n_draw = 10)
+  sd_innov <- sd_marg * rvec::rvec_dbl(matrix(ratio, nrow = 1))
   matrix_along_by_est <- matrix(0:9, nr = 5)
   matrix_along_by_forecast <- matrix(0:11, nr = 6)
   levels_forecast <- letters[11:22]
   set.seed(1)
   ans_obtained <- forecast_ar(ar_est = ar_est,
                               coef = coef,
-                              sd = sd,
+                              sd = sd_marg,
                               matrix_along_by_est = matrix_along_by_est,
                               matrix_along_by_forecast = matrix_along_by_forecast)
   ans_expected <- rvec::rnorm_rvec(n = 12, n_draw = 10)
   set.seed(1)
   ans_expected[1] <- rvec::rnorm_rvec(n = 1,
                                       mean = sum(rev(coef) * ar_est[4:5]),
-                                      sd = sd)
+                                      sd = sd_innov)
   ans_expected[2] <- rvec::rnorm_rvec(n = 1,
                                       mean = sum(rev(coef) * c(ar_est[5],
                                                           ans_expected[1])),
-                                      sd = sd)
+                                      sd = sd_innov)
   ans_expected[3] <- rvec::rnorm_rvec(n = 1,
                                       mean = sum(rev(coef) * ans_expected[1:2]),
-                                      sd = sd)
+                                      sd = sd_innov)
   ans_expected[4] <- rvec::rnorm_rvec(n = 1,
                                       mean = sum(rev(coef) * ans_expected[2:3]),
-                                      sd = sd)
+                                      sd = sd_innov)
   ans_expected[5] <- rvec::rnorm_rvec(n = 1,
                                       mean = sum(rev(coef) * ans_expected[3:4]),
-                                      sd = sd)
+                                      sd = sd_innov)
   ans_expected[6] <- rvec::rnorm_rvec(n = 1,
                                       mean = sum(rev(coef) * ans_expected[4:5]),
-                                      sd = sd)
+                                      sd = sd_innov)
   ans_expected[7] <- rvec::rnorm_rvec(n = 1,
                                       mean = sum(rev(coef) * ar_est[9:10]),
-                                      sd = sd)
+                                      sd = sd_innov)
   ans_expected[8] <- rvec::rnorm_rvec(n = 1,
                                       mean = sum(rev(coef) * c(ar_est[10],
                                                           ans_expected[7])),
-                                      sd = sd)
+                                      sd = sd_innov)
   ans_expected[9] <- rvec::rnorm_rvec(n = 1,
                                       mean = sum(rev(coef) * ans_expected[7:8]),
-                                      sd = sd)
+                                      sd = sd_innov)
   ans_expected[10] <- rvec::rnorm_rvec(n = 1,
                                        mean = sum(rev(coef) * ans_expected[8:9]),
-                                       sd = sd)
+                                       sd = sd_innov)
   ans_expected[11] <- rvec::rnorm_rvec(n = 1,
                                        mean = sum(rev(coef) * ans_expected[9:10]),
-                                       sd = sd)
+                                       sd = sd_innov)
   ans_expected[12] <- rvec::rnorm_rvec(n = 1,
                                        mean = sum(rev(coef) * ans_expected[10:11]),
-                                       sd = sd)
+                                       sd = sd_innov)
   expect_equal(ans_obtained, ans_expected)
+})
+
+
+## 'make_ar_ratio_sd_innov' ---------------------------------------------------
+
+test_that("'make_ar_ratio_sd_innov' works with AR1", {
+  coef <- matrix(c(0, 0.5, -0.9, 0.95), nrow = 1)
+  ans_obtained <- make_ar_ratio_sd_innov(coef)
+  ans_expected <- sqrt(1 - c(0, 0.5, -0.9, 0.95)^2)
+  expect_equal(ans_obtained, ans_expected)
+})
+
+test_that("'make_ar_ratio_sd_innov' works with AR2", {
+  coef <- cbind(c(0.5, 0.2), c(1.2, -0.5), c(-0.3, 0.4))
+  ans_obtained <- make_ar_ratio_sd_innov(coef)
+  ## gamma_0 / sigma^2 for AR2, from standard formula
+  phi1 <- coef[1, ]
+  phi2 <- coef[2, ]
+  var_ratio <- (1 - phi2) / ((1 + phi2) * ((1 - phi2)^2 - phi1^2))
+  ans_expected <- 1 / sqrt(var_ratio)
+  expect_equal(ans_obtained, ans_expected)
+})
+
+test_that("'make_ar_ratio_sd_innov' gives innovation sd for simulated series", {
+  set.seed(0)
+  phi <- c(0.6, -0.2, 0.3)
+  x <- stats::arima.sim(model = list(ar = phi), n = 200000)
+  ans_obtained <- make_ar_ratio_sd_innov(matrix(phi))
+  ans_expected <- 1 / sd(x)
+  expect_equal(ans_obtained, ans_expected, tolerance = 0.01)
 })
 
 
@@ -131,15 +167,16 @@ test_that("'forecast_ar_svd' works - con is 'none'", {
   ans_expected <- rvec::rnorm_rvec(n = 18, n_draw = 10)
   coef <- components$.fitted[components$level == "coef"]
   sd <- components$.fitted[components$level == "sd"]
+  sd_innov <- sd * sqrt(1 - coef^2)
   set.seed(1)
   for (i in 1:3) {
     ans_expected[i] <- rvec::rnorm_rvec(n = 1,
                                           mean = coef * components$.fitted[14 + i],
-                                          sd = sd)
+                                          sd = sd_innov)
     for (j in 1:5)
       ans_expected[i + j * 3] <- rvec::rnorm_rvec(n = 1,
                                                   mean = coef * ans_expected[i + (j-1) * 3],
-                                                  sd = sd)
+                                                  sd = sd_innov)
   }
   expect_equal(ans_obtained, ans_expected)
 })
@@ -176,15 +213,16 @@ test_that("'forecast_ar_svd' works - con is 'by' (does not affect results)", {
   ans_expected <- rvec::rnorm_rvec(n = 18, n_draw = 10)
   coef <- components$.fitted[components$level == "coef"]
   sd <- components$.fitted[components$level == "sd"]
+  sd_innov <- sd * sqrt(1 - coef^2)
   set.seed(1)
   for (i in 1:3) {
     ans_expected[i] <- rvec::rnorm_rvec(n = 1,
                                           mean = coef * components$.fitted[14 + i],
-                                          sd = sd)
+                                          sd = sd_innov)
     for (j in 1:5)
       ans_expected[i + j * 3] <- rvec::rnorm_rvec(n = 1,
                                                   mean = coef * ans_expected[i + (j-1) * 3],
-                                                  sd = sd)
+                                                  sd = sd_innov)
   }
   expect_equal(ans_obtained, ans_expected)
 })
@@ -997,6 +1035,7 @@ test_that("'forecast_rw2_ar' works with bage_prior_rw2randomar - n_by = 1", {
   ar <- rvec::rnorm_rvec(n = 6, n_draw = 10)
   sd_ar <- components$.fitted[components$level == "sd_ar"]
   coef <- components$.fitted[components$level == "coef"]
+  sd_ar_innov <- sd_ar * sqrt(1 - coef^2)
   set.seed(1)
   rw[1] <- rvec::rnorm_rvec(n = 1,
                             mean = 2 * components$.fitted[13] - components$.fitted[12],
@@ -1010,11 +1049,11 @@ test_that("'forecast_rw2_ar' works with bage_prior_rw2randomar - n_by = 1", {
                               sd = sd_rw)
   ar[1] <- rvec::rnorm_rvec(n = 1,
                             mean = coef * components$.fitted[18],
-                            sd = sd_ar)
+                            sd = sd_ar_innov)
   for (i in 2:6)
     ar[i] <- rvec::rnorm_rvec(n = 1,
                               mean = coef * ar[i-1],
-                              sd = sd_ar)
+                              sd = sd_ar_innov)
   ans_expected$.fitted <- vctrs::vec_c(rw + ar, rw, ar)
   expect_equal(ans_obtained, ans_expected)
 })

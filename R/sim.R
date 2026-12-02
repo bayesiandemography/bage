@@ -171,101 +171,90 @@ draw_vals_ar <- function(coef,
 
 
 ## HAS_TESTS
-#' Generate Values for Multiple AR-k Series of Length 'n'
+#' Generate Values for Multiple Stationary AR-k Series of Length 'n'
+#'
+#' Draws exactly from the stationary distribution,
+#' using the Durbin-Levinson decomposition into
+#' conditional distributions. With partial
+#' autocorrelations r_1, ..., r_K, and marginal
+#' standard deviation 'sd',
+#' - x_1 ~ N(0, sd^2)
+#' - for t = 2, ..., K, x_t | x_1, ..., x_(t-1) has mean
+#'   sum_j phi^(t-1)_j x_(t-j), where phi^(t-1) are the
+#'   coefficients of the AR(t-1) process with partial
+#'   autocorrelations r_1, ..., r_(t-1), and variance
+#'   sd^2 prod_(i < t) (1 - r_i^2)
+#' - for t > K, x_t has mean sum_j phi_j x_(t-j) and
+#'   variance sd^2 prod_(i <= K) (1 - r_i^2).
 #'
 #' @param n Length of series (not order of series)
 #' @param coef Matrix, each column of which is a vector
-#' of autocorrelation coefficients
+#' of stationary AR coefficients for one series
 #' @param sd Vector, each element of which is a
-#' marginal standard deviation
+#' marginal standard deviation for one series
 #'
 #' @returns A matrix with 'n' rows and 'length(sd)' columns
 #'
 #' @noRd
 draw_vals_ar_inner <- function(n, coef, sd) {
-  n_sim <- length(sd)
-  ans <- matrix(NA_real_, nrow = n, ncol = n_sim)
-  for (i_sim in seq_len(n_sim))
-    ans[, i_sim] <- draw_vals_ar_one(n = n,
-                                     coef = coef[, i_sim],
-                                     sd = sd[i_sim])
+  n_coef <- nrow(coef)
+  n_series <- length(sd)
+  pacf <- ar_to_pacf(coef)
+  ans <- matrix(NA_real_, nrow = n, ncol = n_series)
+  sd_cond <- sd
+  for (t in seq_len(n)) {
+    n_prev <- min(t - 1L, n_coef) # number of previous values used
+    if (n_prev == 0L) {
+      mean <- 0
+    }
+    else {
+      if (n_prev < n_coef)
+        coef_t <- pacf_to_ar(pacf[seq_len(n_prev), , drop = FALSE])
+      else
+        coef_t <- coef
+      prev <- ans[(t - 1L):(t - n_prev), , drop = FALSE]
+      mean <- colSums(coef_t * prev)
+    }
+    if (t >= 2L && t - 1L <= n_coef)
+      sd_cond <- sd_cond * sqrt(1 - pacf[t - 1L, ]^2)
+    ans[t, ] <- stats::rnorm(n = n_series, mean = mean, sd = sd_cond)
+  }
   ans
 }
 
 
-## HAS_TESTS
-#' Generate Values for a Single AR-k Series of Length 'n'
-#'
-#' Note that 'sd' is the marginal
-#' variance of the k'th term, not the
-#' variance of the innovations.
-#'
-#' We obtain the standard deviation
-#' of the innovations, and simulate from
-#' the initial values, using brute force,
-#' rather than direct calculation.
-#' 
-#' @param n Length of series (not order of series)
-#' @param coef Numeric vector with autocorrelation
-#' coefficients
-#' @param sd Marginal standard deviation
-#'
-#' @returns A numeric vector
-#'
-#' @noRd
-draw_vals_ar_one <- function(n, coef, sd) {
-  n_unnorm <- 1000L
-  model <- list(ar = coef)
-  val_unnorm <- stats::arima.sim(model = model,
-                                 n = n_unnorm)
-  sd_unnorm <- sd(val_unnorm)
-  sd_innov <- sd / sd_unnorm
-  rand.gen <- function(n) stats::rnorm(n = n, sd = sd_innov)
-  ans <- stats::arima.sim(model = model,
-                          n = n,
-                          rand.gen = rand.gen)
-  as.numeric(ans)
-}
-
 
 ## HAS_TESTS
-#' Draw values for AR coefficients
+#' Draw Values for AR Coefficients
 #'
-#' Values drawn from shifted beta distribution
-#' that can be used as coefficients for AR-k model.
-#' Rejected if lead to non-stationary series.
+#' Draws partial autocorrelations from a
+#' shifted Beta distribution on ('min', 'max'),
+#' and converts them to AR coefficients.
+#' Because ('min', 'max') lies within (-1, 1),
+#' the coefficients always imply a stationary
+#' series. With one coefficient, the partial
+#' autocorrelation equals the AR coefficient.
 #'
 #' @param prior Object of class "bage_prior"
 #' @param n_sim Number of draws
 #'
-#' @returns A vector of length 'n'
+#' @returns A matrix with 'n_coef' rows
+#' and 'n_sim' columns
 #'
 #' @noRd
 draw_vals_coef <- function(prior, n_sim) {
-  max_attempt <- 1000L
   specific <- prior$specific
   n_coef <- specific$n_coef
   shape1 <- specific$shape1
   shape2 <- specific$shape2
   min <- specific$min
   max <- specific$max
-  ans <- matrix(NA_real_, nrow = n_coef, ncol = n_sim)
-  for (i_sim in seq_len(n_sim)) {
-    found_val <- FALSE
-    for (i_attempt in seq_len(max_attempt)) {
-      val_raw <- stats::rbeta(n = n_coef,
-                              shape1 = shape1,
-                              shape2 = shape2)
-      val <- min + (max - min) * val_raw
-      min_root <- min(Mod(polyroot(c(1, -val)))) ## taken from stats::arima.sim()
-      found_val <- min_root > 1
-      if (found_val)
-        break
-    }
-    if (!found_val)
-      cli::cli_abort("Internal error: coud not generate stationary distribution.")  ## nocov
-    ans[, i_sim] <- val
-  }
+  pacf_raw <- stats::rbeta(n = n_coef * n_sim,
+                           shape1 = shape1,
+                           shape2 = shape2)
+  pacf <- min + (max - min) * pacf_raw
+  pacf <- matrix(pacf, nrow = n_coef, ncol = n_sim)
+  ans <- pacf_to_ar(pacf)
   rn <- if (n_coef == 1L) "coef" else paste0("coef", seq_len(n_coef))
   rownames(ans) <- rn
   ans

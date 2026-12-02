@@ -11995,6 +11995,63 @@ transform_hyper.bage_prior_svd_rw2zero <- function(prior)
   list(sd = exp)
 
 
+## 'transform_hyper_draws' ----------------------------------------------------
+
+#' Convert Draws of Hyper-Parameters for a Prior
+#' from TMB Working Values to Original Units
+#'
+#' The default method applies the functions
+#' returned by 'transform_hyper()' row by row.
+#' Methods for priors with AR coefficients
+#' also convert partial autocorrelations
+#' to AR coefficients, which requires all
+#' coefficients for a draw at once.
+#'
+#' @param prior An object of class 'bage_prior'.
+#' @param x A matrix with one row per
+#' hyper-parameter for 'prior', and one
+#' column per draw.
+#'
+#' @returns A matrix with the same dimensions as 'x'.
+#'
+#' @noRd
+transform_hyper_draws <- function(prior, x) {
+  UseMethod("transform_hyper_draws")
+}
+
+## HAS_TESTS
+#' @export
+transform_hyper_draws.bage_prior <- function(prior, x) {
+  transforms <- transform_hyper(prior)
+  transform_rows(x = x, transforms = transforms)
+}
+
+## HAS_TESTS
+#' @export
+transform_hyper_draws.bage_prior_ar <- function(prior, x)
+  transform_hyper_draws_ar(prior = prior, x = x)
+
+## HAS_TESTS
+#' @export
+transform_hyper_draws.bage_prior_linar <- function(prior, x)
+  transform_hyper_draws_ar(prior = prior, x = x)
+
+## HAS_TESTS
+#' @export
+transform_hyper_draws.bage_prior_rw2randomar <- function(prior, x)
+  transform_hyper_draws_ar(prior = prior, x = x)
+
+## HAS_TESTS
+#' @export
+transform_hyper_draws.bage_prior_rw2zeroar <- function(prior, x)
+  transform_hyper_draws_ar(prior = prior, x = x)
+
+## HAS_TESTS
+#' @export
+transform_hyper_draws.bage_prior_svd_ar <- function(prior, x)
+  transform_hyper_draws_ar(prior = prior, x = x)
+
+
 ## 'uses_along' ---------------------------------------------------------------
 
 #' Whether Prior uses an 'along' Dimension

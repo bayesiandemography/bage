@@ -977,18 +977,31 @@ test_that("'make_draws_effectfree' works", {
 
 test_that("'make_draws_hyper' works", {
   set.seed(0)
+  data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
+  data$popn <- rpois(n = nrow(data), lambda = 100)
+  data$deaths <- rpois(n = nrow(data), lambda = 10)
+  mod <- mod_pois(deaths ~ age + sex + time,
+                  data = data,
+                  exposure = popn) |>
+    set_prior(time ~ AR(n_coef = 2))
+  ## hyper: age sd, time coef1, time coef2, time sd
+  expect_identical(as.character(make_terms_hyper(mod)),
+                   c("age", "time", "time", "time"))
   est <- list(effectfree = rnorm(10),
               hyper = runif(4),
               hyperrand = numeric(),
               log_disp = 0.5)
-  transforms_hyper <- list(identity, identity, exp, exp)
   draws_post <- matrix(rnorm(15 * 5), nrow = 15)
-  ans_obtained <- make_draws_hyper(est = est,
-                                   transforms_hyper = transforms_hyper,
+  ans_obtained <- make_draws_hyper(mod = mod,
+                                   est = est,
                                    draws_post = draws_post)
-  ans_expected <- draws_post[11:14, ]
-  ans_expected[3:4,] <- exp(ans_expected[3:4,])
-  expect_identical(unname(ans_obtained), ans_expected)
+  raw <- draws_post[11:14, ]
+  r <- 2 * plogis(raw[2:3, ]) - 1
+  ans_expected <- rbind(exp(raw[1, ]),
+                        r[1, ] * (1 - r[2, ]),
+                        r[2, ],
+                        exp(raw[4, ]))
+  expect_equal(unname(ans_obtained), unname(ans_expected))
 })
 
 
@@ -3138,25 +3151,6 @@ test_that("'make_unconstr_dimnames_by' works", {
 })
 
 
-## 'make_transforms_hyper' ----------------------------------------------------
-
-test_that("'make_transforms_hyper' works", {
-    set.seed(0)
-    data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
-    data$popn <- rpois(n = nrow(data), lambda = 100)
-    data$deaths <- rpois(n = nrow(data), lambda = 10)
-    formula <- deaths ~ age + sex + time
-    mod <- mod_pois(formula = formula,
-                    data = data,
-                    exposure = popn)
-    mod <- fit(mod)
-    ans_obtained <- make_transforms_hyper(mod)
-    ans_expected <- list(exp, exp)
-    expect_identical(unname(ans_obtained), ans_expected,
-                     ignore_function_env = TRUE)
-})
-
-
 ## 'rescale_components' -------------------------------------------------------
 
 test_that("'rescale_components' works", {
@@ -3267,6 +3261,39 @@ test_that("'sort_components' raises correct effor with invalid component", {
 })
 
 
+## 'transform_hyper_all' ------------------------------------------------------
+
+test_that("'transform_hyper_all' works with single column (point estimates)", {
+  set.seed(0)
+  data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
+  data$popn <- rpois(n = nrow(data), lambda = 100)
+  data$deaths <- rpois(n = nrow(data), lambda = 10)
+  mod <- mod_pois(deaths ~ age + sex + time,
+                  data = data,
+                  exposure = popn) |>
+    set_prior(time ~ AR(n_coef = 3)) |>
+    set_prior(sex ~ NFix())
+  x <- matrix(c(0.1, -1, 0.5, 2, -0.3), ncol = 1)
+  ans_obtained <- transform_hyper_all(mod = mod, x = x)
+  r <- 2 * plogis(x[2:4, 1]) - 1
+  ans_expected <- matrix(c(exp(0.1), pacf_to_ar(matrix(r)), exp(-0.3)), ncol = 1)
+  expect_equal(ans_obtained, ans_expected)
+})
+
+test_that("'transform_hyper_all' works when no priors have hyper-parameters", {
+  set.seed(0)
+  data <- expand.grid(age = 0:9, sex = c("F", "M"))
+  data$popn <- rpois(n = nrow(data), lambda = 100)
+  data$deaths <- rpois(n = nrow(data), lambda = 10)
+  mod <- mod_pois(deaths ~ age + sex,
+                  data = data,
+                  exposure = popn) |>
+    set_prior(age ~ NFix())
+  x <- matrix(double(), nrow = 0, ncol = 3)
+  expect_identical(transform_hyper_all(mod = mod, x = x), x)
+})
+
+
 ## 'transform_hyper_ar' -------------------------------------------------------
 
 test_that("'transform_hyper_ar' works with 'bage_prior_ar - AR1'", {
@@ -3288,6 +3315,26 @@ test_that("'transform_hyper_ar' works with 'bage_prior_svd_ar - AR'", {
   expect_equal(l[[1]](0.35), shifted_invlogit(0.35))
   expect_equal(l[[2]](0.35), shifted_invlogit(0.35))
   expect_equal(l[[3]](0.35), exp(0.35))
+})
+
+
+## 'transform_hyper_draws_ar' -------------------------------------------------
+
+test_that("'transform_hyper_draws_ar' works with AR(3)", {
+  set.seed(0)
+  x <- matrix(rnorm(4 * 5), nrow = 4)
+  ans_obtained <- transform_hyper_draws_ar(prior = AR(n_coef = 3), x = x)
+  r <- 2 * plogis(x[1:3, ]) - 1
+  ans_expected <- rbind(pacf_to_ar(r), exp(x[4, ]))
+  expect_equal(ans_obtained, ans_expected)
+})
+
+test_that("'transform_hyper_draws_ar' gives stationary coefficients", {
+  set.seed(0)
+  x <- matrix(rnorm(5 * 100, sd = 3), nrow = 5)
+  ans <- transform_hyper_draws_ar(prior = AR(n_coef = 4), x = x)
+  min_root <- apply(ans[1:4, ], 2, function(phi) min(Mod(polyroot(c(1, -phi)))))
+  expect_true(all(min_root > 1))
 })
 
 

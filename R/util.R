@@ -1,4 +1,40 @@
 
+## HAS_TESTS
+#' Convert AR Coefficients to Partial Autocorrelations
+#'
+#' Inverse of 'pacf_to_ar()'. Uses the reverse
+#' Durbin-Levinson ("step-down") recursion:
+#' r_K = phi^(K)_K, and for k = K, ..., 2,
+#' phi^(k-1)_j = (phi^(k)_j + r_k phi^(k)_(k-j)) / (1 - r_k^2),
+#' r_(k-1) = phi^(k-1)_(k-1).
+#' Assumes the coefficients are stationary,
+#' so that every |r_k| < 1.
+#'
+#' @param coef Matrix of AR coefficients,
+#' one row per lag, one column per draw
+#'
+#' @returns A matrix with the same dimensions
+#' and dimnames as 'coef'
+#'
+#' @noRd
+ar_to_pacf <- function(coef) {
+  n_coef <- nrow(coef)
+  ans <- coef
+  phi <- coef
+  for (k in rev(seq_len(n_coef))) {
+    r_k <- phi[k, ]
+    ans[k, ] <- r_k
+    if (k > 1L) {
+      prev <- phi[seq_len(k - 1L), , drop = FALSE]
+      prev_rev <- phi[(k - 1L):1L, , drop = FALSE]
+      phi <- (prev + rep(r_k, each = k - 1L) * prev_rev) /
+        rep(1 - r_k^2, each = k - 1L)
+    }
+  }
+  ans
+}
+
+
 #' Coerce Symmetric Matrix to Class Suitable for Cholesky
 #'
 #' Prefers sparse symmetric (`dsCMatrix`) so
@@ -450,6 +486,38 @@ make_scaled_eigen <- function(prec) {
     vals <- pmax(vals, abs(min_valid_val))
     sqrt_inv_vals <- sqrt(1 / vals)
     vecs %*% diag(sqrt_inv_vals)
+}
+
+
+## HAS_TESTS
+#' Convert Partial Autocorrelations to AR Coefficients
+#'
+#' Uses the Durbin-Levinson recursion:
+#' phi^(1) = r_1, and for k = 2, ..., K,
+#' phi^(k)_j = phi^(k-1)_j - r_k phi^(k-1)_(k-j), j < k,
+#' phi^(k)_k = r_k.
+#' If every r_k lies in (-1, 1), the resulting
+#' AR process is stationary, and every stationary
+#' AR process has exactly one such set of r_k.
+#' Mirrors function 'pacf_to_ar' in 'src/bage.cpp'.
+#'
+#' @param r Matrix of partial autocorrelations,
+#' one row per lag, one column per draw
+#'
+#' @returns A matrix with the same dimensions
+#' and dimnames as 'r'
+#'
+#' @noRd
+pacf_to_ar <- function(r) {
+  n_coef <- nrow(r)
+  ans <- r[1L, , drop = FALSE]
+  for (k in seq_len(n_coef)[-1L]) {
+    r_k <- rep(r[k, ], each = k - 1L)
+    ans <- rbind(ans - r_k * ans[(k - 1L):1L, , drop = FALSE],
+                 r[k, ])
+  }
+  dimnames(ans) <- dimnames(r)
+  ans
 }
 
 
@@ -1007,4 +1075,27 @@ to_factor <- function(x) {
     factor(x)
   else
     factor(x, levels = unique(x))
+}
+
+
+## HAS_TESTS
+#' Apply a List of Functions to the Rows of a Matrix
+#'
+#' Applies the i'th function to the i'th row.
+#' Rows with a NULL function are left unchanged.
+#'
+#' @param x A matrix
+#' @param transforms A list of functions (or NULLs),
+#' with one element per row of 'x'
+#'
+#' @returns A matrix with the same dimensions as 'x'
+#'
+#' @noRd
+transform_rows <- function(x, transforms) {
+  for (i in seq_along(transforms)) {
+    transform <- transforms[[i]]
+    if (!is.null(transform))
+      x[i, ] <- transform(x[i, ])
+  }
+  x
 }

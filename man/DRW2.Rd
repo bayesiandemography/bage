@@ -106,7 +106,7 @@ Coefficient \eqn{\phi} is constrained
 to lie between \code{min} and \code{max}.
 Its prior distribution is
 
-\deqn{\phi = (\mathtt{max} - \mathtt{min}) \phi' - \mathtt{min}}
+\deqn{\phi = (\mathtt{max} - \mathtt{min}) \phi' + \mathtt{min}}
 
 where
 

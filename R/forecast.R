@@ -3,8 +3,14 @@
 #' Forecast an AR Process
 #'
 #' @param ar_est Historical estimates. An rvec.
+#' 'sd' is the marginal standard deviation of the AR process
+#' (as in TMB's 'ARk' density), so it is converted to
+#' the standard deviation of the innovations before
+#' drawing values.
+#'
 #' @param coef AR coefficients. An rvec.
-#' @param sd Standard deviation for AR model. An rvec of length 1.
+#' @param sd Marginal standard deviation for AR model.
+#' An rvec of length 1.
 #' @param matrix_along_by_est Matrix mapping
 #' along and by dimensions to position in estimates
 #' @param matrix_along_by_forecast Matrix mapping
@@ -22,6 +28,8 @@ forecast_ar <- function(ar_est,
   n_along_est <- nrow(matrix_along_by_est)
   n_along_forecast <- nrow(matrix_along_by_forecast)
   n_by <- ncol(matrix_along_by_est)
+  ratio <- make_ar_ratio_sd_innov(as.matrix(coef))
+  sd_innov <- sd * rvec::rvec_dbl(matrix(ratio, nrow = 1L))
   ans <- rep(ar_est[[1L]], times = n_along_forecast * n_by)
   tmp <- rep(ar_est[[1L]], times = n_along_forecast + n_coef)
   s_head <- seq_len(n_coef)
@@ -33,12 +41,37 @@ forecast_ar <- function(ar_est,
     for (j in seq_len(n_along_forecast)) {
       s_ar <- seq(from = j, to = j + n_coef - 1L)
       mean <- sum(coef_rev * tmp[s_ar])
-      tmp[[j + n_coef]] <- rvec::rnorm_rvec(n = 1L, mean = mean, sd = sd)
+      tmp[[j + n_coef]] <- rvec::rnorm_rvec(n = 1L, mean = mean, sd = sd_innov)
     }
     i_ans <- matrix_along_by_forecast[, i_by] + 1L
     ans[i_ans] <- tmp[-s_head]
   }
   ans
+}
+
+
+## HAS_TESTS
+#' Calculate Ratio of Innovation SD to Marginal SD
+#' for a Stationary AR Process
+#'
+#' Uses the same calculation as TMB's 'ARk' density:
+#' with autocorrelations rho_1, ..., rho_K,
+#' ratio = sqrt(1 - sum_k phi_k rho_k).
+#' With K = 1, ratio = sqrt(1 - phi^2).
+#'
+#' @param coef Matrix of AR coefficients,
+#' one row per lag, one column per draw
+#'
+#' @returns A numeric vector, one element per draw
+#'
+#' @noRd
+make_ar_ratio_sd_innov <- function(coef) {
+  n_coef <- nrow(coef)
+  ans <- apply(coef, 2L, function(phi) {
+    rho <- stats::ARMAacf(ar = phi, lag.max = n_coef)[-1L]
+    sqrt(1 - sum(phi * rho))
+  })
+  as.double(ans)
 }
 
 

@@ -1,7 +1,39 @@
 # bage 0.10.11.9000
 
+## Changes to priors
+
+* `AR()`, `Lin_AR()`, `RW2_AR()`, and `SVD_AR()` now guarantee that
+  the AR process is stationary. Previously, each AR coefficient had
+  its own prior on (-1, 1), which, when `n_coef` is 2 or more, allowed
+  non-stationary values, even though the model assumes stationarity.
+  The AR coefficients are now derived from partial autocorrelations,
+  and `shape1` and `shape2` specify the prior for the partial
+  autocorrelations. Estimates change for models where `n_coef` is 2
+  or more. `AR1()`, `Lin_AR1()`, `RW2_AR1()`, `SVD_AR1()`, and priors
+  where `n_coef` is 1, are unchanged. `components()` still reports
+  AR coefficients.
+* Draws from AR priors, as used by `generate()`, and by
+  `components()` and `augment()` with unfitted models, now come
+  exactly from the stationary distribution. Previously, the scale
+  of the series was set approximately, from a pilot simulation, and
+  non-stationary coefficients were rejected.
+
 ## Bug fixes
 
+* Forecasts for terms with AR components (`AR()`, `AR1()`,
+  `Lin_AR()`, `Lin_AR1()`, `RW2_AR()`, `RW2_AR1()`, `SVD_AR()`,
+  `SVD_AR1()`) used the marginal standard deviation of the AR process
+  as the standard deviation of the innovations. Forecasts now use the
+  innovation standard deviation implied by the AR coefficients. This
+  narrows prediction intervals: with an `AR1()` coefficient of 0.9,
+  intervals for the AR term were previously about 2.3 times too wide.
+  Models fitted with earlier versions of bage can have draws with
+  non-stationary AR coefficients, which now give `NaN` in forecasts.
+  Refitting the model fixes this.
+* Corrected the formula for the prior on AR coefficients in the help
+  for `AR()`, `Lin_AR()`, and `RW2_AR()`, and the formula for
+  coefficients with limits `min` and `max` in the help for `AR1()`,
+  `DRW()`, `DRW2()`, `Lin_AR1()`, and `RW2_AR1()`.
 * Fixed a segfault when fitting models with `AR(con = "by")` or
   `AR1(con = "by")` priors (#127).
 * Fixed incorrect indexing and segfaults when fitting interaction terms

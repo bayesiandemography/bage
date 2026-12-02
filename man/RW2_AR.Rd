@@ -34,7 +34,7 @@ model, ie the order of the model. Default is \code{2}.}
 AR process. Default is \code{1}.}
 
 \item{shape1, shape2}{Parameters for beta-distribution prior
-for coefficients. Defaults are \code{5} and \code{5}.}
+for partial autocorrelations. Defaults are \code{5} and \code{5}.}
 
 \item{along}{Name of the variable to be used
 as the 'along' variable. Only used with
@@ -113,10 +113,23 @@ variance of \eqn{\nu^2}. Parameter \eqn{\nu}
 has a half-normal prior
 \deqn{\nu \sim \text{N}^+(0, \mathtt{s\_ar}^2).}
 
-The correlation coefficients \eqn{\phi_1, \cdots, \phi_{\mathtt{n\_coef}}}
-each have prior
+The AR coefficients \eqn{\phi_1, \cdots, \phi_{\mathtt{n\_coef}}}
+are derived from partial autocorrelations
+\eqn{r_1, \cdots, r_{\mathtt{n\_coef}}}.
+Partial autocorrelation \eqn{r_k} is the correlation
+between values \eqn{k} steps apart, after removing
+the effect of the values in between.
+Any set of partial autocorrelations between
+\eqn{-1} and \eqn{1} gives a stationary AR process,
+and every stationary AR process has exactly one such set.
+Each partial autocorrelation has prior
 
-\deqn{0.5 \phi_k - 0.5 \sim \text{Beta}(\mathtt{shape1}, \mathtt{shape2}).}
+\deqn{\frac{r_k + 1}{2} \sim \text{Beta}(\mathtt{shape1}, \mathtt{shape2}).}
+
+Function \code{\link[=components]{components()}} reports the AR coefficients
+\eqn{\phi_k}. To obtain partial autocorrelations
+from a vector of AR coefficients \code{coef}, use
+\code{stats::ARMAacf(ar = coef, lag.max = length(coef), pacf = TRUE)}.
 }
 
 \section{Constraints}{
