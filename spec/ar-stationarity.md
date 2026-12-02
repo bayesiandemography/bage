@@ -50,14 +50,39 @@ Symptoms:
    vignette explain that `shape1` and `shape2` describe the prior on
    partial autocorrelations.
 
-## Open questions
+4. **Keep TMB's `ARk()`**, built once before the loop over `by`
+   series, not once per series. Write the sequential
+   (Durbin-Levinson) density in R, matrix-based, for simulation, and
+   test that it matches TMB's `ARk()` value. Switch the C++ to the
+   sequential form only if numerical problems appear near the
+   boundary.
 
-- Keep TMB's `ARk()`, or write the stationary density out
-  sequentially using the Durbin-Levinson conditionals?
-- How should `make_draws_hyper()` apply a transform to a block of
-  hyper-parameters (theta -> phi needs all K values of a draw)?
-- Saved fitted objects store logit(phi); after the change these
-  values would be read as logit(r). Is a version check needed?
+5. **Keep all C++ in `bage.cpp`** for this work. Splitting it into
+   headers is deferred to the wider refactoring of bage (moving
+   machinery to a separate package). New AR functions are
+   self-contained and grouped under one section heading, so they can
+   move into a header later.
+
+6. **Block transform of hyper-parameters (option (a)).** New generic
+   `transform_hyper_draws(prior, x)`: takes the matrix of one prior's
+   hyper-parameter rows (one column per draw), returns a matrix of
+   the same shape. The default method applies the existing
+   element-wise `transform_hyper()` list row by row; classes with AR
+   coefficients (`ar`, `linar`, `rw2randomar`, `rw2zeroar`, `svd_ar`)
+   get methods that map theta -> r -> phi. `make_draws_hyper()` and
+   `make_stored_point()` loop over priors (rows identified with
+   `make_terms_hyper()`); point estimates go through the same
+   function as a one-column matrix.
+   - Rejected: (b) a block function inside the element-wise list,
+     with `NULL` for the other rows; (c) a second pass that converts
+     r to phi after the element-wise transforms.
+
+7. **No version check for saved fitted objects.** `draws_hyper` and
+   `point_hyper` are stored already transformed (phi), and are only
+   created at fit time (`set_n_draw()` subsets, or unfits if
+   `n_draw` increases). Edge case: old fits with non-stationary
+   draws give NaN forecasts under the new forecasting code; mention
+   in NEWS (refit to fix).
 
 ## To come back to later
 
