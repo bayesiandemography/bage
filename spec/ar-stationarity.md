@@ -1,6 +1,8 @@
 # Stationary AR priors
 
-Work on branch `ar-stationary`.
+Done. Developed on branch `ar-stationary`, merged into `dev` (4bd2e31) and
+deleted; follow-up commits on `dev` up to 92689fa. `R CMD check` clean
+with `NOT_CRAN=true` (5786 tests).
 
 ## Problem
 
@@ -89,6 +91,9 @@ Symptoms:
 
 ## To come back to later
 
+- **Check the two new references** in `vignettes/articles/references.bib`
+  (`barndorff1973parametrization`, `monahan1984note`). They were written
+  from memory, not copied from the journals.
 - **Helper converting phi to partial autocorrelations.** Users
   comparing posteriors with `shape1`/`shape2` need r rather than phi.
   `stats::ARMAacf(ar = phi, lag.max = K, pacf = TRUE)` does this for a
