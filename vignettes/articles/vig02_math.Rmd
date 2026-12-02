@@ -431,10 +431,21 @@ Internally, TMB derives values for $\beta_{u,v}^{(m)}, v = 1, \cdots, K_m$, and 
 \begin{equation}
   \tau_m  \sim \text{N}^+(0, A_{\tau}^{(m)2}).
 \end{equation}
-Each of the $\phi_k^{(m)}$ has prior
+The coefficients $\phi_1^{(m)}, \cdots, \phi_{K_m}^{(m)}$ are derived from partial autocorrelations $r_1^{(m)}, \cdots, r_{K_m}^{(m)}$, using the Durbin-Levinson recursion
+\begin{align}
+  \phi_1^{(m,1)} & = r_1^{(m)} \\
+  \phi_j^{(m,k)} & = \phi_j^{(m,k-1)} - r_k^{(m)} \phi_{k-j}^{(m,k-1)}, \quad j = 1, \cdots, k - 1 \\
+  \phi_k^{(m,k)} & = r_k^{(m)}
+\end{align}
+for $k = 2, \cdots, K_m$, with $\phi_k^{(m)} = \phi_k^{(m,K_m)}$. Partial autocorrelation $r_k^{(m)}$ is the correlation between terms $k$ steps apart, after removing the effect of the terms in between. Any set of values for the $r_k^{(m)}$ lying in $(-1, 1)$ implies a stationary process, and every stationary process has exactly one such set [@barndorff1973parametrization; @monahan1984note]. The innovation variance is
 \begin{equation}
-  \frac{\phi_k^{(m)} + 1}{2} \sim \text{Beta}(S_1^{(m)}, S_2^{(m)}).
+  \omega_m^2 = \tau_m^2 \prod_{k=1}^{K_m} \left(1 - (r_k^{(m)})^2\right).
 \end{equation}
+Each of the $r_k^{(m)}$ has prior
+\begin{equation}
+  \frac{r_k^{(m)} + 1}{2} \sim \text{Beta}(S_1^{(m)}, S_2^{(m)}).
+\end{equation}
+When $K_m = 1$, $\phi_1^{(m)} = r_1^{(m)}$.
 
 
 ### Forecasting
@@ -613,9 +624,9 @@ Internally, TMB derives values for $\epsilon_{u,v}^{(m)}, v = 1, \cdots, K_m$, a
 \begin{equation}
   \tilde{\tau}_m  \sim \text{N}^+(0, (A_{\tilde{\tau}}^{(m)})^2).
 \end{equation}
-Each of the individual $\phi_k^{(m)}$ has prior
+The coefficients $\phi_1^{(m)}, \cdots, \phi_{K_m}^{(m)}$ are derived from partial autocorrelations $r_1^{(m)}, \cdots, r_{K_m}^{(m)}$, as described in Section \@ref(sec:pr-ar), which guarantees stationarity. Each of the $r_k^{(m)}$ has prior
 \begin{equation}
-  \frac{\phi_k^{(m)} + 1}{2} \sim \text{Beta}(S_1^{(m)}, S_2^{(m)}).
+  \frac{r_k^{(m)} + 1}{2} \sim \text{Beta}(S_1^{(m)}, S_2^{(m)}).
 \end{equation}
 
 When $U_m > 1$, constraints (Section \@ref(sec:constraints)) can be applied.
@@ -845,9 +856,9 @@ Internally, TMB derives values for $\epsilon_{u,v}^{(m)}, v = 1, \cdots, K_m$, a
 \begin{equation}
   \tau_m  \sim \text{N}^+(0, A_{\tau}^{(m)2}).
 \end{equation}
-Each of the individual $\phi_k^{(m)}$ has prior
+The coefficients $\phi_1^{(m)}, \cdots, \phi_{K_m}^{(m)}$ are derived from partial autocorrelations $r_1^{(m)}, \cdots, r_{K_m}^{(m)}$, as described in Section \@ref(sec:pr-ar), which guarantees stationarity. Each of the $r_k^{(m)}$ has prior
 \begin{equation}
-  \frac{\phi_k^{(m)} + 1}{2} \sim \text{Beta}(S_1^{(m)}, S_2^{(m)}).
+  \frac{r_k^{(m)} + 1}{2} \sim \text{Beta}(S_1^{(m)}, S_2^{(m)}).
 \end{equation}
 
 When $U_m > 1$, constraints (Section \@ref(sec:constraints)) can be applied.
@@ -1880,6 +1891,8 @@ TODO - UPDATE THIS
 | $A_{\eta}^{(m)}$ | Standard deviation in normal prior for $\eta_m$. |
 | $\omega_m$ | Standard deviation of parameter $\eta_c$ in multivariate priors. |
 | $\phi_m$ | Correlation coefficient in AR1 densities. |
+| $\phi_k^{(m)}$ | AR coefficients in AR densities. |
+| $r_k^{(m)}$ | Partial autocorrelations in AR densities. |
 | $a_{0m}$, $a_{1m}$ | Minimum and maximum values for $\phi_m$. |
 | $\pmb{B}^{(m)}$ | B-spline matrix in P-spline prior. |
 | $\pmb{b}_k^{(m)}$ | B-spline. $k = 1, \cdots, K_m$. |

@@ -33,7 +33,7 @@ steeper slopes. Default is 1.}
 AR1 process. Default is \code{1}.}
 
 \item{shape1, shape2}{Parameters for beta-distribution prior
-for coefficients. Defaults are \code{5} and \code{5}.}
+for the AR coefficient. Defaults are \code{5} and \code{5}.}
 
 \item{min, max}{Minimum and maximum values
 for autocorrelation coefficient in AR1 process.
@@ -121,7 +121,7 @@ Coefficient \eqn{\phi} is constrained
 to lie between \code{min} and \code{max}.
 Its prior distribution is
 
-\deqn{\phi = (\mathtt{max} - \mathtt{min}) \phi' - \mathtt{min}}
+\deqn{\phi = (\mathtt{max} - \mathtt{min}) \phi' + \mathtt{min}}
 
 where
 

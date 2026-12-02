@@ -47,10 +47,23 @@
 #'
 #' \deqn{\tau \sim \text{N}^+(0, \mathtt{s}^2).}
 #'
-#' The correlation coefficients \eqn{\phi_1, \cdots, \phi_{\mathtt{n\_coef}}}
-#' each have prior
+#' The AR coefficients \eqn{\phi_1, \cdots, \phi_{\mathtt{n\_coef}}}
+#' are derived from partial autocorrelations
+#' \eqn{r_1, \cdots, r_{\mathtt{n\_coef}}} (with \eqn{r_1 = \phi_1} when \eqn{\mathtt{n\_coef} = 1}).
+#' Partial autocorrelation \eqn{r_k} is the correlation
+#' between values \eqn{k} steps apart, after removing
+#' the effect of the values in between.
+#' Any set of partial autocorrelations between
+#' \eqn{-1} and \eqn{1} gives a stationary AR process,
+#' and every stationary AR process has exactly one such set.
+#' Each partial autocorrelation has prior
 #'
-#' \deqn{\phi_k \sim \text{Beta}(\mathtt{shape1}, \mathtt{shape2}).}
+#' \deqn{\frac{r_k + 1}{2} \sim \text{Beta}(\mathtt{shape1}, \mathtt{shape2}).}
+#'
+#' Function [components()] reports the AR coefficients
+#' \eqn{\phi_k}. To obtain partial autocorrelations
+#' from a vector of AR coefficients `coef`, use
+#' `stats::ARMAacf(ar = coef, lag.max = length(coef), pacf = TRUE)`.
 #'
 #' @section Constraints:
 #'
@@ -77,7 +90,7 @@
 #' @param s Scale for the prior for the innovations.
 #' Default is `1`.
 #' @param shape1,shape2 Parameters for beta-distribution prior
-#' for coefficients. Defaults are `5` and `5`.
+#' for partial autocorrelations. Defaults are `5` and `5`.
 #' @param along Name of the variable to be used
 #' as the 'along' variable. Only used with
 #' interactions.
@@ -186,7 +199,7 @@ AR <- function(n_coef = 2,
 #' to lie between `min` and `max`.
 #' Its prior distribution is
 #' 
-#' \deqn{\phi = (\mathtt{max} - \mathtt{min}) \phi' - \mathtt{min}}
+#' \deqn{\phi = (\mathtt{max} - \mathtt{min}) \phi' + \mathtt{min}}
 #' 
 #' where
 #' 
@@ -195,6 +208,8 @@ AR <- function(n_coef = 2,
 #' @inheritSection AR Constraints
 #' 
 #' @inheritParams AR
+#' @param shape1,shape2 Parameters for beta-distribution prior
+#' for the AR coefficient. Defaults are `5` and `5`.
 #' @param min,max Minimum and maximum values
 #' for autocorrelation coefficient.
 #' Defaults are `0.8` and `0.98`.
@@ -301,7 +316,7 @@ AR1 <- function(s = 1,
 #' to lie between `min` and `max`.
 #' Its prior distribution is
 #' 
-#' \deqn{\phi = (\mathtt{max} - \mathtt{min}) \phi' - \mathtt{min}}
+#' \deqn{\phi = (\mathtt{max} - \mathtt{min}) \phi' + \mathtt{min}}
 #' 
 #' where
 #' 
@@ -451,7 +466,7 @@ DRW <- function(s = 1,
 #' to lie between `min` and `max`.
 #' Its prior distribution is
 #' 
-#' \deqn{\phi = (\mathtt{max} - \mathtt{min}) \phi' - \mathtt{min}}
+#' \deqn{\phi = (\mathtt{max} - \mathtt{min}) \phi' + \mathtt{min}}
 #' 
 #' where
 #' 
@@ -740,10 +755,23 @@ Lin <- function(s = 1,
 #' has a half-normal prior
 #' \deqn{\tau \sim \text{N}^+(0, \mathtt{s}^2).}
 #'
-#' The correlation coefficients \eqn{\phi_1, \cdots, \phi_{\mathtt{n\_coef}}}
-#' each have prior
+#' The AR coefficients \eqn{\phi_1, \cdots, \phi_{\mathtt{n\_coef}}}
+#' are derived from partial autocorrelations
+#' \eqn{r_1, \cdots, r_{\mathtt{n\_coef}}}.
+#' Partial autocorrelation \eqn{r_k} is the correlation
+#' between values \eqn{k} steps apart, after removing
+#' the effect of the values in between.
+#' Any set of partial autocorrelations between
+#' \eqn{-1} and \eqn{1} gives a stationary AR process,
+#' and every stationary AR process has exactly one such set.
+#' Each partial autocorrelation has prior
 #'
-#' \deqn{0.5 \phi_k - 0.5 \sim \text{Beta}(\mathtt{shape1}, \mathtt{shape2}).}
+#' \deqn{\frac{r_k + 1}{2} \sim \text{Beta}(\mathtt{shape1}, \mathtt{shape2}).}
+#'
+#' Function [components()] reports the AR coefficients
+#' \eqn{\phi_k}. To obtain partial autocorrelations
+#' from a vector of AR coefficients `coef`, use
+#' `stats::ARMAacf(ar = coef, lag.max = length(coef), pacf = TRUE)`.
 #'
 #' @inheritSection AR Constraints
 #' 
@@ -757,7 +785,7 @@ Lin <- function(s = 1,
 #' AR process. Default is `1`.
 #' @param shape1,shape2 Parameters for
 #' beta-distribution prior
-#' for coefficients in the AR process.
+#' for partial autocorrelations in the AR process.
 #' Defaults are `5` and `5`.
 #'
 #' @returns An object of class `"bage_prior_linar"`.
@@ -872,13 +900,15 @@ Lin_AR <- function(n_coef = 2,
 #' Coefficient \eqn{\phi} is constrained
 #' to lie between `min` and `max`.
 #' Its prior distribution is
-#' \deqn{\phi = (\mathtt{max} - \mathtt{min}) \phi' - \mathtt{min}}
+#' \deqn{\phi = (\mathtt{max} - \mathtt{min}) \phi' + \mathtt{min}}
 #' where
 #' \deqn{\phi' \sim \text{Beta}(\mathtt{shape1}, \mathtt{shape2}).}
 #' 
 #' @inheritSection AR Constraints
 #'
 #' @inheritParams Lin_AR
+#' @param shape1,shape2 Parameters for beta-distribution prior
+#' for the AR coefficient. Defaults are `5` and `5`.
 #' @param min,max Minimum and maximum values
 #' for autocorrelation coefficient in the AR process.
 #' Defaults are `0.8` and `0.98`.
@@ -1461,10 +1491,23 @@ RW2 <- function(s = 1,
 #' has a half-normal prior
 #' \deqn{\nu \sim \text{N}^+(0, \mathtt{s\_ar}^2).}
 #'
-#' The correlation coefficients \eqn{\phi_1, \cdots, \phi_{\mathtt{n\_coef}}}
-#' each have prior
+#' The AR coefficients \eqn{\phi_1, \cdots, \phi_{\mathtt{n\_coef}}}
+#' are derived from partial autocorrelations
+#' \eqn{r_1, \cdots, r_{\mathtt{n\_coef}}}.
+#' Partial autocorrelation \eqn{r_k} is the correlation
+#' between values \eqn{k} steps apart, after removing
+#' the effect of the values in between.
+#' Any set of partial autocorrelations between
+#' \eqn{-1} and \eqn{1} gives a stationary AR process,
+#' and every stationary AR process has exactly one such set.
+#' Each partial autocorrelation has prior
 #'
-#' \deqn{0.5 \phi_k - 0.5 \sim \text{Beta}(\mathtt{shape1}, \mathtt{shape2}).}
+#' \deqn{\frac{r_k + 1}{2} \sim \text{Beta}(\mathtt{shape1}, \mathtt{shape2}).}
+#'
+#' Function [components()] reports the AR coefficients
+#' \eqn{\phi_k}. To obtain partial autocorrelations
+#' from a vector of AR coefficients `coef`, use
+#' `stats::ARMAacf(ar = coef, lag.max = length(coef), pacf = TRUE)`.
 #'
 #' @inheritSection AR Constraints
 #' 
@@ -1617,7 +1660,7 @@ RW2_AR <- function(s_rw = 1,
 #' to lie between `min` and `max`.
 #' Its prior distribution is
 #' 
-#' \deqn{\phi = (\mathtt{max} - \mathtt{min}) \phi' - \mathtt{min}}
+#' \deqn{\phi = (\mathtt{max} - \mathtt{min}) \phi' + \mathtt{min}}
 #' 
 #' where
 #' 
@@ -1635,6 +1678,8 @@ RW2_AR <- function(s_rw = 1,
 #' steeper slopes. Default is 1.
 #' @param s_ar Scale for the innovations in the
 #' AR1 process. Default is `1`.
+#' @param shape1,shape2 Parameters for beta-distribution prior
+#' for the AR coefficient. Defaults are `5` and `5`.
 #' @param min,max Minimum and maximum values
 #' for autocorrelation coefficient in AR1 process.
 #' Defaults are `0.8` and `0.98`.
@@ -2405,8 +2450,8 @@ SVD <- function(ssvd,
 #' @param sd_slope Standard deviation in prior
 #' for initial slope. Default is `1`.
 #' @param shape1,shape2 Parameters for prior
-#' for coefficients in `SVD_AR()`, `SVD_AR1()`,
-#' `SVD_DRW()`, and `SVD_DRW2()`.
+#' for partial autocorrelations in `SVD_AR()`, and for
+#' coefficients in `SVD_AR1()`, `SVD_DRW()`, and `SVD_DRW2()`.
 #' Defaults are `5` and `5`.
 #' @param min,max Minimum and maximum values
 #' for autocorrelation coefficient in `SVD_AR1()`,

@@ -119,8 +119,8 @@ See below for details.}
 Default is \code{1}. Can be \code{0} in \code{SVD_Lin()}.}
 
 \item{shape1, shape2}{Parameters for prior
-for coefficients in \code{SVD_AR()}, \code{SVD_AR1()},
-\code{SVD_DRW()}, and \code{SVD_DRW2()}.
+for partial autocorrelations in \code{SVD_AR()}, and for
+coefficients in \code{SVD_AR1()}, \code{SVD_DRW()}, and \code{SVD_DRW2()}.
 Defaults are \code{5} and \code{5}.}
 
 \item{con}{Constraints on parameters.

@@ -92,3 +92,10 @@ Symptoms:
   plain numeric vector, but does not work with rvecs, so a helper that
   takes rvecs (applying the conversion draw by draw) could be worth
   exporting. Deferred until there is demand.
+- **`set_prior()` does not find priors stored in variables** (to look
+  at once the AR work is finished). `set_prior(mod, time ~ prior)`,
+  where `prior` is a variable holding a prior, fails with "object
+  'prior' not found": the right-hand side seems to be evaluated in
+  bage's environment, not the caller's. Found while writing
+  `test-ar-stationary.R`, which works around it by writing priors
+  inline and taking the prior object from `mod$priors`.

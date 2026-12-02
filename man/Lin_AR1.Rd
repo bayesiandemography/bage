@@ -20,10 +20,8 @@ Lin_AR1(
 \item{s}{Scale for the innovations in the
 AR process. Default is \code{1}.}
 
-\item{shape1, shape2}{Parameters for
-beta-distribution prior
-for coefficients in the AR process.
-Defaults are \code{5} and \code{5}.}
+\item{shape1, shape2}{Parameters for beta-distribution prior
+for the AR coefficient. Defaults are \code{5} and \code{5}.}
 
 \item{min, max}{Minimum and maximum values
 for autocorrelation coefficient in the AR process.
@@ -108,7 +106,7 @@ where a value for \code{s} is provided by the user.
 Coefficient \eqn{\phi} is constrained
 to lie between \code{min} and \code{max}.
 Its prior distribution is
-\deqn{\phi = (\mathtt{max} - \mathtt{min}) \phi' - \mathtt{min}}
+\deqn{\phi = (\mathtt{max} - \mathtt{min}) \phi' + \mathtt{min}}
 where
 \deqn{\phi' \sim \text{Beta}(\mathtt{shape1}, \mathtt{shape2}).}
 }
