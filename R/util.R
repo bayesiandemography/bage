@@ -453,6 +453,38 @@ make_scaled_eigen <- function(prec) {
 }
 
 
+## HAS_TESTS
+#' Convert Partial Autocorrelations to AR Coefficients
+#'
+#' Uses the Durbin-Levinson recursion:
+#' phi^(1) = r_1, and for k = 2, ..., K,
+#' phi^(k)_j = phi^(k-1)_j - r_k phi^(k-1)_(k-j), j < k,
+#' phi^(k)_k = r_k.
+#' If every r_k lies in (-1, 1), the resulting
+#' AR process is stationary, and every stationary
+#' AR process has exactly one such set of r_k.
+#' Mirrors function 'pacf_to_ar' in 'src/bage.cpp'.
+#'
+#' @param r Matrix of partial autocorrelations,
+#' one row per lag, one column per draw
+#'
+#' @returns A matrix with the same dimensions
+#' and dimnames as 'r'
+#'
+#' @noRd
+pacf_to_ar <- function(r) {
+  n_coef <- nrow(r)
+  ans <- r[1L, , drop = FALSE]
+  for (k in seq_len(n_coef)[-1L]) {
+    r_k <- rep(r[k, ], each = k - 1L)
+    ans <- rbind(ans - r_k * ans[(k - 1L):1L, , drop = FALSE],
+                 r[k, ])
+  }
+  dimnames(ans) <- dimnames(r)
+  ans
+}
+
+
 #' Paste Two Vectors Separated by a Dot
 #'
 #' @param x A vector
