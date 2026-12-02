@@ -1,4 +1,40 @@
 
+## HAS_TESTS
+#' Convert AR Coefficients to Partial Autocorrelations
+#'
+#' Inverse of 'pacf_to_ar()'. Uses the reverse
+#' Durbin-Levinson ("step-down") recursion:
+#' r_K = phi^(K)_K, and for k = K, ..., 2,
+#' phi^(k-1)_j = (phi^(k)_j + r_k phi^(k)_(k-j)) / (1 - r_k^2),
+#' r_(k-1) = phi^(k-1)_(k-1).
+#' Assumes the coefficients are stationary,
+#' so that every |r_k| < 1.
+#'
+#' @param coef Matrix of AR coefficients,
+#' one row per lag, one column per draw
+#'
+#' @returns A matrix with the same dimensions
+#' and dimnames as 'coef'
+#'
+#' @noRd
+ar_to_pacf <- function(coef) {
+  n_coef <- nrow(coef)
+  ans <- coef
+  phi <- coef
+  for (k in rev(seq_len(n_coef))) {
+    r_k <- phi[k, ]
+    ans[k, ] <- r_k
+    if (k > 1L) {
+      prev <- phi[seq_len(k - 1L), , drop = FALSE]
+      prev_rev <- phi[(k - 1L):1L, , drop = FALSE]
+      phi <- (prev + rep(r_k, each = k - 1L) * prev_rev) /
+        rep(1 - r_k^2, each = k - 1L)
+    }
+  }
+  ans
+}
+
+
 #' Coerce Symmetric Matrix to Class Suitable for Cholesky
 #'
 #' Prefers sparse symmetric (`dsCMatrix`) so

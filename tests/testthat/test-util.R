@@ -1,4 +1,28 @@
 
+## 'ar_to_pacf' ---------------------------------------------------------------
+
+test_that("'ar_to_pacf' returns AR coefficient unchanged with one lag", {
+  coef <- matrix(c(-0.9, 0, 0.5), nrow = 1)
+  expect_identical(ar_to_pacf(coef), coef)
+})
+
+test_that("'ar_to_pacf' inverts 'pacf_to_ar'", {
+  set.seed(0)
+  for (n_coef in 2:6) {
+    r <- matrix(runif(n_coef * 20, min = -0.99, max = 0.99), nrow = n_coef,
+                dimnames = list(paste0("coef", seq_len(n_coef)), NULL))
+    expect_equal(ar_to_pacf(pacf_to_ar(r)), r)
+  }
+})
+
+test_that("'ar_to_pacf' agrees with 'stats::ARMAacf'", {
+  coef <- cbind(c(0.6, -0.2, 0.3), c(1.2, -0.5, 0.1))
+  ans <- ar_to_pacf(coef)
+  for (i in 1:2)
+    expect_equal(ans[, i], stats::ARMAacf(ar = coef[, i], lag.max = 3, pacf = TRUE))
+})
+
+
 ## 'as_cholmod_preferred' -----------------------------------------------------
 
 test_that("as_cholmod_preferred keeps dsCMatrix as-is", {

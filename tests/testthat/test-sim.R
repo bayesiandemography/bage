@@ -275,16 +275,42 @@ test_that("'draw_vals_ar_inner' works", {
     expect_equal(apply(ans, 2, sd), seq(0.6, 1, 0.1), tolerance = 0.02)
 })
 
+test_that("'draw_vals_ar_inner' gives hand-calculated values with two lags", {
+  coef <- cbind(c(0.5, -0.3), c(-0.2, 0.4))
+  sd <- c(1.5, 0.5)
+  set.seed(0)
+  ans_obtained <- draw_vals_ar_inner(n = 4L, coef = coef, sd = sd)
+  r2 <- coef[2, ]
+  r1 <- coef[1, ] / (1 - r2)
+  set.seed(0)
+  x1 <- rnorm(2, mean = 0, sd = sd)
+  x2 <- rnorm(2, mean = r1 * x1, sd = sd * sqrt(1 - r1^2))
+  sd_innov <- sd * sqrt((1 - r1^2) * (1 - r2^2))
+  x3 <- rnorm(2, mean = coef[1, ] * x2 + coef[2, ] * x1, sd = sd_innov)
+  x4 <- rnorm(2, mean = coef[1, ] * x3 + coef[2, ] * x2, sd = sd_innov)
+  ans_expected <- rbind(x1, x2, x3, x4)
+  expect_equal(unname(ans_obtained), unname(ans_expected))
+})
 
-## 'draw_vals_ar_one' ---------------------------------------------------------
+test_that("'draw_vals_ar_inner' draws from stationary distribution, including first values", {
+  set.seed(0)
+  phi <- c(0.6, -0.2, 0.3)
+  n_series <- 50000L
+  sd <- 2
+  coef <- matrix(phi, nrow = 3, ncol = n_series)
+  ans <- draw_vals_ar_inner(n = 6L, coef = coef, sd = rep(sd, n_series))
+  rho <- stats::ARMAacf(ar = phi, lag.max = 5)
+  cov_expected <- sd^2 * stats::toeplitz(unname(rho))
+  cov_obtained <- stats::cov(t(ans))
+  expect_equal(cov_obtained, cov_expected, tolerance = 0.03)
+})
 
-test_that("'draw_vals_ar_one' works", {
-    set.seed(0)
-    prior <- AR(n = 2)
-    coef <- draw_vals_coef(prior, n_sim = 1L)
-    ans <- draw_vals_ar_one(n = 5000L, coef = coef, sd = 0.5)
-    expect_identical(length(ans), 5000L)
-    expect_equal(sd(ans), 0.5, tolerance = 0.02)
+test_that("'draw_vals_ar_inner' works when series shorter than number of coefficients", {
+  set.seed(0)
+  coef <- matrix(c(0.5, -0.3, 0.1), nrow = 3, ncol = 2)
+  ans <- draw_vals_ar_inner(n = 2L, coef = coef, sd = c(1, 2))
+  expect_identical(dim(ans), c(2L, 2L))
+  expect_true(all(is.finite(ans)))
 })
 
 
@@ -302,20 +328,40 @@ test_that("'draw_vals_coef' works with n = 1", {
   expect_true(all(ans < 1))
 })
 
+test_that("'draw_vals_coef' with n = 1 draws from shifted Beta", {
+  prior <- AR1(shape1 = 2, shape2 = 3, min = 0.5, max = 0.9)
+  set.seed(0)
+  ans_obtained <- draw_vals_coef(prior, n_sim = 5)
+  set.seed(0)
+  ans_expected <- matrix(0.5 + 0.4 * rbeta(5, shape1 = 2, shape2 = 3),
+                         nrow = 1, dimnames = list("coef", NULL))
+  expect_equal(ans_obtained, ans_expected)
+})
+
 test_that("'draw_vals_coef' works with n = 2", {
   set.seed(0)
   prior <- AR(n = 2)
   ans <- draw_vals_coef(prior, n_sim = 3)
-  expect_true(all(abs(ans) < 1))
   expect_identical(dim(ans), c(2L, 3L))
+  expect_identical(rownames(ans), c("coef1", "coef2"))
 })
 
-test_that("'draw_vals_coef' works with n = 10", {
+test_that("'draw_vals_coef' gives stationary coefficients with n = 10", {
   set.seed(0)
   prior <- AR(n = 10)
-  ans <- draw_vals_coef(prior, n_sim = 3)
-  expect_true(all(abs(ans) < 1))
-  expect_identical(dim(ans), c(10L, 3L))
+  ans <- draw_vals_coef(prior, n_sim = 100)
+  expect_identical(dim(ans), c(10L, 100L))
+  min_root <- apply(ans, 2, function(phi) min(Mod(polyroot(c(1, -phi)))))
+  expect_true(all(min_root > 1))
+})
+
+test_that("'draw_vals_coef' draws partial autocorrelations from shifted Beta", {
+  prior <- AR(n = 3, shape1 = 2, shape2 = 4)
+  set.seed(0)
+  ans <- draw_vals_coef(prior, n_sim = 4)
+  set.seed(0)
+  pacf_expected <- matrix(2 * rbeta(12, shape1 = 2, shape2 = 4) - 1, nrow = 3)
+  expect_equal(unname(ar_to_pacf(ans)), pacf_expected)
 })
 
 
