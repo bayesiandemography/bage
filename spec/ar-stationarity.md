@@ -48,7 +48,10 @@ Symptoms:
 3. **`components()` reports phi only**, under the existing names
    (`coef`, `coef1`, `coef2`, ...). Help for `AR()` and the maths
    vignette explain that `shape1` and `shape2` describe the prior on
-   partial autocorrelations.
+   partial autocorrelations. The help does not say how to compute
+   partial autocorrelations: `stats::ARMAacf()` does not work with
+   rvecs, and few users are expected to want them. The maths vignette
+   gives the Durbin-Levinson recursion.
 
 4. **Keep TMB's `ARk()`**, built once before the loop over `by`
    series, not once per series. Write the sequential
@@ -89,9 +92,10 @@ Symptoms:
 - **Helper converting phi to partial autocorrelations.** Users
   comparing posteriors with `shape1`/`shape2` need r rather than phi.
   `stats::ARMAacf(ar = phi, lag.max = K, pacf = TRUE)` does this for a
-  plain numeric vector, but does not work with rvecs, so a helper that
-  takes rvecs (applying the conversion draw by draw) could be worth
-  exporting. Deferred until there is demand.
+  plain numeric vector, but does not work with rvecs. If users ask,
+  export a thin wrapper around the internal `ar_to_pacf()` that
+  accepts an rvec or numeric vector (and errors on non-stationary
+  values). Deferred until there is demand.
 - **`set_prior()` does not find priors stored in variables** (to look
   at once the AR work is finished). `set_prior(mod, time ~ prior)`,
   where `prior` is a variable holding a prior, fails with "object

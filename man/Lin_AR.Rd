@@ -117,9 +117,7 @@ Each partial autocorrelation has prior
 \deqn{\frac{r_k + 1}{2} \sim \text{Beta}(\mathtt{shape1}, \mathtt{shape2}).}
 
 Function \code{\link[=components]{components()}} reports the AR coefficients
-\eqn{\phi_k}. To obtain partial autocorrelations
-from a vector of AR coefficients \code{coef}, use
-\code{stats::ARMAacf(ar = coef, lag.max = length(coef), pacf = TRUE)}.
+\eqn{\phi_k}, not the partial autocorrelations.
 }
 
 \section{Constraints}{

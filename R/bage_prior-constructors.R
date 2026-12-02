@@ -61,9 +61,7 @@
 #' \deqn{\frac{r_k + 1}{2} \sim \text{Beta}(\mathtt{shape1}, \mathtt{shape2}).}
 #'
 #' Function [components()] reports the AR coefficients
-#' \eqn{\phi_k}. To obtain partial autocorrelations
-#' from a vector of AR coefficients `coef`, use
-#' `stats::ARMAacf(ar = coef, lag.max = length(coef), pacf = TRUE)`.
+#' \eqn{\phi_k}, not the partial autocorrelations.
 #'
 #' @section Constraints:
 #'
@@ -769,9 +767,7 @@ Lin <- function(s = 1,
 #' \deqn{\frac{r_k + 1}{2} \sim \text{Beta}(\mathtt{shape1}, \mathtt{shape2}).}
 #'
 #' Function [components()] reports the AR coefficients
-#' \eqn{\phi_k}. To obtain partial autocorrelations
-#' from a vector of AR coefficients `coef`, use
-#' `stats::ARMAacf(ar = coef, lag.max = length(coef), pacf = TRUE)`.
+#' \eqn{\phi_k}, not the partial autocorrelations.
 #'
 #' @inheritSection AR Constraints
 #' 
@@ -1505,9 +1501,7 @@ RW2 <- function(s = 1,
 #' \deqn{\frac{r_k + 1}{2} \sim \text{Beta}(\mathtt{shape1}, \mathtt{shape2}).}
 #'
 #' Function [components()] reports the AR coefficients
-#' \eqn{\phi_k}. To obtain partial autocorrelations
-#' from a vector of AR coefficients `coef`, use
-#' `stats::ARMAacf(ar = coef, lag.max = length(coef), pacf = TRUE)`.
+#' \eqn{\phi_k}, not the partial autocorrelations.
 #'
 #' @inheritSection AR Constraints
 #' 
