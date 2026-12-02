@@ -3868,7 +3868,7 @@ test_that("'forecast_term' works with bage_prior_ar - con is 'by'", {
     tibble::tibble(term = "year:reg",
                    component = "hyper",
                    level = c("coef", "coef", "coef", "sd"),
-                   .fitted = rvec::runif_rvec(n = 4, n_draw = 10)),
+                   .fitted = rvec::runif_rvec(n = 4, n_draw = 10, max = 0.3)),
     tibble::tibble(term = "year:reg", component = "effect",
                    level = paste(2001:2005, rep(1:2, each = 5), sep = "."),
                    .fitted = rvec::rnorm_rvec(n = 10, n_draw = 10))
@@ -5887,7 +5887,7 @@ test_that("'forecast_term' works with bage_prior_svd_ar - con is 'none'", {
   components <- vctrs::vec_rbind(tibble::tibble(term = "age:time",
                                                 component = "hyper",
                                                 level = c("coef", "coef", "sd"),
-                                                .fitted = rvec::runif_rvec(n = 3, n_draw = 10)),
+                                                .fitted = rvec::runif_rvec(n = 3, n_draw = 10, max = 0.3)),
                                  tibble::tibble(term = "age:time",
                                                 component = "svd",
                                                 level = paste(paste0("comp", 1:3),
