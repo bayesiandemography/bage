@@ -334,6 +334,52 @@ dskellam_exact <- function(x, mu1, mu2) {
 
 
 ## HAS_TESTS
+#' Evaluate the Right-Hand Side of a Prior Formula
+#'
+#' Evaluates the expression in 'env', which is
+#' normally the environment of the formula, ie
+#' the environment where the user wrote the formula.
+#' This is the standard rule for formulas in R.
+#' Objects inside 'set_prior()' are not visible.
+#'
+#' @param rhs An expression, eg `formula[[3L]]`
+#' @param env An environment
+#'
+#' @returns The value of the expression,
+#' typically an object of class 'bage_prior'
+#'
+#' @noRd
+eval_prior_rhs <- function(rhs, env) {
+  eval(rhs, envir = env)
+}
+
+
+## HAS_TESTS
+#' Find bage Functions Used in an Expression
+#' that are Not Visible from an Environment
+#'
+#' Used to give a hint when evaluating a prior
+#' formula fails because bage is not attached.
+#'
+#' @param rhs An expression, eg `formula[[3L]]`
+#' @param env An environment
+#'
+#' @returns A character vector, possibly empty
+#'
+#' @noRd
+find_hidden_bage_fns <- function(rhs, env) {
+  nms <- intersect(all.names(rhs), getNamespaceExports("bage"))
+  is_visible <- vapply(nms,
+                       exists,
+                       TRUE,
+                       envir = env,
+                       mode = "function",
+                       USE.NAMES = FALSE)
+  nms[!is_visible]
+}
+
+
+## HAS_TESTS
 #' Insert a Variable Into a Data Frame,
 #' After Another Variable
 #'

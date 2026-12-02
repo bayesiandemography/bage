@@ -1416,6 +1416,11 @@ set_n_draw <- function(mod, n_draw = 1000L) {
 #' a fitted model, `set_prior()` [unfits][unfit()]
 #' the model, deleting existing estimates.
 #'
+#' The right-hand side of `formula` is evaluated
+#' in the environment where `formula` was created,
+#' so it can refer to variables defined there,
+#' as in `set_prior(mod, age ~ RW(s = my_scale))`.
+#'
 #' @param mod A `bage_mod` object, created with
 #' [mod_pois()], [mod_binom()], or [mod_norm()].
 #' @param formula A formula giving the term
@@ -1434,6 +1439,10 @@ set_n_draw <- function(mod, n_draw = 1000L) {
 #'                 exposure = popn)
 #' mod
 #' mod |> set_prior(age ~ RW2())
+#'
+#' ## prior can use variables
+#' my_scale <- 0.5
+#' mod |> set_prior(age ~ RW2(s = my_scale))
 #' @export
 set_prior <- function(mod, formula) {
   nm_response <- deparse1(formula[[2L]])
@@ -1457,11 +1466,24 @@ set_prior <- function(mod, formula) {
     cli::cli_abort(c("Problem with prior formula {.code {deparse1(formula)}}.",
                      i = "The response must be a term from the model formula {.code {deparse1(mod$formula)}}.",
                      i = "The model formula contains terms {.val {nms_terms}}."))
-  prior <- tryCatch(eval(formula[[3L]]),
+  rhs <- formula[[3L]]
+  env <- environment(formula)
+  if (is.null(env))
+    env <- parent.frame()
+  prior <- tryCatch(eval_prior_rhs(rhs = rhs, env = env),
                     error = function(e) e)
-  if (inherits(prior, "error"))
-    cli::cli_abort(c("Problem with prior formula {.code {deparse1(formula)}}.",
-                     i = prior$message))
+  if (inherits(prior, "error")) {
+    msg_error <- conditionMessage(prior)
+    msg <- c("Problem with prior formula {.code {deparse1(formula)}}.",
+             x = "{msg_error}")
+    nms_hidden <- find_hidden_bage_fns(rhs = rhs, env = env)
+    if (length(nms_hidden) > 0L) {
+      nm_hidden <- nms_hidden[[1L]]
+      msg <- c(msg,
+               i = "Attach {.pkg bage} with {.code library(bage)}, or use {.code bage::{nm_hidden}()}?")
+    }
+    cli::cli_abort(msg)
+  }
   dimnames_term <- dimnames_terms[[i]]
   is_prior_ok_for_term(prior = prior,
                        dimnames_term = dimnames_term,

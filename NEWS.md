@@ -34,6 +34,15 @@
   for `AR()`, `Lin_AR()`, and `RW2_AR()`, and the formula for
   coefficients with limits `min` and `max` in the help for `AR1()`,
   `DRW()`, `DRW2()`, `Lin_AR1()`, and `RW2_AR1()`.
+* `set_prior()` now evaluates the prior in the environment where the
+  formula was created. Previously, it evaluated the prior inside
+  `set_prior()` itself, so variables defined inside functions were
+  not found, and variables whose names matched objects used
+  internally by `set_prior()` (such as `i`) silently took the wrong
+  values: for example, `i <- 0.5; set_prior(mod, time ~ RW(s = i))`
+  could give a scale other than 0.5. Prior functions are now found
+  only if bage is attached, or if called as, for example,
+  `bage::RW()`; the error message says so.
 * Fixed a segfault when fitting models with `AR(con = "by")` or
   `AR1(con = "by")` priors (#127).
 * Fixed incorrect indexing and segfaults when fitting interaction terms

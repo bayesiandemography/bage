@@ -24,6 +24,11 @@ a main effect, or an interaction.
 If \code{set_prior()} is applied to
 a fitted model, \code{set_prior()} \link[=unfit]{unfits}
 the model, deleting existing estimates.
+
+The right-hand side of \code{formula} is evaluated
+in the environment where \code{formula} was created,
+so it can refer to variables defined there,
+as in \code{set_prior(mod, age ~ RW(s = my_scale))}.
 }
 \examples{
 mod <- mod_pois(injuries ~ age + year,
@@ -31,6 +36,10 @@ mod <- mod_pois(injuries ~ age + year,
                 exposure = popn)
 mod
 mod |> set_prior(age ~ RW2())
+
+## prior can use variables
+my_scale <- 0.5
+mod |> set_prior(age ~ RW2(s = my_scale))
 }
 \seealso{
 \itemize{

@@ -692,6 +692,69 @@ test_that("'set_prior' works with when order of components of interaction change
 })
 
 
+test_that("'set_prior' finds variables in environment where formula created", {
+  data <- expand.grid(age = 0:2, time = 2000:2004, sex = 1:2)
+  data$popn <- seq_len(nrow(data))
+  data$deaths <- rev(seq_len(nrow(data)))
+  mod <- mod_pois(deaths ~ age + sex + time,
+                  data = data,
+                  exposure = popn)
+  f <- function(m) {
+    local_s <- 0.4
+    set_prior(m, time ~ RW(s = local_s))
+  }
+  expect_identical(f(mod)$priors[["time"]]$specific$scale, 0.4)
+})
+
+test_that("'set_prior' does not use its own internal variables when evaluating prior", {
+  data <- expand.grid(age = 0:2, time = 2000:2004, sex = 1:2)
+  data$popn <- seq_len(nrow(data))
+  data$deaths <- rev(seq_len(nrow(data)))
+  mod <- mod_pois(deaths ~ age + sex + time,
+                  data = data,
+                  exposure = popn)
+  i <- 0.5
+  prior <- 0.6
+  nms_terms <- 0.7
+  ans <- set_prior(mod, time ~ RW(s = i))
+  expect_identical(ans$priors[["time"]]$specific$scale, 0.5)
+  ans <- set_prior(mod, time ~ RW(s = prior))
+  expect_identical(ans$priors[["time"]]$specific$scale, 0.6)
+  ans <- set_prior(mod, time ~ RW(s = nms_terms))
+  expect_identical(ans$priors[["time"]]$specific$scale, 0.7)
+})
+
+test_that("'set_prior' gives hint when bage functions not visible from formula", {
+  data <- expand.grid(age = 0:2, time = 2000:2004, sex = 1:2)
+  data$popn <- seq_len(nrow(data))
+  data$deaths <- rev(seq_len(nrow(data)))
+  mod <- mod_pois(deaths ~ age + sex + time,
+                  data = data,
+                  exposure = popn)
+  formula <- time ~ RW()
+  environment(formula) <- new.env(parent = baseenv())
+  expect_error(set_prior(mod, formula),
+               "could not find function")
+  expect_error(set_prior(mod, formula),
+               "bage::RW\\(\\)")
+  formula <- time ~ bage::RW()
+  environment(formula) <- new.env(parent = baseenv())
+  expect_s3_class(set_prior(mod, formula)$priors[["time"]], "bage_prior_rwrandom")
+})
+
+test_that("'set_prior' gives no bage hint when error unrelated to visibility", {
+  data <- expand.grid(age = 0:2, time = 2000:2004, sex = 1:2)
+  data$popn <- seq_len(nrow(data))
+  data$deaths <- rev(seq_len(nrow(data)))
+  mod <- mod_pois(deaths ~ age + sex + time,
+                  data = data,
+                  exposure = popn)
+  err <- tryCatch(set_prior(mod, time ~ RW(s = no_such_object)),
+                  error = function(e) e)
+  expect_match(conditionMessage(err), "no_such_object")
+  expect_no_match(conditionMessage(err), "library\\(bage\\)")
+})
+
 ## 'set_seeds' --------------------------------------------------------------
 
 test_that("'set_seeds' works with NULL", {

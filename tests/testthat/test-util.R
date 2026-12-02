@@ -623,6 +623,35 @@ test_that("approx vs exact agree: symmetric case around zero (uses windowing pat
 
 
 
+## 'eval_prior_rhs' -----------------------------------------------------------
+
+test_that("'eval_prior_rhs' evaluates in supplied environment", {
+  env <- new.env()
+  assign("my_s", 0.3, envir = env)
+  ans <- eval_prior_rhs(rhs = quote(RW(s = my_s)), env = env)
+  expect_s3_class(ans, "bage_prior_rwrandom")
+  expect_identical(ans$specific$scale, 0.3)
+})
+
+
+## 'find_hidden_bage_fns' -----------------------------------------------------
+
+test_that("'find_hidden_bage_fns' finds bage functions not visible from environment", {
+  env <- new.env(parent = baseenv())
+  expect_identical(find_hidden_bage_fns(rhs = quote(SVD_AR(HMD, s = sqrt(2))), env = env),
+                   "SVD_AR")
+})
+
+test_that("'find_hidden_bage_fns' returns empty vector when bage functions visible", {
+  env <- new.env(parent = asNamespace("bage"))
+  expect_identical(find_hidden_bage_fns(rhs = quote(RW(s = 1)), env = env),
+                   character())
+  expect_identical(find_hidden_bage_fns(rhs = quote(no_such_fn(1)),
+                                        env = new.env(parent = baseenv())),
+                   character())
+})
+
+
 ## 'insert_after' -------------------------------------------------------
 
 test_that("'insert_after' works with data frames", {

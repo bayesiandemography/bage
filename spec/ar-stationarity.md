@@ -96,10 +96,15 @@ Symptoms:
   export a thin wrapper around the internal `ar_to_pacf()` that
   accepts an rvec or numeric vector (and errors on non-stationary
   values). Deferred until there is demand.
-- **`set_prior()` does not find priors stored in variables** (to look
-  at once the AR work is finished). `set_prior(mod, time ~ prior)`,
-  where `prior` is a variable holding a prior, fails with "object
-  'prior' not found": the right-hand side seems to be evaluated in
-  bage's environment, not the caller's. Found while writing
-  `test-ar-stationary.R`, which works around it by writing priors
-  inline and taking the prior object from `mod$priors`.
+- **`set_prior()` did not find priors stored in variables (fixed).**
+  The right-hand side was evaluated inside `set_prior()`, so local
+  variables of the caller were not found, and names matching
+  `set_prior()`'s internals (e.g. `i`) silently gave wrong values.
+  Now evaluated in `environment(formula)` (option C: standard R rule).
+  Rejected: filling in bage functions not visible from the formula
+  (would keep unattached use working, but adds machinery for
+  behaviour that was never designed or documented); capitalised
+  exports or an explicit list of prior constructors (fragile). When
+  evaluation fails and the formula uses bage functions not visible
+  from its environment, the error suggests `library(bage)` or
+  `bage::RW()`.
