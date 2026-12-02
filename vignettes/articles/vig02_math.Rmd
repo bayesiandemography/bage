@@ -440,7 +440,7 @@ Each of the $\phi_k^{(m)}$ has prior
 ### Forecasting
 
 \begin{equation}
-  \beta_{u,V_m + h}^{(m)} \sim \text{N}\left(\phi_1^{(m)} \beta_{u,V_m + h - 1}^{(m)} + \cdots + \phi_{K_m}^{(m)} \beta_{u,V_m+h-K_m}^{(m)}, \tau_m^2\right)
+  \beta_{u,V_m + h}^{(m)} \sim \text{N}\left(\phi_1^{(m)} \beta_{u,V_m + h - 1}^{(m)} + \cdots + \phi_{K_m}^{(m)} \beta_{u,V_m+h-K_m}^{(m)}, \omega_m^2\right)
 \end{equation}
 
 
@@ -684,7 +684,7 @@ When $U_m > 1$, constraints (Section \@ref(sec:constraints)) can be applied.
 \begin{align}
   \beta_{u,V_m+h}^{(m)} & = \alpha_{u,V_m+h}^{(m)} + \epsilon_{u,V_m+h}^{(m)} \\
   \alpha_{u,V_m+h}^{(m)} & \sim \text{N}(2 \alpha_{u,V_m+h-1}^{(m)} - \alpha_{u,V_m+h-2}^{(m)}, \tau_m^2) \\
-  \epsilon_{u,V_m+h}^{(m)} & \sim \text{N}\left(\phi_m, \omega_m^2\right)
+  \epsilon_{u,V_m+h}^{(m)} & \sim \text{N}\left(\phi_m \epsilon_{u,V_m+h-1}^{(m)}, (1 - \phi_m^2) \tilde{\tau}_m^2\right)
 \end{align}
 
 

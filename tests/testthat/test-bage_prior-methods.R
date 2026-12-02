@@ -3809,7 +3809,7 @@ test_that("'forecast_term' works with bage_prior_ar", {
   components <- vctrs::vec_rbind(tibble::tibble(term = "year",
                                                 component = "hyper",
                                                 level = c("coef", "coef", "coef", "sd"),
-                                                .fitted = rvec::runif_rvec(n = 4, n_draw = 10)),
+                                                .fitted = rvec::runif_rvec(n = 4, n_draw = 10, max = 0.3)),
                                  tibble::tibble(term = "year",
                                                 component = "effect",
                                                 level = letters[1:5],
@@ -3828,27 +3828,30 @@ test_that("'forecast_term' works with bage_prior_ar", {
   ans_expected$.fitted <- rvec::rnorm_rvec(n = 6, n_draw = 10)
   coef <- components$.fitted[components$level == "coef"]
   sd <- components$.fitted[components$level == "sd"]
+  psi_sq <- function(phi) sum(stats::ARMAtoMA(ar = phi, lag.max = 1000)^2)
+  ratio <- apply(as.matrix(coef), 2, function(phi) 1 / sqrt(1 + psi_sq(phi)))
+  sd_innov <- sd * rvec::rvec_dbl(matrix(ratio, nrow = 1))
   set.seed(1)
   ans_expected$.fitted[1] <- rvec::rnorm_rvec(n = 1,
                                               mean = sum(rev(coef) * components$.fitted[4 + 3:5]),
-                                              sd = sd)
+                                              sd = sd_innov)
   ans_expected$.fitted[2] <- rvec::rnorm_rvec(n = 1,
                                               mean = sum(rev(coef) * c(components$.fitted[4 + 4:5],
                                                                   ans_expected$.fitted[1])),
-                                              sd = sd)
+                                              sd = sd_innov)
   ans_expected$.fitted[3] <- rvec::rnorm_rvec(n = 1,
                                               mean = sum(rev(coef) * c(components$.fitted[4 + 5],
                                                                   ans_expected$.fitted[1:2])),
-                                              sd = sd)
+                                              sd = sd_innov)
   ans_expected$.fitted[4] <- rvec::rnorm_rvec(n = 1,
                                               mean = sum(rev(coef) * ans_expected$.fitted[1:3]),
-                                              sd = sd)
+                                              sd = sd_innov)
   ans_expected$.fitted[5] <- rvec::rnorm_rvec(n = 1,
                                               mean = sum(rev(coef) * ans_expected$.fitted[2:4]),
-                                              sd = sd)
+                                              sd = sd_innov)
   ans_expected$.fitted[6] <- rvec::rnorm_rvec(n = 1,
                                               mean = sum(rev(coef) * ans_expected$.fitted[3:5]),
-                                              sd = sd)
+                                              sd = sd_innov)
   expect_equal(ans_obtained, ans_expected)
 })
 
@@ -4094,7 +4097,7 @@ test_that("'forecast_term' works with bage_prior_linar - n_by = 1", {
   components <- vctrs::vec_rbind(tibble::tibble(term = "year",
                                                 component = "hyper",
                                                 level = c("slope", "sd", "coef1", "coef2"),
-                                                .fitted = rvec::runif_rvec(n = 4, n_draw = 10)),
+                                                .fitted = rvec::runif_rvec(n = 4, n_draw = 10, max = 0.3)),
                                  tibble::tibble(term = "year",
                                                 component = "effect",
                                                 level = as.character(2001:2005),
@@ -4113,29 +4116,32 @@ test_that("'forecast_term' works with bage_prior_linar - n_by = 1", {
   intercept <- -0.5 * 6 * slope
   sd <- components$.fitted[components$level == "sd"]
   coef <- components$.fitted[components$level %in% c("coef1", "coef2")]
+  psi_sq <- function(phi) sum(stats::ARMAtoMA(ar = phi, lag.max = 1000)^2)
+  ratio <- apply(as.matrix(coef), 2, function(phi) 1 / sqrt(1 + psi_sq(phi)))
+  sd_innov <- sd * rvec::rvec_dbl(matrix(ratio, nrow = 1))
   error_forecast <- rep(effect[[1]], 6)
   set.seed(1)
   trend_forecast <- intercept + slope * (6:11)
   error_forecast[1] <- rvec::rnorm_rvec(n = 1,
                                mean = sum(rev(coef) * (components$.fitted[4 + 4:5] -
                                                     (intercept + slope * (4:5)))),
-                               sd = sd)
+                               sd = sd_innov)
   error_forecast[2] <- rvec::rnorm_rvec(n = 1,
                                mean = sum(rev(coef) * c(components$.fitted[4 + 5] - (intercept + slope * 5),
                                                    error_forecast[1])),
-                               sd = sd)
+                               sd = sd_innov)
   error_forecast[3] <- rvec::rnorm_rvec(n = 1,
                                mean = sum(rev(coef) * (error_forecast[1:2])),
-                               sd = sd)
+                               sd = sd_innov)
   error_forecast[4] <- rvec::rnorm_rvec(n = 1,
                                mean = sum(rev(coef) * (error_forecast[2:3])),
-                               sd = sd)
+                               sd = sd_innov)
   error_forecast[5] <- rvec::rnorm_rvec(n = 1,
                                mean = sum(rev(coef) * (error_forecast[3:4])),
-                               sd = sd)
+                               sd = sd_innov)
   error_forecast[6] <- rvec::rnorm_rvec(n = 1,
                                mean = sum(rev(coef) * (error_forecast[4:5])),
-                               sd = sd)
+                               sd = sd_innov)
   effect_forecast <- trend_forecast + error_forecast
   ans_expected <- tibble::tibble(term = "year",
                                  component = rep(c("effect", "trend", "error"), each = 6),
@@ -5157,6 +5163,7 @@ test_that("'forecast_term' works with bage_prior_rw2randomar - n_by = 1", {
   ar <- rvec::rnorm_rvec(n = 6, n_draw = 10)
   sd_ar <- components$.fitted[components$level == "sd_ar"]
   coef <- components$.fitted[components$level == "coef"]
+  sd_ar_innov <- sd_ar * sqrt(1 - coef^2)
   set.seed(1)
   rw[1] <- rvec::rnorm_rvec(n = 1,
                             mean = 2 * components$.fitted[13] - components$.fitted[12],
@@ -5170,11 +5177,11 @@ test_that("'forecast_term' works with bage_prior_rw2randomar - n_by = 1", {
                               sd = sd_rw)
   ar[1] <- rvec::rnorm_rvec(n = 1,
                             mean = coef * components$.fitted[18],
-                            sd = sd_ar)
+                            sd = sd_ar_innov)
   for (i in 2:6)
     ar[i] <- rvec::rnorm_rvec(n = 1,
                               mean = coef * ar[i-1],
-                              sd = sd_ar)
+                              sd = sd_ar_innov)
   ans_expected$.fitted <- vctrs::vec_c(rw + ar, rw, ar)
   expect_equal(ans_obtained, ans_expected)
 })
@@ -5674,6 +5681,7 @@ test_that("'forecast_term' works with bage_prior_rw2zeroar - n_by = 1", {
   ar <- rvec::rnorm_rvec(n = 6, n_draw = 10)
   sd_ar <- components$.fitted[components$level == "sd_ar"]
   coef <- components$.fitted[components$level == "coef"]
+  sd_ar_innov <- sd_ar * sqrt(1 - coef^2)
   set.seed(1)
   rw[1] <- rvec::rnorm_rvec(n = 1,
                             mean = 2 * components$.fitted[13] - components$.fitted[12],
@@ -5687,11 +5695,11 @@ test_that("'forecast_term' works with bage_prior_rw2zeroar - n_by = 1", {
                               sd = sd_rw)
   ar[1] <- rvec::rnorm_rvec(n = 1,
                             mean = coef * components$.fitted[18],
-                            sd = sd_ar)
+                            sd = sd_ar_innov)
   for (i in 2:6)
     ar[i] <- rvec::rnorm_rvec(n = 1,
                               mean = coef * ar[i-1],
-                              sd = sd_ar)
+                              sd = sd_ar_innov)
   ans_expected$.fitted <- vctrs::vec_c(rw + ar, rw, ar)
   expect_equal(ans_obtained, ans_expected)
 })
@@ -5729,6 +5737,7 @@ test_that("'forecast_term' works with bage_prior_rw2zeroar - n_by = 1", {
   ar <- rvec::rnorm_rvec(n = 6, n_draw = 10)
   sd_ar <- components$.fitted[components$level == "sd_ar"]
   coef <- components$.fitted[components$level == "coef"]
+  sd_ar_innov <- sd_ar * sqrt(1 - coef^2)
   set.seed(1)
   rw[1] <- rvec::rnorm_rvec(n = 1,
                             mean = 2 * components$.fitted[13] - components$.fitted[12],
@@ -5742,11 +5751,11 @@ test_that("'forecast_term' works with bage_prior_rw2zeroar - n_by = 1", {
                               sd = sd_rw)
   ar[1] <- rvec::rnorm_rvec(n = 1,
                             mean = coef * components$.fitted[18],
-                            sd = sd_ar)
+                            sd = sd_ar_innov)
   for (i in 2:6)
     ar[i] <- rvec::rnorm_rvec(n = 1,
                               mean = coef * ar[i-1],
-                              sd = sd_ar)
+                              sd = sd_ar_innov)
   ans_expected$.fitted <- vctrs::vec_c(rw + ar, rw, ar)
   expect_equal(ans_obtained, ans_expected)
 })
@@ -5909,7 +5918,7 @@ test_that("'forecast_term' works with bage_prior_svd_ar - con is 'by'", {
   components <- vctrs::vec_rbind(tibble::tibble(term = "age:time",
                                                 component = "hyper",
                                                 level = c("coef", "coef", "sd"),
-                                                .fitted = rvec::runif_rvec(n = 3, n_draw = 10)),
+                                                .fitted = rvec::runif_rvec(n = 3, n_draw = 10, max = 0.3)),
                                  tibble::tibble(term = "age:time",
                                                 component = "svd",
                                                 level = paste(paste0("comp", 1:3),

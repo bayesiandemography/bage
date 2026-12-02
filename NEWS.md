@@ -2,6 +2,13 @@
 
 ## Bug fixes
 
+* Forecasts for terms with AR components (`AR()`, `AR1()`,
+  `Lin_AR()`, `Lin_AR1()`, `RW2_AR()`, `RW2_AR1()`, `SVD_AR()`,
+  `SVD_AR1()`) used the marginal standard deviation of the AR process
+  as the standard deviation of the innovations. Forecasts now use the
+  innovation standard deviation implied by the AR coefficients. This
+  narrows prediction intervals: with an `AR1()` coefficient of 0.9,
+  intervals for the AR term were previously about 2.3 times too wide.
 * Fixed a segfault when fitting models with `AR(con = "by")` or
   `AR1(con = "by")` priors (#127).
 * Fixed incorrect indexing and segfaults when fitting interaction terms
