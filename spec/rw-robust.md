@@ -1,6 +1,6 @@
 # Robust random walks: t-distributed innovations
 
-Design agreed; implementation in progress (steps 1-8 done). Branch `rw-robust`
+Design agreed; implementation in progress (steps 1-9 done). Branch `rw-robust`
 (off `dev` at 928919a).
 
 ## Problem
@@ -438,8 +438,86 @@ version in `test-all-priors.R`).
      `n_comp` default in the `SVD_RW()` call; prior for tau missing
      from `DRW()`; the section on other dynamic SVD priors did not
      name `SVD_DRW()`, `SVD_DRW2()` or `SVD_Lin()`).
-9. **Validation** (`dev/rw-robust/validate.R`); results recorded
-   here.
+9. **Validation (done).** `dev/rw-robust/validate.R` (about 2.5
+   minutes). Poisson series, 40 periods, log rate = smooth trend plus
+   a level jump of 0.5 at period 26; 5 seeds; population 1e4 (noisy,
+   about 180 deaths per period) and 1e6 (precise).
+
+   **Part 1: known jump.** Averages over seeds (tau is the posterior
+   median of `sd` or `scale`; jump is the estimated change in log
+   rate at the jump; RMSE is for log rates more than 2 periods from
+   the jump):
+
+   | popn | prior         | tau    | jump (true 0.50) | 95% width of jump | RMSE away | 95% coverage away |
+   |------|---------------|--------|------------------|-------------------|-----------|-------------------|
+   | 1e4  | `RW()`        | 0.080  | 0.34             | 0.30              | 0.042     | 0.99              |
+   | 1e4  | `RW(df = 4)`  | 0.047  | 0.48             | 0.28              | 0.029     | 0.99              |
+   | 1e4  | `RW2()`       | 0.030  | 0.30             | 0.30              | 0.040     | 0.99              |
+   | 1e4  | `RW2(df = 4)` | 0.029  | 0.28             | 0.30              | 0.038     | 0.99              |
+   | 1e6  | `RW()`        | 0.075  | 0.50             | 0.038             | 0.0063    | 0.99              |
+   | 1e6  | `RW(df = 4)`  | 0.013  | 0.50             | 0.034             | 0.0048    | 0.99              |
+   | 1e6  | `RW2()`       | 0.037  | 0.50             | 0.037             | 0.0062    | 0.97              |
+   | 1e6  | `RW2(df = 4)` | 0.0073 | 0.50             | 0.032             | 0.0037    | 0.99              |
+
+   - `RW(df = 4)` does what the design intends: a smaller tau
+     (about 40% smaller with noisy data, 80% with precise data), the
+     jump recovered rather than smoothed away (0.48 against 0.34
+     with noisy data), and smaller errors away from the jump (by
+     23-30%).
+   - `RW2(df = 4)` gains nothing with noisy data: a level jump in an
+     RW2 shows up as two adjacent second differences of opposite
+     sign, which noisy data cannot separate from a smooth bend. With
+     precise data it gains as much as `RW()`: tau 5 times smaller,
+     RMSE away from the jump 41% smaller.
+
+   **Part 2: calibration** (`report_sim()`, 30 periods, intercept
+   fixed at 0, `s = 0.1`, about 20 deaths per period, 200 simulated
+   datasets per setting, the same datasets for both estimation
+   models):
+
+   | simulated with | estimated with | time effect 50% / 95% coverage | 95% width | `.fitted` 50% / 95% coverage |
+   |----------------|----------------|--------------------------------|-----------|------------------------------|
+   | `RW(df = 4)`   | `RW(df = 4)`   | 0.45 / 0.81                    | 1.46      | 0.38 / 0.94                  |
+   | `RW(df = 4)`   | `RW()`         | 0.44 / 0.81                    | 1.45      | 0.38 / 0.94                  |
+   | `RW()`         | `RW()`         | 0.28 / 0.72                    | 0.87      | 0.51 / 0.95                  |
+   | `RW()`         | `RW(df = 4)`   | 0.28 / 0.72                    | 0.87      | 0.51 / 0.95                  |
+
+   - Estimating with t innovations gives the same coverage as
+     estimating with normal innovations, both when the data come
+     from a t model and when they come from a normal one. With small
+     counts, the data say little about the tails of the innovations,
+     so the two estimation models give nearly the same answers.
+   - Coverage of the time effect is below nominal in all four
+     settings, including the normal-normal baseline, so it is not
+     caused by t innovations. Coverage of tau, where the two models
+     agree on its meaning, is 1.0.
+   - No fits failed (0 of 800). In an earlier run (population 1e4,
+     `report_sim(n_sim = 200)` in one call, different random stream),
+     one simulated dataset from `RW(df = 4)` failed with the error
+     described in Part 3.
+
+   **Part 3: fitting failures.** Fits that failed, out of 10 series:
+
+   | prior | df     | popn 1e4 | popn 1e6 |
+   |-------|--------|----------|----------|
+   | RW    | `NULL` | 0        | 0        |
+   | RW    | 4      | 0        | 0        |
+   | RW    | 2      | 0        | 0        |
+   | RW    | 1      | 4        | 0        |
+   | RW2   | `NULL` | 0        | 0        |
+   | RW2   | 4      | 0        | 0        |
+   | RW2   | 2      | 4        | 0        |
+   | RW2   | 1      | 4        | 6        |
+
+   - Each failure is an error from `fit()`: Cholesky factorisation of
+     the posterior precision fails, after `TMB::sdreport()` warns of
+     NaNs in the standard errors. With t innovations the log
+     posterior is not log-concave, so the Hessian at the mode can be
+     indefinite.
+   - No failures at `df = 4`, the middle of the range the help
+     recommends (3-7). Failures at `df = 2` and `df = 1` are common.
+     The help says `df = 1` gives a Cauchy distribution, without
+     warning that fitting may fail.
 10. **Finish:** `R CMD check` clean with `NOT_CRAN=true`; spec marked
     done; merge into `dev` (plain merge if every commit passes
     tests, otherwise `--no-ff`); delete the branch.
