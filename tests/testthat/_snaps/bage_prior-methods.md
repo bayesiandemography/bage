@@ -785,3 +785,53 @@
         sd_slope: 1
              con: none
 
+# 'print' works with RW priors with df
+
+    Code
+      print(RW(df = 4))
+    Output
+        RW(df=4) 
+               s: 1
+              sd: 1
+           along: NULL
+             con: none
+              df: 4
+
+---
+
+    Code
+      print(RW(sd = 0, df = Inf))
+    Output
+        RW(sd=0,df=Inf) 
+               s: 1
+              sd: 0
+           along: NULL
+             con: none
+              df: Inf
+
+---
+
+    Code
+      print(SVD_RW(HMD, df = 4))
+    Output
+        SVD_RW(HMD,df=4) 
+            ssvd: HMD
+          n_comp: 3
+               s: 1
+              sd: 1
+             con: none
+              df: 4
+
+---
+
+    Code
+      print(SVD_RW(HMD, sd = 0, df = 4))
+    Output
+        SVD_RW(HMD,sd=0,df=4) 
+            ssvd: HMD
+          n_comp: 3
+               s: 1
+              sd: 0
+             con: none
+              df: 4
+

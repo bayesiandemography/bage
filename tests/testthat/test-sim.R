@@ -852,7 +852,8 @@ test_that("'draw_vals_rw' works - n_by = 1, sd_init 0", {
     ans <- draw_vals_rw(sd = sd,
                         sd_init = 0,
                         matrix_along_by = matrix_along_by,
-                        levels_effect = levels_effect)
+                        levels_effect = levels_effect,
+                        df = Inf)
     expect_equal(unname(apply(ans, 2, function(x) sd(diff(x)))),
                  sd,
                  tolerance = 0.05)
@@ -873,7 +874,8 @@ test_that("'draw_vals_rw' works - along dimension is first, sd_init 0.2", {
   ans <- draw_vals_rw(sd = sd,
                       sd_init = 0.2,
                       matrix_along_by = matrix_along_by,
-                      levels_effect = levels_effect)
+                      levels_effect = levels_effect,
+                      df = Inf)
   expect_identical(dim(ans), c(3000L, 10L))
   expect_identical(dimnames(ans), list(as.character(1:3000), NULL))
   ans <- matrix(ans, nrow = 1000)
@@ -894,7 +896,8 @@ test_that("'draw_vals_rw' works - along dimension is second", {
   ans <- draw_vals_rw(sd = sd,
                       sd_init = 0.2,
                       matrix_along_by = matrix_along_by,
-                      levels_effect = levels_effect)
+                      levels_effect = levels_effect,
+                      df = Inf)
   expect_identical(dim(ans), c(3000L, 10L))
   expect_identical(dimnames(ans), list(as.character(1:3000), NULL))
   ans <- array(ans, dim = c(3, 1000, 10))
@@ -903,6 +906,48 @@ test_that("'draw_vals_rw' works - along dimension is second", {
   expect_equal(unname(apply(ans[2:1000,], 2, function(x) sd(diff(x)))),
                rep(sd, each = 3),
                tolerance = 0.05)
+})
+
+
+test_that("'draw_vals_rw' works with t innovations", {
+  sd <- c(0.3, 2)
+  matrix_along_by <- matrix(0:9, nc = 2)
+  set.seed(0)
+  ans_obtained <- draw_vals_rw(sd = sd,
+                               sd_init = 0.5,
+                               matrix_along_by = matrix_along_by,
+                               levels_effect = letters[1:10],
+                               df = 3)
+  set.seed(0)
+  init <- stats::rnorm(n = 4, sd = 0.5)
+  ans_expected <- matrix(NA_real_, nrow = 5, ncol = 4)
+  ans_expected[1, ] <- init
+  for (i in 2:5)
+    ans_expected[i, ] <- ans_expected[i - 1, ] +
+      rep(sd, each = 2) * stats::rt(n = 4, df = 3)
+  ans_expected <- matrix(ans_expected, nrow = 10,
+                         dimnames = list(letters[1:10], NULL))
+  expect_equal(ans_obtained, ans_expected)
+})
+
+test_that("'draw_vals_rw' with df = Inf matches normal innovations up to rounding", {
+  sd <- c(0.3, 2)
+  matrix_along_by <- matrix(0:9, nc = 2)
+  set.seed(0)
+  ans_obtained <- draw_vals_rw(sd = sd,
+                               sd_init = 0.5,
+                               matrix_along_by = matrix_along_by,
+                               levels_effect = letters[1:10],
+                               df = Inf)
+  set.seed(0)
+  ans_expected <- matrix(NA_real_, nrow = 5, ncol = 4)
+  ans_expected[1, ] <- stats::rnorm(n = 4, sd = 0.5)
+  for (i in 2:5)
+    ans_expected[i, ] <- stats::rnorm(n = 4, mean = ans_expected[i - 1, ],
+                                      sd = rep(sd, each = 2))
+  ans_expected <- matrix(ans_expected, nrow = 10,
+                         dimnames = list(letters[1:10], NULL))
+  expect_equal(ans_obtained, ans_expected)
 })
 
 

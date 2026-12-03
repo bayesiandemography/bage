@@ -228,6 +228,40 @@ const <- function(prior) {
 #' @export
 const.bage_prior <- function(prior) prior$const
 
+## HAS_TESTS
+#' @export
+const.bage_prior_rwrandom <- function(prior) {
+  specific <- prior$specific
+  c(scale = specific$scale,
+    df = df_innov(prior),
+    sd = specific$sd)
+}
+
+## HAS_TESTS
+#' @export
+const.bage_prior_rwzero <- function(prior) {
+  specific <- prior$specific
+  c(scale = specific$scale,
+    df = df_innov(prior))
+}
+
+## HAS_TESTS
+#' @export
+const.bage_prior_svd_rwrandom <- function(prior) {
+  specific <- prior$specific
+  c(scale = specific$scale,
+    df = df_innov(prior),
+    sd = specific$sd)
+}
+
+## HAS_TESTS
+#' @export
+const.bage_prior_svd_rwzero <- function(prior) {
+  specific <- prior$specific
+  c(scale = specific$scale,
+    df = df_innov(prior))
+}
+
 
 ## 'draw_vals_effect' ---------------------------------------------------------
 
@@ -607,7 +641,7 @@ draw_vals_effect.bage_prior_rwrandom <- function(prior,
                                                n_sim) {
   sd_init <- prior$specific$sd
   con <- prior$specific$con
-  sd <- vals_hyper$sd
+  sd <- vals_hyper[[nm_sd_innov(prior)]]
   i_along <- make_i_along(prior = prior,
                           dimnames_term = dimnames_term,
                           var_time = var_time,
@@ -619,7 +653,8 @@ draw_vals_effect.bage_prior_rwrandom <- function(prior,
   ans <- draw_vals_rw(sd = sd,
                       sd_init = sd_init,
                       matrix_along_by = matrix_along_by_effect,
-                      levels_effect = levels_effect)
+                      levels_effect = levels_effect,
+                      df = df_innov(prior))
   if (con == "by") {
     m <- make_matrix_con_by(i_along = i_along,
                               dim = dim)
@@ -677,7 +712,7 @@ draw_vals_effect.bage_prior_rwzero <- function(prior,
                                                var_sexgender,
                                                n_sim) {
   con <- prior$specific$con
-  sd <- vals_hyper$sd
+  sd <- vals_hyper[[nm_sd_innov(prior)]]
   i_along <- make_i_along(prior = prior,
                           dimnames_term = dimnames_term,
                           var_time = var_time,
@@ -689,7 +724,8 @@ draw_vals_effect.bage_prior_rwzero <- function(prior,
   ans <- draw_vals_rw(sd = sd,
                       sd_init = 0,
                       matrix_along_by = matrix_along_by_effect,
-                      levels_effect = levels_effect)
+                      levels_effect = levels_effect,
+                      df = df_innov(prior))
   if (con == "by") {
     m <- make_matrix_con_by(i_along = i_along,
                               dim = dim)
@@ -1327,7 +1363,9 @@ draw_vals_hyper.bage_prior_normfixed <- function(prior, n_sim)
 #' @export
 draw_vals_hyper.bage_prior_rwrandom <- function(prior, n_sim) {
   sd <- draw_vals_sd(prior = prior, n_sim = n_sim)
-  list(sd = sd)
+  ans <- list(sd)
+  names(ans) <- nm_sd_innov(prior)
+  ans
 }
 
 ## HAS_TESTS
@@ -1350,7 +1388,9 @@ draw_vals_hyper.bage_prior_rwrandomseasvary <- function(prior, n_sim) {
 #' @export
 draw_vals_hyper.bage_prior_rwzero <- function(prior, n_sim) {
   sd <- draw_vals_sd(prior = prior, n_sim = n_sim)
-  list(sd = sd)
+  ans <- list(sd)
+  names(ans) <- nm_sd_innov(prior)
+  ans
 }
 
 ## HAS_TESTS
@@ -1518,14 +1558,18 @@ draw_vals_hyper.bage_prior_svd_linex <- function(prior, n_sim) {
 #' @export
 draw_vals_hyper.bage_prior_svd_rwrandom <- function(prior, n_sim) {
   sd <- draw_vals_sd(prior = prior, n_sim = n_sim)
-  list(sd = sd)
+  ans <- list(sd)
+  names(ans) <- nm_sd_innov(prior)
+  ans
 }
 
 ## HAS_TESTS
 #' @export
 draw_vals_hyper.bage_prior_svd_rwzero <- function(prior, n_sim) {
   sd <- draw_vals_sd(prior = prior, n_sim = n_sim)
-  list(sd = sd)
+  ans <- list(sd)
+  names(ans) <- nm_sd_innov(prior)
+  ans
 }
 
 ## HAS_TESTS
@@ -1709,7 +1753,8 @@ draw_vals_hyperrand.bage_prior_rwrandomseasfix <- function(prior,
   trend <- draw_vals_rw(sd = sd,
                         sd_init = sd_init,
                         matrix_along_by = matrix_along_by_effect,
-                        levels_effect = labels)
+                        levels_effect = labels,
+                        df = df_innov(prior))
   season <- draw_vals_seasfix(n_seas = n_seas,
                               sd_init = sd_init_seas,
                               matrix_along_by = matrix_along_by_effect,
@@ -1754,7 +1799,8 @@ draw_vals_hyperrand.bage_prior_rwrandomseasvary <- function(prior,
   trend <- draw_vals_rw(sd = sd,
                         sd_init = sd_init,
                         matrix_along_by = matrix_along_by_effect,
-                        levels_effect = labels)
+                        levels_effect = labels,
+                        df = df_innov(prior))
   season <- draw_vals_seasvary(n_seas = n_seas,
                                sd_init = sd_init_seas,
                                sd_innov = sd_innov_seas,
@@ -1797,7 +1843,8 @@ draw_vals_hyperrand.bage_prior_rwzeroseasfix <- function(prior,
   trend <- draw_vals_rw(sd = sd,
                         sd_init = 0,
                         matrix_along_by = matrix_along_by_effect,
-                        levels_effect = labels)
+                        levels_effect = labels,
+                        df = df_innov(prior))
   season <- draw_vals_seasfix(n_seas = n_seas,
                               sd_init = sd_init_seas,
                               matrix_along_by = matrix_along_by_effect,
@@ -1841,7 +1888,8 @@ draw_vals_hyperrand.bage_prior_rwzeroseasvary <- function(prior,
   trend <- draw_vals_rw(sd = sd,
                         sd_init = 0,
                         matrix_along_by = matrix_along_by_effect,
-                        levels_effect = labels)
+                        levels_effect = labels,
+                        df = df_innov(prior))
   season <- draw_vals_seasvary(n_seas = n_seas,
                                sd_init = sd_init_seas,
                                sd_innov = sd_innov_seas,
@@ -2514,7 +2562,7 @@ draw_vals_svd.bage_prior_svd_rwrandom <- function(prior,
                                             var_sexgender,
                                             levels_svd,
                                             n_sim) {
-  sd <- vals_hyper$sd
+  sd <- vals_hyper[[nm_sd_innov(prior)]]
   sd_init <- prior$specific$sd
   matrix_along_by <- make_matrix_along_by_effectfree_inner(prior = prior,
                                                            dimnames_term = dimnames_term,
@@ -2525,7 +2573,8 @@ draw_vals_svd.bage_prior_svd_rwrandom <- function(prior,
   draw_vals_rw(sd = sd,
                sd_init = sd_init,
                matrix_along_by = matrix_along_by,
-               levels_effect = levels_svd)
+               levels_effect = levels_svd,
+               df = df_innov(prior))
 }
 
 ## HAS_TESTS
@@ -2538,7 +2587,7 @@ draw_vals_svd.bage_prior_svd_rwzero <- function(prior,
                                             var_sexgender,
                                             levels_svd,
                                             n_sim) {
-  sd <- vals_hyper$sd
+  sd <- vals_hyper[[nm_sd_innov(prior)]]
   matrix_along_by <- make_matrix_along_by_effectfree_inner(prior = prior,
                                                            dimnames_term = dimnames_term,
                                                            var_time = var_time,
@@ -2548,7 +2597,8 @@ draw_vals_svd.bage_prior_svd_rwzero <- function(prior,
   draw_vals_rw(sd = sd,
                sd_init = 0,
                matrix_along_by = matrix_along_by,
-               levels_effect = levels_svd)
+               levels_effect = levels_svd,
+               df = df_innov(prior))
 }
 
 ## HAS_TESTS
@@ -2975,7 +3025,8 @@ forecast_term.bage_prior_rwrandom <- function(prior,
   .fitted <- forecast_rw(rw_est = rw_est,
                          sd = sd,
                          matrix_along_by_est = matrix_along_by_est,
-                         matrix_along_by_forecast = matrix_along_by_forecast)
+                         matrix_along_by_forecast = matrix_along_by_forecast,
+                         df = df_innov(prior))
   if (con == "by")
     .fitted <- con_by_fitted(prior = prior,
                              fitted = .fitted,
@@ -3016,7 +3067,8 @@ forecast_term.bage_prior_rwrandomseasfix <- function(prior,
   rw_forecast <- forecast_rw(rw_est = rw_est,
                              sd = sd,
                              matrix_along_by_est = matrix_along_by_est,
-                             matrix_along_by_forecast = matrix_along_by_forecast)
+                             matrix_along_by_forecast = matrix_along_by_forecast,
+                             df = df_innov(prior))
   seas_forecast <- forecast_seasfix(n_seas = n_seas,
                                     seas_est = seas_est,
                                     matrix_along_by_est = matrix_along_by_est,
@@ -3071,7 +3123,8 @@ forecast_term.bage_prior_rwrandomseasvary <- function(prior,
   rw_forecast <- forecast_rw(rw_est = rw_est,
                              sd = sd,
                              matrix_along_by_est = matrix_along_by_est,
-                             matrix_along_by_forecast = matrix_along_by_forecast)
+                             matrix_along_by_forecast = matrix_along_by_forecast,
+                             df = df_innov(prior))
   seas_forecast <- forecast_seasvary(n_seas = n_seas,
                                      seas_est = seas_est,
                                      sd = sd_seas,
@@ -3124,7 +3177,8 @@ forecast_term.bage_prior_rwzero <- function(prior,
   .fitted <- forecast_rw(rw_est = rw_est,
                          sd = sd,
                          matrix_along_by_est = matrix_along_by_est,
-                         matrix_along_by_forecast = matrix_along_by_forecast)
+                         matrix_along_by_forecast = matrix_along_by_forecast,
+                         df = df_innov(prior))
   if (con == "by")
     .fitted <- con_by_fitted(prior = prior,
                              fitted = .fitted,
@@ -3165,7 +3219,8 @@ forecast_term.bage_prior_rwzeroseasfix <- function(prior,
   rw_forecast <- forecast_rw(rw_est = rw_est,
                              sd = sd,
                              matrix_along_by_est = matrix_along_by_est,
-                             matrix_along_by_forecast = matrix_along_by_forecast)
+                             matrix_along_by_forecast = matrix_along_by_forecast,
+                             df = df_innov(prior))
   seas_forecast <- forecast_seasfix(n_seas = n_seas,
                                     seas_est = seas_est,
                                     matrix_along_by_est = matrix_along_by_est,
@@ -3220,7 +3275,8 @@ forecast_term.bage_prior_rwzeroseasvary <- function(prior,
   rw_forecast <- forecast_rw(rw_est = rw_est,
                              sd = sd,
                              matrix_along_by_est = matrix_along_by_est,
-                             matrix_along_by_forecast = matrix_along_by_forecast)
+                             matrix_along_by_forecast = matrix_along_by_forecast,
+                             df = df_innov(prior))
   seas_forecast <- forecast_seasvary(n_seas = n_seas,
                                      seas_est = seas_est,
                                      sd = sd_seas,
@@ -4543,7 +4599,8 @@ generate.bage_prior_rwrandom <- function(x,
   value <- draw_vals_rw(sd = sd_innov,
                         sd_init = sd_init,
                         matrix_along_by = matrix_along_by,
-                        levels_effect = levels_effect)
+                        levels_effect = levels_effect,
+                        df = df_innov(x))
   if (con == "by") {
     m <- make_matrix_con_by(i_along = 1L, dim = c(n_along, n_by))
     value <- m %*% value
@@ -4577,7 +4634,8 @@ generate.bage_prior_rwrandomseasfix <- function(x,
   alpha <- draw_vals_rw(sd = sd_innov,
                         sd_init = sd_init,
                         matrix_along_by = matrix_along_by,
-                        levels_effect = levels_effect)
+                        levels_effect = levels_effect,
+                        df = df_innov(x))
   seas <- draw_vals_seasfix(n_seas = n_seas,
                             sd_init = sd_init_seas,
                             matrix_along_by = matrix_along_by,
@@ -4617,7 +4675,8 @@ generate.bage_prior_rwrandomseasvary <- function(x,
   alpha <- draw_vals_rw(sd = sd_innov,
                         sd_init = sd_init,
                         matrix_along_by = matrix_along_by,
-                        levels_effect = levels_effect)
+                        levels_effect = levels_effect,
+                        df = df_innov(x))
   seas <- draw_vals_seasvary(n_seas = n_seas,
                              sd_init = sd_init_seas,
                              sd_innov = sd_innov_seas,
@@ -4653,7 +4712,8 @@ generate.bage_prior_rwzero <- function(x,
   value <- draw_vals_rw(sd = sd_innov,
                         sd_init = 0,
                         matrix_along_by = matrix_along_by,
-                        levels_effect = levels_effect)
+                        levels_effect = levels_effect,
+                        df = df_innov(x))
   if (con == "by") {
     m <- make_matrix_con_by(i_along = 1L, dim = c(n_along, n_by))
     value <- m %*% value
@@ -4686,7 +4746,8 @@ generate.bage_prior_rwzeroseasfix <- function(x,
   alpha <- draw_vals_rw(sd = sd_innov,
                         sd_init = 0,
                         matrix_along_by = matrix_along_by,
-                        levels_effect = levels_effect)
+                        levels_effect = levels_effect,
+                        df = df_innov(x))
   seas <- draw_vals_seasfix(n_seas = n_seas,
                             sd_init = sd_init,
                             matrix_along_by = matrix_along_by,
@@ -4725,7 +4786,8 @@ generate.bage_prior_rwzeroseasvary <- function(x,
   alpha <- draw_vals_rw(sd = sd_innov,
                         sd_init = 0,
                         matrix_along_by = matrix_along_by,
-                        levels_effect = levels_effect)
+                        levels_effect = levels_effect,
+                        df = df_innov(x))
   seas <- draw_vals_seasvary(n_seas = n_seas,
                              sd_init = sd_init_seas,
                              sd_innov = sd_innov_seas,
@@ -5423,7 +5485,8 @@ generate.bage_prior_svd_rwrandom <- function(x,
   alpha <- draw_vals_rw(sd = sd_innov,
                         sd_init = sd_init,
                         matrix_along_by = matrix_along_by,
-                        levels_effect = levels_effect_svd)
+                        levels_effect = levels_effect_svd,
+                        df = df_innov(x))
   value <- matrix %*% alpha + offset
   if (con == "by") {
     n_level_agesex <- nrow(matrix)
@@ -5459,7 +5522,8 @@ generate.bage_prior_svd_rwzero <- function(x,
   alpha <- draw_vals_rw(sd = sd_innov,
                         sd_init = 0,
                         matrix_along_by = matrix_along_by,
-                        levels_effect = levels_effect_svd)
+                        levels_effect = levels_effect_svd,
+                        df = df_innov(x))
   value <- matrix %*% alpha + offset
   if (con == "by") {
     n_level_agesex <- nrow(matrix)
@@ -6879,7 +6943,7 @@ levels_hyper.bage_prior_normfixed <- function(prior)
 ## HAS_TESTS
 #' @export
 levels_hyper.bage_prior_rwrandom <- function(prior)
-  "sd"
+  nm_sd_innov(prior)
 
 ## HAS_TESTS
 #' @export
@@ -6894,7 +6958,7 @@ levels_hyper.bage_prior_rwrandomseasvary <- function(prior)
 ## HAS_TESTS
 #' @export
 levels_hyper.bage_prior_rwzero <- function(prior)
-  "sd"
+  nm_sd_innov(prior)
 
 ## HAS_TESTS
 #' @export
@@ -7019,12 +7083,12 @@ levels_hyper.bage_prior_svd_linex <- function(prior) {
 ## HAS_TESTS
 #' @export
 levels_hyper.bage_prior_svd_rwrandom <- function(prior)
-  "sd"
+  nm_sd_innov(prior)
 
 ## HAS_TESTS
 #' @export
 levels_hyper.bage_prior_svd_rwzero <- function(prior)
-  "sd"
+  nm_sd_innov(prior)
 
 ## HAS_TESTS
 #' @export
@@ -10386,9 +10450,13 @@ print.bage_prior_normfixed <- function(x, ...) {
 ## HAS_TESTS
 #' @export
 print.bage_prior_rwrandom <- function(x, ...) {
-  print_prior(x,
-              nms = c("s", "sd", "along", "con"),
-              slots = c("scale", "sd", "along", "con"))
+  print_prior_header(x)
+  print_prior_slot(prior = x, nm = "s", slot = "scale")
+  print_prior_slot(prior = x, nm = "sd", slot = "sd")
+  print_prior_slot(prior = x, nm = "along", slot = "along")
+  print_prior_slot(prior = x, nm = "con", slot = "con")
+  print_prior_slot_df(x)
+  invisible(x)
 }
 
 ## HAS_TESTS
@@ -10423,6 +10491,7 @@ print.bage_prior_rwzero <- function(x, ...) {
   cat(sprintf("% *s: %s\n", n_offset, "sd", 0))
   print_prior_slot(prior = x, nm = "along", slot = "along")
   print_prior_slot(prior = x, nm = "con", slot = "con")
+  print_prior_slot_df(x)
   invisible(x)
 }
 
@@ -10782,6 +10851,7 @@ print.bage_prior_svd_rwrandom <- function(x, ...) {
   print_prior_slot(prior = x, nm = "s", slot = "scale")
   print_prior_slot(prior = x, nm = "sd", slot = "sd")
   print_prior_slot(prior = x, nm = "con", slot = "con")
+  print_prior_slot_df(x)
   invisible(x)
 }
 
@@ -10798,6 +10868,7 @@ print.bage_prior_svd_rwzero <- function(x, ...) {
   print_prior_slot(prior = x, nm = "s", slot = "scale")
   cat(sprintf("% *s: %s\n", n_offset, "sd", 0))
   print_prior_slot(prior = x, nm = "con", slot = "con")
+  print_prior_slot_df(x)
   invisible(x)
 }
 
@@ -11004,7 +11075,8 @@ str_call_prior.bage_prior_rwrandom <- function(prior) {
   args_sd <- str_call_args_sd(prior)
   args_along <- str_call_args_along(prior)
   args_con <- str_call_args_con(prior)
-  args <- c(args_scale, args_sd, args_along, args_con)
+  args_df <- str_call_args_df(prior)
+  args <- c(args_scale, args_sd, args_along, args_con, args_df)
   args <- args[nzchar(args)]
   args <- paste(args, collapse = ",")
   sprintf("RW(%s)", args)
@@ -11061,10 +11133,12 @@ str_call_prior.bage_prior_rwzero <- function(prior) {
   args_sd <- "sd=0"
   args_along <- str_call_args_along(prior)
   args_con <- str_call_args_con(prior)
+  args_df <- str_call_args_df(prior)
   args <- c(args_scale,
             args_sd,
             args_along,
-            args_con)
+            args_con,
+            args_df)
   args <- args[nzchar(args)]
   args <- paste(args, collapse = ",")
   sprintf("RW(%s)", args)
@@ -11463,10 +11537,12 @@ str_call_prior.bage_prior_svd_rwrandom <- function(prior) {
   args_scale <- str_call_args_scale(prior)
   args_sd <- str_call_args_sd(prior)
   args_con <- str_call_args_con(prior)
+  args_df <- str_call_args_df(prior)
   args <- c(args_svd,
             args_scale,
             args_sd,
-            args_con)
+            args_con,
+            args_df)
   args <- args[nzchar(args)]
   args <- paste(args, collapse = ",")
   sprintf("SVD_RW(%s)", args)
@@ -11479,10 +11555,12 @@ str_call_prior.bage_prior_svd_rwzero <- function(prior) {
   args_scale <- str_call_args_scale(prior)
   args_sd <- "sd=0"
   args_con <- str_call_args_con(prior)
+  args_df <- str_call_args_df(prior)
   args <- c(args_svd,
             args_scale,
             args_sd,
-            args_con)
+            args_con,
+            args_df)
   args <- args[nzchar(args)]
   args <- paste(args, collapse = ",")
   sprintf("SVD_RW(%s)", args)

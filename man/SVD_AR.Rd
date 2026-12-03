@@ -82,7 +82,8 @@ SVD_RW(
   indep = TRUE,
   s = 1,
   sd = 1,
-  con = c("none", "by")
+  con = c("none", "by"),
+  df = NULL
 )
 
 SVD_RW2(
@@ -141,6 +142,13 @@ for initial slope. Default is \code{1}.}
 
 \item{mean_slope}{Mean in prior for initial
 slope. Default is \code{0}.}
+
+\item{df}{Degrees of freedom for innovations
+in \code{SVD_RW()}.
+If \code{NULL} (the default), innovations are
+normally distributed. If a positive number,
+possibly \code{Inf}, innovations have a t distribution
+with \code{df} degrees of freedom. See below for details.}
 }
 \value{
 An object inheriting from class
@@ -299,9 +307,50 @@ rates from the \href{https://data-explorer.oecd.org}{OECD}.
 }
 }
 
+\section{t-distributed innovations}{
+
+
+By default, innovations in the random walk
+are normally distributed. Supplying a value for \code{df}
+replaces this normal distribution with a t distribution:
+each term of the form \eqn{\text{N}(m, \tau^2)}
+in the model for innovations becomes
+\eqn{\text{t}_{\mathtt{df}}(m, \tau^2)}, a t distribution
+with \code{df} degrees of freedom, location \eqn{m},
+and scale \eqn{\tau}. Other parts of the
+model, such as initial values, are unaffected.
+
+With t-distributed innovations, most steps in the
+random walk are similar in size to steps with
+normal innovations, but occasional steps are much larger.
+The prior can then accommodate occasional jumps,
+such as those caused by wars, pandemics,
+or changes in definitions, without making the
+rest of the series less smooth.
+Smaller values of \code{df} give more extreme jumps.
+Values between 3 and 7 suit series with
+occasional jumps. Setting \code{df} to \code{1} gives
+a Cauchy distribution. Setting \code{df} to \code{Inf}
+gives the same model as the default.
+
+When \code{df} is supplied, \eqn{\tau} is a scale
+parameter, rather than a standard deviation, and
+is labelled \code{"scale"} rather than \code{"sd"}
+in the output of \link[=components.bage_mod]{components()}.
+When \code{df} is greater than 2, the standard deviation
+of the innovations is
+\eqn{\tau \sqrt{\mathtt{df} / (\mathtt{df} - 2)}}.
+Otherwise it is infinite.
+
+Forecasts also use t-distributed innovations,
+so they include occasional large jumps. These
+mainly affect the outer quantiles of forecasts.
+}
+
 \examples{
 SVD_AR1(HMD)
 SVD_RW(HMD, n_comp = 2)
+SVD_RW(HMD, df = 4)
 SVD_RW2(HMD, indep = FALSE)
 SVD_Lin(HMD, s = 0)
 }

@@ -137,6 +137,18 @@ test_that("'df_innov' returns df when supplied", {
 })
 
 
+## 'nm_sd_innov' --------------------------------------------------------------
+
+test_that("'nm_sd_innov' works", {
+  expect_identical(nm_sd_innov(RW()), "sd")
+  expect_identical(nm_sd_innov(RW(df = 4)), "scale")
+  expect_identical(nm_sd_innov(RW(df = Inf)), "scale")
+  prior <- RW()
+  prior$specific$df <- NULL
+  expect_identical(nm_sd_innov(prior), "sd")
+})
+
+
 ## 'dskellam' -----------------------------------------------------------------
 
 test_that("'dskellam' degenerate cases: both mus are zero -> point mass at 0", {

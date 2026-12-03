@@ -614,6 +614,7 @@ test_that("'make_const' works with valid inputs", {
     ans_obtained <- make_const(mod)
     ans_expected <- c("(Intercept)" = 0,
                       agegp.scale = 1,
+                      agegp.df = Inf,
                       agegp.sd = 1,
                       SEX.sd = 1)
     expect_identical(ans_obtained, ans_expected)
@@ -1776,7 +1777,7 @@ test_that("'make_terms_const' works with valid inputs", {
     mod <- set_prior(mod, agegp ~ AR1())
     ans_obtained <- make_terms_const(mod)
     ans_expected <- factor(c("(Intercept)", rep("agegp", 5),
-                             "SEX", "region", "agegp:SEX", "agegp:SEX"),
+                             "SEX", "region", rep("agegp:SEX", 3)),
                            levels = c("(Intercept)", "agegp", "SEX", "region", "agegp:SEX"))
     expect_identical(ans_obtained, ans_expected)
 })
@@ -2165,6 +2166,14 @@ test_that("'print_prior_header' works", {
 })
 
 
+## 'print_prior_slot_df' ------------------------------------------------------
+
+test_that("'print_prior_slot_df' prints only when df supplied", {
+  expect_silent(print_prior_slot_df(RW()))
+  expect_output(print_prior_slot_df(RW(df = 4)), "df: 4")
+})
+
+
 ## 'print_prior_slot' ---------------------------------------------------------
 
 test_that("'print_prior_slot' works", {
@@ -2327,6 +2336,15 @@ test_that("'str_call_args_coef_drw' works", {
   ans_obtained <- str_call_args_coef_drw(prior)
   ans_expected <- c("", "shape2=3", "min=0.9", "")
   expect_identical(ans_obtained, ans_expected)
+})
+
+
+## 'str_call_args_df' ---------------------------------------------------------
+
+test_that("'str_call_args_df' works", {
+  expect_identical(str_call_args_df(RW()), "")
+  expect_identical(str_call_args_df(RW(df = 4)), "df=4")
+  expect_identical(str_call_args_df(RW(df = Inf)), "df=Inf")
 })
 
 

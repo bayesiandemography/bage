@@ -1,6 +1,6 @@
 # Robust random walks: t-distributed innovations
 
-Design agreed; implementation in progress (step 1 done). Branch `rw-robust`
+Design agreed; implementation in progress (steps 1-2 done). Branch `rw-robust`
 (off `dev` at 928919a).
 
 ## Problem
@@ -275,12 +275,38 @@ version in `test-all-priors.R`).
    - `RW2_AR()` names its RW hyper-parameter `sd_rw`: under decision 6
      it would become `scale_rw`, with `get_from_comp_sd_rw()` adjusted
      to match. Confirm at step 5.
-2. **`RW()` and `SVD_RW()`** (`rwrandom`, `rwzero`,
-   `svd_rwrandom`, `svd_rwzero`). The SVD classes pass their
+2. **`RW()` and `SVD_RW()` (done).** (`rwrandom`, `rwzero`,
+   `svd_rwrandom`, `svd_rwzero`.) The SVD classes pass their
    constants straight to `logpost_rwrandom()` / `logpost_rwzero()`,
-   so their layout changes in the same step. The four `RW_Seas()`
-   classes also call `logpost_rwrandom()`: they pass `df = Inf` in
-   their RW constants until step 4.
+   so their layout changed in the same step. The four `RW_Seas()`
+   classes also call `logpost_rwrandom()`: their C++ passes
+   `DF_NORMAL` (infinity) in the RW constants until step 4.
+   - Constants: `rwrandom`/`svd_rwrandom` `(scale, df, sd)`;
+     `rwzero`/`svd_rwzero` `(scale, df)`. No `const` field stored.
+   - New helpers: `nm_sd_innov()` (`"sd"` / `"scale"`, used by
+     `levels_hyper()` and `draw_vals_hyper()`, whose list names
+     become level labels for unfitted models), `str_call_args_df()`,
+     `print_prior_slot_df()` (print shows `df` only when supplied).
+   - `draw_vals_rw()` and `forecast_rw()` take a required `df`; all
+     callers pass `df_innov(prior)` (or `df_innov(x)` in `generate()`
+     methods), including seasonal priors, which give `Inf`.
+   - With `df = Inf`, `draw_vals_rw()` matches the old normal draws
+     only up to rounding (~1e-16): `rnorm(mean = m, sd = s)` computes
+     `m + s * z` differently (likely a fused multiply-add) from
+     `m + (s * z)`. `draw_innov()` on its own is identical to
+     `rnorm(sd = s)`.
+   - Tests: TMB versus R for `RW()` (random, zero, interaction),
+     `SVD_RW()`, and `df = Inf` versus `NULL` (new file
+     `test-rw-robust.R`; `make_obj_no_data()` moved to `helper.R`);
+     a check that the TMB test fails when R uses the wrong density;
+     constructors, `const()` (including old-style priors),
+     `levels_hyper()`, `draw_vals_hyper()` names, printing,
+     `str_call_prior()`, `draw_vals_rw()`, `forecast_rw()`; `df`
+     versions in `test-all-priors.R`.
+   - Testing note: the parallel `report_sim()` test runs workers that
+     load the *installed* bage, so it fails (old C++, new constants)
+     unless the branch is installed. Run the suite with `R_LIBS`
+     pointing at a scratch install of the branch.
 3. **`RW2()` and `SVD_RW2()`** (`rw2random`, `rw2zero`,
    `svd_rw2random`, `svd_rw2zero`). `logpost_rw2random()` is also
    called by `Sp()`, `RW2_AR()` and the `RW2_Seas()` classes: they

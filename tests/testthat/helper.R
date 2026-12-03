@@ -111,3 +111,15 @@ rvec_ar_coef <- function(n_coef, n_draw, max_pacf = 0.9) {
   coef <- pacf_to_ar(pacf)
   rvec::rvec_dbl(coef)
 }
+
+## TMB objective with no Laplace approximation, for model with
+## no observed outcomes, so that the objective is
+## the negative sum of the log priors
+make_obj_no_data <- function(mod) {
+  TMB::MakeADFun(data = make_fit_data(mod, aggregate = FALSE),
+                 parameters = make_fit_parameters(mod),
+                 map = make_fit_map(mod),
+                 DLL = "bage",
+                 random = NULL,
+                 silent = TRUE)
+}

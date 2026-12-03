@@ -511,14 +511,14 @@ forecast_lin_trend_svd <- function(prior,
 ## HAS_TESTS
 #' Generate Innovations for a Random Walk, as an rvec
 #'
-#' Equivalent of [draw_innov()] for forecasting,
+#' Equivalent of `draw_innov()` for forecasting,
 #' where `sd` is an rvec. With `df = Inf`, the draws
 #' are identical to `rvec::rnorm_rvec(n = n, sd = sd)`.
 #'
 #' @param n Number of draws
 #' @param sd Scale of innovations. An rvec of length 1.
 #' @param df Degrees of freedom. A positive number,
-#' possibly `Inf`. Typically from [df_innov()].
+#' possibly `Inf`. Typically from `df_innov()`.
 #'
 #' @returns An rvec of length `n`.
 #'
@@ -535,11 +535,14 @@ draw_innov_rvec <- function(n, sd, df) {
 #' Forecast a Random Walk
 #'
 #' @param rw_est Historical estimates. An rvec.
-#' @param sd Standard deviation for RW model. An rvec of length 1.
+#' @param sd Standard deviation (or scale, if `df` is
+#' finite) for RW model. An rvec of length 1.
 #' @param matrix_along_by_est Matrix mapping
 #' along and by dimensions to position in estimates
 #' @param matrix_along_by_forecast Matrix mapping
 #' along and by dimensions to position in forecasts
+#' @param df Degrees of freedom for innovations.
+#' `Inf` for normal innovations.
 #'
 #' @returns An rvec
 #'
@@ -547,7 +550,8 @@ draw_innov_rvec <- function(n, sd, df) {
 forecast_rw <- function(rw_est,
                         sd,
                         matrix_along_by_est,
-                        matrix_along_by_forecast) {
+                        matrix_along_by_forecast,
+                        df) {
   n_along_est <- nrow(matrix_along_by_est)
   n_along_forecast <- nrow(matrix_along_by_forecast)
   n_by <- ncol(matrix_along_by_est)
@@ -557,7 +561,7 @@ forecast_rw <- function(rw_est,
     i_last <- matrix_along_by_est[n_along_est, i_by] + 1L
     tmp[[1L]] <- rw_est[[i_last]]
     for (j in seq_len(n_along_forecast))
-      tmp[[j + 1L]] <- rvec::rnorm_rvec(n = 1L, mean = tmp[[j]], sd = sd)
+      tmp[[j + 1L]] <- tmp[[j]] + draw_innov_rvec(n = 1L, sd = sd, df = df)
     i_ans <- matrix_along_by_forecast[, i_by] + 1L
     ans[i_ans] <- tmp[-1L]
   }
@@ -608,7 +612,8 @@ forecast_rw_svd <- function(prior,
   forecast_rw(rw_est = svd,
               sd = sd,
               matrix_along_by_est = matrix_along_by_est,
-              matrix_along_by_forecast = matrix_along_by_forecast)
+              matrix_along_by_forecast = matrix_along_by_forecast,
+              df = df_innov(prior))
 }
 
 

@@ -50,17 +50,6 @@ logpost_ar_r <- function(x, hyper, prior) {
   ans
 }
 
-## TMB objective with no Laplace approximation, for model with
-## no observed outcomes, so that the objective is
-## the negative sum of the log priors
-make_obj_no_data <- function(mod) {
-  TMB::MakeADFun(data = make_fit_data(mod, aggregate = FALSE),
-                 parameters = make_fit_parameters(mod),
-                 map = make_fit_map(mod),
-                 DLL = "bage",
-                 random = NULL,
-                 silent = TRUE)
-}
 
 
 ## Sequential density ---------------------------------------------------------

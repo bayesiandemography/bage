@@ -1897,6 +1897,24 @@ print_prior_slot <- function(prior, nm, slot) {
 
 
 ## HAS_TESTS
+#' Print Degrees of Freedom of Innovations
+#'
+#' Prints nothing when `df` is `NULL`, so that
+#' priors with normal innovations print as before.
+#'
+#' @param prior Random walk prior
+#'
+#' @returns NULL
+#'
+#' @noRd
+print_prior_slot_df <- function(prior) {
+  if (!is.null(prior$specific$df))
+    print_prior_slot(prior = prior, nm = "df", slot = "df")
+  invisible(NULL)
+}
+
+
+## HAS_TESTS
 #' Replace Existing Priors with "Known" Priors
 #'
 #' @param mod Object of class 'bage_mod'
@@ -2004,6 +2022,25 @@ str_call_args_con <- function(prior) {
     sprintf('con="%s"', con)
   else
     ""
+}
+
+## HAS_TESTS
+#' Compile Arg for Degrees of Freedom of Innovations
+#'
+#' Returns `""` when `df` is `NULL`, so that
+#' priors with normal innovations print as before.
+#'
+#' @param prior Random walk prior
+#'
+#' @returns A string
+#'
+#' @noRd
+str_call_args_df <- function(prior) {
+  df <- prior$specific$df
+  if (is.null(df))
+    ""
+  else
+    sprintf("df=%s", df)
 }
 
 ## HAS_TESTS

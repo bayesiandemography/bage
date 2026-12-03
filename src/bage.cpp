@@ -11,6 +11,8 @@ using namespace tmbutils;
 
 constexpr double LOG_ONE_THIRD  = -1.0986122886681098;
 constexpr double LOG_TWO_THIRDS = -0.4054651081081644;
+// Degrees of freedom representing normal random-walk innovations
+constexpr double DF_NORMAL = std::numeric_limits<double>::infinity();
 
 
 // Alias for dynamic matrix ---------------------------------------------------
@@ -863,7 +865,8 @@ Type logpost_rwrandom(const vector<Type>& rw,
 		      const vector<Type>& consts,
 		      const matrix<int>& matrix_along_by) {
   Type scale_innov = consts[0];
-  Type sd_init = consts[1];
+  Type df = consts[1];
+  Type sd_init = consts[2];
   Type log_sd_innov = hyper[0];
   Type sd_innov = exp(log_sd_innov);
   int n_along = matrix_along_by.rows();
@@ -876,7 +879,7 @@ Type logpost_rwrandom(const vector<Type>& rw,
     for (int i_along = 1; i_along < n_along; i_along++) {
       int i_curr = matrix_along_by(i_along, i_by);
       int i_prev = matrix_along_by(i_along - 1, i_by);
-      ans += dnorm(rw[i_curr], rw[i_prev], sd_innov, true);
+      ans += log_dinnov(rw[i_curr] - rw[i_prev], sd_innov, df);
     }
   }
   return ans;
@@ -889,9 +892,10 @@ Type logpost_rwrandomseasfix(const vector<Type>& effectfree,
 			     const vector<Type>& consts,
 			     const matrix<int>& matrix_along_by_effectfree) {
   vector<Type> consts_seas = consts.head(2); // n_seas, sd_seas
-  vector<Type> consts_rw(2);
+  vector<Type> consts_rw(3);
   consts_rw[0] = consts[2]; // scale
-  consts_rw[1] = consts[1]; // sd_seas 
+  consts_rw[1] = Type(DF_NORMAL); // df
+  consts_rw[2] = consts[1]; // sd_seas 
   vector<Type> rw = alpha_randomseasfix(effectfree,
 					hyperrandfree,
 					consts_seas,
@@ -909,9 +913,10 @@ Type logpost_rwrandomseasvary(const vector<Type>& effectfree,
 			      const vector<Type>& consts,
 			      const matrix<int>& matrix_along_by_effectfree) {
   vector<Type> consts_seas = consts.head(3); // n_seas, scale_seas, sd_seas
-  vector<Type> consts_rw(2);
+  vector<Type> consts_rw(3);
   consts_rw[0] = consts[3]; // scale
-  consts_rw[1] = consts[2]; // sd_seas, used for sd
+  consts_rw[1] = Type(DF_NORMAL); // df
+  consts_rw[2] = consts[2]; // sd_seas, used for sd
   vector<Type> hyper_seas = hyper.head(1);   // log_sd_seas
   vector<Type> hyper_rw = hyper.tail(1);     // log_sd
   vector<Type> rw = alpha_randomseasvary(effectfree,
@@ -930,6 +935,7 @@ Type logpost_rwzero(const vector<Type>& rw,
 		    const vector<Type>& consts,
 		    const matrix<int>& matrix_along_by) {
   Type scale_innov = consts[0];
+  Type df = consts[1];
   Type log_sd_innov = hyper[0];
   Type sd_innov = exp(log_sd_innov);
   int n_along = matrix_along_by.rows();
@@ -937,12 +943,13 @@ Type logpost_rwzero(const vector<Type>& rw,
   Type ans = Type(0);
   ans += dnorm(sd_innov, Type(0), scale_innov, true) + log_sd_innov;
   for (int i_by = 0; i_by < n_by; i_by++) {
+    // first element is an innovation from an implicit initial value of 0
     int i = matrix_along_by(0, i_by);
-    ans += dnorm(rw[i], Type(0), sd_innov, true);
+    ans += log_dinnov(rw[i], sd_innov, df);
     for (int i_along = 1; i_along < n_along; i_along++) {
       int i_curr = matrix_along_by(i_along, i_by);
       int i_prev = matrix_along_by(i_along - 1, i_by);
-      ans += dnorm(rw[i_curr], rw[i_prev], sd_innov, true);
+      ans += log_dinnov(rw[i_curr] - rw[i_prev], sd_innov, df);
     }
   }
   return ans;
@@ -956,9 +963,10 @@ Type logpost_rwzeroseasfix(const vector<Type>& effectfree,
 			   const vector<Type>& consts,
 			   const matrix<int>& matrix_along_by_effectfree) {
   vector<Type> consts_seas = consts.head(2); // n_seas, sd_seas
-  vector<Type> consts_rw(2);
+  vector<Type> consts_rw(3);
   consts_rw[0] = consts[2]; // scale
-  consts_rw[1] = consts[1]; // sd_seas 
+  consts_rw[1] = Type(DF_NORMAL); // df
+  consts_rw[2] = consts[1]; // sd_seas 
   vector<Type> rw = alpha_zeroseasfix(effectfree,
 				      hyperrandfree,
 				      consts_seas,
@@ -976,9 +984,10 @@ Type logpost_rwzeroseasvary(const vector<Type>& effectfree,
 			    const vector<Type>& consts,
 			    const matrix<int>& matrix_along_by_effectfree) {
   vector<Type> consts_seas = consts.head(3); // n_seas, scale_seas, sd_seas
-  vector<Type> consts_rw(2);
+  vector<Type> consts_rw(3);
   consts_rw[0] = consts[3]; // scale
-  consts_rw[1] = consts[2]; // sd_seas, used for sd
+  consts_rw[1] = Type(DF_NORMAL); // df
+  consts_rw[2] = consts[2]; // sd_seas, used for sd
   vector<Type> hyper_seas = hyper.head(1);   // log_sd_seas
   vector<Type> hyper_rw = hyper.tail(1);     // log_sd
   vector<Type> rw = alpha_zeroseasvary(effectfree,

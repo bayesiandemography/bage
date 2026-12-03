@@ -179,6 +179,32 @@ test_that("'const' works with bage_prior_ar", {
 })
 
 
+test_that("'const' works with RW priors", {
+  expect_identical(const(RW(s = 0.5, sd = 0.3)),
+                   c(scale = 0.5, df = Inf, sd = 0.3))
+  expect_identical(const(RW(df = 4)),
+                   c(scale = 1, df = 4, sd = 1))
+  expect_identical(const(RW(sd = 0)),
+                   c(scale = 1, df = Inf))
+  expect_identical(const(RW(sd = 0, df = 2)),
+                   c(scale = 1, df = 2))
+  expect_identical(const(SVD_RW(HMD, df = 4)),
+                   c(scale = 1, df = 4, sd = 1))
+  expect_identical(const(SVD_RW(HMD, sd = 0)),
+                   c(scale = 1, df = Inf))
+})
+
+test_that("'const' works with RW priors created by old versions of bage", {
+  for (prior in list(RW(), RW(sd = 0), SVD_RW(HMD), SVD_RW(HMD, sd = 0))) {
+    old <- prior
+    old$specific$df <- NULL
+    old$const <- c(scale = 1)
+    expect_false("df" %in% names(old$specific))
+    expect_identical(const(old), const(prior))
+  }
+})
+
+
 ## draw_vals_effect -----------------------------------------------------------
 
 test_that("'draw_vals_effect' works with bage_prior_ar - n_by = 1", {
@@ -2711,6 +2737,15 @@ test_that("'draw_vals_hyper' works with bage_prior_svd_rw2zero", {
 })
 
 
+test_that("'draw_vals_hyper' names scale hyper-parameter according to df", {
+  set.seed(0)
+  expect_identical(names(draw_vals_hyper(RW(), n_sim = 2)), "sd")
+  expect_identical(names(draw_vals_hyper(RW(df = 4), n_sim = 2)), "scale")
+  expect_identical(names(draw_vals_hyper(RW(sd = 0, df = Inf), n_sim = 2)), "scale")
+  expect_identical(names(draw_vals_hyper(SVD_RW(HMD, df = 4), n_sim = 2)), "scale")
+  expect_identical(names(draw_vals_hyper(SVD_RW(HMD, sd = 0), n_sim = 2)), "sd")
+})
+
 ## 'draw_vals_hyperrand' ------------------------------------------------------
 
 test_that("'draw_vals_hyperrand' works with bage_prior_lin - con is 'none'", {
@@ -3671,7 +3706,8 @@ test_that("'draw_vals_svd' works with 'bage_prior_svd_rwrandom'", {
   ans_expected <- draw_vals_rw(sd = vals_hyper$sd,
                                sd_init = prior$specific$sd,
                                matrix_along_by = matrix_along_by_free,
-                               levels_effect = levels_svd)
+                               levels_effect = levels_svd,
+                               df = Inf)
   expect_identical(ans_obtained, ans_expected)
 })
 
@@ -3703,7 +3739,8 @@ test_that("'draw_vals_svd' works with 'bage_prior_svd_rwzero'", {
   ans_expected <- draw_vals_rw(sd = vals_hyper$sd,
                                sd_init = 0,
                                matrix_along_by = matrix_along_by_free,
-                               levels_effect = levels_svd)
+                               levels_effect = levels_svd,
+                               df = Inf)
   expect_identical(ans_obtained, ans_expected)
 })
 
@@ -6935,7 +6972,8 @@ test_that("'generate' works with bage_prior_rwrandom", {
   ans_expected <- draw_vals_rw(sd = sd,
                                sd_init = 1,
                                matrix_along_by = matrix(seq_len(n_along) - 1L, nc = 1),
-                               levels_effect = seq_len(n_along))
+                               levels_effect = seq_len(n_along),
+                               df = Inf)
   draw <- rep(seq_len(n_draw), each = n_along)
   draw <- paste("Draw", draw)
   draw <- factor(draw, levels = unique(draw))
@@ -6958,7 +6996,8 @@ test_that("'generate' works with bage_prior_rwrandom, n_by = 2", {
   value <- draw_vals_rw(sd = sd,
                         sd_init = 1,
                         matrix_along_by = matrix(seq_len(n_along * n_by) - 1L, nc = 2),
-                        levels_effect = seq_len(n_along * n_by))
+                        levels_effect = seq_len(n_along * n_by),
+                        df = Inf)
   value <- as.numeric(value)
   draw <- rep(seq_len(n_draw), each = n_along * n_by)
   draw <- paste("Draw", draw)
@@ -6985,7 +7024,8 @@ test_that("'generate' works with bage_prior_rwrandom, n_by = 2, con = 'by'", {
   value <- draw_vals_rw(sd = sd,
                         sd_init = 1,
                         matrix_along_by = matrix(seq_len(n_along * n_by) - 1L, nc = 2),
-                        levels_effect = seq_len(n_along * n_by))
+                        levels_effect = seq_len(n_along * n_by),
+                        df = Inf)
   value <- as.numeric(value)
   value <- array(value, c(n_along, n_by, n_draw))
   means <- apply(value, c(1, 3), mean)
@@ -7018,7 +7058,8 @@ test_that("'generate' works with bage_prior_rwrandomseasfix", {
   alpha <- draw_vals_rw(sd = sd,
                         sd_init = 1,
                         matrix_along_by = matrix_along_by,
-                        levels_effect = seq_len(n_along))
+                        levels_effect = seq_len(n_along),
+                        df = Inf)
   seas <- draw_vals_seasfix(n_seas = 3, sd_init = 0.2, matrix_along_by = matrix_along_by,
                             n_sim = n_draw)
   ans_expected <- alpha + seas
@@ -7045,7 +7086,8 @@ test_that("'generate' works with bage_prior_rwrandomseasfix, n_by = 2", {
   alpha <- draw_vals_rw(sd = sd,
                         sd_init = 1,
                         matrix_along_by = matrix_along_by,
-                        levels_effect = seq_len(n_along * n_by))
+                        levels_effect = seq_len(n_along * n_by),
+                        df = Inf)
   seas <- draw_vals_seasfix(n_seas = 3, sd_init = 0.2, matrix_along_by = matrix_along_by,
                             n_sim = n_draw)
   value <- as.double(alpha + seas)
@@ -7072,7 +7114,8 @@ test_that("'generate' works with bage_prior_rwrandomseasfix, n_by = 2, con = 'by
   alpha <- draw_vals_rw(sd = sd,
                         sd_init = 1,
                         matrix_along_by = matrix_along_by,
-                        levels_effect = seq_len(n_along * n_by))
+                        levels_effect = seq_len(n_along * n_by),
+                        df = Inf)
   seas <- draw_vals_seasfix(n_seas = 3, sd_init = 0.2, matrix_along_by = matrix_along_by,
                             n_sim = n_draw)
   value <- as.double(alpha + seas)
@@ -7105,7 +7148,8 @@ test_that("'generate' works with bage_prior_rwrandomseasvary", {
   alpha <- draw_vals_rw(sd = sd,
                         sd_init = 1,
                         matrix_along_by = matrix_along_by,
-                        levels_effect = seq_len(n_along))
+                        levels_effect = seq_len(n_along),
+                        df = Inf)
   seas <- draw_vals_seasvary(n_seas = 3,
                              sd_innov = sd_seas,
                              sd_init = 0.2,
@@ -7135,7 +7179,8 @@ test_that("'generate' works with bage_prior_rwrandomseasvary, n_by = 2", {
   alpha <- draw_vals_rw(sd = sd,
                         sd_init = 1,
                         matrix_along_by = matrix_along_by,
-                        levels_effect = seq_len(n_along * n_by))
+                        levels_effect = seq_len(n_along * n_by),
+                        df = Inf)
   seas <- draw_vals_seasvary(n_seas = 3,
                              sd_innov = sd_seas,
                              sd_init = 0.2,
@@ -7165,7 +7210,8 @@ test_that("'generate' works with bage_prior_rwrandomseasvary, n_by = 2, con = 'b
   alpha <- draw_vals_rw(sd = sd,
                         sd_init = 1,
                         matrix_along_by = matrix_along_by,
-                        levels_effect = seq_len(n_along * n_by))
+                        levels_effect = seq_len(n_along * n_by),
+                        df = Inf)
   seas <- draw_vals_seasvary(n_seas = 3,
                              sd_innov = sd_seas,
                              sd_init = 0.2,
@@ -7198,7 +7244,8 @@ test_that("'generate' works with bage_prior_rwzero", {
   ans_expected <- draw_vals_rw(sd = sd,
                                sd_init = 0,
                                matrix_along_by = matrix(seq_len(n_along) - 1L, nc = 1),
-                               levels_effect = seq_len(n_along))
+                               levels_effect = seq_len(n_along),
+                               df = Inf)
   draw <- rep(seq_len(n_draw), each = n_along)
   draw <- paste("Draw", draw)
   draw <- factor(draw, levels = unique(draw))
@@ -7221,7 +7268,8 @@ test_that("'generate' works with bage_prior_rwzero, n_by = 2", {
   ans_expected <- draw_vals_rw(sd = sd,
                                sd_init = 0,
                                matrix_along_by = matrix(seq_len(n_along * n_by) - 1L, nc = n_by),
-                               levels_effect = seq_len(n_along * n_by))
+                               levels_effect = seq_len(n_along * n_by),
+                               df = Inf)
   draw <- rep(seq_len(n_draw), each = n_along * n_by)
   draw <- paste("Draw", draw)
   draw <- factor(draw, levels = unique(draw))
@@ -7244,7 +7292,8 @@ test_that("'generate' works with bage_prior_rwzero, n_by = 2, con = 'by'", {
   value <- draw_vals_rw(sd = sd,
                         sd_init = 0,
                         matrix_along_by = matrix(seq_len(n_along * n_by) - 1L, nc = n_by),
-                        levels_effect = seq_len(n_along * n_by))
+                        levels_effect = seq_len(n_along * n_by),
+                        df = Inf)
   value <- array(value, c(n_along, n_by, n_draw))
   means <- apply(value, c(1, 3), mean)
   value[,1,] <- value[,1,] - means
@@ -7273,7 +7322,8 @@ test_that("'generate' works with bage_prior_rwzeroseasfix", {
   alpha <- draw_vals_rw(sd = sd,
                         sd_init = 0,
                         matrix_along_by = matrix_along_by,
-                        levels_effect = seq_len(n_along))
+                        levels_effect = seq_len(n_along),
+                        df = Inf)
   seas <- draw_vals_seasfix(n_seas = 3, sd_init = 0.2, matrix_along_by = matrix_along_by,
                             n_sim = n_draw)
   ans_expected <- alpha + seas
@@ -7300,7 +7350,8 @@ test_that("'generate' works with bage_prior_rwzeroseasfix, n_by = 2", {
   alpha <- draw_vals_rw(sd = sd,
                         sd_init = 0,
                         matrix_along_by = matrix_along_by,
-                        levels_effect = seq_len(n_along * n_by))
+                        levels_effect = seq_len(n_along * n_by),
+                        df = Inf)
   seas <- draw_vals_seasfix(n_seas = 3, sd_init = 0.2, matrix_along_by = matrix_along_by,
                             n_sim = n_draw)
   ans_expected <- alpha + seas
@@ -7327,7 +7378,8 @@ test_that("'generate' works with bage_prior_rwzeroseasfix, n_by = 2, con = 'by'"
   alpha <- draw_vals_rw(sd = sd,
                         sd_init = 0,
                         matrix_along_by = matrix_along_by,
-                        levels_effect = seq_len(n_along * n_by))
+                        levels_effect = seq_len(n_along * n_by),
+                        df = Inf)
   seas <- draw_vals_seasfix(n_seas = 3, sd_init = 0.2, matrix_along_by = matrix_along_by,
                             n_sim = n_draw)
   value <- alpha + seas
@@ -7360,7 +7412,8 @@ test_that("'generate' works with bage_prior_rwzeroseasvary", {
   alpha <- draw_vals_rw(sd = sd,
                         sd_init = 0,
                         matrix_along_by = matrix_along_by,
-                        levels_effect = seq_len(n_along))
+                        levels_effect = seq_len(n_along),
+                        df = Inf)
   seas <- draw_vals_seasvary(n_seas = 3,
                              sd_innov = sd_seas,
                              sd_init = 0.2,
@@ -7390,7 +7443,8 @@ test_that("'generate' works with bage_prior_rwzeroseasvary, n_by = 2", {
   alpha <- draw_vals_rw(sd = sd,
                         sd_init = 0,
                         matrix_along_by = matrix_along_by,
-                        levels_effect = seq_len(n_along * n_by))
+                        levels_effect = seq_len(n_along * n_by),
+                        df = Inf)
   seas <- draw_vals_seasvary(n_seas = 3,
                              sd_innov = sd_seas,
                              sd_init = 0.2,
@@ -7421,7 +7475,8 @@ test_that("'generate' works with bage_prior_rwzeroseasvary, n_by = 2, con = 'by'
   alpha <- draw_vals_rw(sd = sd,
                         sd_init = 0,
                         matrix_along_by = matrix_along_by,
-                        levels_effect = seq_len(n_along * n_by))
+                        levels_effect = seq_len(n_along * n_by),
+                        df = Inf)
   seas <- draw_vals_seasvary(n_seas = 3,
                              sd_innov = sd_seas,
                              sd_init = 0.2,
@@ -9569,6 +9624,17 @@ test_that("'levels_hyper' works with 'bage_prior_svd_rw2zero'", {
                    "sd")
 })
 
+
+test_that("'levels_hyper' works with RW priors with and without df", {
+  expect_identical(levels_hyper(RW()), "sd")
+  expect_identical(levels_hyper(RW(df = 4)), "scale")
+  expect_identical(levels_hyper(RW(sd = 0)), "sd")
+  expect_identical(levels_hyper(RW(sd = 0, df = Inf)), "scale")
+  expect_identical(levels_hyper(SVD_RW(HMD)), "sd")
+  expect_identical(levels_hyper(SVD_RW(HMD, df = 4)), "scale")
+  expect_identical(levels_hyper(SVD_RW(HMD, sd = 0)), "sd")
+  expect_identical(levels_hyper(SVD_RW(HMD, sd = 0, df = 4)), "scale")
+})
 
 ## levels_hyperrand -----------------------------------------------------------
 
@@ -13362,7 +13428,25 @@ test_that("'print' works", {
 })
 
 
+test_that("'print' works with RW priors with df", {
+  skip_on_cran()
+  expect_snapshot(print(RW(df = 4)))
+  expect_snapshot(print(RW(sd = 0, df = Inf)))
+  expect_snapshot(print(SVD_RW(HMD, df = 4)))
+  expect_snapshot(print(SVD_RW(HMD, sd = 0, df = 4)))
+})
+
 ## 'str_call_prior' -----------------------------------------------------------
+
+test_that("'str_call_prior' works with RW priors with df", {
+  expect_identical(str_call_prior(RW(df = 4)), "RW(df=4)")
+  expect_identical(str_call_prior(RW(s = 0.3, df = Inf)), "RW(s=0.3,df=Inf)")
+  expect_identical(str_call_prior(RW(sd = 0, along = "age", df = 2.5)),
+                   "RW(sd=0,along=\"age\",df=2.5)")
+  expect_identical(str_call_prior(SVD_RW(HMD, df = 4)), "SVD_RW(HMD,df=4)")
+  expect_identical(str_call_prior(SVD_RW(HMD, sd = 0, con = "by", df = 4)),
+                   "SVD_RW(HMD,sd=0,con=\"by\",df=4)")
+})
 
 test_that("'str_call_prior' works with bage_prior_ar - AR1", {
     expect_identical(str_call_prior(AR1()), "AR1()")

@@ -1102,13 +1102,55 @@ NFix <- function(sd = 1) {
 #' \deqn{\tau \sim \text{N}^+(0, \mathtt{s}^2),}
 #' where `s` is provided by the user.
 #'
+#' @section t-distributed innovations:
+#'
+#' By default, innovations in the random walk
+#' are normally distributed. Supplying a value for `df`
+#' replaces this normal distribution with a t distribution:
+#' each term of the form \eqn{\text{N}(m, \tau^2)}
+#' in the model for innovations becomes
+#' \eqn{\text{t}_{\mathtt{df}}(m, \tau^2)}, a t distribution
+#' with `df` degrees of freedom, location \eqn{m},
+#' and scale \eqn{\tau}. Other parts of the
+#' model, such as initial values, are unaffected.
+#'
+#' With t-distributed innovations, most steps in the
+#' random walk are similar in size to steps with
+#' normal innovations, but occasional steps are much larger.
+#' The prior can then accommodate occasional jumps,
+#' such as those caused by wars, pandemics,
+#' or changes in definitions, without making the
+#' rest of the series less smooth.
+#' Smaller values of `df` give more extreme jumps.
+#' Values between 3 and 7 suit series with
+#' occasional jumps. Setting `df` to `1` gives
+#' a Cauchy distribution. Setting `df` to `Inf`
+#' gives the same model as the default.
+#'
+#' When `df` is supplied, \eqn{\tau} is a scale
+#' parameter, rather than a standard deviation, and
+#' is labelled `"scale"` rather than `"sd"`
+#' in the output of [components()][components.bage_mod()].
+#' When `df` is greater than 2, the standard deviation
+#' of the innovations is
+#' \eqn{\tau \sqrt{\mathtt{df} / (\mathtt{df} - 2)}}.
+#' Otherwise it is infinite.
+#'
+#' Forecasts also use t-distributed innovations,
+#' so they include occasional large jumps. These
+#' mainly affect the outer quantiles of forecasts.
+#'
 #' @inheritSection AR Constraints
 #' 
 #' @inheritParams AR
 #' @param sd Standard deviation
 #' of initial value. Default is `1`.
 #' Can be `0`.
-#'
+#' @param df Degrees of freedom for innovations.
+#' If `NULL` (the default), innovations are
+#' normally distributed. If a positive number,
+#' possibly `Inf`, innovations have a t distribution
+#' with `df` degrees of freedom. See below for details.
 #'
 #' @returns An object of class `"bage_prior_rwrandom"`
 #' or `"bage_prior_rwzero"`.
@@ -1131,15 +1173,22 @@ NFix <- function(sd = 1) {
 #' RW(s = 0.5)
 #' RW(sd = 0)
 #' RW(along = "cohort")
+#'
+#' ## t-distributed innovations
+#' RW(df = 4)
 #' @export
 RW <- function(s = 1,
                sd = 1,
                along = NULL,
-               con = c("none", "by")) {
+               con = c("none", "by"),
+               df = NULL) {
   check_scale(s, nm_x = "s", zero_ok = FALSE)
   check_scale(sd, nm_x = "sd", zero_ok = TRUE)
+  check_df(df, nm_x = "df")
   scale <- as.double(s)
   sd <- as.double(sd)
+  if (!is.null(df))
+    df <- as.double(df)
   if (!is.null(along))
     check_string(along, nm_x = "along")
   con <- match.arg(con)
@@ -1147,11 +1196,13 @@ RW <- function(s = 1,
     new_bage_prior_rwrandom(scale = scale,
                             sd = sd,
                             along = along,
-                            con = con)
+                            con = con,
+                            df = df)
   else
     new_bage_prior_rwzero(scale = scale,
                           along = along,
-                          con = con)
+                          con = con,
+                          df = df)
 }
 
 
@@ -2431,6 +2482,7 @@ SVD <- function(ssvd,
 #'
 #' @inheritSection SVD Scaled SVDs of demographic databases in bage
 #'
+#' @inheritSection RW t-distributed innovations
 #'
 #' @inheritParams SVD
 #' @param n_coef Number of AR coefficients in `SVD_RW()`.
@@ -2454,6 +2506,12 @@ SVD <- function(ssvd,
 #' @param con Constraints on parameters.
 #' Current choices are `"none"` and `"by"`.
 #' Default is `"none"`. See below for details.
+#' @param df Degrees of freedom for innovations
+#' in `SVD_RW()`.
+#' If `NULL` (the default), innovations are
+#' normally distributed. If a positive number,
+#' possibly `Inf`, innovations have a t distribution
+#' with `df` degrees of freedom. See below for details.
 #'
 #' @returns An object inheriting from class
 #' `"bage_prior"`.
@@ -2482,6 +2540,7 @@ SVD <- function(ssvd,
 #' @examples
 #' SVD_AR1(HMD)
 #' SVD_RW(HMD, n_comp = 2)
+#' SVD_RW(HMD, df = 4)
 #' SVD_RW2(HMD, indep = FALSE)
 #' SVD_Lin(HMD, s = 0)
 #' @export
@@ -2744,7 +2803,8 @@ SVD_RW <- function(ssvd,
                    indep = TRUE,
                    s = 1,
                    sd = 1,
-                   con = c("none", "by")) {
+                   con = c("none", "by"),
+                   df = NULL) {
   nm_ssvd <- deparse1(substitute(ssvd))
   check_is_ssvd(x = ssvd, nm_x = "ssvd")
   check_v_ssvd(v = v, ssvd = ssvd, nm_ssvd = nm_ssvd)
@@ -2753,9 +2813,12 @@ SVD_RW <- function(ssvd,
   check_flag(x = indep, nm_x = "indep")
   check_scale(s, nm_x = "s", zero_ok = FALSE)
   check_scale(sd, nm_x = "sd", zero_ok = TRUE)
+  check_df(df, nm_x = "df")
   con <- match.arg(con)
   scale <- as.double(s)
   sd <- as.double(sd)
+  if (!is.null(df))
+    df <- as.double(df)
   if (sd > 0)
     new_bage_prior_svd_rwrandom(ssvd = ssvd,
                                 v = v,
@@ -2764,7 +2827,8 @@ SVD_RW <- function(ssvd,
                                 indep = indep,
                                 scale = scale,
                                 sd = sd,
-                                con = con)
+                                con = con,
+                                df = df)
   else
     new_bage_prior_svd_rwzero(ssvd = ssvd,
                               v = v,
@@ -2772,7 +2836,8 @@ SVD_RW <- function(ssvd,
                               n_comp = n_comp,
                               indep = indep,
                               scale = scale,
-                              con = con)
+                              con = con,
+                              df = df)
 }
 
 ## HAS_TESTS
@@ -3085,14 +3150,14 @@ new_bage_prior_normfixed <- function(sd) {
 new_bage_prior_rwrandom <- function(scale,
                                     sd,
                                     along,
-                                    con) {
+                                    con,
+                                    df) {
   ans <- list(i_prior = 19L,
-              const = c(scale = scale,
-                        sd = sd),
               specific = list(scale = scale,
                               sd = sd,
                               along = along,
-                              con = con))
+                              con = con,
+                              df = df))
   class(ans) <- c("bage_prior_rwrandom", "bage_prior")
   ans
 }
@@ -3147,12 +3212,13 @@ new_bage_prior_rwrandomseasvary <- function(n_seas,
 ## HAS_TESTS
 new_bage_prior_rwzero <- function(scale,
                                   along,
-                                  con) {
+                                  con,
+                                  df) {
   ans <- list(i_prior = 6L,
-              const = c(scale = scale),
               specific = list(scale = scale,
                               along = along,
-                              con = con))
+                              con = con,
+                              df = df))
   class(ans) <- c("bage_prior_rwzero", "bage_prior")
   ans
 }
@@ -3711,10 +3777,9 @@ new_bage_prior_svd_rwrandom <- function(ssvd,
                                         indep,
                                         scale,
                                         sd,
-                                        con) {
+                                        con,
+                                        df) {
   ans <- list(i_prior = 25L,
-              const = c(scale = scale,
-                        sd = sd),
               specific = list(ssvd = ssvd,
                               v = v,
                               nm_ssvd = nm_ssvd,
@@ -3723,7 +3788,8 @@ new_bage_prior_svd_rwrandom <- function(ssvd,
                               scale = scale,
                               sd = sd,
                               along = NULL,
-                              con = con))
+                              con = con,
+                              df = df))
   class(ans) <- c("bage_prior_svd_rwrandom", "bage_prior")
   ans
 }
@@ -3735,9 +3801,9 @@ new_bage_prior_svd_rwzero <- function(ssvd,
                                       n_comp,
                                       indep,
                                       scale,
-                                      con) {
+                                      con,
+                                      df) {
   ans <- list(i_prior = 15L,
-              const = c(scale = scale),
               specific = list(ssvd = ssvd,
                               v = v,
                               nm_ssvd = nm_ssvd,
@@ -3745,7 +3811,8 @@ new_bage_prior_svd_rwzero <- function(ssvd,
                               indep = indep,
                               scale = scale,
                               along = NULL,
-                              con = con))
+                              con = con,
+                              df = df))
   class(ans) <- c("bage_prior_svd_rwzero", "bage_prior")
   ans
 }

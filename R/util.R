@@ -271,6 +271,26 @@ df_innov <- function(prior) {
 
 
 ## HAS_TESTS
+#' Name of Scale Hyper-Parameter for Random-Walk Innovations
+#'
+#' `"sd"` when `df` is `NULL` (normal innovations,
+#' as requested by the user), and `"scale"` when
+#' `df` is supplied, including `df = Inf`.
+#'
+#' @param prior An object of class `"bage_prior"`.
+#'
+#' @returns `"sd"` or `"scale"`.
+#'
+#' @noRd
+nm_sd_innov <- function(prior) {
+  if (is.null(prior$specific$df))
+    "sd"
+  else
+    "scale"
+}
+
+
+## HAS_TESTS
 #' Skellam Density
 #'
 #' Uses approximation when numbers large.

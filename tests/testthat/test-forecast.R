@@ -868,7 +868,8 @@ test_that("'forecast_rw' works with n_by = 1", {
   ans_obtained <- forecast_rw(rw_est = rw_est,
                               sd = sd,
                               matrix_along_by_est = matrix_along_by_est,
-                              matrix_along_by_forecast = matrix_along_by_forecast)
+                              matrix_along_by_forecast = matrix_along_by_forecast,
+                              df = Inf)
   ans_expected <- rvec::rnorm_rvec(n = 6, n_draw = 10)
   set.seed(1)
   ans_expected[1] <- rvec::rnorm_rvec(n = 1,
@@ -891,7 +892,8 @@ test_that("'forecast_rw' works with  n_by = 2", {
   ans_obtained <- forecast_rw(rw_est = rw_est,
                               sd = sd,
                               matrix_along_by_est = matrix_along_by_est,
-                              matrix_along_by_forecast = matrix_along_by_forecast)
+                              matrix_along_by_forecast = matrix_along_by_forecast,
+                              df = Inf)
   ans_expected <- rvec::rnorm_rvec(n = 12, n_draw = 10)
   set.seed(1)
   ans_expected[1] <- rvec::rnorm_rvec(n = 1,
@@ -908,6 +910,27 @@ test_that("'forecast_rw' works with  n_by = 2", {
     ans_expected[i] <- rvec::rnorm_rvec(n = 1,
                                         mean = ans_expected[i-1],
                                         sd = sd)
+  expect_equal(ans_obtained, ans_expected)
+})
+
+test_that("'forecast_rw' works with t innovations", {
+  set.seed(0)
+  rw_est <- rvec::rnorm_rvec(n = 6, n_draw = 4)
+  sd <- rvec::runif_rvec(n = 1, n_draw = 4)
+  matrix_along_by_est <- matrix(0:5, nc = 2)
+  matrix_along_by_forecast <- matrix(0:3, nc = 2)
+  set.seed(1)
+  ans_obtained <- forecast_rw(rw_est = rw_est,
+                              sd = sd,
+                              matrix_along_by_est = matrix_along_by_est,
+                              matrix_along_by_forecast = matrix_along_by_forecast,
+                              df = 4)
+  set.seed(1)
+  ans_expected <- rep(rw_est[1], 4)
+  ans_expected[1] <- rw_est[3] + sd * rvec::rt_rvec(n = 1, df = 4, n_draw = 4)
+  ans_expected[2] <- ans_expected[1] + sd * rvec::rt_rvec(n = 1, df = 4, n_draw = 4)
+  ans_expected[3] <- rw_est[6] + sd * rvec::rt_rvec(n = 1, df = 4, n_draw = 4)
+  ans_expected[4] <- ans_expected[3] + sd * rvec::rt_rvec(n = 1, df = 4, n_draw = 4)
   expect_equal(ans_obtained, ans_expected)
 })
 
