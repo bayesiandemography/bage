@@ -326,3 +326,87 @@ test_that("RW_Seas and RW2_Seas with df = Inf give same TMB objective as default
     TMB::FreeADFun(f_inf)
   }
 })
+
+
+## RW2_AR(), RW2_AR1() --------------------------------------------------------
+
+## Log prior for the RW2 part of an RW2_AR term, including the
+## half-normal prior on the innovation sd. 'x' is a matrix
+## of trend values, with one column per series. With sd = 0,
+## the first trend value is 0, so the second value is the
+## initial slope.
+logpost_rw2ar_r <- function(x, log_sd, prior) {
+  specific <- prior[["specific"]]
+  df <- df_innov(prior)
+  sd <- exp(log_sd)
+  ans <- stats::dnorm(sd, mean = 0, sd = specific[["scale_rw"]], log = TRUE) + log_sd
+  is_zero <- is.null(specific[["sd"]])
+  for (i in seq_len(ncol(x))) {
+    series <- x[, i]
+    if (is_zero) {
+      ans <- ans + stats::dnorm(series[[2L]], sd = specific[["sd_slope"]], log = TRUE)
+    }
+    else {
+      ans <- ans + stats::dnorm(series[[1L]], sd = specific[["sd"]], log = TRUE)
+      ans <- ans + stats::dnorm(series[[2L]] - series[[1L]],
+                                sd = specific[["sd_slope"]],
+                                log = TRUE)
+    }
+    innov <- diff(series, differences = 2L)
+    ans <- ans + sum(log_dinnov_r(innov, sd = sd, df = df))
+  }
+  ans
+}
+
+## Check TMB against R for the RW2 part of an RW2_AR term.
+## The AR part is held fixed at zero (AR hyper-parameters fixed,
+## free AR values zero, and, for sd = 0, the first free value of
+## each series, which is the AR value there), so that the trend
+## equals the free parameters for the term.
+expect_tmb_matches_r_rw2ar <- function(mod, term, n_series) {
+  prior <- mod[["priors"]][[term]]
+  f <- make_obj_no_data(mod)
+  on.exit(TMB::FreeADFun(f))
+  par <- f[["par"]]
+  par[] <- 0
+  terms_effectfree <- make_terms_effectfree(mod)
+  is_effect <- names(par) == "effectfree"
+  i_term <- which(is_effect)[terms_effectfree == term]
+  i_log_sd <- which(names(par) == "hyper")[[1L]]
+  is_zero <- is.null(prior[["specific"]][["sd"]])
+  totals <- double(5)
+  for (i in seq_along(totals)) {
+    vals <- rnorm(length(i_term))
+    if (is_zero)
+      vals[seq_len(n_series)] <- 0
+    par[i_term] <- vals
+    par[[i_log_sd]] <- rnorm(1)
+    x <- t(matrix(vals, nrow = n_series))
+    totals[[i]] <- f[["fn"]](par) + logpost_rw2ar_r(x = x, log_sd = par[[i_log_sd]], prior = prior)
+  }
+  expect_equal(totals, rep(totals[[1]], 5))
+}
+
+test_that("RW2_AR prior in TMB matches R - random", {
+  set.seed(0)
+  data <- expand.grid(age = 1:2, time = 1:8)
+  data$popn <- 100
+  data$deaths <- NA_real_
+  mod <- mod_pois(deaths ~ age:time, data = data, exposure = popn) |>
+    set_prior(`(Intercept)` ~ NFix()) |>
+    set_prior(age:time ~ RW2_AR(sd = 0.5, sd_slope = 0.3))
+  expect_tmb_matches_r_rw2ar(mod, term = "age:time", n_series = 2L)
+})
+
+test_that("RW2_AR prior in TMB matches R - zero", {
+  set.seed(0)
+  data <- expand.grid(age = 1:2, time = 1:8)
+  data$popn <- 100
+  data$deaths <- NA_real_
+  mod <- mod_pois(deaths ~ age:time, data = data, exposure = popn) |>
+    set_prior(`(Intercept)` ~ NFix()) |>
+    set_prior(age:time ~ RW2_AR(sd = 0, sd_slope = 0.3))
+  expect_tmb_matches_r_rw2ar(mod, term = "age:time", n_series = 2L)
+  mod <- set_prior(mod, age:time ~ RW2_AR1(sd = 0, sd_slope = 0.3))
+  expect_tmb_matches_r_rw2ar(mod, term = "age:time", n_series = 2L)
+})

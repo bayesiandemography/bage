@@ -357,6 +357,16 @@ version in `test-all-priors.R`).
      sd = 0)` printed `sd: NULL`. Fixed in a separate commit.
 5. **`RW2_AR()`, `RW2_AR1()`** (`rw2randomar`, `rw2zeroar`; the
    latter has its RW2 innovations inline).
+   - Bug found and fixed first, in a separate commit (agreed): the
+     C++ for `rw2zeroar` gave the trend's second value
+     N(0, tau^2) and its first difference N(0, sd_slope^2), with
+     second differences starting one step late. The R code
+     (simulation, `generate()`, forecasting) gives the second value
+     N(0, sd_slope^2) and second differences from the third value,
+     as in the other RW2 priors. The C++ now matches R. Fits from
+     `RW2_AR(sd = 0)` and `RW2_AR1(sd = 0)` change. Needs a NEWS
+     entry (step 8). New TMB-versus-R tests for both classes, which
+     fail on the old C++.
 6. **`RW2_Infant()`.**
 7. **`DRW()`, `DRW2()`, `SVD_DRW()`, `SVD_DRW2()`** (SVD classes
    share the C++ functions, as in step 2).
