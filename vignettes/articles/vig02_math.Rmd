@@ -161,6 +161,25 @@ The `"by"` option can only be used if $\pmb{\beta}^{(m)}$ has an 'along' dimensi
 Except in the case of dynamic SVD-based priors (eg Sections \@ref(sec:pr-svd-rw)), `"by"` constraints are implemented internally by drawing values within an unrestricted lower-dimensional space, and then transforming to the restricted higher-dimensional space. For instance, a random walk prior for a time-region interaction with $R$ regions consists of $R-1$ unrestricted random walks along time, which are converted into $R$ random walks that sum to zero across region. Matrices for transforming between the unrestricted and restricted spaces are constructed using the QR decomposition, as described in Section 1.8.1 of @wood2017generalized. With dynamic SVD-based priors, we draw values for the SVD coefficients with no constraints, convert these to unconstrained values for $\pmb{\beta}^{(m)}$, and then subtract means.
 
 
+### t-distributed innovations {#sec:t-innov}
+
+Priors built on random walks have an optional argument `df`. The priors are `RW()`, `RW2()`, `DRW()`, `DRW2()`, `RW_Seas()`, `RW2_Seas()`, `RW2_AR()`, `RW2_AR1()`, `RW2_Infant()`, `SVD_RW()`, `SVD_RW2()`, `SVD_DRW()`, and `SVD_DRW2()`. By default, innovations in the random walk are normally distributed. When `df` is supplied, each term of the form $\text{N}(\mu, \tau_m^2)$ in the model for innovations becomes $\text{t}_{\nu_m}(\mu, \tau_m^2)$, a t distribution with $\nu_m$ degrees of freedom, location $\mu$, and scale $\tau_m$, with density
+\begin{equation}
+  p(x) = \frac{\Gamma\left(\frac{\nu_m + 1}{2}\right)}{\Gamma\left(\frac{\nu_m}{2}\right) \sqrt{\nu_m \pi} \, \tau_m} \left(1 + \frac{(x - \mu)^2}{\nu_m \tau_m^2}\right)^{-(\nu_m + 1)/2}.
+\end{equation}
+Nothing else in the model changes. In particular, initial values, the seasonal effects in `RW_Seas()` and `RW2_Seas()`, and the AR components in `RW2_AR()` and `RW2_AR1()` keep their normal distributions, and $\tau_m$ keeps its half-normal prior.
+
+With $\nu_m = 1$, the t distribution is a Cauchy distribution. As $\nu_m$ increases, the t distribution approaches the normal, and `df = Inf` gives the same model as the default. Smaller values of $\nu_m$ allow occasional large jumps, such as those caused by wars, pandemics, or changes in definitions, while leaving typical steps similar in size to steps under normal innovations. Values between 3 and 7 suit series with occasional jumps.
+
+When `df` is supplied, $\tau_m$ is a scale parameter, rather than a standard deviation, and is labelled `"scale"` rather than `"sd"` in the output of `components()` (`"scale_rw"` rather than `"sd_rw"` in `RW2_AR()` and `RW2_AR1()`). When $\nu_m > 2$, the standard deviation of the innovations is
+\begin{equation}
+  \tau_m \sqrt{\frac{\nu_m}{\nu_m - 2}}.
+\end{equation}
+When $\nu_m \le 2$, the variance of the innovations is infinite.
+
+Forecasts use the same t distribution for innovations, so they are draws from the fitted model, and include occasional large jumps. The jumps mainly affect the outer quantiles of the forecasts. When $\nu_m \le 1$, the forecast mean does not exist, though quantiles, such as medians and the limits of credible intervals, do.
+
+
 ### Algorithm for assigning default priors
 
 - If $\pmb{\beta}^{(m)}$ has one or two elements, assign $\pmb{\beta}^{(m)}$ a fixed-normal prior (Section \@ref(sec:pr-fnorm));
@@ -240,6 +259,8 @@ Random walk
 
 $A_0^{(m)}$ can be 0, implying that $\beta_{u,1}^{(m)}$ is fixed at 0.
 
+If `df` is supplied, the normal distributions for $\beta_{u,v}^{(m)}$, $v \ge 2$, are replaced by t distributions with $\nu_m$ degrees of freedom, in the model and in forecasts (Section \@ref(sec:t-innov)).
+
 When $U_m > 1$, constraints (Section \@ref(sec:constraints)) can be applied.
 
 
@@ -259,13 +280,15 @@ If the prior includes sum-to-zero constraints, means are subtracted from the for
 RW(s = 1,
    sd = 1,
    along = NULL,
-   con = c("none", "by"))
+   con = c("none", "by"),
+   df = NULL)
 ```
 
 - `s` is $A_{\tau}^{(m)}$. Defaults to 1.
 - `sd` is $A_0^{(m)}$. Defaults to 1.
 - `along` used to identify 'along' and 'by' dimensions.
 - if `con` is `"by"`, sum-to-zero constraints are applied.
+- `df` is $\nu_m$. The default, `NULL`, gives normal innovations (Section \@ref(sec:t-innov)).
 
 
 ## RW2() {#sec:pr-rw2}
@@ -282,6 +305,8 @@ Second-order random walk
 \end{align}
 
 $A_0^{(m)}$ can be 0, implying that $\beta_{u,1}^{(m)}$ is fixed at 0.
+
+If `df` is supplied, the normal distributions for $\beta_{u,v}^{(m)}$, $v \ge 3$, are replaced by t distributions with $\nu_m$ degrees of freedom, in the model and in forecasts (Section \@ref(sec:t-innov)).
 
 When $U_m > 1$, constraints (Section \@ref(sec:constraints)) can be applied.
 
@@ -302,7 +327,8 @@ RW2(s = 1,
     sd = 1,
     sd_slope = 1,
     along = NULL,
-    con = c("none", "by"))
+    con = c("none", "by"),
+    df = NULL)
 ```
 
 - `s` is $A_{\tau}^{(m)}$
@@ -310,6 +336,7 @@ RW2(s = 1,
 - `sd_slope` is $A_{\eta}^{(m)}$
 - `along` used to identify 'along' and 'by' dimensions
 - if `con` is `"by"`, sum-to-zero constraints are applied
+- `df` is $\nu_m$. The default, `NULL`, gives normal innovations (Section \@ref(sec:t-innov)).
 
 
 
@@ -330,6 +357,8 @@ Damped Random walk
 $A_0^{(m)}$ can be 0, implying that $\beta_{u,1}^{(m)}$ is fixed at 0.
 
 We require that $-1 \le a_{0m} < a_{1m} \le 1$.
+
+If `df` is supplied, the normal distributions for $\beta_{u,v}^{(m)}$, $v \ge 2$, are replaced by t distributions with $\nu_m$ degrees of freedom, in the model and in forecasts (Section \@ref(sec:t-innov)).
 
 When $U_m > 1$, constraints (Section \@ref(sec:constraints)) can be applied.
 
@@ -353,7 +382,8 @@ DRW(s = 1,
     min = 0.8,
     max = 0.98,
     along = NULL,
-    con = c("none", "by"))
+    con = c("none", "by"),
+    df = NULL)
 ```
 
 - `s` is $A_{\tau}^{(m)}$. Defaults to 1.
@@ -364,6 +394,7 @@ DRW(s = 1,
 - `max` is $a_{1m}$
 - `along` used to identify 'along' and 'by' dimensions.
 - if `con` is `"by"`, sum-to-zero constraints are applied.
+- `df` is $\nu_m$. The default, `NULL`, gives normal innovations (Section \@ref(sec:t-innov)).
 
 
 ## DRW2() {#sec:pr-drw2}
@@ -384,6 +415,8 @@ Damped second-order random walk
 $A_0^{(m)}$ can be 0, implying that $\beta_{u,1}^{(m)}$ is fixed at 0.
 
 We require that $-1 \le a_{0m} < a_{1m} \le 1$.
+
+If `df` is supplied, the normal distributions for $\beta_{u,v}^{(m)}$, $v \ge 3$, are replaced by t distributions with $\nu_m$ degrees of freedom, in the model and in forecasts (Section \@ref(sec:t-innov)).
 
 When $U_m > 1$, constraints (Section \@ref(sec:constraints)) can be applied.
 
@@ -408,7 +441,8 @@ DRW2(s = 1,
      min = 0.8,
      max = 0.98,
      along = NULL,
-     con = c("none", "by"))
+     con = c("none", "by"),
+     df = NULL)
 ```
 
 - `s` is $A_{\tau}^{(m)}$
@@ -420,6 +454,7 @@ DRW2(s = 1,
 - `max` is $a_{1m}$
 - `along` used to identify 'along' and 'by' dimensions
 - if `con` is `"by"`, sum-to-zero constraints are applied
+- `df` is $\nu_m$. The default, `NULL`, gives normal innovations (Section \@ref(sec:t-innov)).
 
 
 ## AR() {#sec:pr-ar}
@@ -599,12 +634,14 @@ Terms with an `RW2_Infant()` prior cannot be forecasted.
 ```
 RW2_Infant(s = 1,
            sd_slope = 1,
-	   con = c("none", "by"))
+           con = c("none", "by"),
+           df = NULL)
 ```
 
 - `s` is $A_{\tau}^{(m)}$
 - `sd_slope` is $A_{\eta}^{(m)}$
 - if `con` is `"by"`, sum-to-zero constraints are applied
+- `df` is $\nu_m$. The default, `NULL`, gives normal innovations (Section \@ref(sec:t-innov)).
 
 
 ## RW2_AR() {#sec:pr-rw2-ar}
@@ -654,7 +691,8 @@ RW2_AR(s_rw = 1,
        shape1 = 5,
        shape2 = 5,
        along = NULL,
-       con = c("none", "by"))
+       con = c("none", "by"),
+       df = NULL)
 ```
 
 - `s_rw` is $A_{\tau}^{(m)}$
@@ -666,6 +704,7 @@ RW2_AR(s_rw = 1,
 - `shape2` is $S_2^{(m)}$
 - `along` is used to indentify 'along' and 'by' variables
 - if `con` is `"by"`, sum-to-zero constraints are applied
+- `df` is $\nu_m$. The default, `NULL`, gives normal innovations (Section \@ref(sec:t-innov)).
 
 
 ## RW2_AR1() {#sec:pr-rw2-ar1}
@@ -713,7 +752,8 @@ RW2_AR1(s_rw = 1,
         min = 0.8,
         max = 0.98,
         along = NULL,
-        con = c("none", "by"))
+        con = c("none", "by"),
+        df = NULL)
 ```
 
 - `s_rw` is $A_{\tau}^{(m)}$
@@ -726,6 +766,7 @@ RW2_AR1(s_rw = 1,
 - `max` is $a_{1,m}$
 - `along` is used to indentify 'along' and 'by' variables
 - if `con` is `"by"`, sum-to-zero constraints are applied
+- `df` is $\nu_m$. The default, `NULL`, gives normal innovations (Section \@ref(sec:t-innov)).
 
 
 ## RW_Seas() {#sec:rwseas}
@@ -765,11 +806,12 @@ When $U_m > 1$, constraints (Section \@ref(sec:constraints)) can be applied.
 ```
 RW_Seas(n_seas,
         s = 1,
-	sd = 1,
-	s_seas = 0,
-	sd_seas = 1,
-	along = NULL,
-	con = c("none", "by"))
+        sd = 1,
+        s_seas = 0,
+        sd_seas = 1,
+        along = NULL,
+        con = c("none", "by"),
+        df = NULL)
 ```
 
 - `n_seas` is $S_m$
@@ -779,6 +821,7 @@ RW_Seas(n_seas,
 - `sd_seas` is $A_{\lambda}^{(m)}$
 - `along` used to identify 'along' and 'by' dimensions
 - if `con` is `"by"`, sum-to-zero constraints are applied
+- `df` is $\nu_m$. The default, `NULL`, gives normal innovations (Section \@ref(sec:t-innov)).
 
 
 ## RW2_Seas() {#sec:rw2seas}
@@ -820,11 +863,12 @@ When $U_m > 1$, constraints (Section \@ref(sec:constraints)) can be applied.
 RW2_Seas(n_seas,
          s = 1,
          sd = 1,
-	 sd_slope = 1,
-	 s_seas = 0,
-	 sd_seas = 1,
-	 along = NULL,
-	 con = c("none", "by"))
+         sd_slope = 1,
+         s_seas = 0,
+         sd_seas = 1,
+         along = NULL,
+         con = c("none", "by"),
+         df = NULL)
 ```
 
 - `n_seas` is $S_m$
@@ -835,6 +879,7 @@ RW2_Seas(n_seas,
 - `sd_seas` is $A_{\lambda}^{(m)}$
 - `along` used to identify 'along' and 'by' dimensions
 - if `con` is `"by"`, sum-to-zero constraints are applied
+- `df` is $\nu_m$. The default, `NULL`, gives normal innovations (Section \@ref(sec:t-innov)).
 
 
 
@@ -1066,7 +1111,8 @@ SVD_RW(ssvd,
        indep = TRUE,
        s = 1,
        sd = 1,
-       con = c("none", "by"))
+       con = c("none", "by"),
+       df = NULL)
 ```
 where
 
@@ -1076,11 +1122,12 @@ where
 - `indep` determines whether and independent or joint model will be used if the term being modelled contains a sex or gender variable.
 - `s` is $A_{\tau}^{(m)}$
 - `sd` is $A_0^{(m)}$
+- `df` is $\nu_m$. The default, `NULL`, gives normal innovations (Section \@ref(sec:t-innov)).
 
 
 ## SVD_RW2(), SVD_DRW(), SVD_DRW2(), SVD_Lin(), SVD_AR(), SVD_AR1() {#sec:pr-svd-oth}
 
-The `SVD_RW2()`, `SVD_DRW()`, `SVD_DRW2()`, `SVD_Lin()`, `SVD_AR()` and `SVD_AR1()` priors have the same structure as the `SVD_RW()` prior, but with `RW2()`, `DRW()`, `DRW2()`, `Lin()`, `AR()`, and `AR1()` priors for the along dimension taking the place of the `RW()` prior.
+The `SVD_RW2()`, `SVD_DRW()`, `SVD_DRW2()`, `SVD_Lin()`, `SVD_AR()` and `SVD_AR1()` priors have the same structure as the `SVD_RW()` prior, but with `RW2()`, `DRW()`, `DRW2()`, `Lin()`, `AR()`, and `AR1()` priors for the along dimension taking the place of the `RW()` prior. `SVD_RW2()`, `SVD_DRW()`, and `SVD_DRW2()` also have a `df` argument (Section \@ref(sec:t-innov)).
 
 ## Known {#sec:pr-known}
 

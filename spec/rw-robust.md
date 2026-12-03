@@ -1,6 +1,6 @@
 # Robust random walks: t-distributed innovations
 
-Design agreed; implementation in progress (steps 1-7 done). Branch `rw-robust`
+Design agreed; implementation in progress (steps 1-8 done). Branch `rw-robust`
 (off `dev` at 928919a).
 
 ## Problem
@@ -423,7 +423,21 @@ version in `test-all-priors.R`).
      in step 2, plus `forecast_term()` and `forecast_drw_svd()`
      passing `df`; `df` versions in `test-all-priors.R`. Regression
      check identical for the 20 priors.
-8. **Maths vignette and NEWS.**
+8. **Maths vignette and NEWS (done).** New subsection "t-distributed
+   innovations" (`sec:t-innov`) under "General features": the t
+   density, which parts of each model stay normal, scale versus sd,
+   the `"scale"` / `"scale_rw"` labels, and forecasting. Linking line
+   in the `RW()`, `RW2()`, `DRW()` and `DRW2()` model sections; `df`
+   added to the code block and argument list of every prior that has
+   it, and mentioned for the other dynamic SVD priors. NEWS: a "New
+   features" entry, and bug-fix entries for the `rw2zeroar` C++, the
+   `RW2_Seas()` print methods, the error messages naming the wrong
+   argument, and the help and vignette corrections.
+   - Fixed first, in a separate commit: vignette errors (`V_m` for
+     `U_m`; `sd` missing from the `RW()` call; `v` missing and wrong
+     `n_comp` default in the `SVD_RW()` call; prior for tau missing
+     from `DRW()`; the section on other dynamic SVD priors did not
+     name `SVD_DRW()`, `SVD_DRW2()` or `SVD_Lin()`).
 9. **Validation** (`dev/rw-robust/validate.R`); results recorded
    here.
 10. **Finish:** `R CMD check` clean with `NOT_CRAN=true`; spec marked

@@ -1,5 +1,27 @@
 # bage 0.10.11.9000
 
+## New features
+
+* Priors built on random walks have a new argument, `df`, which
+  gives t-distributed innovations. The priors are `RW()`, `RW2()`,
+  `DRW()`, `DRW2()`, `RW_Seas()`, `RW2_Seas()`, `RW2_AR()`,
+  `RW2_AR1()`, `RW2_Infant()`, `SVD_RW()`, `SVD_RW2()`, `SVD_DRW()`,
+  and `SVD_DRW2()`. With t-distributed innovations, a series can
+  have occasional large jumps, such as those caused by wars,
+  pandemics, or changes in definitions, without the rest of the
+  series becoming less smooth. The default, `df = NULL`, gives
+  normal innovations, as in previous versions. Values between 3 and
+  7 suit series with occasional jumps, and `df = 1` gives a Cauchy
+  distribution. Only the innovations in the random walk change:
+  initial values, seasonal effects, and AR components keep normal
+  distributions. Simulations and forecasts also use t-distributed
+  innovations. When `df` is supplied, the parameter controlling the
+  size of innovations is a scale rather than a standard deviation,
+  and `components()` labels it `"scale"` rather than `"sd"`
+  (`"scale_rw"` rather than `"sd_rw"` with `RW2_AR()` and
+  `RW2_AR1()`). See the help for `RW()` and the Mathematical Details
+  vignette.
+
 ## Changes to priors
 
 * `AR()`, `Lin_AR()`, `RW2_AR()`, and `SVD_AR()` now guarantee that
@@ -20,6 +42,25 @@
 
 ## Bug fixes
 
+* When fitting models with `RW2_AR(sd = 0)` or `RW2_AR1(sd = 0)`,
+  the second value of the trend (the first being fixed at 0) had
+  the standard deviation of the innovations, rather than `sd_slope`,
+  the change from the second to the third value had standard
+  deviation `sd_slope`, and second differences started one step
+  late. Fitting now uses the model described in the help, which
+  simulation and forecasting already used. Estimates change for
+  models with these priors.
+* `print()` showed `NULL` for some arguments of `RW2_Seas()` priors
+  with `sd = 0`: `s_seas` when `s_seas` was 0, and `sd` otherwise.
+* Error messages about invalid values for `s_ar` in `RW2_AR()` and
+  `RW2_AR1()` referred to `s_rw`, and error messages about invalid
+  values for `sd` in `SVD_DRW2()` referred to `s`.
+* Corrected the help for `RW2_Infant()` (a paragraph described a
+  nonexistent `sd` argument, and the range of the general term was
+  wrong), `DRW2()` (range of the general term), and the dynamic SVD
+  priors (`SVD_DRW2()` was listed as `SVD_RW2()`, and the `SVD_AR()`
+  equation had beta where it should have had alpha), and corrected
+  errors in the Mathematical Details vignette.
 * Forecasts for terms with AR components (`AR()`, `AR1()`,
   `Lin_AR()`, `Lin_AR1()`, `RW2_AR()`, `RW2_AR1()`, `SVD_AR()`,
   `SVD_AR1()`) used the marginal standard deviation of the AR process
