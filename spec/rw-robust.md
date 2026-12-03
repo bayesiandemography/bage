@@ -530,7 +530,7 @@ version in `test-all-priors.R`).
 ## To come back to later
 
 - **Initial-value sd in seasonal random walks (possible bug, separate
-  from this work; issue #129).** In `logpost_rwrandomseasfix()`,
+  from this work; issue #129; fixed on `dev`, ad03509).** In `logpost_rwrandomseasfix()`,
   `logpost_rwrandomseasvary()` and the RW2 equivalents
   (`src/bage.cpp`), the random walk's initial-value sd is taken
   from `sd_seas` (comment: "sd_seas, used for sd"), but
