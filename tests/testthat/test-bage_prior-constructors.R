@@ -2084,3 +2084,7 @@ test_that("'RW2_AR' and 'RW2_AR1' name 's_ar' in errors about 's_ar'", {
   expect_error(RW2_AR(s_ar = 0), "`s_ar`")
   expect_error(RW2_AR1(s_ar = -1), "`s_ar`")
 })
+
+test_that("'SVD_DRW2' names 'sd' in errors about 'sd'", {
+  expect_error(SVD_DRW2(HMD, sd = -1), "`sd`")
+})
