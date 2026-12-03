@@ -373,7 +373,8 @@ test_that("'forecast_drw' works, n_by = 1", {
                                coef = coef,
                                sd = sd,
                                matrix_along_by_est = matrix_along_by_est,
-                               matrix_along_by_forecast = matrix_along_by_forecast)
+                               matrix_along_by_forecast = matrix_along_by_forecast,
+                               df = Inf)
   set.seed(1)
   ans_expected <- rep(rw_est[1], 6)
   ans_expected[1] <- rvec::rnorm_rvec(n = 1,
@@ -410,7 +411,8 @@ test_that("'forecast_drw' works, n_by = 2", {
                                coef = coef,
                                sd = sd,
                                matrix_along_by_est = matrix_along_by_est,
-                               matrix_along_by_forecast = matrix_along_by_forecast)
+                               matrix_along_by_forecast = matrix_along_by_forecast,
+                               df = Inf)
   ans_expected <- rvec::rnorm_rvec(n = 12, n_draw = 10)
   set.seed(1)
   ans_expected[1] <- rvec::rnorm_rvec(n = 1,
@@ -454,6 +456,67 @@ test_that("'forecast_drw' works, n_by = 2", {
 
 
 ## 'forecast_drw_svd' ----------------------------------------------------------
+
+test_that("'forecast_drw' works with t innovations", {
+  set.seed(0)
+  rw_est <- rvec::rnorm_rvec(n = 6, n_draw = 4)
+  sd <- rvec::runif_rvec(n = 1, n_draw = 4)
+  coef <- rvec::runif_rvec(n = 1, n_draw = 4)
+  matrix_along_by_est <- matrix(0:5, nc = 2)
+  matrix_along_by_forecast <- matrix(0:3, nc = 2)
+  set.seed(1)
+  ans_obtained <- forecast_drw(rw_est = rw_est,
+                               sd = sd,
+                               coef = coef,
+                               matrix_along_by_est = matrix_along_by_est,
+                               matrix_along_by_forecast = matrix_along_by_forecast,
+                               df = 4)
+  set.seed(1)
+  innov <- function() sd * rvec::rt_rvec(n = 1, df = 4, n_draw = 4)
+  ans_expected <- rep(rw_est[1], 4)
+  ans_expected[1] <- coef * rw_est[3] + innov()
+  ans_expected[2] <- coef * ans_expected[1] + innov()
+  ans_expected[3] <- coef * rw_est[6] + innov()
+  ans_expected[4] <- coef * ans_expected[3] + innov()
+  expect_equal(ans_obtained, ans_expected)
+})
+
+test_that("'forecast_drw_svd' passes df to 'forecast_drw'", {
+  set.seed(0)
+  prior <- SVD_DRW(HMD, n_comp = 3, df = 4)
+  dimnames_term <- list(year = letters[1:5],
+                        age = poputils::age_labels(type = "lt", max = 60))
+  labels_forecast <- letters[6:7]
+  dimnames_forecast <- replace(dimnames_term, "year", list(labels_forecast))
+  components <- vctrs::vec_rbind(tibble::tibble(term = "year:age",
+                                                component = "hyper",
+                                                level = c("scale", "coef"),
+                                                .fitted = rvec::runif_rvec(n = 2, n_draw = 10)),
+                                 tibble::tibble(term = "year:age",
+                                                component = "svd",
+                                                level = paste(paste0("comp", 1:3),
+                                                              rep(letters[1:5], each = 3),
+                                                              sep = "."),
+                                                .fitted = rvec::rnorm_rvec(n = 15, n_draw = 10)))
+  set.seed(1)
+  ans_obtained <- forecast_drw_svd(prior = prior,
+                                   dimnames_term = dimnames_term,
+                                   dimnames_forecast = dimnames_forecast,
+                                   var_time = "year",
+                                   var_age = "age",
+                                   var_sexgender = "sex",
+                                   components = components,
+                                   labels_forecast = labels_forecast)
+  fitted <- components[[".fitted"]]
+  set.seed(1)
+  ans_expected <- forecast_drw(rw_est = fitted[3:17],
+                               sd = fitted[1],
+                               coef = fitted[2],
+                               matrix_along_by_est = t(matrix(0:14, nr = 3)),
+                               matrix_along_by_forecast = t(matrix(0:5, nr = 3)),
+                               df = 4)
+  expect_equal(ans_obtained, ans_expected)
+})
 
 test_that("'forecast_drw_svd' works", {
   set.seed(0)
@@ -516,7 +579,8 @@ test_that("'forecast_drw2' works, n_by = 1", {
                                 coef = coef,
                                 sd = sd,
                                 matrix_along_by_est = matrix_along_by_est,
-                                matrix_along_by_forecast = matrix_along_by_forecast)
+                                matrix_along_by_forecast = matrix_along_by_forecast,
+                                df = Inf)
   set.seed(1)
   ans_expected <- rep(rw_est[1], 6)
   ans_expected[1] <- rvec::rnorm_rvec(n = 1,
@@ -559,7 +623,8 @@ test_that("'forecast_drw2' works, n_by = 2", {
                                 coef = coef,
                                 sd = sd,
                                 matrix_along_by_est = matrix_along_by_est,
-                                matrix_along_by_forecast = matrix_along_by_forecast)
+                                matrix_along_by_forecast = matrix_along_by_forecast,
+                                df = Inf)
   ans_expected <- rvec::rnorm_rvec(n = 12, n_draw = 10)
   set.seed(1)
   ans_expected[1] <- rvec::rnorm_rvec(n = 1,
@@ -615,6 +680,30 @@ test_that("'forecast_drw2' works, n_by = 2", {
 
 
 ## 'forecast_drw2_svd' ----------------------------------------------------------
+
+test_that("'forecast_drw2' works with t innovations", {
+  set.seed(0)
+  rw_est <- rvec::rnorm_rvec(n = 6, n_draw = 4)
+  sd <- rvec::runif_rvec(n = 1, n_draw = 4)
+  coef <- rvec::runif_rvec(n = 1, n_draw = 4)
+  matrix_along_by_est <- matrix(0:5, nc = 2)
+  matrix_along_by_forecast <- matrix(0:3, nc = 2)
+  set.seed(1)
+  ans_obtained <- forecast_drw2(rw_est = rw_est,
+                                sd = sd,
+                                coef = coef,
+                                matrix_along_by_est = matrix_along_by_est,
+                                matrix_along_by_forecast = matrix_along_by_forecast,
+                                df = 4)
+  set.seed(1)
+  innov <- function() sd * rvec::rt_rvec(n = 1, df = 4, n_draw = 4)
+  ans_expected <- rep(rw_est[1], 4)
+  ans_expected[1] <- rw_est[3] + coef * (rw_est[3] - rw_est[2]) + innov()
+  ans_expected[2] <- ans_expected[1] + coef * (ans_expected[1] - rw_est[3]) + innov()
+  ans_expected[3] <- rw_est[6] + coef * (rw_est[6] - rw_est[5]) + innov()
+  ans_expected[4] <- ans_expected[3] + coef * (ans_expected[3] - rw_est[6]) + innov()
+  expect_equal(ans_obtained, ans_expected)
+})
 
 test_that("'forecast_drw2_svd' works", {
   set.seed(0)

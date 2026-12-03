@@ -1,6 +1,6 @@
 # Robust random walks: t-distributed innovations
 
-Design agreed; implementation in progress (steps 1-6 done). Branch `rw-robust`
+Design agreed; implementation in progress (steps 1-7 done). Branch `rw-robust`
 (off `dev` at 928919a).
 
 ## Problem
@@ -398,8 +398,31 @@ version in `test-all-priors.R`).
      1); unit tests as in step 2; `df` versions in
      `test-all-priors.R`. Regression check identical for the 20
      priors.
-7. **`DRW()`, `DRW2()`, `SVD_DRW()`, `SVD_DRW2()`** (SVD classes
-   share the C++ functions, as in step 2).
+7. **`DRW()`, `DRW2()`, `SVD_DRW()`, `SVD_DRW2()` (done).**
+   (`drw{random,zero}`, `drw2{random,zero}` and their `svd_`
+   versions, which share the C++ functions.) Constants, built by
+   `make_const_rw()`: random `(scale, df, sd, shape1, shape2, min,
+   max)`; zero `(scale, df, shape1, ...)`; RW2 versions add
+   `sd_slope` after `sd`. No `const` field stored. Every innovation
+   in the four `logpost_drw*()` functions uses `log_dinnov()`,
+   including the first free value of the `sd = 0` versions
+   (decision 4). Hyper-parameters `sd`/`scale` and `coef`.
+   `draw_vals_drw()`, `draw_vals_drw2()`, `forecast_drw()` and
+   `forecast_drw2()` take a required `df`. C++ and R checked to agree
+   before the change. With this step, the only innovations still
+   drawn or evaluated as normal are the seasonal effects (decision 4)
+   and `Sp()` (decision 1).
+   - Fixed first, in separate commits: `SVD_DRW2()` named `s` in
+     errors about `sd`; help typos in `DRW2()` (general term started
+     at j = 2) and on the `SVD_AR` page (`SVD_RW2()` listed for
+     `SVD_DRW2()`, beta for alpha in the `SVD_AR()` equation, `n_coef`
+     attributed to `SVD_RW()`).
+   - Tests: TMB versus R for all eight classes (`df` NULL, 3, 1 for
+     DRW/DRW2; NULL, 4 for the SVD versions), which fail if the R
+     reference ignores `df`; `df = Inf` versus `NULL`; unit tests as
+     in step 2, plus `forecast_term()` and `forecast_drw_svd()`
+     passing `df`; `df` versions in `test-all-priors.R`. Regression
+     check identical for the 20 priors.
 8. **Maths vignette and NEWS.**
 9. **Validation** (`dev/rw-robust/validate.R`); results recorded
    here.

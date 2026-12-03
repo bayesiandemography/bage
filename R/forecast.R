@@ -189,12 +189,15 @@ forecast_components <- function(mod,
 #' Forecast a Damped Random Walk Process
 #'
 #' @param rw_est Historical estimates. An rvec.
-#' @param sd Standard deviation. An rvec of length 1.
+#' @param sd Standard deviation (or scale, if `df` is
+#' finite). An rvec of length 1.
 #' @param coef Damping coefficients. An rvec of length 1.
 #' @param matrix_along_by_est Matrix mapping
 #' along and by dimensions to position in estimates
 #' @param matrix_along_by_forecast Matrix mapping
 #' along and by dimensions to position in forecasts
+#' @param df Degrees of freedom for innovations.
+#' `Inf` for normal innovations.
 #'
 #' @returns An rvec
 #'
@@ -203,7 +206,8 @@ forecast_drw <- function(rw_est,
                          sd,
                          coef,
                          matrix_along_by_est,
-                         matrix_along_by_forecast) {
+                         matrix_along_by_forecast,
+                         df) {
   n_along_est <- nrow(matrix_along_by_est)
   n_along_forecast <- nrow(matrix_along_by_forecast)
   n_by <- ncol(matrix_along_by_est)
@@ -214,8 +218,7 @@ forecast_drw <- function(rw_est,
     i_est <- matrix_along_by_est[n_along_est, i_by] + 1L ## matrix uses 0-based index
     tmp[[1L]] <- rw_est[i_est]
     for (j in seq_len(n_along_forecast)) {
-      mean <- coef * tmp[[j]]
-      tmp[[j + 1L]] <- rvec::rnorm_rvec(n = 1L, mean = mean, sd = sd)
+      tmp[[j + 1L]] <- coef * tmp[[j]] + draw_innov_rvec(n = 1L, sd = sd, df = df)
     }
     i_ans <- matrix_along_by_forecast[, i_by] + 1L
     ans[i_ans] <- tmp[-1L]
@@ -269,7 +272,8 @@ forecast_drw_svd <- function(prior,
                sd = sd,
                coef = coef,
                matrix_along_by_est = matrix_along_by_est,
-               matrix_along_by_forecast = matrix_along_by_forecast)
+               matrix_along_by_forecast = matrix_along_by_forecast,
+               df = df_innov(prior))
 }
 
 
@@ -277,12 +281,15 @@ forecast_drw_svd <- function(prior,
 #' Forecast a Damped Second-Order Random Walk Process
 #'
 #' @param rw_est Historical estimates. An rvec.
-#' @param sd Standard deviation. An rvec of length 1.
+#' @param sd Standard deviation (or scale, if `df` is
+#' finite). An rvec of length 1.
 #' @param coef Damping coefficients. An rvec of length 1.
 #' @param matrix_along_by_est Matrix mapping
 #' along and by dimensions to position in estimates
 #' @param matrix_along_by_forecast Matrix mapping
 #' along and by dimensions to position in forecasts
+#' @param df Degrees of freedom for innovations.
+#' `Inf` for normal innovations.
 #'
 #' @returns An rvec
 #'
@@ -291,7 +298,8 @@ forecast_drw2 <- function(rw_est,
                           sd,
                           coef,
                           matrix_along_by_est,
-                          matrix_along_by_forecast) {
+                          matrix_along_by_forecast,
+                          df) {
   n_along_est <- nrow(matrix_along_by_est)
   n_along_forecast <- nrow(matrix_along_by_forecast)
   n_by <- ncol(matrix_along_by_est)
@@ -303,8 +311,8 @@ forecast_drw2 <- function(rw_est,
     i_est <- matrix_along_by_est[s_est, i_by] + 1L ## matrix uses 0-based index
     tmp[1:2] <- rw_est[i_est]
     for (j in seq_len(n_along_forecast)) {
-      mean <- tmp[[j + 1L]] + coef * (tmp[[j + 1L]] - tmp[[j]])
-      tmp[[j + 2L]] <- rvec::rnorm_rvec(n = 1L, mean = mean, sd = sd)
+      tmp[[j + 2L]] <- tmp[[j + 1L]] + coef * (tmp[[j + 1L]] - tmp[[j]]) +
+        draw_innov_rvec(n = 1L, sd = sd, df = df)
     }
     i_ans <- matrix_along_by_forecast[, i_by] + 1L
     ans[i_ans] <- tmp[-(1:2)]
@@ -357,7 +365,8 @@ forecast_drw2_svd <- function(prior,
                 sd = sd,
                 coef = coef,
                 matrix_along_by_est = matrix_along_by_est,
-                matrix_along_by_forecast = matrix_along_by_forecast)
+                matrix_along_by_forecast = matrix_along_by_forecast,
+                df = df_innov(prior))
 }
 
 
@@ -881,7 +890,8 @@ forecast_term_drw <- function(prior,
                           coef = coef,
                           sd = sd,
                           matrix_along_by_est = matrix_along_by_est,
-                          matrix_along_by_forecast = matrix_along_by_forecast)
+                          matrix_along_by_forecast = matrix_along_by_forecast,
+                          df = df_innov(prior))
   if (con == "by")
     .fitted <- con_by_fitted(prior = prior,
                              fitted = .fitted,
@@ -937,7 +947,8 @@ forecast_term_drw2 <- function(prior,
                            coef = coef,
                            sd = sd,
                            matrix_along_by_est = matrix_along_by_est,
-                           matrix_along_by_forecast = matrix_along_by_forecast)
+                           matrix_along_by_forecast = matrix_along_by_forecast,
+                           df = df_innov(prior))
   if (con == "by")
     .fitted <- con_by_fitted(prior = prior,
                              fitted = .fitted,

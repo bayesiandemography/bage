@@ -329,10 +329,13 @@ AR1 <- function(s = 1,
 #' in `DRW()`, \eqn{\tau} controls the variance of the innovations,
 #' but in [AR1()] \eqn{\tau} controls the marginal
 #' variance of each \eqn{\beta_j} or \eqn{\beta_{u,v}}.
-#' 
+#'
+#' @inheritSection RW t-distributed innovations
+#'
 #' @inheritSection AR Constraints
 #' 
 #' @inheritParams AR
+#' @inheritParams RW
 #' @param sd Standard deviation
 #' of initial value. Default is `1`.
 #' Can be `0`.
@@ -364,6 +367,9 @@ AR1 <- function(s = 1,
 #' DRW()
 #' DRW(min = 0, max = 1)
 #' DRW(sd = 0)
+#'
+#' ## t-distributed innovations
+#' DRW(df = 4)
 #' @export
 DRW <- function(s = 1,
                 sd = 1,
@@ -372,16 +378,20 @@ DRW <- function(s = 1,
                 min = 0.8,
                 max = 0.98,
                 along = NULL,
-                con = c("none", "by")) {
+                con = c("none", "by"),
+                df = NULL) {
   check_scale(s, nm_x = "s", zero_ok = FALSE)
   check_scale(sd, nm_x = "sd", zero_ok = TRUE)
   check_scale(shape1, nm_x = "shape1", zero_ok = FALSE)
   check_scale(shape2, nm_x = "shape2", zero_ok = FALSE)
   check_min_max_ar(min = min, max = max)
+  check_df(df, nm_x = "df")
   scale <- as.double(s)
   sd <- as.double(sd)
   shape1 <- as.double(shape1)
   shape2 <- as.double(shape2)
+  if (!is.null(df))
+    df <- as.double(df)
   if (!is.null(along))
     check_string(along, nm_x = "along")
   con <- match.arg(con)
@@ -393,7 +403,8 @@ DRW <- function(s = 1,
                              min = min,
                              max = max,
                              along = along,
-                             con = con)
+                             con = con,
+                             df = df)
   else
     new_bage_prior_drwzero(scale = scale,
                            shape1 = shape1,
@@ -401,7 +412,8 @@ DRW <- function(s = 1,
                            min = min,
                            max = max,
                            along = along,
-                           con = con)
+                           con = con,
+                           df = df)
 }
 
 
@@ -475,9 +487,12 @@ DRW <- function(s = 1,
 #' \deqn{\tau \sim \text{N}^+(0, \mathtt{s}^2),}
 #' where `s` is provided by the user.
 #'
+#' @inheritSection RW t-distributed innovations
+#'
 #' @inheritSection AR Constraints
 #' 
 #' @inheritParams AR
+#' @inheritParams RW
 #' @param sd Standard deviation
 #' of initial value. Default is `1`. Can be `0`.
 #' @param sd_slope Standard deviation
@@ -509,6 +524,9 @@ DRW <- function(s = 1,
 #' DRW2()
 #' DRW2(s = 0.5)
 #' DRW2(min = 0, max = 1)
+#'
+#' ## t-distributed innovations
+#' DRW2(df = 4)
 #' @export
 DRW2 <- function(s = 1,
                  sd = 1,
@@ -518,13 +536,15 @@ DRW2 <- function(s = 1,
                  min = 0.8,
                  max = 0.98,
                  along = NULL,
-                 con = c("none", "by")) {
+                 con = c("none", "by"),
+                 df = NULL) {
   check_scale(s, nm_x = "s", zero_ok = FALSE)
   check_scale(sd, nm_x = "sd", zero_ok = TRUE)
   check_scale(sd_slope, nm_x = "sd_slope", zero_ok = FALSE)
   check_scale(shape1, nm_x = "shape1", zero_ok = FALSE)
   check_scale(shape2, nm_x = "shape2", zero_ok = FALSE)
   check_min_max_ar(min = min, max = max)
+  check_df(df, nm_x = "df")
   if (!is.null(along))
     check_string(along, nm_x = "along")
   con <- match.arg(con)
@@ -533,6 +553,8 @@ DRW2 <- function(s = 1,
   sd_slope <- as.double(sd_slope)
   shape1 <- as.double(shape1)
   shape2 <- as.double(shape2)
+  if (!is.null(df))
+    df <- as.double(df)
   if (sd > 0)
     new_bage_prior_drw2random(scale = scale,
                               sd = sd,
@@ -542,7 +564,8 @@ DRW2 <- function(s = 1,
                               min = min,
                               max = max,
                               along = along,
-                              con = con)
+                              con = con,
+                              df = df)
   else
     new_bage_prior_drw2zero(scale = scale,
                             sd_slope = sd_slope,
@@ -551,7 +574,8 @@ DRW2 <- function(s = 1,
                             min = min,
                             max = max,
                             along = along,
-                            con = con)
+                            con = con,
+                            df = df)
 }
 
 
@@ -2608,7 +2632,7 @@ SVD <- function(ssvd,
 #' Current choices are `"none"` and `"by"`.
 #' Default is `"none"`. See below for details.
 #' @param df Degrees of freedom for innovations
-#' in `SVD_RW()` and `SVD_RW2()`.
+#' in `SVD_RW()`, `SVD_RW2()`, `SVD_DRW()`, and `SVD_DRW2()`.
 #' If `NULL` (the default), innovations are
 #' normally distributed. If a positive number,
 #' possibly `Inf`, innovations have a t distribution
@@ -2642,6 +2666,7 @@ SVD <- function(ssvd,
 #' SVD_AR1(HMD)
 #' SVD_RW(HMD, n_comp = 2)
 #' SVD_RW(HMD, df = 4)
+#' SVD_DRW(HMD, df = 4)
 #' SVD_RW2(HMD, indep = FALSE)
 #' SVD_Lin(HMD, s = 0)
 #' @export
@@ -2740,7 +2765,8 @@ SVD_DRW <- function(ssvd,
                     max = 0.98,
                     shape1 = 5,
                     shape2 = 5,
-                    con = c("none", "by")) {
+                    con = c("none", "by"),
+                    df = NULL) {
   nm_ssvd <- deparse1(substitute(ssvd))
   check_is_ssvd(x = ssvd, nm_x = "ssvd")
   check_v_ssvd(v = v, ssvd = ssvd, nm_ssvd = nm_ssvd)
@@ -2752,6 +2778,7 @@ SVD_DRW <- function(ssvd,
   check_min_max_ar(min = min, max = max)
   check_scale(shape1, nm_x = "shape1", zero_ok = FALSE)
   check_scale(shape2, nm_x = "shape2", zero_ok = FALSE)
+  check_df(df, nm_x = "df")
   con <- match.arg(con)
   scale <- as.double(s)
   sd <- as.double(sd)
@@ -2759,6 +2786,8 @@ SVD_DRW <- function(ssvd,
   max <- as.double(max)
   shape1 <- as.double(shape1)
   shape2 <- as.double(shape2)
+  if (!is.null(df))
+    df <- as.double(df)
   if (sd > 0)
     new_bage_prior_svd_drwrandom(ssvd = ssvd,
                                  v = v,
@@ -2771,7 +2800,8 @@ SVD_DRW <- function(ssvd,
                                  shape2 = shape2,
                                  min = min,
                                  max = max,
-                                 con = con)
+                                 con = con,
+                                 df = df)
   else
     new_bage_prior_svd_drwzero(ssvd = ssvd,
                                v = v,
@@ -2783,7 +2813,8 @@ SVD_DRW <- function(ssvd,
                                shape2 = shape2,
                                min = min,
                                max = max,
-                               con = con)
+                               con = con,
+                               df = df)
 }
 
 ## HAS_TESTS
@@ -2800,7 +2831,8 @@ SVD_DRW2 <- function(ssvd,
                      max = 0.98,
                      shape1 = 5,
                      shape2 = 5,
-                     con = c("none", "by")) {
+                     con = c("none", "by"),
+                     df = NULL) {
   nm_ssvd <- deparse1(substitute(ssvd))
   check_is_ssvd(x = ssvd, nm_x = "ssvd")
   check_v_ssvd(v = v, ssvd = ssvd, nm_ssvd = nm_ssvd)
@@ -2813,6 +2845,7 @@ SVD_DRW2 <- function(ssvd,
   check_min_max_ar(min = min, max = max)
   check_scale(shape1, nm_x = "shape1", zero_ok = FALSE)
   check_scale(shape2, nm_x = "shape2", zero_ok = FALSE)
+  check_df(df, nm_x = "df")
   con <- match.arg(con)
   scale <- as.double(s)
   sd <- as.double(sd)
@@ -2821,6 +2854,8 @@ SVD_DRW2 <- function(ssvd,
   max <- as.double(max)
   shape1 <- as.double(shape1)
   shape2 <- as.double(shape2)
+  if (!is.null(df))
+    df <- as.double(df)
   if (sd > 0)
     new_bage_prior_svd_drw2random(ssvd = ssvd,
                                   v = v,
@@ -2834,7 +2869,8 @@ SVD_DRW2 <- function(ssvd,
                                   shape2 = shape2,
                                   min = min,
                                   max = max,
-                                  con = con)
+                                  con = con,
+                                  df = df)
   else
     new_bage_prior_svd_drw2zero(ssvd = ssvd,
                                 v = v,
@@ -2847,7 +2883,8 @@ SVD_DRW2 <- function(ssvd,
                                 shape2 = shape2,
                                 min = min,
                                 max = max,
-                                con = con)
+                                con = con,
+                                df = df)
 }
 
 ## HAS_TESTS
@@ -3050,14 +3087,9 @@ new_bage_prior_drwrandom <- function(scale,
                                      min,
                                      max,
                                      along,
-                                     con) {
+                                     con,
+                                     df) {
   ans <- list(i_prior = 28L,
-              const = c(scale = scale,
-                        sd = sd,
-                        shape1 = shape1,
-                        shape2 = shape2,
-                        min = min,
-                        max = max),
               specific = list(scale = scale,
                               sd = sd,
                               shape1 = shape1,
@@ -3065,7 +3097,8 @@ new_bage_prior_drwrandom <- function(scale,
                               min = min,
                               max = max,
                               along = along,
-                              con = con))
+                              con = con,
+                              df = df))
   class(ans) <- c("bage_prior_drwrandom", "bage_prior")
   ans
 }
@@ -3077,20 +3110,17 @@ new_bage_prior_drwzero <- function(scale,
                                    min,
                                    max,
                                    along,
-                                   con) {
+                                   con,
+                                   df) {
   ans <- list(i_prior = 27L,
-              const = c(scale = scale,
-                        shape1 = shape1,
-                        shape2 = shape2,
-                        min = min,
-                        max = max),
               specific = list(scale = scale,
                               shape1 = shape1,
                               shape2 = shape2,
                               min = min,
                               max = max,
                               along = along,
-                              con = con))
+                              con = con,
+                              df = df))
   class(ans) <- c("bage_prior_drwzero", "bage_prior")
   ans
 }
@@ -3104,15 +3134,9 @@ new_bage_prior_drw2random <- function(scale,
                                       min,
                                       max,
                                       along,
-                                      con) {
+                                      con,
+                                      df) {
   ans <- list(i_prior = 30L,
-              const = c(scale = scale,
-                        sd = sd,
-                        sd_slope = sd_slope,
-                        shape1 = shape1,
-                        shape2 = shape2,
-                        min = min,
-                        max = max),
               specific = list(scale = scale,
                               sd = sd,
                               sd_slope = sd_slope,
@@ -3121,7 +3145,8 @@ new_bage_prior_drw2random <- function(scale,
                               min = min,
                               max = max,
                               along = along,
-                              con = con))
+                              con = con,
+                              df = df))
   class(ans) <- c("bage_prior_drw2random", "bage_prior")
   ans
 }
@@ -3134,14 +3159,9 @@ new_bage_prior_drw2zero <- function(scale,
                                     min,
                                     max,
                                     along,
-                                    con) {
+                                    con,
+                                    df) {
   ans <- list(i_prior = 29L,
-              const = c(scale = scale,
-                        sd_slope = sd_slope,
-                        shape1 = shape1,
-                        shape2 = shape2,
-                        min = min,
-                        max = max),
               specific = list(scale = scale,
                               sd_slope = sd_slope,
                               shape1 = shape1,
@@ -3149,7 +3169,8 @@ new_bage_prior_drw2zero <- function(scale,
                               min = min,
                               max = max,
                               along = along,
-                              con = con))
+                              con = con,
+                              df = df))
   class(ans) <- c("bage_prior_drw2zero", "bage_prior")
   ans
 }
@@ -3654,14 +3675,9 @@ new_bage_prior_svd_drwrandom <- function(ssvd,
                                          shape2,
                                          min,
                                          max,
-                                         con) {
+                                         con,
+                                         df) {
   ans <- list(i_prior = 33L,
-              const = c(scale = scale,
-                        sd = sd,
-                        shape1 = shape1,
-                        shape2 = shape2,
-                        min = min,
-                        max = max),
               specific = list(ssvd = ssvd,
                               v = v,
                               nm_ssvd = nm_ssvd,
@@ -3674,7 +3690,8 @@ new_bage_prior_svd_drwrandom <- function(ssvd,
                               min = min,
                               max = max,
                               along = NULL,
-                              con = con))
+                              con = con,
+                              df = df))
   class(ans) <- c("bage_prior_svd_drwrandom", "bage_prior")
   ans
 }
@@ -3690,13 +3707,9 @@ new_bage_prior_svd_drwzero <- function(ssvd,
                                        shape2,
                                        min,
                                        max,
-                                       con) {
+                                       con,
+                                       df) {
   ans <- list(i_prior = 31L,
-              const = c(scale = scale,
-                        shape1 = shape1,
-                        shape2 = shape2,
-                        min = min,
-                        max = max),
               specific = list(ssvd = ssvd,
                               v = v,
                               nm_ssvd = nm_ssvd,
@@ -3708,7 +3721,8 @@ new_bage_prior_svd_drwzero <- function(ssvd,
                               min = min,
                               max = max,
                               along = NULL,
-                              con = con))
+                              con = con,
+                              df = df))
   class(ans) <- c("bage_prior_svd_drwzero", "bage_prior")
   ans
 }
@@ -3726,15 +3740,9 @@ new_bage_prior_svd_drw2random <- function(ssvd,
                                          shape2,
                                          min,
                                          max,
-                                         con) {
+                                         con,
+                                          df) {
   ans <- list(i_prior = 34L,
-              const = c(scale = scale,
-                        sd = sd,
-                        sd_slope = sd_slope,
-                        shape1 = shape1,
-                        shape2 = shape2,
-                        min = min,
-                        max = max),
               specific = list(ssvd = ssvd,
                               v = v,
                               nm_ssvd = nm_ssvd,
@@ -3748,7 +3756,8 @@ new_bage_prior_svd_drw2random <- function(ssvd,
                               min = min,
                               max = max,
                               along = NULL,
-                              con = con))
+                              con = con,
+                              df = df))
   class(ans) <- c("bage_prior_svd_drw2random", "bage_prior")
   ans
 }
@@ -3761,19 +3770,14 @@ new_bage_prior_svd_drw2zero <- function(ssvd,
                                         n_comp,
                                         indep,
                                         scale,
+                                        sd_slope,
                                         shape1,
-                                        sd_slope = sd_slope,
                                         shape2,
                                         min,
                                         max,
-                                        con) {
+                                        con,
+                                        df) {
   ans <- list(i_prior = 32L,
-              const = c(scale = scale,
-                        sd_slope = sd_slope,
-                        shape1 = shape1,
-                        shape2 = shape2,
-                        min = min,
-                        max = max),
               specific = list(ssvd = ssvd,
                               v = v,
                               nm_ssvd = nm_ssvd,
@@ -3786,7 +3790,8 @@ new_bage_prior_svd_drw2zero <- function(ssvd,
                               min = min,
                               max = max,
                               along = NULL,
-                              con = con))
+                              con = con,
+                              df = df))
   class(ans) <- c("bage_prior_svd_drw2zero", "bage_prior")
   ans
 }

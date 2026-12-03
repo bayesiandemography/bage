@@ -344,6 +344,74 @@ testthat::test_that("'drw2zero interaction, con = by", {
   expect_s3_class(rep, "tbl_df")
 })
 
+testthat::test_that("'drwrandom main effect, df", {
+  set.seed(0)
+  mod <- make_all_priors_mod_pois() |>
+    set_prior(time ~ DRW(df = 4)) |>
+    fit()
+  expect_s3_class(mod, "bage_mod_pois")
+  comp <- components(mod)
+  expect_s3_class(comp, "tbl_df")
+  expect_all_priors_components(mod, comp)
+  expect_true(any(comp$term == "time" & comp$component == "hyper" & comp$level == "scale"))
+  fc <- forecast(mod, labels = 2027:2028)
+  expect_s3_class(fc, "tbl_df")
+  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  rep <- replicate_data(mod, n = 2)
+  expect_s3_class(rep, "tbl_df")
+})
+
+testthat::test_that("'drwzero interaction, df, con = by", {
+  set.seed(0)
+  mod <- make_all_priors_mod_pois(use_interaction = TRUE) |>
+    set_prior(age:time ~ DRW(sd = 0, con = "by", df = 4)) |>
+    fit()
+  expect_s3_class(mod, "bage_mod_pois")
+  comp <- components(mod)
+  expect_s3_class(comp, "tbl_df")
+  expect_all_priors_components(mod, comp)
+  expect_true(any(comp$term == "age:time" & comp$component == "hyper" & comp$level == "scale"))
+  fc <- forecast(mod, labels = 2027:2028)
+  expect_s3_class(fc, "tbl_df")
+  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  rep <- replicate_data(mod, n = 2)
+  expect_s3_class(rep, "tbl_df")
+})
+
+testthat::test_that("'drw2random interaction, df", {
+  set.seed(0)
+  mod <- make_all_priors_mod_pois(use_interaction = TRUE) |>
+    set_prior(age:time ~ DRW2(df = 4)) |>
+    fit()
+  expect_s3_class(mod, "bage_mod_pois")
+  comp <- components(mod)
+  expect_s3_class(comp, "tbl_df")
+  expect_all_priors_components(mod, comp)
+  expect_true(any(comp$term == "age:time" & comp$component == "hyper" & comp$level == "scale"))
+  fc <- forecast(mod, labels = 2027:2028)
+  expect_s3_class(fc, "tbl_df")
+  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  rep <- replicate_data(mod, n = 2)
+  expect_s3_class(rep, "tbl_df")
+})
+
+testthat::test_that("'drw2zero main effect, df", {
+  set.seed(0)
+  mod <- make_all_priors_mod_pois() |>
+    set_prior(time ~ DRW2(sd = 0, df = 2)) |>
+    fit()
+  expect_s3_class(mod, "bage_mod_pois")
+  comp <- components(mod)
+  expect_s3_class(comp, "tbl_df")
+  expect_all_priors_components(mod, comp)
+  expect_true(any(comp$term == "time" & comp$component == "hyper" & comp$level == "scale"))
+  fc <- forecast(mod, labels = 2027:2028)
+  expect_s3_class(fc, "tbl_df")
+  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  rep <- replicate_data(mod, n = 2)
+  expect_s3_class(rep, "tbl_df")
+})
+
 testthat::test_that("'known main effect", {
   set.seed(0)
   mod <- make_all_priors_mod_pois() |>
@@ -1955,6 +2023,94 @@ testthat::test_that("'svd_drw2zero, con = by", {
   comp <- components(mod)
   expect_s3_class(comp, "tbl_df")
   expect_all_priors_components(mod, comp)
+  fc <- forecast(mod, labels = 2027:2028)
+  expect_s3_class(fc, "tbl_df")
+  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  rep <- replicate_data(mod, n = 2)
+  expect_s3_class(rep, "tbl_df")
+})
+
+testthat::test_that("'svd_drwrandom, df", {
+  set.seed(0)
+  data <- expand.grid(age = 5:14, sex = c("Female", "Male"), time = 2020:2026)
+  data$popn <- rpois(n = nrow(data), lambda = 100) + 10
+  data$attendance <- rbinom(n = nrow(data), size = data$popn, prob = 0.8)
+  mod <- mod_binom(attendance ~ age * time + sex,
+                   data = data,
+                   size = popn) |>
+    set_prior(age:time ~ SVD_DRW(CSA, df = 4)) |>
+    fit()
+  expect_s3_class(mod, "bage_mod_binom")
+  comp <- components(mod)
+  expect_s3_class(comp, "tbl_df")
+  expect_all_priors_components(mod, comp)
+  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
+  fc <- forecast(mod, labels = 2027:2028)
+  expect_s3_class(fc, "tbl_df")
+  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  rep <- replicate_data(mod, n = 2)
+  expect_s3_class(rep, "tbl_df")
+})
+
+testthat::test_that("'svd_drwzero, df, con = by", {
+  set.seed(0)
+  data <- expand.grid(age = 5:14, sex = c("Female", "Male"), time = 2020:2026)
+  data$popn <- rpois(n = nrow(data), lambda = 100) + 10
+  data$attendance <- rbinom(n = nrow(data), size = data$popn, prob = 0.8)
+  mod <- mod_binom(attendance ~ age * time + sex,
+                   data = data,
+                   size = popn) |>
+    set_prior(age:time ~ SVD_DRW(CSA, sd = 0, con = "by", df = 4)) |>
+    fit()
+  expect_s3_class(mod, "bage_mod_binom")
+  comp <- components(mod)
+  expect_s3_class(comp, "tbl_df")
+  expect_all_priors_components(mod, comp)
+  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
+  fc <- forecast(mod, labels = 2027:2028)
+  expect_s3_class(fc, "tbl_df")
+  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  rep <- replicate_data(mod, n = 2)
+  expect_s3_class(rep, "tbl_df")
+})
+
+testthat::test_that("'svd_drw2random, df", {
+  set.seed(0)
+  data <- expand.grid(age = 5:14, sex = c("Female", "Male"), time = 2020:2026)
+  data$popn <- rpois(n = nrow(data), lambda = 100) + 10
+  data$attendance <- rbinom(n = nrow(data), size = data$popn, prob = 0.8)
+  mod <- mod_binom(attendance ~ age * time + sex,
+                   data = data,
+                   size = popn) |>
+    set_prior(age:time ~ SVD_DRW2(CSA, df = 4)) |>
+    fit()
+  expect_s3_class(mod, "bage_mod_binom")
+  comp <- components(mod)
+  expect_s3_class(comp, "tbl_df")
+  expect_all_priors_components(mod, comp)
+  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
+  fc <- forecast(mod, labels = 2027:2028)
+  expect_s3_class(fc, "tbl_df")
+  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  rep <- replicate_data(mod, n = 2)
+  expect_s3_class(rep, "tbl_df")
+})
+
+testthat::test_that("'svd_drw2zero, df", {
+  set.seed(0)
+  data <- expand.grid(age = 5:14, sex = c("Female", "Male"), time = 2020:2026)
+  data$popn <- rpois(n = nrow(data), lambda = 100) + 10
+  data$attendance <- rbinom(n = nrow(data), size = data$popn, prob = 0.8)
+  mod <- mod_binom(attendance ~ age * time + sex,
+                   data = data,
+                   size = popn) |>
+    set_prior(age:time ~ SVD_DRW2(CSA, sd = 0, df = 4)) |>
+    fit()
+  expect_s3_class(mod, "bage_mod_binom")
+  comp <- components(mod)
+  expect_s3_class(comp, "tbl_df")
+  expect_all_priors_components(mod, comp)
+  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
   expect_true(all(is.finite(as.matrix(fc$.fitted))))

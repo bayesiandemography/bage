@@ -997,3 +997,139 @@
              con: none
               df: 4
 
+---
+
+    Code
+      print(DRW(df = 4))
+    Output
+        DRW(df=4) 
+               s: 1
+              sd: 1
+          shape1: 5
+          shape2: 5
+             min: 0.8
+             max: 0.98
+           along: NULL
+             con: none
+              df: 4
+
+---
+
+    Code
+      print(DRW(sd = 0, df = 4))
+    Output
+        DRW(sd=0,df=4) 
+               s: 1
+              sd: 0
+          shape1: 5
+          shape2: 5
+             min: 0.8
+             max: 0.98
+           along: NULL
+             con: none
+              df: 4
+
+---
+
+    Code
+      print(DRW2(df = 4))
+    Output
+        DRW2(df=4) 
+               s: 1
+              sd: 1
+        sd_slope: 1
+          shape1: 5
+          shape2: 5
+             min: 0.8
+             max: 0.98
+           along: NULL
+             con: none
+              df: 4
+
+---
+
+    Code
+      print(DRW2(sd = 0, df = 4))
+    Output
+        DRW2(sd=0,df=4) 
+               s: 1
+              sd: 0
+        sd_slope: 1
+          shape1: 5
+          shape2: 5
+             min: 0.8
+             max: 0.98
+           along: NULL
+             con: none
+              df: 4
+
+---
+
+    Code
+      print(SVD_DRW(HMD, df = 4))
+    Output
+        SVD_DRW(HMD,df=4) 
+            ssvd: HMD
+          n_comp: 3
+               s: 1
+              sd: 1
+          shape1: 5
+          shape2: 5
+             min: 0.8
+             max: 0.98
+             con: none
+              df: 4
+
+---
+
+    Code
+      print(SVD_DRW(HMD, sd = 0, df = 4))
+    Output
+        SVD_DRW(HMD,sd=0,df=4) 
+            ssvd: HMD
+          n_comp: 3
+               s: 1
+              sd: 0
+          shape1: 5
+          shape2: 5
+             min: 0.8
+             max: 0.98
+             con: none
+              df: 4
+
+---
+
+    Code
+      print(SVD_DRW2(HMD, df = 4))
+    Output
+        SVD_DRW2(HMD,df=4) 
+            ssvd: HMD
+          n_comp: 3
+               s: 1
+              sd: 1
+        sd_slope: 1
+          shape1: 5
+          shape2: 5
+             min: 0.8
+             max: 0.98
+             con: none
+              df: 4
+
+---
+
+    Code
+      print(SVD_DRW2(HMD, sd = 0, df = 4))
+    Output
+        SVD_DRW2(HMD,sd=0,df=4) 
+            ssvd: HMD
+          n_comp: 3
+               s: 1
+              sd: 0
+        sd_slope: 1
+          shape1: 5
+          shape2: 5
+             min: 0.8
+             max: 0.98
+             con: none
+              df: 4
+

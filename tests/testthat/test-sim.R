@@ -507,8 +507,32 @@ test_that("'draw_vals_drw' works with bage_prior_drwrandom", {
                        sd_init = prior$specific$sd,
                        coef = vals_hyper$coef,
                        matrix_along_by = matrix_along_by,
-                       levels_effect = levels_effect)
+                       levels_effect = levels_effect,
+                       df = Inf)
   expect_identical(dimnames(ans), list(letters, NULL))
+})
+
+
+test_that("'draw_vals_drw' works with t innovations", {
+  sd <- c(0.3, 2)
+  coef <- c(0.9, 0.5)
+  matrix_along_by <- matrix(0:9, nc = 2)
+  set.seed(0)
+  ans_obtained <- draw_vals_drw(sd = sd,
+                                sd_init = 0.5,
+                                coef = coef,
+                                matrix_along_by = matrix_along_by,
+                                levels_effect = letters[1:10],
+                                df = 3)
+  set.seed(0)
+  ans_expected <- matrix(NA_real_, nrow = 5, ncol = 4)
+  ans_expected[1, ] <- stats::rnorm(n = 4, sd = 0.5)
+  for (i in 2:5)
+    ans_expected[i, ] <- rep(coef, each = 2) * ans_expected[i - 1, ] +
+      rep(sd, each = 2) * stats::rt(n = 4, df = 3)
+  ans_expected <- matrix(ans_expected, nrow = 10,
+                         dimnames = list(letters[1:10], NULL))
+  expect_equal(ans_obtained, ans_expected)
 })
 
 
@@ -527,8 +551,35 @@ test_that("'draw_vals_drw2' works with bage_prior_drw2random", {
                         sd_slope = prior$specific$sd_slope,
                         coef = vals_hyper$coef,
                         matrix_along_by = matrix_along_by,
-                        levels_effect = levels_effect)
+                        levels_effect = levels_effect,
+                        df = Inf)
   expect_identical(dimnames(ans), list(letters, NULL))
+})
+
+
+test_that("'draw_vals_drw2' works with t innovations", {
+  sd <- c(0.3, 2)
+  coef <- c(0.9, 0.5)
+  matrix_along_by <- matrix(0:9, nc = 2)
+  set.seed(0)
+  ans_obtained <- draw_vals_drw2(sd = sd,
+                                 sd_init = 0.5,
+                                 sd_slope = 0.2,
+                                 coef = coef,
+                                 matrix_along_by = matrix_along_by,
+                                 levels_effect = letters[1:10],
+                                 df = 3)
+  set.seed(0)
+  ans_expected <- matrix(NA_real_, nrow = 5, ncol = 4)
+  ans_expected[1, ] <- stats::rnorm(n = 4, sd = 0.5)
+  ans_expected[2, ] <- stats::rnorm(n = 4, mean = ans_expected[1, ], sd = 0.2)
+  for (i in 3:5)
+    ans_expected[i, ] <- ans_expected[i - 1, ] +
+      rep(coef, each = 2) * (ans_expected[i - 1, ] - ans_expected[i - 2, ]) +
+      rep(sd, each = 2) * stats::rt(n = 4, df = 3)
+  ans_expected <- matrix(ans_expected, nrow = 10,
+                         dimnames = list(letters[1:10], NULL))
+  expect_equal(ans_obtained, ans_expected)
 })
 
 

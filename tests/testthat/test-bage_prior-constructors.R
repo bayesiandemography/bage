@@ -53,7 +53,8 @@ test_that("'DRW' works with valid inputs", {
                                             min = 0.8,
                                             max = 0.98,
                                             along = NULL,
-                                            con = "none"))
+                                            con = "none",
+                                            df = NULL))
   expect_identical(DRW(s = 0.3,
                        sd = 0.2,
                        min = 0,
@@ -66,7 +67,8 @@ test_that("'DRW' works with valid inputs", {
                                             min = 0,
                                             max = 0.98,
                                             along = "reg",
-                                            con = "by"))
+                                            con = "by",
+                                            df = NULL))
   expect_identical(DRW(sd = 0),
                    new_bage_prior_drwzero(scale = 1,
                                           shape1 = 5,
@@ -74,7 +76,8 @@ test_that("'DRW' works with valid inputs", {
                                           min = 0.8,
                                           max = 0.98,
                                           along = NULL,
-                                          con = "none"))
+                                          con = "none",
+                                          df = NULL))
   expect_identical(DRW(s = 0.3,
                        sd = 0,
                        min = 0,
@@ -86,7 +89,8 @@ test_that("'DRW' works with valid inputs", {
                                           min = 0,
                                           max = 0.98,
                                           along = "reg",
-                                          con = "by"))
+                                          con = "by",
+                                          df = NULL))
 })
 
 test_that("'DRW2' works with valid inputs", {
@@ -99,7 +103,8 @@ test_that("'DRW2' works with valid inputs", {
                                              min = 0.8,
                                              max = 0.98,
                                              along = NULL,
-                                             con = "none"))
+                                             con = "none",
+                                             df = NULL))
   expect_identical(DRW2(s = 0.3,
                         sd = 0.2,
                         min = 0,
@@ -113,7 +118,8 @@ test_that("'DRW2' works with valid inputs", {
                                              min = 0,
                                              max = 0.98,
                                              along = "reg",
-                                             con = "by"))
+                                             con = "by",
+                                             df = NULL))
   expect_identical(DRW2(sd = 0),
                    new_bage_prior_drw2zero(scale = 1,
                                            sd_slope = 1,
@@ -122,7 +128,8 @@ test_that("'DRW2' works with valid inputs", {
                                            min = 0.8,
                                            max = 0.98,
                                            along = NULL,
-                                           con = "none"))
+                                           con = "none",
+                                           df = NULL))
   expect_identical(DRW2(s = 0.3,
                         sd = 0,
                         min = 0,
@@ -135,7 +142,8 @@ test_that("'DRW2' works with valid inputs", {
                                            min = 0,
                                            max = 0.98,
                                            along = "reg",
-                                           con = "by"))
+                                           con = "by",
+                                           df = NULL))
 })
 
 test_that("'Known' works with valid inputs", {
@@ -703,7 +711,8 @@ test_that("'SVD_DRW' works with valid inputs - random", {
                                                shape2 = 5,
                                                min = 0.8,
                                                max = 0.98,
-                                               con = "none"))
+                                               con = "none",
+                                               df = NULL))
   expect_identical(SVD_DRW(LFP, v = "v2025",
                            n_comp = 2, sd = 0.3, s = 0.01, indep = F,
                            con = "by", shape2 = 2, min = 0.9),
@@ -718,7 +727,8 @@ test_that("'SVD_DRW' works with valid inputs - random", {
                                                shape2 = 2,
                                                min = 0.9,
                                                max = 0.98,
-                                               con = "by"))
+                                               con = "by",
+                                               df = NULL))
 })
 
 test_that("'SVD_DRW' works with valid inputs - zero", {
@@ -733,7 +743,8 @@ test_that("'SVD_DRW' works with valid inputs - zero", {
                                               shape2 = 5,
                                               min = 0.8,
                                               max = 0.98,
-                                              con = "none"))
+                                              con = "none",
+                                              df = NULL))
   expect_identical(SVD_DRW(LFP, v = "v2025",
                            n_comp = 2, sd = 0, s = 0.01, indep = F,
                            con = "by", shape2 = 2, min = 0.9),
@@ -747,7 +758,8 @@ test_that("'SVD_DRW' works with valid inputs - zero", {
                                               shape2 = 2,
                                               min = 0.9,
                                               max = 0.98,
-                                              con = "by"))
+                                              con = "by",
+                                              df = NULL))
 })
 
 test_that("'SVD_DRW2' works with valid inputs - random", {
@@ -764,7 +776,8 @@ test_that("'SVD_DRW2' works with valid inputs - random", {
                                                  shape2 = 5,
                                                  min = 0.8,
                                                  max = 0.98,
-                                                 con = "none"))
+                                                 con = "none",
+                                                 df = NULL))
   expect_identical(SVD_DRW2(LFP, v = "v2025",
                             n_comp = 2, sd = 0.3, s = 0.01, indep = F,
                             con = "by", shape2 = 2, min = 0.9,
@@ -781,7 +794,8 @@ test_that("'SVD_DRW2' works with valid inputs - random", {
                                                  shape2 = 2,
                                                  min = 0.9,
                                                  max = 0.98,
-                                                 con = "by"))
+                                                 con = "by",
+                                                 df = NULL))
 })
 
 test_that("'SVD_DRW2' works with valid inputs - zero", {
@@ -797,7 +811,8 @@ test_that("'SVD_DRW2' works with valid inputs - zero", {
                                                shape2 = 5,
                                                min = 0.8,
                                                max = 0.98,
-                                               con = "none"))
+                                               con = "none",
+                                               df = NULL))
   expect_identical(SVD_DRW2(LFP, v = "v2025",
                             n_comp = 2, sd = 0, s = 0.01, indep = F,
                             con = "by", shape2 = 2, sd_slope = 0.5,
@@ -813,7 +828,114 @@ test_that("'SVD_DRW2' works with valid inputs - zero", {
                                                shape2 = 2,
                                                min = 0.9,
                                                max = 0.98,
-                                               con = "by"))
+                                               con = "by",
+                                               df = NULL))
+})
+
+test_that("'DRW' and 'DRW2' work with valid inputs - df", {
+  expect_identical(DRW(df = 4L),
+                   new_bage_prior_drwrandom(scale = 1,
+                                            sd = 1,
+                                            shape1 = 5,
+                                            shape2 = 5,
+                                            min = 0.8,
+                                            max = 0.98,
+                                            along = NULL,
+                                            con = "none",
+                                            df = 4))
+  expect_identical(DRW(sd = 0, df = Inf),
+                   new_bage_prior_drwzero(scale = 1,
+                                          shape1 = 5,
+                                          shape2 = 5,
+                                          min = 0.8,
+                                          max = 0.98,
+                                          along = NULL,
+                                          con = "none",
+                                          df = Inf))
+  expect_identical(DRW2(df = 1),
+                   new_bage_prior_drw2random(scale = 1,
+                                             sd = 1,
+                                             sd_slope = 1,
+                                             shape1 = 5,
+                                             shape2 = 5,
+                                             min = 0.8,
+                                             max = 0.98,
+                                             along = NULL,
+                                             con = "none",
+                                             df = 1))
+  expect_identical(DRW2(sd = 0, df = 3),
+                   new_bage_prior_drw2zero(scale = 1,
+                                           sd_slope = 1,
+                                           shape1 = 5,
+                                           shape2 = 5,
+                                           min = 0.8,
+                                           max = 0.98,
+                                           along = NULL,
+                                           con = "none",
+                                           df = 3))
+  expect_error(DRW(df = 0), "`df` is 0.")
+  expect_error(DRW2(df = NA_real_), "`df` is NA.")
+})
+
+test_that("'SVD_DRW' and 'SVD_DRW2' work with valid inputs - df", {
+  expect_identical(SVD_DRW(HMD, df = 3),
+                   new_bage_prior_svd_drwrandom(HMD,
+                                                v = NULL,
+                                                nm_ssvd = "HMD",
+                                                n_comp = 3L,
+                                                indep = TRUE,
+                                                scale = 1,
+                                                sd = 1,
+                                                shape1 = 5,
+                                                shape2 = 5,
+                                                min = 0.8,
+                                                max = 0.98,
+                                                con = "none",
+                                                df = 3))
+  expect_identical(SVD_DRW(HMD, sd = 0, df = Inf),
+                   new_bage_prior_svd_drwzero(HMD,
+                                              v = NULL,
+                                              nm_ssvd = "HMD",
+                                              n_comp = 3L,
+                                              indep = TRUE,
+                                              scale = 1,
+                                              shape1 = 5,
+                                              shape2 = 5,
+                                              min = 0.8,
+                                              max = 0.98,
+                                              con = "none",
+                                              df = Inf))
+  expect_identical(SVD_DRW2(HMD, df = 4L),
+                   new_bage_prior_svd_drw2random(HMD,
+                                                 v = NULL,
+                                                 nm_ssvd = "HMD",
+                                                 n_comp = 3L,
+                                                 indep = TRUE,
+                                                 scale = 1,
+                                                 sd = 1,
+                                                 sd_slope = 1,
+                                                 shape1 = 5,
+                                                 shape2 = 5,
+                                                 min = 0.8,
+                                                 max = 0.98,
+                                                 con = "none",
+                                                 df = 4))
+  expect_identical(SVD_DRW2(HMD, sd = 0, df = 2),
+                   new_bage_prior_svd_drw2zero(HMD,
+                                               v = NULL,
+                                               nm_ssvd = "HMD",
+                                               n_comp = 3L,
+                                               indep = TRUE,
+                                               scale = 1,
+                                               sd_slope = 1,
+                                               shape1 = 5,
+                                               shape2 = 5,
+                                               min = 0.8,
+                                               max = 0.98,
+                                               con = "none",
+                                               df = 2))
+  expect_error(SVD_DRW(HMD, df = -1), "`df` is -1.")
+  expect_error(SVD_DRW2(HMD, df = 1:2), "`df` has length 2.")
 })
 
 test_that("'SVD_Lin' works with valid inputs - s > 0", {
@@ -1030,22 +1152,20 @@ test_that("'new_bage_prior_drwzero' works", {
                                 min = 0.8,
                                 max = 0.98,
                                 along = NULL,
-                                con = "none")
+                                con = "none",
+                                df = NULL)
   expect_s3_class(obj, "bage_prior_drwzero")
   expect_s3_class(obj, "bage_prior")
   expect_identical(obj$i_prior, 27L)
-  expect_identical(obj$const, c(scale = 1,
-                                shape1 = 5,
-                                shape2 = 5,
-                                min = 0.8,
-                                max = 0.98))
+  expect_null(obj[["const"]])
   expect_identical(obj$specific, list(scale = 1,
                                       shape1 = 5,
                                       shape2 = 5,
                                       min = 0.8,
                                       max = 0.98,
                                       along = NULL,
-                                      con = "none"))
+                                      con = "none",
+                                      df = NULL))
 })
 
 test_that("'new_bage_prior_drwrandom' works", {
@@ -1056,16 +1176,12 @@ test_that("'new_bage_prior_drwrandom' works", {
                                   min = 0.8,
                                   max = 0.98,
                                   along = NULL,
-                                  con = "none")
+                                  con = "none",
+                                  df = NULL)
   expect_s3_class(obj, "bage_prior_drwrandom")
   expect_s3_class(obj, "bage_prior")
   expect_identical(obj$i_prior, 28L)
-  expect_identical(obj$const, c(scale = 1,
-                                sd = 1,
-                                shape1 = 5,
-                                shape2 = 5,
-                                min = 0.8,
-                                max = 0.98))
+  expect_null(obj[["const"]])
   expect_identical(obj$specific, list(scale = 1,
                                       sd = 1,
                                       shape1 = 5,
@@ -1073,7 +1189,8 @@ test_that("'new_bage_prior_drwrandom' works", {
                                       min = 0.8,
                                       max = 0.98,
                                       along = NULL,
-                                      con = "none"))
+                                      con = "none",
+                                      df = NULL))
 })
 
 test_that("'new_bage_prior_drw2zero' works", {
@@ -1084,16 +1201,12 @@ test_that("'new_bage_prior_drw2zero' works", {
                                  min = 0.8,
                                  max = 0.98,
                                  along = NULL,
-                                 con = "none")
+                                 con = "none",
+                                 df = NULL)
   expect_s3_class(obj, "bage_prior_drw2zero")
   expect_s3_class(obj, "bage_prior")
   expect_identical(obj$i_prior, 29L)
-  expect_identical(obj$const, c(scale = 1,
-                                sd_slope = 1,
-                                shape1 = 5,
-                                shape2 = 5,
-                                min = 0.8,
-                                max = 0.98))
+  expect_null(obj[["const"]])
   expect_identical(obj$specific, list(scale = 1,
                                       sd_slope = 1,
                                       shape1 = 5,
@@ -1101,7 +1214,8 @@ test_that("'new_bage_prior_drw2zero' works", {
                                       min = 0.8,
                                       max = 0.98,
                                       along = NULL,
-                                      con = "none"))
+                                      con = "none",
+                                      df = NULL))
 })
 
 test_that("'new_bage_prior_drw2random' works", {
@@ -1113,17 +1227,12 @@ test_that("'new_bage_prior_drw2random' works", {
                                    min = 0.8,
                                    max = 0.98,
                                    along = NULL,
-                                   con = "none")
+                                   con = "none",
+                                   df = NULL)
   expect_s3_class(obj, "bage_prior_drw2random")
   expect_s3_class(obj, "bage_prior")
   expect_identical(obj$i_prior, 30L)
-  expect_identical(obj$const, c(scale = 1,
-                                sd = 1,
-                                sd_slope = 1,
-                                shape1 = 5,
-                                shape2 = 5,
-                                min = 0.8,
-                                max = 0.98))
+  expect_null(obj[["const"]])
   expect_identical(obj$specific, list(scale = 1,
                                       sd = 1,
                                       sd_slope = 1,
@@ -1132,7 +1241,8 @@ test_that("'new_bage_prior_drw2random' works", {
                                       min = 0.8,
                                       max = 0.98,
                                       along = NULL,
-                                      con = "none"))
+                                      con = "none",
+                                      df = NULL))
 })
 
 test_that("'new_bage_prior_known' works", {
@@ -1771,17 +1881,12 @@ test_that("'new_bage_prior_svd_drwrandom' works", {
                                       shape2 = 5,
                                       min = 0.8,
                                       max = 0.98,
-                                      con = "none")
+                                      con = "none",
+                                      df = NULL)
   expect_s3_class(obj, "bage_prior_svd_drwrandom")
   expect_s3_class(obj, "bage_prior")
   expect_identical(obj$i_prior, 33L)
-  expect_identical(obj$const,
-                   c(scale = 1,
-                     sd = 1,
-                     shape1 = 5,
-                     shape2 = 5,
-                     min = 0.8,
-                     max = 0.98))
+  expect_null(obj[["const"]])
   expect_identical(obj$specific,
                    list(ssvd = HMD,
                         v = "v2025",
@@ -1795,7 +1900,8 @@ test_that("'new_bage_prior_svd_drwrandom' works", {
                         min = 0.8,
                         max = 0.98,
                         along = NULL,
-                        con = "none"))
+                        con = "none",
+                        df = NULL))
 })
 
 test_that("'new_bage_prior_svd_drwzero' works", {
@@ -1809,16 +1915,12 @@ test_that("'new_bage_prior_svd_drwzero' works", {
                                       shape2 = 5,
                                       min = 0.8,
                                       max = 0.98,
-                                      con = "none")
+                                      con = "none",
+                                      df = NULL)
   expect_s3_class(obj, "bage_prior_svd_drwzero")
   expect_s3_class(obj, "bage_prior")
   expect_identical(obj$i_prior, 31L)
-  expect_identical(obj$const,
-                   c(scale = 1,
-                     shape1 = 5,
-                     shape2 = 5,
-                     min = 0.8,
-                     max = 0.98))
+  expect_null(obj[["const"]])
   expect_identical(obj$specific,
                    list(ssvd = HMD,
                         v = "v2025",
@@ -1831,7 +1933,8 @@ test_that("'new_bage_prior_svd_drwzero' works", {
                         min = 0.8,
                         max = 0.98,
                         along = NULL,
-                        con = "none"))
+                        con = "none",
+                        df = NULL))
 })
 
 test_that("'new_bage_prior_svd_drw2random' works", {
@@ -1847,18 +1950,12 @@ test_that("'new_bage_prior_svd_drw2random' works", {
                                        shape2 = 5,
                                        min = 0.8,
                                        max = 0.98,
-                                       con = "none")
+                                       con = "none",
+                                       df = NULL)
   expect_s3_class(obj, "bage_prior_svd_drw2random")
   expect_s3_class(obj, "bage_prior")
   expect_identical(obj$i_prior, 34L)
-  expect_identical(obj$const,
-                   c(scale = 1,
-                     sd = 1,
-                     sd_slope = 1,
-                     shape1 = 5,
-                     shape2 = 5,
-                     min = 0.8,
-                     max = 0.98))
+  expect_null(obj[["const"]])
   expect_identical(obj$specific,
                    list(ssvd = HMD,
                         v = "v2025",
@@ -1873,7 +1970,8 @@ test_that("'new_bage_prior_svd_drw2random' works", {
                         min = 0.8,
                         max = 0.98,
                         along = NULL,
-                        con = "none"))
+                        con = "none",
+                        df = NULL))
 })
 
 test_that("'new_bage_prior_svd_drw2zero' works", {
@@ -1888,17 +1986,12 @@ test_that("'new_bage_prior_svd_drw2zero' works", {
                                      shape2 = 5,
                                      min = 0.8,
                                      max = 0.98,
-                                     con = "none")
+                                     con = "none",
+                                     df = NULL)
   expect_s3_class(obj, "bage_prior_svd_drw2zero")
   expect_s3_class(obj, "bage_prior")
   expect_identical(obj$i_prior, 32L)
-  expect_identical(obj$const,
-                   c(scale = 1,
-                     sd_slope = 1,
-                     shape1 = 5,
-                     shape2 = 5,
-                     min = 0.8,
-                     max = 0.98))
+  expect_null(obj[["const"]])
   expect_identical(obj$specific,
                    list(ssvd = HMD,
                         v = "v2025",
@@ -1912,7 +2005,8 @@ test_that("'new_bage_prior_svd_drw2zero' works", {
                         min = 0.8,
                         max = 0.98,
                         along = NULL,
-                        con = "none"))
+                        con = "none",
+                        df = NULL))
 })
 
 test_that("'new_bage_prior_svd_lin' works", {

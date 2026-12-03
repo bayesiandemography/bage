@@ -416,11 +416,13 @@ draw_vals_disp <- function(mod, n_sim) {
 #' @param coef Vector of values
 #' @param matrix_along_by Matrix with map for along and by dimensions
 #' @param levels_effect Names of elements
+#' @param df Degrees of freedom for innovations.
+#' `Inf` for normal innovations.
 #'
 #' @returns A matrix, with dimnames.
 #'
 #' @noRd
-draw_vals_drw <- function(sd, sd_init, coef, matrix_along_by, levels_effect) {
+draw_vals_drw <- function(sd, sd_init, coef, matrix_along_by, levels_effect, df) {
   n_sim <- length(sd)
   n_along <- nrow(matrix_along_by)
   n_by <- ncol(matrix_along_by)
@@ -429,9 +431,9 @@ draw_vals_drw <- function(sd, sd_init, coef, matrix_along_by, levels_effect) {
   sd <- rep(sd, each = n_by)
   coef <- rep(coef, each = n_by)
   for (i_along in seq.int(from = 2L, to = n_along))
-    ans[i_along, ] <- stats::rnorm(n = n_by * n_sim,
-                                   mean = coef * ans[i_along - 1L, ],
-                                   sd = sd)
+    ans[i_along, ] <- coef * ans[i_along - 1L, ] + draw_innov(n = n_by * n_sim,
+                                                              sd = sd,
+                                                              df = df)
   ans <- matrix(ans, nrow = n_along * n_by, ncol = n_sim)
   i <- match(sort(matrix_along_by), matrix_along_by)
   ans <- ans[i, , drop = FALSE]
@@ -440,6 +442,9 @@ draw_vals_drw <- function(sd, sd_init, coef, matrix_along_by, levels_effect) {
 }
 
 
+## HAS_TESTS
+#' Generate Draws from DRW2
+#'
 #' Damped second-order random walk. Each column is one draw.
 #'
 #' @param sd Vector of values
@@ -448,11 +453,13 @@ draw_vals_drw <- function(sd, sd_init, coef, matrix_along_by, levels_effect) {
 #' @param coef Vector of values
 #' @param matrix_along_by Matrix with map for along and by dimensions
 #' @param levels_effect Names of elements
+#' @param df Degrees of freedom for innovations.
+#' `Inf` for normal innovations.
 #'
 #' @returns A matrix, with dimnames.
 #'
 #' @noRd
-draw_vals_drw2 <- function(sd, sd_init, sd_slope, coef, matrix_along_by, levels_effect) {
+draw_vals_drw2 <- function(sd, sd_init, sd_slope, coef, matrix_along_by, levels_effect, df) {
   n_sim <- length(sd)
   n_along <- nrow(matrix_along_by)
   n_by <- ncol(matrix_along_by)
@@ -462,10 +469,9 @@ draw_vals_drw2 <- function(sd, sd_init, sd_slope, coef, matrix_along_by, levels_
   sd <- rep(sd, each = n_by)
   coef <- rep(coef, each = n_by)
   for (i_along in seq.int(from = 3L, to = n_along))
-    ans[i_along, ] <- stats::rnorm(n = n_by * n_sim,
-                                   mean = ans[i_along - 1L, ] +
-                                     coef * (ans[i_along - 1L, ] - ans[i_along - 2L, ]),
-                                   sd = sd)
+    ans[i_along, ] <- ans[i_along - 1L, ] +
+      coef * (ans[i_along - 1L, ] - ans[i_along - 2L, ]) +
+      draw_innov(n = n_by * n_sim, sd = sd, df = df)
   ans <- matrix(ans, nrow = n_along * n_by, ncol = n_sim)
   i <- match(sort(matrix_along_by), matrix_along_by)
   ans <- ans[i, , drop = FALSE]

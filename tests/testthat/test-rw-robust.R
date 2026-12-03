@@ -485,3 +485,162 @@ test_that("RW2_Infant prior in TMB matches R", {
     expect_tmb_matches_r(mod, term = "sex:age", n_series = 2L, logpost_r = logpost_rw2infant_r)
   }
 })
+
+
+## DRW(), DRW2(), SVD_DRW(), SVD_DRW2() ---------------------------------------
+
+## Log prior for the hyper-parameters of a damped random walk,
+## as calculated by 'logpost_drw*' in TMB: half-normal prior
+## for the sd or scale, and a beta prior for the (rescaled)
+## damping coefficient, with Jacobians for the transformations.
+logpost_drw_hyper_r <- function(hyper, prior) {
+  specific <- prior[["specific"]]
+  log_sd <- hyper[[1L]]
+  sd <- exp(log_sd)
+  coef_raw <- stats::plogis(hyper[[2L]])
+  ans <- stats::dnorm(sd, mean = 0, sd = specific[["scale"]], log = TRUE) + log_sd
+  ans <- ans + stats::dbeta(coef_raw,
+                            shape1 = specific[["shape1"]],
+                            shape2 = specific[["shape2"]],
+                            log = TRUE)
+  ans + log(coef_raw) + log1p(-coef_raw)
+}
+
+## Damping coefficient on its original scale
+coef_drw_r <- function(hyper, prior) {
+  specific <- prior[["specific"]]
+  min <- specific[["min"]]
+  max <- specific[["max"]]
+  (max - min) * stats::plogis(hyper[[2L]]) + min
+}
+
+## Log prior for DRW term, as calculated by 'logpost_drwrandom'
+## or 'logpost_drwzero' in TMB. 'x' is a matrix of free
+## parameters, with one column per series.
+logpost_drw_r <- function(x, hyper, prior) {
+  specific <- prior[["specific"]]
+  df <- df_innov(prior)
+  sd <- exp(hyper[[1L]])
+  coef <- coef_drw_r(hyper = hyper, prior = prior)
+  ans <- logpost_drw_hyper_r(hyper = hyper, prior = prior)
+  is_zero <- is.null(specific[["sd"]])
+  for (i in seq_len(ncol(x))) {
+    series <- x[, i]
+    if (is_zero)
+      series <- c(0, series)
+    else
+      ans <- ans + stats::dnorm(series[[1L]], sd = specific[["sd"]], log = TRUE)
+    n <- length(series)
+    innov <- series[-1L] - coef * series[-n]
+    ans <- ans + sum(log_dinnov_r(innov, sd = sd, df = df))
+  }
+  ans
+}
+
+## Log prior for DRW2 term, as calculated by 'logpost_drw2random'
+## or 'logpost_drw2zero' in TMB. 'x' is a matrix of free
+## parameters, with one column per series.
+logpost_drw2_r <- function(x, hyper, prior) {
+  specific <- prior[["specific"]]
+  df <- df_innov(prior)
+  sd <- exp(hyper[[1L]])
+  coef <- coef_drw_r(hyper = hyper, prior = prior)
+  ans <- logpost_drw_hyper_r(hyper = hyper, prior = prior)
+  is_zero <- is.null(specific[["sd"]])
+  for (i in seq_len(ncol(x))) {
+    series <- x[, i]
+    if (is_zero) {
+      ans <- ans + stats::dnorm(series[[1L]], sd = specific[["sd_slope"]], log = TRUE)
+      series <- c(0, series)
+    }
+    else {
+      ans <- ans + stats::dnorm(series[[1L]], sd = specific[["sd"]], log = TRUE)
+      ans <- ans + stats::dnorm(series[[2L]] - series[[1L]],
+                                sd = specific[["sd_slope"]],
+                                log = TRUE)
+    }
+    slope <- diff(series)
+    n <- length(slope)
+    innov <- slope[-1L] - coef * slope[-n]
+    ans <- ans + sum(log_dinnov_r(innov, sd = sd, df = df))
+  }
+  ans
+}
+
+test_that("DRW prior in TMB matches R", {
+  set.seed(0)
+  data <- expand.grid(age = 1:3, time = 1:7)
+  data$popn <- 100
+  data$deaths <- NA_real_
+  for (df in list(NULL, 3, 1)) {
+    mod <- mod_pois(deaths ~ time, data = data[data$age == 1L, ], exposure = popn) |>
+      set_prior(`(Intercept)` ~ NFix())
+    mod <- set_prior(mod, time ~ DRW(s = 0.7, sd = 0.5, df = df))
+    expect_tmb_matches_r(mod, term = "time", n_series = 1L, logpost_r = logpost_drw_r)
+    mod <- set_prior(mod, time ~ DRW(sd = 0, min = 0, max = 1, df = df))
+    expect_tmb_matches_r(mod, term = "time", n_series = 1L, logpost_r = logpost_drw_r)
+    mod <- mod_pois(deaths ~ age:time, data = data, exposure = popn) |>
+      set_prior(`(Intercept)` ~ NFix())
+    mod <- set_prior(mod, age:time ~ DRW(shape1 = 2, df = df))
+    expect_tmb_matches_r(mod, term = "age:time", n_series = 3L, logpost_r = logpost_drw_r)
+  }
+})
+
+test_that("DRW2 prior in TMB matches R", {
+  set.seed(0)
+  data <- expand.grid(age = 1:3, time = 1:7)
+  data$popn <- 100
+  data$deaths <- NA_real_
+  for (df in list(NULL, 3, 1)) {
+    mod <- mod_pois(deaths ~ time, data = data[data$age == 1L, ], exposure = popn) |>
+      set_prior(`(Intercept)` ~ NFix())
+    mod <- set_prior(mod, time ~ DRW2(s = 0.7, sd = 0.5, sd_slope = 0.3, df = df))
+    expect_tmb_matches_r(mod, term = "time", n_series = 1L, logpost_r = logpost_drw2_r)
+    mod <- set_prior(mod, time ~ DRW2(sd = 0, sd_slope = 0.4, min = 0, max = 1, df = df))
+    expect_tmb_matches_r(mod, term = "time", n_series = 1L, logpost_r = logpost_drw2_r)
+    mod <- mod_pois(deaths ~ age:time, data = data, exposure = popn) |>
+      set_prior(`(Intercept)` ~ NFix())
+    mod <- set_prior(mod, age:time ~ DRW2(shape2 = 2, df = df))
+    expect_tmb_matches_r(mod, term = "age:time", n_series = 3L, logpost_r = logpost_drw2_r)
+  }
+})
+
+test_that("SVD_DRW and SVD_DRW2 priors in TMB match R", {
+  set.seed(0)
+  data <- expand.grid(age = poputils::age_labels(type = "lt", max = 60),
+                      time = 1:5)
+  data$popn <- 100
+  data$deaths <- NA_real_
+  for (df in list(NULL, 4)) {
+    mod <- mod_pois(deaths ~ age:time, data = data, exposure = popn) |>
+      set_prior(`(Intercept)` ~ NFix())
+    mod <- set_prior(mod, age:time ~ SVD_DRW(HMD, n_comp = 2, df = df))
+    expect_tmb_matches_r(mod, term = "age:time", n_series = 2L, logpost_r = logpost_drw_r)
+    mod <- set_prior(mod, age:time ~ SVD_DRW(HMD, n_comp = 2, sd = 0, df = df))
+    expect_tmb_matches_r(mod, term = "age:time", n_series = 2L, logpost_r = logpost_drw_r)
+    mod <- set_prior(mod, age:time ~ SVD_DRW2(HMD, n_comp = 2, df = df))
+    expect_tmb_matches_r(mod, term = "age:time", n_series = 2L, logpost_r = logpost_drw2_r)
+    mod <- set_prior(mod, age:time ~ SVD_DRW2(HMD, n_comp = 2, sd = 0, df = df))
+    expect_tmb_matches_r(mod, term = "age:time", n_series = 2L, logpost_r = logpost_drw2_r)
+  }
+})
+
+test_that("DRW and DRW2 with df = Inf give same TMB objective as default", {
+  set.seed(0)
+  data <- data.frame(time = 1:10, popn = 100, deaths = NA_real_)
+  expect_same_fn <- function(mod_null, mod_inf) {
+    f_null <- make_obj_no_data(mod_null)
+    f_inf <- make_obj_no_data(mod_inf)
+    on.exit({TMB::FreeADFun(f_null); TMB::FreeADFun(f_inf)})
+    par <- f_null[["par"]]
+    par[] <- rnorm(length(par))
+    expect_equal(f_inf[["fn"]](par), f_null[["fn"]](par))
+  }
+  mod <- mod_pois(deaths ~ time, data = data, exposure = popn)
+  for (sd in c(1, 0)) {
+    expect_same_fn(set_prior(mod, time ~ DRW(sd = sd)),
+                   set_prior(mod, time ~ DRW(sd = sd, df = Inf)))
+    expect_same_fn(set_prior(mod, time ~ DRW2(sd = sd)),
+                   set_prior(mod, time ~ DRW2(sd = sd, df = Inf)))
+  }
+})

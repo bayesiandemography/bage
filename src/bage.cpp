@@ -661,11 +661,12 @@ Type logpost_drwrandom(const vector<Type>& rw,
 		       const vector<Type>& consts,
 		       const matrix<int>& matrix_along_by) {
   Type scale_innov = consts[0];
-  Type sd_init = consts[1];
-  Type shape1 = consts[2];
-  Type shape2 = consts[3];
-  Type min = consts[4];
-  Type max = consts[5];
+  Type df = consts[1];
+  Type sd_init = consts[2];
+  Type shape1 = consts[3];
+  Type shape2 = consts[4];
+  Type min = consts[5];
+  Type max = consts[6];
   Type log_sd_innov = hyper[0];
   Type logit_coef = hyper[1];
   Type sd_innov = exp(log_sd_innov);
@@ -683,7 +684,7 @@ Type logpost_drwrandom(const vector<Type>& rw,
     for (int i_along = 1; i_along < n_along; i_along++) {
       int i_curr = matrix_along_by(i_along, i_by);
       int i_prev = matrix_along_by(i_along - 1, i_by);
-      ans += dnorm(rw[i_curr], coef * rw[i_prev], sd_innov, true);
+      ans += log_dinnov(rw[i_curr] - coef * rw[i_prev], sd_innov, df);
     }
   }
   return ans;
@@ -695,10 +696,11 @@ Type logpost_drwzero(const vector<Type>& rw,
 		     const vector<Type>& consts,
 		     const matrix<int>& matrix_along_by) {
   Type scale_innov = consts[0];
-  Type shape1 = consts[1];
-  Type shape2 = consts[2];
-  Type min = consts[3];
-  Type max = consts[4];
+  Type df = consts[1];
+  Type shape1 = consts[2];
+  Type shape2 = consts[3];
+  Type min = consts[4];
+  Type max = consts[5];
   Type log_sd_innov = hyper[0];
   Type logit_coef = hyper[1];
   Type sd_innov = exp(log_sd_innov);
@@ -712,11 +714,11 @@ Type logpost_drwzero(const vector<Type>& rw,
     (log(coef_raw) + log1p(-coef_raw));
   for (int i_by = 0; i_by < n_by; i_by++) {
     int i = matrix_along_by(0, i_by);
-    ans += dnorm(rw[i], Type(0), sd_innov, true);
+    ans += log_dinnov(rw[i], sd_innov, df);
     for (int i_along = 1; i_along < n_along; i_along++) {
       int i_curr = matrix_along_by(i_along, i_by);
       int i_prev = matrix_along_by(i_along - 1, i_by);
-      ans += dnorm(rw[i_curr], coef * rw[i_prev], sd_innov, true);
+      ans += log_dinnov(rw[i_curr] - coef * rw[i_prev], sd_innov, df);
     }
   }
   return ans;
@@ -728,12 +730,13 @@ Type logpost_drw2random(const vector<Type>& rw,
 			const vector<Type>& consts,
 			const matrix<int>& matrix_along_by) {
   Type scale_innov = consts[0];
-  Type sd_init = consts[1];
-  Type sd_slope = consts[2];
-  Type shape1 = consts[3];
-  Type shape2 = consts[4];
-  Type min = consts[5];
-  Type max = consts[6];
+  Type df = consts[1];
+  Type sd_init = consts[2];
+  Type sd_slope = consts[3];
+  Type shape1 = consts[4];
+  Type shape2 = consts[5];
+  Type min = consts[6];
+  Type max = consts[7];
   Type log_sd_innov = hyper[0];
   Type logit_coef = hyper[1];
   Type sd_innov = exp(log_sd_innov);
@@ -756,7 +759,7 @@ Type logpost_drw2random(const vector<Type>& rw,
       int i_1 = matrix_along_by(i_along - 1, i_by);
       int i_0 = matrix_along_by(i_along - 2, i_by);
       Type diff = rw[i_2] - rw[i_1] - coef * (rw[i_1] - rw[i_0]);
-      ans += dnorm(diff, Type(0), sd_innov, true);
+      ans += log_dinnov(diff, sd_innov, df);
     }
   }
   return ans;
@@ -768,11 +771,12 @@ Type logpost_drw2zero(const vector<Type>& rw,
 		      const vector<Type>& consts,
 		      const matrix<int>& matrix_along_by) {
   Type scale_innov = consts[0];
-  Type sd_slope = consts[1];
-  Type shape1 = consts[2];
-  Type shape2 = consts[3];
-  Type min = consts[4];
-  Type max = consts[5];
+  Type df = consts[1];
+  Type sd_slope = consts[2];
+  Type shape1 = consts[3];
+  Type shape2 = consts[4];
+  Type min = consts[5];
+  Type max = consts[6];
   Type log_sd_innov = hyper[0];
   Type logit_coef = hyper[1];
   Type sd_innov = exp(log_sd_innov);
@@ -789,13 +793,13 @@ Type logpost_drw2zero(const vector<Type>& rw,
     int i_1 = matrix_along_by(1, i_by);
     ans += dnorm(rw[i_0], Type(0), sd_slope, true);
     Type diff = rw[i_1] - rw[i_0] - coef * rw[i_0];
-    ans += dnorm(diff, Type(0), sd_innov, true);
+    ans += log_dinnov(diff, sd_innov, df);
     for (int i_along = 2; i_along < n_along; i_along++) {
       int i_2 = matrix_along_by(i_along, i_by);
       int i_1 = matrix_along_by(i_along - 1, i_by);
       int i_0 = matrix_along_by(i_along - 2, i_by);
       Type diff = rw[i_2] - rw[i_1] - coef * (rw[i_1] -  rw[i_0]);
-      ans += dnorm(diff, Type(0), sd_innov, true);
+      ans += log_dinnov(diff, sd_innov, df);
     }
   }
   return ans;

@@ -249,6 +249,36 @@ test_that("'const' works with RW2_Infant priors", {
                    c(scale = 1, df = 4, sd_slope = 1))
 })
 
+test_that("'const' works with DRW and DRW2 priors", {
+  expect_identical(const(DRW(s = 0.5, sd = 0.3, min = 0)),
+                   c(scale = 0.5, df = Inf, sd = 0.3,
+                     shape1 = 5, shape2 = 5, min = 0, max = 0.98))
+  expect_identical(const(DRW(sd = 0, df = 4)),
+                   c(scale = 1, df = 4,
+                     shape1 = 5, shape2 = 5, min = 0.8, max = 0.98))
+  expect_identical(const(DRW2(sd_slope = 0.2, df = 3)),
+                   c(scale = 1, df = 3, sd = 1, sd_slope = 0.2,
+                     shape1 = 5, shape2 = 5, min = 0.8, max = 0.98))
+  expect_identical(const(DRW2(sd = 0, shape1 = 2)),
+                   c(scale = 1, df = Inf, sd_slope = 1,
+                     shape1 = 2, shape2 = 5, min = 0.8, max = 0.98))
+})
+
+test_that("'const' works with SVD_DRW and SVD_DRW2 priors", {
+  expect_identical(const(SVD_DRW(HMD, df = 4)),
+                   c(scale = 1, df = 4, sd = 1,
+                     shape1 = 5, shape2 = 5, min = 0.8, max = 0.98))
+  expect_identical(const(SVD_DRW(HMD, sd = 0)),
+                   c(scale = 1, df = Inf,
+                     shape1 = 5, shape2 = 5, min = 0.8, max = 0.98))
+  expect_identical(const(SVD_DRW2(HMD, sd = 0.5, df = 2)),
+                   c(scale = 1, df = 2, sd = 0.5, sd_slope = 1,
+                     shape1 = 5, shape2 = 5, min = 0.8, max = 0.98))
+  expect_identical(const(SVD_DRW2(HMD, sd = 0, max = 1)),
+                   c(scale = 1, df = Inf, sd_slope = 1,
+                     shape1 = 5, shape2 = 5, min = 0.8, max = 1))
+})
+
 test_that("'const' works with RW priors created by old versions of bage", {
   for (prior in list(RW(), RW(sd = 0), SVD_RW(HMD), SVD_RW(HMD, sd = 0),
                     RW2(), RW2(sd = 0), SVD_RW2(HMD), SVD_RW2(HMD, sd = 0),
@@ -259,7 +289,10 @@ test_that("'const' works with RW priors created by old versions of bage", {
                     RW2_Seas(n_seas = 2, s_seas = 0, sd = 0),
                     RW2_Seas(n_seas = 2, s_seas = 1, sd = 0),
                     RW2_AR(), RW2_AR(sd = 0), RW2_AR1(), RW2_AR1(sd = 0),
-                    RW2_Infant())) {
+                    RW2_Infant(),
+                    DRW(), DRW(sd = 0), DRW2(), DRW2(sd = 0),
+                    SVD_DRW(HMD), SVD_DRW(HMD, sd = 0),
+                    SVD_DRW2(HMD), SVD_DRW2(HMD, sd = 0))) {
     old <- prior
     old$specific$df <- NULL
     old$const <- c(scale = 1)
@@ -2847,6 +2880,59 @@ test_that("'draw_vals_hyper' names scale hyper-parameter according to df - RW2_I
   expect_identical(names(draw_vals_hyper(RW2_Infant(df = 4), n_sim = 2)), "scale")
 })
 
+test_that("'draw_vals_hyper' names scale hyper-parameter according to df - DRW", {
+  set.seed(0)
+  for (prior in list(DRW(), DRW(sd = 0), DRW2(), DRW2(sd = 0),
+                     SVD_DRW(HMD), SVD_DRW(HMD, sd = 0),
+                     SVD_DRW2(HMD), SVD_DRW2(HMD, sd = 0)))
+    expect_identical(names(draw_vals_hyper(prior, n_sim = 2)), c("sd", "coef"))
+  for (prior in list(DRW(df = 4), DRW(sd = 0, df = 4), DRW2(df = 4), DRW2(sd = 0, df = Inf),
+                     SVD_DRW(HMD, df = 4), SVD_DRW(HMD, sd = 0, df = 4),
+                     SVD_DRW2(HMD, df = 4), SVD_DRW2(HMD, sd = 0, df = 4)))
+    expect_identical(names(draw_vals_hyper(prior, n_sim = 2)), c("scale", "coef"))
+})
+
+test_that("'draw_vals_effect' uses t innovations with DRW and DRW2 priors with df", {
+  dimnames_term <- list(time = 2001:2010)
+  for (prior in list(DRW(df = 3), DRW(sd = 0, df = 3),
+                     DRW2(df = 3), DRW2(sd = 0, df = 3))) {
+    set.seed(0)
+    vals_hyper <- draw_vals_hyper(prior = prior, n_sim = 5)
+    set.seed(1)
+    ans_obtained <- draw_vals_effect(prior = prior,
+                                     vals_hyper = vals_hyper,
+                                     vals_hyperrand = list(),
+                                     vals_spline = NULL,
+                                     vals_svd = NULL,
+                                     dimnames_term = dimnames_term,
+                                     var_time = "time",
+                                     var_age = "age",
+                                     var_sexgender = "sex",
+                                     n_sim = 5)
+    sd_init <- prior[["specific"]][["sd"]]
+    if (is.null(sd_init))
+      sd_init <- 0
+    matrix_along_by <- matrix(0:9, ncol = 1L)
+    set.seed(1)
+    if (inherits(prior, c("bage_prior_drwrandom", "bage_prior_drwzero")))
+      ans_expected <- draw_vals_drw(sd = vals_hyper[["scale"]],
+                                    sd_init = sd_init,
+                                    coef = vals_hyper[["coef"]],
+                                    matrix_along_by = matrix_along_by,
+                                    levels_effect = as.character(2001:2010),
+                                    df = 3)
+    else
+      ans_expected <- draw_vals_drw2(sd = vals_hyper[["scale"]],
+                                     sd_init = sd_init,
+                                     sd_slope = prior[["specific"]][["sd_slope"]],
+                                     coef = vals_hyper[["coef"]],
+                                     matrix_along_by = matrix_along_by,
+                                     levels_effect = as.character(2001:2010),
+                                     df = 3)
+    expect_identical(ans_obtained, ans_expected)
+  }
+})
+
 test_that("'draw_vals_effect' works with RW2_Infant prior with df", {
   set.seed(0)
   prior <- RW2_Infant(df = 4)
@@ -3623,6 +3709,49 @@ test_that("'draw_vals_svd' works with 'bage_prior_svd_ar' - con is 'by'", {
   expect_identical(ans_obtained, ans_expected)
 })
 
+test_that("'draw_vals_svd' uses t innovations with SVD_DRW and SVD_DRW2 priors with df", {
+  dimnames_term <- list(time = 2001:2005,
+                        age = c(0:79, "80+"))
+  levels_svd <- paste(paste0("comp", 1:3),
+                      rep(2001:2005, each = 3),
+                      sep = ".")
+  matrix_along_by_free <- t(matrix(0:14, nr = 3))
+  for (prior in list(SVD_DRW(HMD, df = 3), SVD_DRW(HMD, sd = 0, df = 3),
+                     SVD_DRW2(HMD, df = 3), SVD_DRW2(HMD, sd = 0, df = 3))) {
+    set.seed(0)
+    vals_hyper <- draw_vals_hyper(prior = prior, n_sim = 4)
+    set.seed(1)
+    ans_obtained <- draw_vals_svd(prior = prior,
+                                  vals_hyper = vals_hyper,
+                                  dimnames_term = dimnames_term,
+                                  var_time = "time",
+                                  var_age = "age",
+                                  var_sexgender = "sex",
+                                  levels_svd = levels_svd,
+                                  n_sim = 4)
+    sd_init <- prior[["specific"]][["sd"]]
+    if (is.null(sd_init))
+      sd_init <- 0
+    set.seed(1)
+    if (inherits(prior, c("bage_prior_svd_drwrandom", "bage_prior_svd_drwzero")))
+      ans_expected <- draw_vals_drw(sd = vals_hyper[["scale"]],
+                                    sd_init = sd_init,
+                                    coef = vals_hyper[["coef"]],
+                                    matrix_along_by = matrix_along_by_free,
+                                    levels_effect = levels_svd,
+                                    df = 3)
+    else
+      ans_expected <- draw_vals_drw2(sd = vals_hyper[["scale"]],
+                                     sd_init = sd_init,
+                                     sd_slope = prior[["specific"]][["sd_slope"]],
+                                     coef = vals_hyper[["coef"]],
+                                     matrix_along_by = matrix_along_by_free,
+                                     levels_effect = levels_svd,
+                                     df = 3)
+    expect_identical(ans_obtained, ans_expected)
+  }
+})
+
 test_that("'draw_vals_svd' works with 'bage_prior_svd_drwrandom'", {
   set.seed(0)
   prior <- SVD_DRW(HMD, n_comp = 3)
@@ -3652,7 +3781,8 @@ test_that("'draw_vals_svd' works with 'bage_prior_svd_drwrandom'", {
                                 sd_init = prior$specific$sd,
                                 coef = vals_hyper$coef,
                                 matrix_along_by = matrix_along_by_free,
-                                levels_effect = levels_svd)
+                                levels_effect = levels_svd,
+                                df = Inf)
   expect_identical(ans_obtained, ans_expected)
 })
 
@@ -3685,7 +3815,8 @@ test_that("'draw_vals_svd' works with 'bage_prior_svd_drwzero'", {
                                 sd_init = 0,
                                 coef = vals_hyper$coef,
                                 matrix_along_by = matrix_along_by_free,
-                                levels_effect = levels_svd)
+                                levels_effect = levels_svd,
+                                df = Inf)
   expect_identical(ans_obtained, ans_expected)
 })
 
@@ -3719,7 +3850,8 @@ test_that("'draw_vals_svd' works with 'bage_prior_svd_drw2random'", {
                                  sd_slope = prior$specific$sd_slope,
                                  coef = vals_hyper$coef,
                                  matrix_along_by = matrix_along_by_free,
-                                 levels_effect = levels_svd)
+                                 levels_effect = levels_svd,
+                                 df = Inf)
   expect_identical(ans_obtained, ans_expected)
 })
 
@@ -3753,7 +3885,8 @@ test_that("'draw_vals_svd' works with 'bage_prior_svd_drw2zero'", {
                                  sd_slope = prior$specific$sd_slope,
                                  coef = vals_hyper$coef,
                                  matrix_along_by = matrix_along_by_free,
-                                 levels_effect = levels_svd)
+                                 levels_effect = levels_svd,
+                                 df = Inf)
   expect_identical(ans_obtained, ans_expected)
 })
 
@@ -4111,6 +4244,41 @@ test_that("'forecast_term' works with bage_prior_drwrandom", {
                rvec::rnorm_rvec(n = 1,
                                 mean = components$.fitted[7] * components$.fitted[1],
                                 sd = components$.fitted[2]))
+})
+
+test_that("'forecast_term' uses t innovations with DRW and DRW2 priors with df", {
+  dimnames_term <- list(year = letters[1:5])
+  labels_forecast <- letters[6:7]
+  for (prior in list(DRW(df = 4), DRW(sd = 0, df = 4), DRW2(df = 4), DRW2(sd = 0, df = 4))) {
+    set.seed(0)
+    components <- vctrs::vec_rbind(tibble::tibble(term = "year",
+                                                  component = "hyper",
+                                                  level = c("scale", "coef"),
+                                                  .fitted = rvec::runif_rvec(n = 2, n_draw = 10)),
+                                   tibble::tibble(term = "year",
+                                                  component = "effect",
+                                                  level = letters[1:5],
+                                                  .fitted = rvec::rnorm_rvec(n = 5, n_draw = 10)))
+    fitted <- components[[".fitted"]]
+    set.seed(1)
+    ans <- forecast_term(prior = prior,
+                         dimnames_term = dimnames_term,
+                         var_time = "year",
+                         var_age = "age",
+                         var_sexgender = "sex",
+                         components = components,
+                         labels_forecast = labels_forecast)
+    is_drw2 <- inherits(prior, c("bage_prior_drw2random", "bage_prior_drw2zero"))
+    forecast_fun <- if (is_drw2) forecast_drw2 else forecast_drw
+    set.seed(1)
+    expected <- forecast_fun(rw_est = fitted[3:7],
+                             sd = fitted[1],
+                             coef = fitted[2],
+                             matrix_along_by_est = matrix(0:4, nc = 1),
+                             matrix_along_by_forecast = matrix(0:1, nc = 1),
+                             df = 4)
+    expect_equal(ans[[".fitted"]], expected)
+  }
 })
 
 test_that("'forecast_term' works with bage_prior_drwzero", {
@@ -6600,6 +6768,52 @@ test_that("'generate' works with bage_prior_ar, n_by = 2, con = 'by'", {
   expect_equal(ans_obtained, ans_expected)
 })
 
+test_that("'generate' uses t innovations with DRW and DRW2 priors with df", {
+  n_along <- 20
+  n_draw <- 25
+  matrix_along_by <- matrix(seq_len(n_along) - 1L, nc = 1)
+  for (x in list(DRW(df = 3), DRW(sd = 0, df = 3), DRW2(df = 3), DRW2(sd = 0, df = 3))) {
+    set.seed(0)
+    ans_obtained <- generate(x, n_along = n_along, n_draw = n_draw)
+    set.seed(0)
+    sd <- draw_vals_sd(x, n_sim = n_draw)
+    coef <- draw_vals_coef_drw(x, n_sim = n_draw)
+    sd_init <- x[["specific"]][["sd"]]
+    if (is.null(sd_init))
+      sd_init <- 0
+    if (inherits(x, c("bage_prior_drwrandom", "bage_prior_drwzero")))
+      vals <- draw_vals_drw(sd = sd,
+                            sd_init = sd_init,
+                            coef = coef,
+                            matrix_along_by = matrix_along_by,
+                            levels_effect = seq_len(n_along),
+                            df = 3)
+    else
+      vals <- draw_vals_drw2(sd = sd,
+                             sd_init = sd_init,
+                             sd_slope = 1,
+                             coef = coef,
+                             matrix_along_by = matrix_along_by,
+                             levels_effect = seq_len(n_along),
+                             df = 3)
+    expect_identical(ans_obtained[["value"]], as.double(vals))
+  }
+})
+
+test_that("'generate' uses t innovations with SVD_DRW and SVD_DRW2 priors with df", {
+  for (x in list(SVD_DRW(HMD, df = 3), SVD_DRW2(HMD, sd = 0, df = 3))) {
+    set.seed(0)
+    ans_t <- generate(x, n_along = 5, n_draw = 10)
+    x_normal <- x
+    x_normal[["specific"]]["df"] <- list(NULL)
+    set.seed(0)
+    ans_normal <- generate(x_normal, n_along = 5, n_draw = 10)
+    expect_identical(dim(ans_t), dim(ans_normal))
+    expect_true(all(is.finite(ans_t[["value"]])))
+    expect_false(isTRUE(all.equal(ans_t[["value"]], ans_normal[["value"]])))
+  }
+})
+
 test_that("'generate' works with bage_prior_drwrandom", {
   x <- DRW()
   set.seed(0)
@@ -6614,7 +6828,8 @@ test_that("'generate' works with bage_prior_drwrandom", {
                                 sd_init = 1,
                                 coef = coef,
                                 matrix_along_by = matrix(seq_len(n_along) - 1L, nc = 1),
-                                levels_effect = seq_len(n_along))
+                                levels_effect = seq_len(n_along),
+                                df = Inf)
   draw <- rep(seq_len(n_draw), each = n_along)
   draw <- paste("Draw", draw)
   draw <- factor(draw, levels = unique(draw))
@@ -6639,7 +6854,8 @@ test_that("'generate' works with bage_prior_drwrandom, n_by = 2, con = 'by'", {
                          sd_init = 1,
                          coef = coef,
                          matrix_along_by = matrix(seq_len(2 * n_along) - 1L, nc = 2),
-                         levels_effect = seq_len(2 * n_along))
+                         levels_effect = seq_len(2 * n_along),
+                         df = Inf)
   value <- array(value, c(n_along, n_by, n_draw))
   means <- apply(value, c(1, 3), mean)
   value[,1,] <- value[,1,] - means
@@ -6670,7 +6886,8 @@ test_that("'generate' works with bage_prior_drwzero", {
                                 sd_init = 0,
                                 coef = coef,
                                 matrix_along_by = matrix(seq_len(n_along) - 1L, nc = 1),
-                                levels_effect = seq_len(n_along))
+                                levels_effect = seq_len(n_along),
+                                df = Inf)
   draw <- rep(seq_len(n_draw), each = n_along)
   draw <- paste("Draw", draw)
   draw <- factor(draw, levels = unique(draw))
@@ -6695,7 +6912,8 @@ test_that("'generate' works with bage_prior_drwzero, n_by = 2, con = 'by'", {
                          sd_init = 0,
                          coef = coef,
                          matrix_along_by = matrix(seq_len(2 * n_along) - 1L, nc = 2),
-                         levels_effect = seq_len(2 * n_along))
+                         levels_effect = seq_len(2 * n_along),
+                         df = Inf)
   value <- array(value, c(n_along, n_by, n_draw))
   means <- apply(value, c(1, 3), mean)
   value[,1,] <- value[,1,] - means
@@ -6727,7 +6945,8 @@ test_that("'generate' works with bage_prior_drw2random", {
                                  sd_slope = 1,
                                  coef = coef,
                                  matrix_along_by = matrix(seq_len(n_along) - 1L, nc = 1),
-                                 levels_effect = seq_len(n_along))
+                                 levels_effect = seq_len(n_along),
+                                 df = Inf)
   draw <- rep(seq_len(n_draw), each = n_along)
   draw <- paste("Draw", draw)
   draw <- factor(draw, levels = unique(draw))
@@ -6753,7 +6972,8 @@ test_that("'generate' works with bage_prior_drw2random, n_by = 2, con = 'by'", {
                           sd_slope = 1,
                           coef = coef,
                           matrix_along_by = matrix(seq_len(2 * n_along) - 1L, nc = 2),
-                          levels_effect = seq_len(2 * n_along))
+                          levels_effect = seq_len(2 * n_along),
+                          df = Inf)
   value <- array(value, c(n_along, n_by, n_draw))
   means <- apply(value, c(1, 3), mean)
   value[,1,] <- value[,1,] - means
@@ -6785,7 +7005,8 @@ test_that("'generate' works with bage_prior_drw2zero", {
                                  sd_slope = 1,
                                  coef = coef,
                                  matrix_along_by = matrix(seq_len(n_along) - 1L, nc = 1),
-                                 levels_effect = seq_len(n_along))
+                                 levels_effect = seq_len(n_along),
+                                 df = Inf)
   draw <- rep(seq_len(n_draw), each = n_along)
   draw <- paste("Draw", draw)
   draw <- factor(draw, levels = unique(draw))
@@ -6811,7 +7032,8 @@ test_that("'generate' works with bage_prior_drw2random, n_by = 2, con = 'by'", {
                           sd_slope = 1,
                           coef = coef,
                           matrix_along_by = matrix(seq_len(2 * n_along) - 1L, nc = 2),
-                          levels_effect = seq_len(2 * n_along))
+                          levels_effect = seq_len(2 * n_along),
+                          df = Inf)
   value <- array(value, c(n_along, n_by, n_draw))
   means <- apply(value, c(1, 3), mean)
   value[,1,] <- value[,1,] - means
@@ -9843,6 +10065,17 @@ test_that("'levels_hyper' works with RW2_AR priors with and without df", {
   expect_identical(levels_hyper(RW2_AR(df = 4)), c("scale_rw", "coef1", "coef2", "sd_ar"))
   expect_identical(levels_hyper(RW2_AR1(sd = 0)), c("sd_rw", "coef", "sd_ar"))
   expect_identical(levels_hyper(RW2_AR1(sd = 0, df = Inf)), c("scale_rw", "coef", "sd_ar"))
+})
+
+test_that("'levels_hyper' works with DRW priors with and without df", {
+  for (prior in list(DRW(), DRW(sd = 0), DRW2(), DRW2(sd = 0),
+                     SVD_DRW(HMD), SVD_DRW(HMD, sd = 0),
+                     SVD_DRW2(HMD), SVD_DRW2(HMD, sd = 0)))
+    expect_identical(levels_hyper(prior), c("sd", "coef"))
+  for (prior in list(DRW(df = 4), DRW(sd = 0, df = Inf), DRW2(df = 1), DRW2(sd = 0, df = 4),
+                     SVD_DRW(HMD, df = 4), SVD_DRW(HMD, sd = 0, df = 4),
+                     SVD_DRW2(HMD, df = 4), SVD_DRW2(HMD, sd = 0, df = 4)))
+    expect_identical(levels_hyper(prior), c("scale", "coef"))
 })
 
 test_that("'levels_hyper' works with RW2_Infant priors with and without df", {
@@ -13665,6 +13898,14 @@ test_that("'print' works with RW priors with df", {
   expect_snapshot(print(RW2_AR(df = 4)))
   expect_snapshot(print(RW2_AR1(sd = 0, df = 4)))
   expect_snapshot(print(RW2_Infant(df = 4)))
+  expect_snapshot(print(DRW(df = 4)))
+  expect_snapshot(print(DRW(sd = 0, df = 4)))
+  expect_snapshot(print(DRW2(df = 4)))
+  expect_snapshot(print(DRW2(sd = 0, df = 4)))
+  expect_snapshot(print(SVD_DRW(HMD, df = 4)))
+  expect_snapshot(print(SVD_DRW(HMD, sd = 0, df = 4)))
+  expect_snapshot(print(SVD_DRW2(HMD, df = 4)))
+  expect_snapshot(print(SVD_DRW2(HMD, sd = 0, df = 4)))
 })
 
 ## 'str_call_prior' -----------------------------------------------------------
@@ -13700,6 +13941,15 @@ test_that("'str_call_prior' works with RW priors with df", {
   expect_identical(str_call_prior(RW2_Infant(df = 4)), "RW2_Infant(df=4)")
   expect_identical(str_call_prior(RW2_Infant(s = 0.5, con = "by", df = 2)),
                    "RW2_Infant(s=0.5,con=\"by\",df=2)")
+  expect_identical(str_call_prior(DRW(df = 4)), "DRW(df=4)")
+  expect_identical(str_call_prior(DRW(sd = 0, min = 0, df = 4)), "DRW(sd=0,min=0,df=4)")
+  expect_identical(str_call_prior(DRW2(df = Inf)), "DRW2(df=Inf)")
+  expect_identical(str_call_prior(DRW2(sd = 0, con = "by", df = 2)),
+                   "DRW2(sd=0,con=\"by\",df=2)")
+  expect_identical(str_call_prior(SVD_DRW(HMD, df = 4)), "SVD_DRW(HMD,df=4)")
+  expect_identical(str_call_prior(SVD_DRW(HMD, sd = 0, df = 4)), "SVD_DRW(HMD,sd=0,df=4)")
+  expect_identical(str_call_prior(SVD_DRW2(HMD, df = 4)), "SVD_DRW2(HMD,df=4)")
+  expect_identical(str_call_prior(SVD_DRW2(HMD, sd = 0, df = 4)), "SVD_DRW2(HMD,sd=0,df=4)")
 })
 
 test_that("'str_call_prior' works with bage_prior_ar - AR1", {

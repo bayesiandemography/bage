@@ -46,7 +46,8 @@ SVD_DRW(
   max = 0.98,
   shape1 = 5,
   shape2 = 5,
-  con = c("none", "by")
+  con = c("none", "by"),
+  df = NULL
 )
 
 SVD_DRW2(
@@ -61,7 +62,8 @@ SVD_DRW2(
   max = 0.98,
   shape1 = 5,
   shape2 = 5,
-  con = c("none", "by")
+  con = c("none", "by"),
+  df = NULL
 )
 
 SVD_Lin(
@@ -138,18 +140,18 @@ Defaults are \code{0.8} and \code{0.98}.}
 of initial value for random walks. Default is \code{1}.
 Can be \code{0}.}
 
+\item{df}{Degrees of freedom for innovations
+in \code{SVD_RW()}, \code{SVD_RW2()}, \code{SVD_DRW()}, and \code{SVD_DRW2()}.
+If \code{NULL} (the default), innovations are
+normally distributed. If a positive number,
+possibly \code{Inf}, innovations have a t distribution
+with \code{df} degrees of freedom. See below for details.}
+
 \item{sd_slope}{Standard deviation in prior
 for initial slope. Default is \code{1}.}
 
 \item{mean_slope}{Mean in prior for initial
 slope. Default is \code{0}.}
-
-\item{df}{Degrees of freedom for innovations
-in \code{SVD_RW()} and \code{SVD_RW2()}.
-If \code{NULL} (the default), innovations are
-normally distributed. If a positive number,
-possibly \code{Inf}, innovations have a t distribution
-with \code{df} degrees of freedom. See below for details.}
 }
 \value{
 An object inheriting from class
@@ -352,6 +354,7 @@ mainly affect the outer quantiles of forecasts.
 SVD_AR1(HMD)
 SVD_RW(HMD, n_comp = 2)
 SVD_RW(HMD, df = 4)
+SVD_DRW(HMD, df = 4)
 SVD_RW2(HMD, indep = FALSE)
 SVD_Lin(HMD, s = 0)
 }

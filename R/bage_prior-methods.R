@@ -230,6 +230,30 @@ const.bage_prior <- function(prior) prior$const
 
 ## HAS_TESTS
 #' @export
+const.bage_prior_drwrandom <- function(prior)
+  make_const_rw(prior = prior,
+                nms = c("scale", "df", "sd", "shape1", "shape2", "min", "max"))
+
+## HAS_TESTS
+#' @export
+const.bage_prior_drwzero <- function(prior)
+  make_const_rw(prior = prior,
+                nms = c("scale", "df", "shape1", "shape2", "min", "max"))
+
+## HAS_TESTS
+#' @export
+const.bage_prior_drw2random <- function(prior)
+  make_const_rw(prior = prior,
+                nms = c("scale", "df", "sd", "sd_slope", "shape1", "shape2", "min", "max"))
+
+## HAS_TESTS
+#' @export
+const.bage_prior_drw2zero <- function(prior)
+  make_const_rw(prior = prior,
+                nms = c("scale", "df", "sd_slope", "shape1", "shape2", "min", "max"))
+
+## HAS_TESTS
+#' @export
 const.bage_prior_rwrandom <- function(prior)
   make_const_rw(prior = prior, nms = c("scale", "df", "sd"))
 
@@ -306,6 +330,30 @@ const.bage_prior_rw2zeroseasfix <- function(prior)
 #' @export
 const.bage_prior_rw2zeroseasvary <- function(prior)
   make_const_rw(prior = prior, nms = c("n_seas", "scale_seas", "sd_seas", "scale", "df", "sd_slope"))
+
+## HAS_TESTS
+#' @export
+const.bage_prior_svd_drwrandom <- function(prior)
+  make_const_rw(prior = prior,
+                nms = c("scale", "df", "sd", "shape1", "shape2", "min", "max"))
+
+## HAS_TESTS
+#' @export
+const.bage_prior_svd_drwzero <- function(prior)
+  make_const_rw(prior = prior,
+                nms = c("scale", "df", "shape1", "shape2", "min", "max"))
+
+## HAS_TESTS
+#' @export
+const.bage_prior_svd_drw2random <- function(prior)
+  make_const_rw(prior = prior,
+                nms = c("scale", "df", "sd", "sd_slope", "shape1", "shape2", "min", "max"))
+
+## HAS_TESTS
+#' @export
+const.bage_prior_svd_drw2zero <- function(prior)
+  make_const_rw(prior = prior,
+                nms = c("scale", "df", "sd_slope", "shape1", "shape2", "min", "max"))
 
 ## HAS_TESTS
 #' @export
@@ -416,8 +464,8 @@ draw_vals_effect.bage_prior_drwrandom <- function(prior,
                                                   n_sim) {
   sd_init <- prior$specific$sd
   con <- prior$specific$con
-  sd <- vals_hyper$sd
-  coef <- vals_hyper$coef
+  sd <- vals_hyper[[nm_sd_innov(prior)]]
+  coef <- vals_hyper[["coef"]]
   i_along <- make_i_along(prior = prior,
                           dimnames_term = dimnames_term,
                           var_time = var_time,
@@ -430,7 +478,8 @@ draw_vals_effect.bage_prior_drwrandom <- function(prior,
                        sd_init = sd_init,
                        coef = coef,
                        matrix_along_by = matrix_along_by_effect,
-                       levels_effect = levels_effect)
+                       levels_effect = levels_effect,
+                       df = df_innov(prior))
   if (con == "by") {
     m <- make_matrix_con_by(i_along = i_along,
                             dim = dim)
@@ -453,8 +502,8 @@ draw_vals_effect.bage_prior_drwzero <- function(prior,
                                                 var_sexgender,
                                                 n_sim) {
   con <- prior$specific$con
-  sd <- vals_hyper$sd
-  coef <- vals_hyper$coef
+  sd <- vals_hyper[[nm_sd_innov(prior)]]
+  coef <- vals_hyper[["coef"]]
   i_along <- make_i_along(prior = prior,
                           dimnames_term = dimnames_term,
                           var_time = var_time,
@@ -467,7 +516,8 @@ draw_vals_effect.bage_prior_drwzero <- function(prior,
                        sd_init = 0,
                        coef = coef,
                        matrix_along_by = matrix_along_by_effect,
-                       levels_effect = levels_effect)
+                       levels_effect = levels_effect,
+                       df = df_innov(prior))
   if (con == "by") {
     m <- make_matrix_con_by(i_along = i_along,
                             dim = dim)
@@ -492,8 +542,8 @@ draw_vals_effect.bage_prior_drw2random <- function(prior,
   sd_init <- prior$specific$sd
   sd_slope <- prior$specific$sd_slope
   con <- prior$specific$con
-  sd <- vals_hyper$sd
-  coef <- vals_hyper$coef
+  sd <- vals_hyper[[nm_sd_innov(prior)]]
+  coef <- vals_hyper[["coef"]]
   i_along <- make_i_along(prior = prior,
                           dimnames_term = dimnames_term,
                           var_time = var_time,
@@ -507,7 +557,8 @@ draw_vals_effect.bage_prior_drw2random <- function(prior,
                         sd_slope = sd_slope,
                         coef = coef,
                         matrix_along_by = matrix_along_by_effect,
-                        levels_effect = levels_effect)
+                        levels_effect = levels_effect,
+                        df = df_innov(prior))
   if (con == "by") {
     m <- make_matrix_con_by(i_along = i_along,
                             dim = dim)
@@ -531,8 +582,8 @@ draw_vals_effect.bage_prior_drw2zero <- function(prior,
                                                  n_sim) {
   sd_slope <- prior$specific$sd_slope
   con <- prior$specific$con
-  sd <- vals_hyper$sd
-  coef <- vals_hyper$coef
+  sd <- vals_hyper[[nm_sd_innov(prior)]]
+  coef <- vals_hyper[["coef"]]
   i_along <- make_i_along(prior = prior,
                           dimnames_term = dimnames_term,
                           var_time = var_time,
@@ -546,7 +597,8 @@ draw_vals_effect.bage_prior_drw2zero <- function(prior,
                         sd_slope = sd_slope,
                         coef = coef,
                         matrix_along_by = matrix_along_by_effect,
-                        levels_effect = levels_effect)
+                        levels_effect = levels_effect,
+                        df = df_innov(prior))
   if (con == "by") {
     m <- make_matrix_con_by(i_along = i_along,
                             dim = dim)
@@ -1357,8 +1409,9 @@ draw_vals_hyper.bage_prior_ar <- function(prior, n_sim) {
 draw_vals_hyper.bage_prior_drwrandom <- function(prior, n_sim) {
   coef <- draw_vals_coef_drw(prior = prior, n_sim = n_sim)
   sd <- draw_vals_sd(prior = prior, n_sim = n_sim)
-  list(sd = sd,
-       coef = coef)
+  ans <- list(sd, coef)
+  names(ans) <- c(nm_sd_innov(prior), "coef")
+  ans
 }
 
 ## HAS_TESTS
@@ -1366,8 +1419,9 @@ draw_vals_hyper.bage_prior_drwrandom <- function(prior, n_sim) {
 draw_vals_hyper.bage_prior_drwzero <- function(prior, n_sim) {
   coef <- draw_vals_coef_drw(prior = prior, n_sim = n_sim)
   sd <- draw_vals_sd(prior = prior, n_sim = n_sim)
-  list(sd = sd,
-       coef = coef)
+  ans <- list(sd, coef)
+  names(ans) <- c(nm_sd_innov(prior), "coef")
+  ans
 }
 
 ## HAS_TESTS
@@ -1375,8 +1429,9 @@ draw_vals_hyper.bage_prior_drwzero <- function(prior, n_sim) {
 draw_vals_hyper.bage_prior_drw2random <- function(prior, n_sim) {
   coef <- draw_vals_coef_drw(prior = prior, n_sim = n_sim)
   sd <- draw_vals_sd(prior = prior, n_sim = n_sim)
-  list(sd = sd,
-       coef = coef)
+  ans <- list(sd, coef)
+  names(ans) <- c(nm_sd_innov(prior), "coef")
+  ans
 }
 
 ## HAS_TESTS
@@ -1384,8 +1439,9 @@ draw_vals_hyper.bage_prior_drw2random <- function(prior, n_sim) {
 draw_vals_hyper.bage_prior_drw2zero <- function(prior, n_sim) {
   coef <- draw_vals_coef_drw(prior = prior, n_sim = n_sim)
   sd <- draw_vals_sd(prior = prior, n_sim = n_sim)
-  list(sd = sd,
-       coef = coef)
+  ans <- list(sd, coef)
+  names(ans) <- c(nm_sd_innov(prior), "coef")
+  ans
 }
 
 ## HAS_TESTS
@@ -1596,8 +1652,9 @@ draw_vals_hyper.bage_prior_svd_ar <- function(prior, n_sim) {
 draw_vals_hyper.bage_prior_svd_drwrandom <- function(prior, n_sim) {
   coef <- draw_vals_coef_drw(prior = prior, n_sim = n_sim)
   sd <- draw_vals_sd(prior = prior, n_sim = n_sim)
-  list(sd = sd,
-       coef = coef)
+  ans <- list(sd, coef)
+  names(ans) <- c(nm_sd_innov(prior), "coef")
+  ans
 }
 
 ## HAS_TESTS
@@ -1605,8 +1662,9 @@ draw_vals_hyper.bage_prior_svd_drwrandom <- function(prior, n_sim) {
 draw_vals_hyper.bage_prior_svd_drwzero <- function(prior, n_sim) {
   coef <- draw_vals_coef_drw(prior = prior, n_sim = n_sim)
   sd <- draw_vals_sd(prior = prior, n_sim = n_sim)
-  list(sd = sd,
-       coef = coef)
+  ans <- list(sd, coef)
+  names(ans) <- c(nm_sd_innov(prior), "coef")
+  ans
 }
 
 ## HAS_TESTS
@@ -1614,8 +1672,9 @@ draw_vals_hyper.bage_prior_svd_drwzero <- function(prior, n_sim) {
 draw_vals_hyper.bage_prior_svd_drw2random <- function(prior, n_sim) {
   coef <- draw_vals_coef_drw(prior = prior, n_sim = n_sim)
   sd <- draw_vals_sd(prior = prior, n_sim = n_sim)
-  list(sd = sd,
-       coef = coef)
+  ans <- list(sd, coef)
+  names(ans) <- c(nm_sd_innov(prior), "coef")
+  ans
 }
 
 ## HAS_TESTS
@@ -1623,8 +1682,9 @@ draw_vals_hyper.bage_prior_svd_drw2random <- function(prior, n_sim) {
 draw_vals_hyper.bage_prior_svd_drw2zero <- function(prior, n_sim) {
   coef <- draw_vals_coef_drw(prior = prior, n_sim = n_sim)
   sd <- draw_vals_sd(prior = prior, n_sim = n_sim)
-  list(sd = sd,
-       coef = coef)
+  ans <- list(sd, coef)
+  names(ans) <- c(nm_sd_innov(prior), "coef")
+  ans
 }
 
 ## HAS_TESTS
@@ -2496,8 +2556,8 @@ draw_vals_svd.bage_prior_svd_drwrandom <- function(prior,
                                                    var_sexgender,
                                                    levels_svd,
                                                    n_sim) {
-  sd <- vals_hyper$sd
-  coef <- vals_hyper$coef
+  sd <- vals_hyper[[nm_sd_innov(prior)]]
+  coef <- vals_hyper[["coef"]]
   sd_init <- prior$specific$sd
   matrix_along_by <- make_matrix_along_by_effectfree_inner(prior = prior,
                                                            dimnames_term = dimnames_term,
@@ -2509,7 +2569,8 @@ draw_vals_svd.bage_prior_svd_drwrandom <- function(prior,
                 sd_init = sd_init,
                 coef = coef,
                 matrix_along_by = matrix_along_by,
-                levels_effect = levels_svd)
+                levels_effect = levels_svd,
+                df = df_innov(prior))
 }
 
 ## HAS_TESTS
@@ -2522,8 +2583,8 @@ draw_vals_svd.bage_prior_svd_drwzero <- function(prior,
                                                  var_sexgender,
                                                  levels_svd,
                                                  n_sim) {
-  sd <- vals_hyper$sd
-  coef <- vals_hyper$coef
+  sd <- vals_hyper[[nm_sd_innov(prior)]]
+  coef <- vals_hyper[["coef"]]
   matrix_along_by <- make_matrix_along_by_effectfree_inner(prior = prior,
                                                            dimnames_term = dimnames_term,
                                                            var_time = var_time,
@@ -2534,7 +2595,8 @@ draw_vals_svd.bage_prior_svd_drwzero <- function(prior,
                 sd_init = 0,
                 coef = coef,
                 matrix_along_by = matrix_along_by,
-                levels_effect = levels_svd)
+                levels_effect = levels_svd,
+                df = df_innov(prior))
 }
 
 ## HAS_TESTS
@@ -2547,8 +2609,8 @@ draw_vals_svd.bage_prior_svd_drw2random <- function(prior,
                                                     var_sexgender,
                                                     levels_svd,
                                                     n_sim) {
-  sd <- vals_hyper$sd
-  coef <- vals_hyper$coef
+  sd <- vals_hyper[[nm_sd_innov(prior)]]
+  coef <- vals_hyper[["coef"]]
   sd_init <- prior$specific$sd
   sd_slope <- prior$specific$sd_slope
   matrix_along_by <- make_matrix_along_by_effectfree_inner(prior = prior,
@@ -2562,7 +2624,8 @@ draw_vals_svd.bage_prior_svd_drw2random <- function(prior,
                  sd_slope = sd_slope,
                  coef = coef,
                  matrix_along_by = matrix_along_by,
-                 levels_effect = levels_svd)
+                 levels_effect = levels_svd,
+                 df = df_innov(prior))
 }
 
 ## HAS_TESTS
@@ -2575,8 +2638,8 @@ draw_vals_svd.bage_prior_svd_drw2zero <- function(prior,
                                                   var_sexgender,
                                                   levels_svd,
                                                   n_sim) {
-  sd <- vals_hyper$sd
-  coef <- vals_hyper$coef
+  sd <- vals_hyper[[nm_sd_innov(prior)]]
+  coef <- vals_hyper[["coef"]]
   sd_slope <- prior$specific$sd_slope
   matrix_along_by <- make_matrix_along_by_effectfree_inner(prior = prior,
                                                            dimnames_term = dimnames_term,
@@ -2589,7 +2652,8 @@ draw_vals_svd.bage_prior_svd_drw2zero <- function(prior,
                  sd_slope = sd_slope,
                  coef = coef,
                  matrix_along_by = matrix_along_by,
-                 levels_effect = levels_svd)
+                 levels_effect = levels_svd,
+                 df = df_innov(prior))
 }
 
 ## HAS_TESTS
@@ -4395,7 +4459,8 @@ generate.bage_prior_drwrandom <- function(x,
                          sd_init = sd_init,
                          coef = coef,
                          matrix_along_by = matrix_along_by,
-                         levels_effect = levels_effect)
+                         levels_effect = levels_effect,
+                         df = df_innov(x))
   if (con == "by") {
     m <- make_matrix_con_by(i_along = 1L, dim = c(n_along, n_by))
     value <- m %*% value
@@ -4428,7 +4493,8 @@ generate.bage_prior_drwzero <- function(x,
                          sd_init = 0,
                          coef = coef,
                          matrix_along_by = matrix_along_by,
-                         levels_effect = levels_effect)
+                         levels_effect = levels_effect,
+                         df = df_innov(x))
   if (con == "by") {
     m <- make_matrix_con_by(i_along = 1L, dim = c(n_along, n_by))
     value <- m %*% value
@@ -4464,7 +4530,8 @@ generate.bage_prior_drw2random <- function(x,
                           sd_slope = sd_slope,
                           coef = coef,
                           matrix_along_by = matrix_along_by,
-                          levels_effect = levels_effect)
+                          levels_effect = levels_effect,
+                          df = df_innov(x))
   if (con == "by") {
     m <- make_matrix_con_by(i_along = 1L, dim = c(n_along, n_by))
     value <- m %*% value
@@ -4499,7 +4566,8 @@ generate.bage_prior_drw2zero <- function(x,
                           sd_slope = sd_slope,
                           coef = coef,
                           matrix_along_by = matrix_along_by,
-                          levels_effect = levels_effect)
+                          levels_effect = levels_effect,
+                          df = df_innov(x))
   if (con == "by") {
     m <- make_matrix_con_by(i_along = 1L, dim = c(n_along, n_by))
     value <- m %*% value
@@ -5359,7 +5427,8 @@ generate.bage_prior_svd_drwrandom <- function(x,
                          sd_init = sd_init,
                          coef = coef,
                          matrix_along_by = matrix_along_by,
-                         levels_effect = levels_effect_svd)
+                         levels_effect = levels_effect_svd,
+                         df = df_innov(x))
   value <- matrix %*% alpha + offset
   if (con == "by") {
     n_level_agesex <- nrow(matrix)
@@ -5397,7 +5466,8 @@ generate.bage_prior_svd_drwzero <- function(x,
                          sd_init = 0,
                          coef = coef,
                          matrix_along_by = matrix_along_by,
-                         levels_effect = levels_effect_svd)
+                         levels_effect = levels_effect_svd,
+                         df = df_innov(x))
   value <- matrix %*% alpha + offset
   if (con == "by") {
     n_level_agesex <- nrow(matrix)
@@ -5438,7 +5508,8 @@ generate.bage_prior_svd_drw2random <- function(x,
                           sd_slope = sd_slope,
                           coef = coef,
                           matrix_along_by = matrix_along_by,
-                          levels_effect = levels_effect_svd)
+                          levels_effect = levels_effect_svd,
+                          df = df_innov(x))
   value <- matrix %*% alpha + offset
   if (con == "by") {
     n_level_agesex <- nrow(matrix)
@@ -5478,7 +5549,8 @@ generate.bage_prior_svd_drw2zero <- function(x,
                           sd_slope = sd_slope,
                           coef = coef,
                           matrix_along_by = matrix_along_by,
-                          levels_effect = levels_effect_svd)
+                          levels_effect = levels_effect_svd,
+                          df = df_innov(x))
   value <- matrix %*% alpha + offset
   if (con == "by") {
     n_level_agesex <- nrow(matrix)
@@ -6997,25 +7069,25 @@ levels_hyper.bage_prior_ar <- function(prior) {
 ## HAS_TESTS
 #' @export
 levels_hyper.bage_prior_drwrandom <- function(prior) {
-  c("sd", "coef")
+  c(nm_sd_innov(prior), "coef")
 }
 
 ## HAS_TESTS
 #' @export
 levels_hyper.bage_prior_drwzero <- function(prior) {
-  c("sd", "coef")
+  c(nm_sd_innov(prior), "coef")
 }
 
 ## HAS_TESTS
 #' @export
 levels_hyper.bage_prior_drw2random <- function(prior) {
-  c("sd", "coef")
+  c(nm_sd_innov(prior), "coef")
 }
 
 ## HAS_TESTS
 #' @export
 levels_hyper.bage_prior_drw2zero <- function(prior) {
-  c("sd", "coef")
+  c(nm_sd_innov(prior), "coef")
 }
 
 ## HAS_TESTS
@@ -7167,22 +7239,22 @@ levels_hyper.bage_prior_svd_ar <- function(prior) {
 ## HAS_TESTS
 #' @export
 levels_hyper.bage_prior_svd_drwrandom <- function(prior)
-  c("sd", "coef")
+  c(nm_sd_innov(prior), "coef")
 
 ## HAS_TESTS
 #' @export
 levels_hyper.bage_prior_svd_drwzero <- function(prior)
-  c("sd", "coef")
+  c(nm_sd_innov(prior), "coef")
 
 ## HAS_TESTS
 #' @export
 levels_hyper.bage_prior_svd_drw2random <- function(prior)
-  c("sd", "coef")
+  c(nm_sd_innov(prior), "coef")
 
 ## HAS_TESTS
 #' @export
 levels_hyper.bage_prior_svd_drw2zero <- function(prior)
-  c("sd", "coef")
+  c(nm_sd_innov(prior), "coef")
 
 ## HAS_TESTS
 #' @export
@@ -10459,6 +10531,8 @@ print.bage_prior_drwrandom <- function(x, ...) {
            "along", "con")
   slots <- replace(nms, 1L, "scale")
   print_prior(x, nms = nms, slots = slots)
+  print_prior_slot_df(x)
+  invisible(x)
 }
 
 ## HAS_TESTS
@@ -10470,6 +10544,7 @@ print.bage_prior_drwzero <- function(x, ...) {
   cat(sprintf("% *s: %s\n", n_offset, "sd", 0))
   for (nm in c("shape1", "shape2", "min", "max", "along", "con"))
     print_prior_slot(prior = x, nm = nm, slot = nm)
+  print_prior_slot_df(x)
   invisible(x)
 }
 
@@ -10481,6 +10556,8 @@ print.bage_prior_drw2random <- function(x, ...) {
            "along", "con")
   slots <- replace(nms, 1L, "scale")
   print_prior(x, nms = nms, slots = slots)
+  print_prior_slot_df(x)
+  invisible(x)
 }
 
 ## HAS_TESTS
@@ -10492,6 +10569,7 @@ print.bage_prior_drw2zero <- function(x, ...) {
   cat(sprintf("% *s: %s\n", n_offset, "sd", 0))
   for (nm in c("sd_slope", "shape1", "shape2", "min", "max", "along", "con"))
     print_prior_slot(prior = x, nm = nm, slot = nm)
+  print_prior_slot_df(x)
   invisible(x)
 }
 
@@ -10872,6 +10950,7 @@ print.bage_prior_svd_drwrandom <- function(x, ...) {
   print_prior_slot(prior = x, nm = "s", slot = "scale")
   for (nm in c("sd", "shape1", "shape2", "min", "max", "con"))
     print_prior_slot(prior = x, nm = nm, slot = nm)
+  print_prior_slot_df(x)
   invisible(x)
 }
 
@@ -10889,6 +10968,7 @@ print.bage_prior_svd_drwzero <- function(x, ...) {
   cat(sprintf("% *s: %s\n", n_offset, "sd", 0))
   for (nm in c("shape1", "shape2", "min", "max", "con"))
     print_prior_slot(prior = x, nm = nm, slot = nm)
+  print_prior_slot_df(x)
   invisible(x)
 }
 
@@ -10905,6 +10985,7 @@ print.bage_prior_svd_drw2random <- function(x, ...) {
   print_prior_slot(prior = x, nm = "s", slot = "scale")
   for (nm in c("sd", "sd_slope", "shape1", "shape2", "min", "max", "con"))
     print_prior_slot(prior = x, nm = nm, slot = nm)
+  print_prior_slot_df(x)
   invisible(x)
 }
 
@@ -10922,6 +11003,7 @@ print.bage_prior_svd_drw2zero <- function(x, ...) {
   cat(sprintf("% *s: %s\n", n_offset, "sd", 0))
   for (nm in c("sd_slope", "shape1", "shape2", "min", "max", "con"))
     print_prior_slot(prior = x, nm = nm, slot = nm)
+  print_prior_slot_df(x)
   invisible(x)
 }
 
@@ -11068,7 +11150,8 @@ str_call_prior.bage_prior_drwrandom <- function(prior) {
   args_coef <- str_call_args_coef_drw(prior)
   args_along <- str_call_args_along(prior)
   args_con <- str_call_args_con(prior)
-  args <- c(args_scale, args_sd, args_coef, args_along, args_con)
+  args_df <- str_call_args_df(prior)
+  args <- c(args_scale, args_sd, args_coef, args_along, args_con, args_df)
   args <- args[nzchar(args)]
   args <- paste(args, collapse = ",")
   sprintf("DRW(%s)", args)
@@ -11082,7 +11165,8 @@ str_call_prior.bage_prior_drwzero <- function(prior) {
   args_coef <- str_call_args_coef_drw(prior)
   args_along <- str_call_args_along(prior)
   args_con <- str_call_args_con(prior)
-  args <- c(args_scale, args_sd, args_coef, args_along, args_con)
+  args_df <- str_call_args_df(prior)
+  args <- c(args_scale, args_sd, args_coef, args_along, args_con, args_df)
   args <- args[nzchar(args)]
   args <- paste(args, collapse = ",")
   sprintf("DRW(%s)", args)
@@ -11097,7 +11181,8 @@ str_call_prior.bage_prior_drw2random <- function(prior) {
   args_coef <- str_call_args_coef_drw(prior)
   args_along <- str_call_args_along(prior)
   args_con <- str_call_args_con(prior)
-  args <- c(args_scale, args_sd, args_sd_slope, args_coef, args_along, args_con)
+  args_df <- str_call_args_df(prior)
+  args <- c(args_scale, args_sd, args_sd_slope, args_coef, args_along, args_con, args_df)
   args <- args[nzchar(args)]
   args <- paste(args, collapse = ",")
   sprintf("DRW2(%s)", args)
@@ -11112,7 +11197,8 @@ str_call_prior.bage_prior_drw2zero <- function(prior) {
   args_coef <- str_call_args_coef_drw(prior)
   args_along <- str_call_args_along(prior)
   args_con <- str_call_args_con(prior)
-  args <- c(args_scale, args_sd, args_sd_slope, args_coef, args_along, args_con)
+  args_df <- str_call_args_df(prior)
+  args <- c(args_scale, args_sd, args_sd_slope, args_coef, args_along, args_con, args_df)
   args <- args[nzchar(args)]
   args <- paste(args, collapse = ",")
   sprintf("DRW2(%s)", args)
@@ -11579,11 +11665,13 @@ str_call_prior.bage_prior_svd_drwrandom <- function(prior) {
   args_sd <- str_call_args_sd(prior)
   args_coef <- str_call_args_coef_drw(prior)
   args_con <- str_call_args_con(prior)
+  args_df <- str_call_args_df(prior)
   args <- c(args_svd,
             args_scale,
             args_sd,
             args_coef,
-            args_con)
+            args_con,
+            args_df)
   args <- args[nzchar(args)]
   args <- paste(args, collapse = ",")
   sprintf("SVD_DRW(%s)", args)
@@ -11597,11 +11685,13 @@ str_call_prior.bage_prior_svd_drwzero <- function(prior) {
   args_sd <- "sd=0"
   args_coef <- str_call_args_coef_drw(prior)
   args_con <- str_call_args_con(prior)
+  args_df <- str_call_args_df(prior)
   args <- c(args_svd,
             args_scale,
             args_sd,
             args_coef,
-            args_con)
+            args_con,
+            args_df)
   args <- args[nzchar(args)]
   args <- paste(args, collapse = ",")
   sprintf("SVD_DRW(%s)", args)
@@ -11616,12 +11706,14 @@ str_call_prior.bage_prior_svd_drw2random <- function(prior) {
   args_sd_slope <- str_call_args_sd_slope(prior)
   args_coef <- str_call_args_coef_drw(prior)
   args_con <- str_call_args_con(prior)
+  args_df <- str_call_args_df(prior)
   args <- c(args_svd,
             args_scale,
             args_sd,
             args_sd_slope,
             args_coef,
-            args_con)
+            args_con,
+            args_df)
   args <- args[nzchar(args)]
   args <- paste(args, collapse = ",")
   sprintf("SVD_DRW2(%s)", args)
@@ -11636,12 +11728,14 @@ str_call_prior.bage_prior_svd_drw2zero <- function(prior) {
   args_sd_slope <- str_call_args_sd_slope(prior)
   args_coef <- str_call_args_coef_drw(prior)
   args_con <- str_call_args_con(prior)
+  args_df <- str_call_args_df(prior)
   args <- c(args_svd,
             args_scale,
             args_sd,
             args_sd_slope,
             args_coef,
-            args_con)
+            args_con,
+            args_df)
   args <- args[nzchar(args)]
   args <- paste(args, collapse = ",")
   sprintf("SVD_DRW2(%s)", args)
