@@ -1,0 +1,303 @@
+# Robust random walks: t-distributed innovations
+
+Design agreed; implementation not started. Branch `rw-robust`
+(off `dev` at 928919a).
+
+## Problem
+
+Priors built on random walks draw every innovation from a normal
+distribution, e.g. in `RW()`
+
+    alpha_j ~ N(alpha_{j-1}, tau^2),   tau ~ N+(0, s^2).
+
+A single large jump (a war, a pandemic, a change in definitions)
+forces tau up for the whole series, so the rest of the series is
+under-smoothed and forecast intervals widen. Letting
+innovations follow a t distribution with fixed, user-chosen degrees
+of freedom allows occasional large jumps while keeping most steps
+small. The normal stays the default.
+
+## Where the innovations are (current code)
+
+C++ (`src/bage.cpp`): every innovation term is a `dnorm(..., sd_innov)`
+inside one of these functions.
+
+| Prior(s)                       | Class(es)                                   | C++ function(s)                      |
+|--------------------------------|---------------------------------------------|--------------------------------------|
+| `RW()`                         | `rwrandom`, `rwzero`                        | `logpost_rwrandom`, `logpost_rwzero` |
+| `RW_Seas()`                    | `rw{random,zero}seas{fix,vary}`             | call `logpost_rwrandom`; seasonal part in `logpost_seasvary` |
+| `RW2()`                        | `rw2random`, `rw2zero`                      | `logpost_rw2random`, `logpost_rw2zero` |
+| `RW2_Seas()`                   | `rw2{random,zero}seas{fix,vary}`            | call `logpost_rw2random`             |
+| `RW2_AR()`, `RW2_AR1()`        | `rw2randomar`, `rw2zeroar`                  | `logpost_rw2random`; inline in `logpost_rw2zeroar` |
+| `RW2_Infant()`                 | `rw2infant`                                 | `logpost_rw2infant`                  |
+| `DRW()`, `DRW2()`              | `drw{random,zero}`, `drw2{random,zero}`     | `logpost_drw*`                       |
+| `SVD_RW()`, `SVD_RW2()`        | `svd_rw{random,zero}`, `svd_rw2{random,zero}` | via the RW functions               |
+| `SVD_DRW()`, `SVD_DRW2()`      | `svd_drw*`, `svd_drw2*`                     | via the DRW functions                |
+| `Sp()`                         | `spline`                                    | `logpost_spline` = `logpost_rw2random` |
+
+R:
+
+- Simulation: `draw_vals_rw()`, `draw_vals_rw2()`, `draw_vals_drw()`,
+  `draw_vals_drw2()`, `draw_vals_seasvary()` (`R/sim.R`), plus
+  inline draws in `draw_vals_effect.bage_prior_rw2infant()`.
+- Forecasting: `forecast_rw()`, `forecast_rw2()`, `forecast_drw()`,
+  `forecast_drw2()`, `forecast_rw2_ar()`, `forecast_seasvary()` and
+  the `_svd` variants (`R/forecast.R`).
+- Constructors, `new_bage_prior_*()`, `str_call_prior()` methods,
+  help pages, `priors` overview, maths vignette, NEWS.
+
+Tools available: TMB `dt(x, df, give_log)` (standard t);
+`stats::rt()`; `rvec::rt_rvec()` (rvec 1.0.5).
+
+## Decisions
+
+1. **Scope: every prior with "RW" in its name (option A).** `RW()`,
+   `RW2()`, `RW_Seas()`, `RW2_Seas()`, `RW2_AR()`, `RW2_AR1()`,
+   `RW2_Infant()`, `DRW()`, `DRW2()`, `SVD_RW()`, `SVD_RW2()`,
+   `SVD_DRW()`, `SVD_DRW2()`. Built in stages: `RW()` and `RW2()`
+   first, to set the pattern, then the rest.
+   - Rejected: (B) only `RW()`, `RW2()` and their SVD versions,
+     extending on demand (leaves the package uneven); (C) also `Sp()`
+     (a jump in a spline coefficient has no clear meaning, since
+     smoothness comes from the basis).
+   - Seasonal innovations and `RW2_Infant()`: settled by decision 4.
+
+2. **Interface: one argument, `df` (option A).** Default changed
+   from `Inf` to `NULL` in decision 6; `NULL` (and `Inf`) give the
+   normal model of current versions, and use the existing `dnorm()`
+   code path, not `dt()` with infinite df.
+   `df` goes last in each constructor's argument list (after `con`),
+   so existing positional calls keep working; the help describes it
+   next to `s`.
+   - Rejected: (B) `innov = c("norm", "t")` plus `df` (`df` ignored
+     under `"norm"`, needing extra checks and messages); (C) separate
+     constructors such as `RW_T()` (13 new exports, with help and
+     See also entries).
+   - Name: `df` chosen over `nu` (standard in `stats::rt()` and
+     brms), despite its visual similarity to `sd`.
+
+3. **tau is the scale of the t (option A).**
+   alpha_j = alpha_{j-1} + tau eps_j, eps_j ~ t_df. Log density
+   `dt(diff / tau, df, true) - log(tau)`. Any `df > 0` is valid.
+   Innovation variance is tau^2 df / (df - 2) for df > 2, infinite
+   otherwise; typical step sizes stay near tau as `df` changes, with
+   extra variance coming from rare large jumps. `s` is the scale of
+   a half-normal prior on a scale parameter. Help and the maths
+   vignette say so, and give the innovation sd for df > 2.
+   - Rejected: (B) tau is the innovation sd, eps_j ~ t_df
+     sqrt((df - 2) / df) (requires df > 2, rules out Cauchy; at fixed
+     tau, lowering df shrinks typical steps, so `df` changes the
+     smoothness of the bulk of the series).
+
+4. **Rule: the innovations in the random walk are t-distributed;
+   nothing else is.** Stated in terms of the model as the help
+   describes it, not the code.
+   - Covers the `sd = 0` versions without special cases: the help
+     defines beta_1 ~ N(0, sd^2), so `sd = 0` fixes beta_1 at 0, and
+     beta_2 ~ N(beta_1, tau^2) is an ordinary innovation. Likewise
+     `RW2(sd = 0)`, `DRW*()`, and the first difference in
+     `RW2_Infant()`.
+   - Initial values (`sd`, `sd_slope`) stay normal: they are not
+     innovations.
+   - AR components (`RW2_AR()`, `RW2_AR1()`) stay normal: not part
+     of the random walk.
+   - Seasonal effects (`RW_Seas()`, `RW2_Seas()`) stay normal, even
+     when `s_seas > 0` makes them a random walk: the help calls alpha
+     "the random walk" and lambda "the seasonal effect". The help for
+     these priors says explicitly that `df` does not affect the
+     seasonal effects. A `df_seas` argument can be added later
+     without breaking anything (default `NULL`).
+   - `RW2_Infant()` is included.
+   - Rejected: same `df` for trend and seasonal effects (ties two
+     different things together); `df_seas` now (more code paths in
+     `logpost_seasvary()`, simulation and forecasting, without
+     demand).
+
+5. **`df` is a single number > 0, `Inf` allowed (option A).** No
+   lower limit beyond what the maths requires, and no warning for
+   small values. Help gives guidance on typical values (e.g. 3-7 for
+   occasional jumps; `df = 1` is Cauchy).
+   - Rejected: (B) `df >= 1` (arbitrary cutoff, though below 1
+     forecasts become extreme and the Laplace approximation can
+     struggle); (C) `df > 2` (only needed if tau were the sd,
+     rejected in decision 3); warning for `df < 1` (noise on a
+     deliberate choice).
+
+6. **`df` is a field of the existing classes (option A); default
+   `NULL`.**
+   - **Default `df = NULL`** (amends decision 2), meaning normal
+     innovations. Many users will not know that a normal is a t with
+     infinite df, so `Inf` as a default would be unclear. `Inf`
+     remains a valid value (decision 5): same model as `NULL`, but
+     labelled as a t (useful in loops such as
+     `for (df in c(1, 4, Inf))`).
+   - **Naming rule:** `df = NULL` -> tau is called `sd`; any
+     non-`NULL` `df` (including `Inf`) -> tau is called `scale`. The
+     rule follows what the user asked for. Applies to
+     `components()` output and the help's maths.
+   - **`specific$df`** holds `NULL` or the number: the source of
+     truth for printing, naming and help. Old saved objects have no
+     `df` field, so `prior$specific$df` is `NULL`: they read as
+     normal priors with `sd`.
+   - **TMB constants** are always numeric (a double vector passed to
+     TMB, where a `NULL` element would vanish and shift positions).
+     `NULL` becomes `Inf`, which gives the same density. `df` goes
+     straight after `scale` in the RW block of each class's
+     constants; C++ functions that slice `consts` by position (e.g.
+     `logpost_rw2randomseasfix()`, `logpost_rw2randomar()`) are
+     adjusted to match, and tests check each class's layout. For RW
+     classes the constants are computed from `specific`, not stored
+     (decision 8).
+   - **C++ helper `log_dinnov(diff, sd_innov, df)`:** `dnorm()` if
+     `df` is infinite (`isfinite(asDouble(df))`), else
+     `dt(diff / sd_innov, df, true) - log(sd_innov)`. Replaces every
+     `dnorm(..., sd_innov)` on a random-walk innovation. `df` is
+     data, so branching on it is safe for AD. Placed under its own
+     section heading in `bage.cpp`.
+   - **R helper `draw_innov(n, sd, df)`:** `rnorm()` or `sd * rt()`
+     (`NULL` treated as `Inf`), with an rvec counterpart for
+     forecasting (question 7).
+   - **Accessors** that find tau in `components()` by name (e.g.
+     `get_from_comp_sd()`, used in forecasting) look for `sd` or
+     `scale` according to `specific$df`.
+   - **`str_call_prior()`** shows `df` only when it is not `NULL`,
+     so existing priors print as before.
+   - Rejected: (B) new classes such as `bage_prior_rwrandom_t`
+     (roughly doubles 30 classes and their methods for one number);
+     (C) `df` in `specific` only, passed through a separate data
+     vector (a new channel every prior must fill).
+
+7. **Simulation and forecasting use t innovations (option A).**
+   - Simulation: `draw_vals_rw()`, `draw_vals_rw2()`,
+     `draw_vals_drw()`, `draw_vals_drw2()` and the inline draws for
+     `RW2_Infant()` get a `df` argument and draw innovations with
+     `draw_innov()`. Initial values stay normal (decision 4).
+   - Forecasting: innovations are `sd * rvec::rt_rvec(n, df)`, so
+     forecasts are draws from the fitted model, consistent with
+     `generate()` and `report_sim()`. Help for `df` explains that
+     small values give occasional large jumps in forecasts too,
+     visible in outer quantiles (and that for `df <= 1` the forecast
+     mean does not exist; quantile-based summaries are fine).
+   - Rejected: (B) forecast with normal innovations (treats past
+     jumps as one-offs, so forecasts are not draws from the fitted
+     model); (C) user choice via a `forecast()` argument (new
+     interface without demand).
+   - Confirmed: `df = Inf` is allowed from users, and `Inf` is the
+     internal representation of normal innovations (decision 6).
+
+8. **Printing, `components()` and saved objects; constants computed
+   from `specific` (option A).**
+   - Printing and naming follow decision 6: `str_call_prior()` shows
+     `df` only when not `NULL`; `levels_hyper()` returns `"sd"` or
+     `"scale"` (seasonal priors: `c("sd_seas", "sd")` or
+     `c("sd_seas", "scale")`) according to `specific$df`; accessors
+     that find tau by name (`get_from_comp_sd()`, `level == "sd"` in
+     `R/accessor-functions.R`) follow the same rule.
+   - RW classes get `const()` methods that build the TMB constants
+     from `specific`, with a missing or `NULL` `df` giving `Inf`. The
+     `const` field is no longer stored for these classes, so
+     `specific` is the single source of truth and the layout lives in
+     one place per class. `make_const()` and `make_terms_const()`
+     already go through the `const()` generic, and nothing else reads
+     `prior$const`. Other prior classes are unchanged.
+   - Consequence: objects saved by older versions refit, print,
+     forecast and give components correctly (labels `sd`), with no
+     version check.
+   - Rejected: (B) treat RW priors without `df` as old in
+     `check_old_version()` (locks users out of every saved model with
+     a random walk, since the check guards `components()`,
+     `augment()`, `forecast()`, `fit()` and others); (C) store `df`
+     in `const` with no special handling (old objects would refit
+     with misread constants, silently).
+
+9. **Documentation, tests and validation.**
+   - Help: `@param df` written once in `RW()`, inherited by the other
+     constructors (`@inheritParams RW`). Says `NULL` (default) gives
+     normal innovations; a number gives t innovations with tau a
+     scale; guidance on values (3-7 for occasional jumps, `1` is
+     Cauchy).
+   - Help maths (option (a)): one shared section,
+     "t-distributed innovations", in `RW()`, pulled into the others
+     with `@inheritSection RW`: when `df` is supplied, each innovation
+     N(., tau^2) becomes a t with `df` degrees of freedom, location
+     ., scale tau; nothing else changes. `RW_Seas()` and `RW2_Seas()`
+     add that `df` does not affect the seasonal effects.
+     - Rejected: t variants of each page's equations (13 sets to keep
+       in step).
+   - `priors` overview page: unchanged (option (b)). `df` is an option
+     of existing priors, not a feature that needs a column or
+     paragraph there; it is found through each prior's help and the
+     maths vignette.
+   - Maths vignette (`vig02_math.Rmd`): subsection under "General
+     features" with the t density, scale versus sd
+     (sd = tau sqrt(df / (df - 2)) for df > 2) and forecasting; one
+     linking line in each of the `RW()`, `RW2()`, `DRW()`, `DRW2()`
+     sections.
+   - Examples: one `df = 4` example per constructor.
+   - NEWS: one entry, including the `sd` -> `scale` labelling rule.
+   - Messages: new `check_df()` (existing `check_scale()` rejects
+     `Inf`), following the global message conventions.
+   - Tests: constructors (valid and invalid `df`: `NULL`, positive,
+     `Inf`, zero, negative, length > 1, `NA`); `const()` layout per
+     class, and an old-style prior without `df` gives the same
+     constants as `df = NULL`; TMB versus R (`dt()`) for each changed
+     `logpost_*` path, following `test-ar-stationary.R`, and
+     unchanged values for `df = NULL`; `levels_hyper()`,
+     `str_call_prior()`, accessors; `draw_vals_*()` and
+     `forecast_*()` quantiles against `qt()` (fixed seed), and
+     `NULL` reproduces current output; a `df = 4` version of each
+     prior in `test-all-priors.R`.
+   - Validation (option (c)): `dev/rw-robust/validate.R` (new `dev/`
+     folder, excluded in `.Rbuildignore`). Fits a series with a known
+     jump under `df = NULL` and `df = 4`, runs `report_sim()`, and
+     checks that the t version recovers the jump with a smaller tau.
+     Results summarised in this spec.
+
+## Implementation steps
+
+Each step is one commit (or a few) on `rw-robust`, with tests
+passing. Each prior step covers the constructor, `specific$df`,
+`const()` methods, C++, `levels_hyper()`, `str_call_prior()`,
+simulation, forecasting, help, and tests (including a `df = 4`
+version in `test-all-priors.R`).
+
+1. **Helpers.** R: `check_df()`, `draw_innov()` and its rvec
+   counterpart, plus the shared help text (`@param df`, section
+   "t-distributed innovations") in `RW()`. C++: `log_dinnov()` under
+   its own section heading. Accessors that find tau by name accept
+   `sd` or `scale`.
+2. **`RW()` and `SVD_RW()`** (`rwrandom`, `rwzero`,
+   `svd_rwrandom`, `svd_rwzero`). The SVD classes pass their
+   constants straight to `logpost_rwrandom()` / `logpost_rwzero()`,
+   so their layout changes in the same step. The four `RW_Seas()`
+   classes also call `logpost_rwrandom()`: they pass `df = Inf` in
+   their RW constants until step 4.
+3. **`RW2()` and `SVD_RW2()`** (`rw2random`, `rw2zero`,
+   `svd_rw2random`, `svd_rw2zero`). `logpost_rw2random()` is also
+   called by `Sp()`, `RW2_AR()` and the `RW2_Seas()` classes: they
+   pass `df = Inf` (permanently for `Sp()`).
+4. **`RW_Seas()`, `RW2_Seas()`**, with the note that `df` does not
+   affect seasonal effects.
+5. **`RW2_AR()`, `RW2_AR1()`** (`rw2randomar`, `rw2zeroar`; the
+   latter has its RW2 innovations inline).
+6. **`RW2_Infant()`.**
+7. **`DRW()`, `DRW2()`, `SVD_DRW()`, `SVD_DRW2()`** (SVD classes
+   share the C++ functions, as in step 2).
+8. **Maths vignette and NEWS.**
+9. **Validation** (`dev/rw-robust/validate.R`); results recorded
+   here.
+10. **Finish:** `R CMD check` clean with `NOT_CRAN=true`; spec marked
+    done; merge into `dev` (plain merge if every commit passes
+    tests, otherwise `--no-ff`); delete the branch.
+
+## To come back to later
+
+- **Initial-value sd in seasonal random walks (possible bug, separate
+  from this work).** In `logpost_rwrandomseasfix()`,
+  `logpost_rwrandomseasvary()` and the RW2 equivalents
+  (`src/bage.cpp`), the random walk's initial-value sd is taken
+  from `sd_seas` (comment: "sd_seas, used for sd"), but
+  `generate()` / `draw_vals_effect()` for the same classes use
+  `sd`. Check whether the C++ is deliberate (e.g. the
+  parameterisation of the first seasonal effect) or whether one side
+  is wrong.
