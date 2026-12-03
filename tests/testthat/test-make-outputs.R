@@ -90,8 +90,8 @@ test_that("'combine_stored_draws_point_inner_outer' works with valid inputs", {
                    mod_outer$draws_effectfree)
   expect_identical(ncol(mod_comb$draws_hyper),
                    ncol(mod_outer$draws_hyper))
-  expect_identical(ncol(mod_comb$draws_hyperrand),
-                   ncol(mod_outer$draws_hyperrand))
+  expect_identical(ncol(mod_comb$draws_hyperrandfree),
+                   ncol(mod_outer$draws_hyperrandfree))
   expect_identical(mod_comb$point_effectfree[is_inner],
                    mod_inner$point_effectfree)
   expect_identical(mod_comb$point_effectfree[is_outer],
