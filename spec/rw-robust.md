@@ -1,7 +1,7 @@
 # Robust random walks: t-distributed innovations
 
-Design agreed; implementation in progress (steps 1-9 done). Branch `rw-robust`
-(off `dev` at 928919a).
+Done (2026-12-03). Implemented on branch `rw-robust` (off `dev` at
+928919a), merged into `dev` and deleted.
 
 ## Problem
 
@@ -519,9 +519,11 @@ version in `test-all-priors.R`).
      Agreed response (option (a)): one sentence in the shared help
      section and the vignette, "Setting `df` to 2 or less can make
      `fit()` fail." No change to the code; decision 5 stands.
-10. **Finish:** `R CMD check` clean with `NOT_CRAN=true`; spec marked
-    done; merge into `dev` (plain merge if every commit passes
-    tests, otherwise `--no-ff`); delete the branch.
+10. **Finish (done).** `R CMD check` with `NOT_CRAN=true`: 0 errors,
+    0 warnings, 0 notes; 6,606 tests passed, none skipped. Every
+    commit on the branch passed tests, and `dev` had no commits of
+    its own, so the merge into `dev` is a fast-forward. Branch
+    deleted.
 
 ## To come back to later
 
