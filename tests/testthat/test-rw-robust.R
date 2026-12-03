@@ -444,3 +444,44 @@ test_that("RW2_AR with df = Inf gives same TMB objective as default", {
     TMB::FreeADFun(f_inf)
   }
 })
+
+
+## RW2_Infant() ---------------------------------------------------------------
+
+## Log prior for RW2_Infant term, as calculated by 'logpost_rw2infant'
+## in TMB. The first element of each series is the infant indicator,
+## with a N(0, 1) prior; the random walk starts at 0 at that position.
+logpost_rw2infant_r <- function(x, hyper, prior) {
+  specific <- prior[["specific"]]
+  df <- df_innov(prior)
+  log_sd <- hyper[[1L]]
+  sd <- exp(log_sd)
+  ans <- stats::dnorm(sd, mean = 0, sd = specific[["scale"]], log = TRUE) + log_sd
+  for (i in seq_len(ncol(x))) {
+    series <- x[, i]
+    ans <- ans + stats::dnorm(series[[1L]], log = TRUE)
+    ans <- ans + stats::dnorm(series[[2L]], sd = specific[["sd_slope"]], log = TRUE)
+    rw <- c(0, series[-1L])
+    innov <- diff(rw, differences = 2L)
+    ans <- ans + sum(log_dinnov_r(innov, sd = sd, df = df))
+  }
+  ans
+}
+
+test_that("RW2_Infant prior in TMB matches R", {
+  set.seed(0)
+  data <- expand.grid(age = poputils::age_labels(type = "single", max = 10),
+                      sex = c("f", "m"))
+  data$popn <- 100
+  data$deaths <- NA_real_
+  for (df in list(NULL, 3, 1)) {
+    mod <- mod_pois(deaths ~ age, data = data, exposure = popn) |>
+      set_prior(`(Intercept)` ~ NFix())
+    mod <- set_prior(mod, age ~ RW2_Infant(s = 0.7, sd_slope = 0.3, df = df))
+    expect_tmb_matches_r(mod, term = "age", n_series = 1L, logpost_r = logpost_rw2infant_r)
+    mod <- mod_pois(deaths ~ sex:age, data = data, exposure = popn) |>
+      set_prior(`(Intercept)` ~ NFix())
+    mod <- set_prior(mod, sex:age ~ RW2_Infant(df = df))
+    expect_tmb_matches_r(mod, term = "sex:age", n_series = 2L, logpost_r = logpost_rw2infant_r)
+  }
+})

@@ -1022,7 +1022,8 @@ Type logpost_rw2infant(const vector<Type>& effectfree,
 		       const vector<Type>& consts,
 		       const matrix<int>& matrix_along_by_effectfree) {
   Type scale_innov = consts[0];
-  Type sd_slope = consts[1];
+  Type df = consts[1];
+  Type sd_slope = consts[2];
   Type log_sd_innov = hyper[0];
   Type sd_innov = exp(log_sd_innov);
   int n_along = matrix_along_by_effectfree.rows();
@@ -1036,13 +1037,13 @@ Type logpost_rw2infant(const vector<Type>& effectfree,
     ans += dnorm(effectfree[i_1], Type(0), sd_slope, true);
     int i_2 = matrix_along_by_effectfree(2, i_by);
     Type diff = effectfree[i_2] - 2 * effectfree[i_1];
-    ans += dnorm(diff, Type(0), sd_innov, true);
+    ans += log_dinnov(diff, sd_innov, df);
     for (int i_along = 3; i_along < n_along; i_along++) {
       int i_2 = matrix_along_by_effectfree(i_along, i_by);
       int i_1 = matrix_along_by_effectfree(i_along - 1, i_by);
       int i_0 = matrix_along_by_effectfree(i_along - 2, i_by);
       Type diff = effectfree[i_2] - 2 * effectfree[i_1] + effectfree[i_0];
-      ans += dnorm(diff, Type(0), sd_innov, true);
+      ans += log_dinnov(diff, sd_innov, df);
     }
   }
   return ans;

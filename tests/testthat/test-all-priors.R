@@ -1078,6 +1078,37 @@ testthat::test_that("'rwzeroseasvary interaction, con = by", {
   expect_s3_class(rep, "tbl_df")
 })
 
+testthat::test_that("'rw2infant main effect, df", {
+  set.seed(0)
+  mod <- make_all_priors_mod_pois() |>
+    set_prior(age ~ RW2_Infant(df = 4)) |>
+    fit()
+  expect_s3_class(mod, "bage_mod_pois")
+  comp <- components(mod)
+  expect_s3_class(comp, "tbl_df")
+  expect_all_priors_components(mod, comp)
+  expect_true(any(comp$term == "age" & comp$component == "hyper" & comp$level == "scale"))
+  fc <- forecast(mod, labels = 2027:2028)
+  expect_s3_class(fc, "tbl_df")
+  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  rep <- replicate_data(mod, n = 2)
+  expect_s3_class(rep, "tbl_df")
+})
+
+testthat::test_that("'rw2infant interaction, df, con = by", {
+  set.seed(0)
+  mod <- make_all_priors_mod_pois(use_interaction = TRUE) |>
+    set_prior(age:time ~ RW2_Infant(con = "by", df = 2)) |>
+    fit()
+  expect_s3_class(mod, "bage_mod_pois")
+  comp <- components(mod)
+  expect_s3_class(comp, "tbl_df")
+  expect_all_priors_components(mod, comp)
+  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
+  rep <- replicate_data(mod, n = 2)
+  expect_s3_class(rep, "tbl_df")
+})
+
 testthat::test_that("'rw2infant main effect", {
   set.seed(0)
   mod <- make_all_priors_mod_pois() |>

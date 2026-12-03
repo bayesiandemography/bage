@@ -986,3 +986,14 @@
              con: none
               df: 4
 
+---
+
+    Code
+      print(RW2_Infant(df = 4))
+    Output
+        RW2_Infant(df=4) 
+               s: 1
+        sd_slope: 1
+             con: none
+              df: 4
+

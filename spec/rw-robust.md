@@ -1,6 +1,6 @@
 # Robust random walks: t-distributed innovations
 
-Design agreed; implementation in progress (steps 1-5 done). Branch `rw-robust`
+Design agreed; implementation in progress (steps 1-6 done). Branch `rw-robust`
 (off `dev` at 928919a).
 
 ## Problem
@@ -382,7 +382,22 @@ version in `test-all-priors.R`).
      `RW2_AR(sd = 0)` and `RW2_AR1(sd = 0)` change. Needs a NEWS
      entry (step 8). New TMB-versus-R tests for both classes, which
      fail on the old C++.
-6. **`RW2_Infant()`.**
+6. **`RW2_Infant()` (done).** (`rw2infant`.) Constants
+   `(scale, df, sd_slope)`, built by `make_const_rw()`. Both
+   innovation terms in `logpost_rw2infant()` use `log_dinnov()`; the
+   infant indicator keeps its N(0, 1) prior. Hyper-parameter `sd` /
+   `scale`, as in step 2. C++ and R (`draw_vals_effect()`) checked
+   to agree before the change.
+   - Help fixed first, in a separate commit: a garbled paragraph
+     about a non-existent `sd` argument, and the general
+     second-difference line started at j = 3 instead of 4.
+   - The inherited t-innovations section mentions forecasts, which
+     do not apply to an age prior; left as is, since the section is
+     shared.
+   - Tests: TMB versus R (main effect and interaction; `df` NULL, 3,
+     1); unit tests as in step 2; `df` versions in
+     `test-all-priors.R`. Regression check identical for the 20
+     priors.
 7. **`DRW()`, `DRW2()`, `SVD_DRW()`, `SVD_DRW2()`** (SVD classes
    share the C++ functions, as in step 2).
 8. **Maths vignette and NEWS.**

@@ -267,6 +267,11 @@ const.bage_prior_rw2randomar <- function(prior)
 
 ## HAS_TESTS
 #' @export
+const.bage_prior_rw2infant <- function(prior)
+  make_const_rw(prior = prior, nms = c("scale", "df", "sd_slope"))
+
+## HAS_TESTS
+#' @export
 const.bage_prior_rw2random <- function(prior)
   make_const_rw(prior = prior, nms = c("scale", "df", "sd", "sd_slope"))
 
@@ -844,7 +849,7 @@ draw_vals_effect.bage_prior_rw2infant <- function(prior,
                                                   n_sim) {
   con <- prior$specific$con
   sd_slope <- prior$specific$sd_slope
-  sd <- vals_hyper$sd
+  sd <- vals_hyper[[nm_sd_innov(prior)]]
   i_along <- make_i_along(prior = prior,
                           dimnames_term = dimnames_term,
                           var_time = var_time,
@@ -1482,7 +1487,9 @@ draw_vals_hyper.bage_prior_rwzeroseasvary <- function(prior, n_sim) {
 #' @export
 draw_vals_hyper.bage_prior_rw2infant <- function(prior, n_sim) {
   sd <- draw_vals_sd(prior = prior, n_sim = n_sim)
-  list(sd = sd)
+  ans <- list(sd)
+  names(ans) <- nm_sd_innov(prior)
+  ans
 }
 
 ## HAS_TESTS
@@ -7082,7 +7089,7 @@ levels_hyper.bage_prior_rwzeroseasvary <- function(prior)
 ## HAS_TESTS
 #' @export
 levels_hyper.bage_prior_rw2infant <- function(prior)
-  "sd"
+  nm_sd_innov(prior)
 
 ## HAS_TESTS
 #' @export
@@ -10645,6 +10652,8 @@ print.bage_prior_rw2infant <- function(x, ...) {
   print_prior(x,
               nms = c("s", "sd_slope", "con"),
               slots = c("scale", "sd_slope", "con"))
+  print_prior_slot_df(x)
+  invisible(x)
 }
 
 ## HAS_TESTS
@@ -11317,9 +11326,11 @@ str_call_prior.bage_prior_rw2infant <- function(prior) {
   args_sd_slope <- str_call_args_sd_slope(prior)
   args_along <- str_call_args_along(prior)
   args_con <- str_call_args_con(prior)
+  args_df <- str_call_args_df(prior)
   args <- c(args_scale,
             args_sd_slope,
-            args_con)
+            args_con,
+            args_df)
   args <- args[nzchar(args)]
   args <- paste(args, collapse = ",")
   sprintf("RW2_Infant(%s)", args)

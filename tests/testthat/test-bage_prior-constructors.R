@@ -430,11 +430,19 @@ test_that("'RW2_Infant' works with valid inputs", {
   expect_identical(RW2_Infant(),
                    new_bage_prior_rw2infant(scale = 1,
                                             sd_slope = 1,
-                                            con = "none"))
+                                            con = "none",
+                                            df = NULL))
   expect_identical(RW2_Infant(sd_slope = 0.1, s = 0.3, con = "by"),
                    new_bage_prior_rw2infant(scale = 0.3,
                                             sd_slope = 0.1,
-                                            con = "by"))
+                                            con = "by",
+                                            df = NULL))
+  expect_identical(RW2_Infant(df = 4L),
+                   new_bage_prior_rw2infant(scale = 1,
+                                            sd_slope = 1,
+                                            con = "none",
+                                            df = 4))
+  expect_error(RW2_Infant(df = 0), "`df` is 0.")
 })
 
 test_that("'RW2_AR' works with valid inputs", {
@@ -1392,16 +1400,18 @@ test_that("'new_bage_prior_rwzeroseasvary' works", {
 test_that("'new_bage_prior_rw2infant' works", {
   obj <- new_bage_prior_rw2infant(scale = 1,
                                   sd_slope = 1,
-                                  con = "none")
+                                  con = "none",
+                                  df = NULL)
   expect_s3_class(obj, "bage_prior_rw2infant")
   expect_s3_class(obj, "bage_prior")
   expect_identical(obj$i_prior, 18L)
-  expect_identical(obj$const, c(scale = 1, sd_slope = 1))
+  expect_null(obj$const)
   expect_identical(obj$specific,
                    list(scale = 1,
                         sd_slope = 1,
                         along = NULL,
-                        con = "none"))
+                        con = "none",
+                        df = NULL))
 })
 
 test_that("'new_bage_prior_rw2random' works", {

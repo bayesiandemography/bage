@@ -1927,6 +1927,8 @@ RW2_AR1 <- function(s_rw = 1,
 #' Parameter \eqn{\tau} has a half-normal prior
 #' \deqn{\tau \sim \text{N}^+(0, \mathtt{s}^2)}.
 #'
+#' @inheritSection RW t-distributed innovations
+#'
 #' @inheritSection AR Constraints
 #' 
 #' @inheritParams RW2
@@ -1949,18 +1951,26 @@ RW2_AR1 <- function(s_rw = 1,
 #' @examples
 #' RW2_Infant()
 #' RW2_Infant(s = 0.1)
+#'
+#' ## t-distributed innovations
+#' RW2_Infant(df = 4)
 #' @export
 RW2_Infant <- function(s = 1,
                        sd_slope = 1,
-                       con = c("none", "by")) {
+                       con = c("none", "by"),
+                       df = NULL) {
   check_scale(s, nm_x = "s", zero_ok = FALSE)
   check_scale(sd_slope, nm_x = "sd_slope", zero_ok = FALSE)
+  check_df(df, nm_x = "df")
   scale <- as.double(s)
   sd_slope <- as.double(sd_slope)
+  if (!is.null(df))
+    df <- as.double(df)
   con <- match.arg(con)
   new_bage_prior_rw2infant(scale = scale,
                            sd_slope = sd_slope,
-                           con = con)
+                           con = con,
+                           df = df)
 }
 
 
@@ -3357,14 +3367,14 @@ new_bage_prior_rwzeroseasvary <- function(n_seas,
 ## HAS_TESTS
 new_bage_prior_rw2infant <- function(scale,
                                      sd_slope,
-                                     con) {
+                                     con,
+                                     df) {
     ans <- list(i_prior = 18L,
-                const = c(scale = scale,
-                          sd_slope = sd_slope),
                 specific = list(scale = scale,
                                 sd_slope = sd_slope,
                                 along = NULL,
-                                con = con))
+                                con = con,
+                                df = df))
     class(ans) <- c("bage_prior_rw2infant", "bage_prior")
     ans
 }

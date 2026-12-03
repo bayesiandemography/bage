@@ -242,6 +242,13 @@ test_that("'const' works with RW2_AR and RW2_AR1 priors", {
                      shape1 = 5, shape2 = 5, min = 0.8, max = 0.98, scale_ar = 1))
 })
 
+test_that("'const' works with RW2_Infant priors", {
+  expect_identical(const(RW2_Infant(s = 0.5, sd_slope = 0.2)),
+                   c(scale = 0.5, df = Inf, sd_slope = 0.2))
+  expect_identical(const(RW2_Infant(df = 4)),
+                   c(scale = 1, df = 4, sd_slope = 1))
+})
+
 test_that("'const' works with RW priors created by old versions of bage", {
   for (prior in list(RW(), RW(sd = 0), SVD_RW(HMD), SVD_RW(HMD, sd = 0),
                     RW2(), RW2(sd = 0), SVD_RW2(HMD), SVD_RW2(HMD, sd = 0),
@@ -251,7 +258,8 @@ test_that("'const' works with RW priors created by old versions of bage", {
                     RW2_Seas(n_seas = 2, s_seas = 0), RW2_Seas(n_seas = 2, s_seas = 1),
                     RW2_Seas(n_seas = 2, s_seas = 0, sd = 0),
                     RW2_Seas(n_seas = 2, s_seas = 1, sd = 0),
-                    RW2_AR(), RW2_AR(sd = 0), RW2_AR1(), RW2_AR1(sd = 0))) {
+                    RW2_AR(), RW2_AR(sd = 0), RW2_AR1(), RW2_AR1(sd = 0),
+                    RW2_Infant())) {
     old <- prior
     old$specific$df <- NULL
     old$const <- c(scale = 1)
@@ -2831,6 +2839,31 @@ test_that("'draw_vals_hyper' names scale hyper-parameter according to df - RW2_A
                    c("coef", "scale_rw", "sd_ar"))
   expect_identical(names(draw_vals_hyper(RW2_AR1(sd = 0, df = 4), n_sim = 2)),
                    c("coef", "scale_rw", "sd_ar"))
+})
+
+test_that("'draw_vals_hyper' names scale hyper-parameter according to df - RW2_Infant", {
+  set.seed(0)
+  expect_identical(names(draw_vals_hyper(RW2_Infant(), n_sim = 2)), "sd")
+  expect_identical(names(draw_vals_hyper(RW2_Infant(df = 4), n_sim = 2)), "scale")
+})
+
+test_that("'draw_vals_effect' works with RW2_Infant prior with df", {
+  set.seed(0)
+  prior <- RW2_Infant(df = 4)
+  dimnames_term <- list(age = poputils::age_labels(type = "lt", max = 60))
+  vals_hyper <- draw_vals_hyper(prior = prior, n_sim = 5)
+  ans <- draw_vals_effect(prior = prior,
+                          vals_hyper = vals_hyper,
+                          vals_hyperrand = list(),
+                          vals_spline = NULL,
+                          vals_svd = NULL,
+                          dimnames_term = dimnames_term,
+                          var_time = "time",
+                          var_age = "age",
+                          var_sexgender = "sex",
+                          n_sim = 5)
+  expect_identical(dim(ans), c(14L, 5L))
+  expect_true(all(is.finite(ans)))
 })
 
 test_that("'draw_vals_hyperrand' works with RW2_AR priors with df", {
@@ -9812,6 +9845,11 @@ test_that("'levels_hyper' works with RW2_AR priors with and without df", {
   expect_identical(levels_hyper(RW2_AR1(sd = 0, df = Inf)), c("scale_rw", "coef", "sd_ar"))
 })
 
+test_that("'levels_hyper' works with RW2_Infant priors with and without df", {
+  expect_identical(levels_hyper(RW2_Infant()), "sd")
+  expect_identical(levels_hyper(RW2_Infant(df = Inf)), "scale")
+})
+
 test_that("'transform_hyper' names match 'levels_hyper' for RW2_AR priors", {
   for (prior in list(RW2_AR(), RW2_AR(df = 4), RW2_AR1(sd = 0, df = 4)))
     expect_identical(sub("[0-9]+$", "", names(transform_hyper(prior))),
@@ -13626,6 +13664,7 @@ test_that("'print' works with RW priors with df", {
   expect_snapshot(print(RW2_Seas(n_seas = 4, s_seas = 0, sd = 0, df = 4)))
   expect_snapshot(print(RW2_AR(df = 4)))
   expect_snapshot(print(RW2_AR1(sd = 0, df = 4)))
+  expect_snapshot(print(RW2_Infant(df = 4)))
 })
 
 ## 'str_call_prior' -----------------------------------------------------------
@@ -13658,6 +13697,9 @@ test_that("'str_call_prior' works with RW priors with df", {
   expect_identical(str_call_prior(RW2_AR1(df = Inf)), "RW2_AR1(df=Inf)")
   expect_identical(str_call_prior(RW2_AR1(sd = 0, con = "by", df = 4)),
                    "RW2_AR1(sd=0,con=\"by\",df=4)")
+  expect_identical(str_call_prior(RW2_Infant(df = 4)), "RW2_Infant(df=4)")
+  expect_identical(str_call_prior(RW2_Infant(s = 0.5, con = "by", df = 2)),
+                   "RW2_Infant(s=0.5,con=\"by\",df=2)")
 })
 
 test_that("'str_call_prior' works with bage_prior_ar - AR1", {
