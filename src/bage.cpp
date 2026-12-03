@@ -912,10 +912,7 @@ Type logpost_rwrandomseasfix(const vector<Type>& effectfree,
 			     const vector<Type>& consts,
 			     const matrix<int>& matrix_along_by_effectfree) {
   vector<Type> consts_seas = consts.head(2); // n_seas, sd_seas
-  vector<Type> consts_rw(3);
-  consts_rw[0] = consts[2]; // scale
-  consts_rw[1] = consts[3]; // df
-  consts_rw[2] = consts[1]; // sd_seas 
+  vector<Type> consts_rw = consts.tail(3);   // scale, df, sd
   vector<Type> rw = alpha_randomseasfix(effectfree,
 					hyperrandfree,
 					consts_seas,
@@ -933,10 +930,7 @@ Type logpost_rwrandomseasvary(const vector<Type>& effectfree,
 			      const vector<Type>& consts,
 			      const matrix<int>& matrix_along_by_effectfree) {
   vector<Type> consts_seas = consts.head(3); // n_seas, scale_seas, sd_seas
-  vector<Type> consts_rw(3);
-  consts_rw[0] = consts[3]; // scale
-  consts_rw[1] = consts[4]; // df
-  consts_rw[2] = consts[2]; // sd_seas, used for sd
+  vector<Type> consts_rw = consts.tail(3);   // scale, df, sd
   vector<Type> hyper_seas = hyper.head(1);   // log_sd_seas
   vector<Type> hyper_rw = hyper.tail(1);     // log_sd
   vector<Type> rw = alpha_randomseasvary(effectfree,
