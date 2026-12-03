@@ -109,7 +109,7 @@ vector<Type> alpha_randomseasfix(const vector<Type>& effectfree,
 	ans[i_alpha] -= seas[i_seas];
       }
       else {
-	ans[i_along] += seas_sum[i_by];
+	ans[i_alpha] += seas_sum[i_by];
       }
     }
   }
