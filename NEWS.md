@@ -59,8 +59,11 @@
   nonexistent `sd` argument, and the range of the general term was
   wrong), `DRW2()` (range of the general term), and the dynamic SVD
   priors (`SVD_DRW2()` was listed as `SVD_RW2()`, and the `SVD_AR()`
-  equation had beta where it should have had alpha), and corrected
-  errors in the Mathematical Details vignette.
+  equation had beta where it should have had alpha), and `RW2_Seas()`
+  (the prior for the second value of the random walk left out the
+  first value), and corrected errors in the Mathematical Details
+  vignette, including the description of forecasts of seasonal
+  effects in `RW_Seas()` and `RW2_Seas()`.
 * Forecasts for terms with AR components (`AR()`, `AR1()`,
   `Lin_AR()`, `Lin_AR1()`, `RW2_AR()`, `RW2_AR1()`, `SVD_AR()`,
   `SVD_AR1()`) used the marginal standard deviation of the AR process

@@ -77,7 +77,7 @@ where
 }
 
 Parameter \eqn{\tau} has a half-normal prior
-\deqn{\tau \sim \text{N}^+(0, \mathtt{s}^2)}.
+\deqn{\tau \sim \text{N}^+(0, \mathtt{s}^2).}
 }
 
 \section{t-distributed innovations}{
