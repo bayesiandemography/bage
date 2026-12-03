@@ -993,7 +993,8 @@ test_that("'forecast_rw2' works with n_by = 1", {
   ans_obtained <- forecast_rw2(rw2_est = rw2_est,
                                sd = sd,
                                matrix_along_by_est = matrix_along_by_est,
-                               matrix_along_by_forecast = matrix_along_by_forecast)
+                               matrix_along_by_forecast = matrix_along_by_forecast,
+                               df = Inf)
   ans_expected <- rvec::rnorm_rvec(n = 6, n_draw = 10)
   set.seed(1)
   ans_expected[1] <- rvec::rnorm_rvec(n = 1,
@@ -1019,7 +1020,8 @@ test_that("'forecast_rw2' works with  n_by = 2", {
   ans_obtained <- forecast_rw2(rw2_est = rw2_est,
                                sd = sd,
                                matrix_along_by_est = matrix_along_by_est,
-                               matrix_along_by_forecast = matrix_along_by_forecast)
+                               matrix_along_by_forecast = matrix_along_by_forecast,
+                               df = Inf)
   ans_expected <- rvec::rnorm_rvec(n = 12, n_draw = 10)
   set.seed(1)
   ans_expected[1] <- rvec::rnorm_rvec(n = 1,
@@ -1045,6 +1047,28 @@ test_that("'forecast_rw2' works with  n_by = 2", {
   expect_equal(ans_obtained, ans_expected)
 })
 
+
+test_that("'forecast_rw2' works with t innovations", {
+  set.seed(0)
+  rw2_est <- rvec::rnorm_rvec(n = 6, n_draw = 4)
+  sd <- rvec::runif_rvec(n = 1, n_draw = 4)
+  matrix_along_by_est <- matrix(0:5, nc = 2)
+  matrix_along_by_forecast <- matrix(0:3, nc = 2)
+  set.seed(1)
+  ans_obtained <- forecast_rw2(rw2_est = rw2_est,
+                               sd = sd,
+                               matrix_along_by_est = matrix_along_by_est,
+                               matrix_along_by_forecast = matrix_along_by_forecast,
+                               df = 4)
+  set.seed(1)
+  innov <- function() sd * rvec::rt_rvec(n = 1, df = 4, n_draw = 4)
+  ans_expected <- rep(rw2_est[1], 4)
+  ans_expected[1] <- 2 * rw2_est[3] - rw2_est[2] + innov()
+  ans_expected[2] <- 2 * ans_expected[1] - rw2_est[3] + innov()
+  ans_expected[3] <- 2 * rw2_est[6] - rw2_est[5] + innov()
+  ans_expected[4] <- 2 * ans_expected[3] - rw2_est[6] + innov()
+  expect_equal(ans_obtained, ans_expected)
+})
 
 ## 'forecast_rw2_ar' ----------------------------------------------------------
 

@@ -316,6 +316,50 @@ test_that("'SVD_RW' works with valid inputs - df", {
 })
 
 
+test_that("'RW2' works with valid inputs - df", {
+  expect_identical(RW2(df = 4L),
+                   new_bage_prior_rw2random(scale = 1,
+                                            sd = 1,
+                                            sd_slope = 1,
+                                            along = NULL,
+                                            con = "none",
+                                            df = 4))
+  expect_identical(RW2(sd = 0, df = Inf),
+                   new_bage_prior_rw2zero(scale = 1,
+                                          sd_slope = 1,
+                                          along = NULL,
+                                          con = "none",
+                                          df = Inf))
+  expect_error(RW2(df = NA_real_),
+               "`df` is NA.")
+})
+
+test_that("'SVD_RW2' works with valid inputs - df", {
+  expect_identical(SVD_RW2(HMD, df = 3),
+                   new_bage_prior_svd_rw2random(HMD,
+                                                v = NULL,
+                                                nm_ssvd = "HMD",
+                                                n_comp = 3L,
+                                                indep = TRUE,
+                                                scale = 1,
+                                                sd = 1,
+                                                sd_slope = 1,
+                                                con = "none",
+                                                df = 3))
+  expect_identical(SVD_RW2(HMD, sd = 0, df = 3),
+                   new_bage_prior_svd_rw2zero(HMD,
+                                              v = NULL,
+                                              nm_ssvd = "HMD",
+                                              n_comp = 3L,
+                                              indep = TRUE,
+                                              scale = 1,
+                                              sd_slope = 1,
+                                              con = "none",
+                                              df = 3))
+  expect_error(SVD_RW2(HMD, df = 1:2),
+               "`df` has length 2.")
+})
+
 test_that("'RW_Seas' works with valid inputs", {
   expect_identical(RW_Seas(n_seas = 2, s_seas = 0),
                    new_bage_prior_rwrandomseasfix(n_seas = 2L,
@@ -355,23 +399,27 @@ test_that("'RW2' works with valid inputs", {
                                             sd = 1,
                                             sd_slope = 1,
                                             along = NULL,
-                                            con = "none"))
+                                            con = "none",
+                                            df = NULL))
   expect_identical(RW2(sd_slope = 0.1, s = 0.3, sd = 0.5, along = "reg", con = "by"),
                    new_bage_prior_rw2random(scale = 0.3,
                                             sd = 0.5,
                                             sd_slope = 0.1,
                                             along = "reg",
-                                            con = "by"))
+                                            con = "by",
+                                            df = NULL))
   expect_identical(RW2(sd = 0),
                    new_bage_prior_rw2zero(scale = 1,
                                           sd_slope = 1,
                                           along = NULL,
-                                          con = "none"))
+                                          con = "none",
+                                          df = NULL))
   expect_identical(RW2(sd_slope = 0.1, s = 0.3, sd = 0, along = "reg", con = "by"),
                    new_bage_prior_rw2zero(scale = 0.3,
                                           sd_slope = 0.1,
                                           along = "reg",
-                                          con = "by"))
+                                          con = "by",
+                                          df = NULL))
 })
 
 test_that("'RW2_Infant' works with valid inputs", {
@@ -853,7 +901,8 @@ test_that("'SVD_RW2' works with valid inputs - random", {
                                                 scale = 1,
                                                 sd = 1,
                                                 sd_slope = 1,
-                                                con = "none"))
+                                                con = "none",
+                                                df = NULL))
   expect_identical(SVD_RW2(LFP, v = "v2025",
                            n_comp = 2, sd_slope = 0.2, sd = 0.4, s = 0.01, con = "by"),
                    new_bage_prior_svd_rw2random(LFP,
@@ -864,7 +913,8 @@ test_that("'SVD_RW2' works with valid inputs - random", {
                                                 scale = 0.01,
                                                 sd = 0.4,
                                                 sd_slope = 0.2,
-                                                con = "by"))
+                                                con = "by",
+                                                df = NULL))
 })
 
 test_that("'SVD_RW2' works with valid inputs - zero", {
@@ -876,7 +926,8 @@ test_that("'SVD_RW2' works with valid inputs - zero", {
                                               indep = TRUE,
                                               scale = 1,
                                               sd_slope = 1,
-                                              con = "none"))
+                                              con = "none",
+                                              df = NULL))
   expect_identical(SVD_RW2(LFP, v = "v2025",
                            n_comp = 2, sd_slope = 0.2, s = 0.01, sd = 0,
                            con = "by"),
@@ -887,7 +938,8 @@ test_that("'SVD_RW2' works with valid inputs - zero", {
                                               indep = TRUE,
                                               scale = 0.01,
                                               sd_slope = 0.2,
-                                              con = "by"))
+                                              con = "by",
+                                              df = NULL))
 })
 
 
@@ -1318,17 +1370,18 @@ test_that("'new_bage_prior_rw2infant' works", {
 })
 
 test_that("'new_bage_prior_rw2random' works", {
-  obj <- new_bage_prior_rw2random(scale = 1, sd = 1, sd_slope = 1, along = NULL, con = "none")
+  obj <- new_bage_prior_rw2random(scale = 1, sd = 1, sd_slope = 1, along = NULL, con = "none", df = NULL)
   expect_s3_class(obj, "bage_prior_rw2random")
   expect_s3_class(obj, "bage_prior")
   expect_identical(obj$i_prior, 22L)
-  expect_identical(obj$const, c(scale = 1, sd = 1, sd_slope = 1))
+  expect_null(obj$const)
   expect_identical(obj$specific,
                    list(scale = 1,
                         sd = 1,
                         sd_slope = 1,
                         along = NULL,
-                        con = "none"))
+                        con = "none",
+                        df = NULL))
 })
 
 test_that("'new_bage_prior_rw2randomar' works", {
@@ -1421,16 +1474,17 @@ test_that("'new_bage_prior_rw2randomseasvary' works", {
 })
 
 test_that("'new_bage_prior_rw2zero' works", {
-  obj <- new_bage_prior_rw2zero(scale = 1, sd_slope = 1, along = NULL, con = "none")
+  obj <- new_bage_prior_rw2zero(scale = 1, sd_slope = 1, along = NULL, con = "none", df = NULL)
   expect_s3_class(obj, "bage_prior_rw2zero")
   expect_s3_class(obj, "bage_prior")
   expect_identical(obj$i_prior, 7L)
-  expect_identical(obj$const, c(scale = 1, sd_slope = 1))
+  expect_null(obj$const)
   expect_identical(obj$specific,
                    list(scale = 1,
                         sd_slope = 1,
                         along = NULL,
-                        con = "none"))
+                        con = "none",
+                        df = NULL))
 })
 
 test_that("'new_bage_prior_rw2zeroar' works", {
@@ -1910,14 +1964,12 @@ test_that("'new_bage_prior_svd_rw2random' works", {
                                       scale = 1,
                                       sd = 1,
                                       sd_slope = 1,
-                                      con = "none")
+                                      con = "none",
+                                      df = NULL)
   expect_s3_class(obj, "bage_prior_svd_rw2random")
   expect_s3_class(obj, "bage_prior")
   expect_identical(obj$i_prior, 26L)
-  expect_identical(obj$const,
-                   c(scale = 1,
-                     sd = 1,
-                     sd_slope = 1))
+  expect_null(obj$const)
   expect_identical(obj$specific,
                    list(ssvd = HMD,
                         v = NULL,
@@ -1928,7 +1980,8 @@ test_that("'new_bage_prior_svd_rw2random' works", {
                         sd = 1,
                         sd_slope = 1,
                         along = NULL,
-                        con = "none"))
+                        con = "none",
+                        df = NULL))
 })
 
 test_that("'new_bage_prior_svd_rw2zero' works", {
@@ -1939,13 +1992,12 @@ test_that("'new_bage_prior_svd_rw2zero' works", {
                                     indep = TRUE,
                                     scale = 1,
                                     sd_slope = 1,
-                                    con = "none")
+                                    con = "none",
+                                    df = NULL)
   expect_s3_class(obj, "bage_prior_svd_rw2zero")
   expect_s3_class(obj, "bage_prior")
   expect_identical(obj$i_prior, 16L)
-  expect_identical(obj$const,
-                   c(scale = 1,
-                     sd_slope = 1))
+  expect_null(obj$const)
   expect_identical(obj$specific,
                    list(ssvd = HMD,
                         v = "v2025",
@@ -1955,5 +2007,6 @@ test_that("'new_bage_prior_svd_rw2zero' works", {
                         scale = 1,
                         sd_slope = 1,
                         along = NULL,
-                        con = "none"))
+                        con = "none",
+                        df = NULL))
 })

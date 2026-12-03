@@ -621,11 +621,14 @@ forecast_rw_svd <- function(prior,
 #' Forecast a Second Order Random Walk
 #'
 #' @param rw2_est Historical estimates. An rvec.
-#' @param sd Standard deviation for RW model. An rvec of length 1.
+#' @param sd Standard deviation (or scale, if `df` is
+#' finite) for RW2 model. An rvec of length 1.
 #' @param matrix_along_by_est Matrix mapping
 #' along and by dimensions to position in estimates
 #' @param matrix_along_by_forecast Matrix mapping
 #' along and by dimensions to position in forecasts
+#' @param df Degrees of freedom for innovations.
+#' `Inf` for normal innovations.
 #'
 #' @returns An rvec
 #'
@@ -633,7 +636,8 @@ forecast_rw_svd <- function(prior,
 forecast_rw2 <- function(rw2_est,
                          sd,
                          matrix_along_by_est,
-                         matrix_along_by_forecast) {
+                         matrix_along_by_forecast,
+                         df) {
   n_along_est <- nrow(matrix_along_by_est)
   n_along_forecast <- nrow(matrix_along_by_forecast)
   n_by <- ncol(matrix_along_by_est)  
@@ -645,9 +649,8 @@ forecast_rw2 <- function(rw2_est,
     tmp[[2L]] <- rw2_est[[i_last]]
     tmp[[1L]] <- rw2_est[[i_second_last]]
     for (j in seq_len(n_along_forecast))
-      tmp[[j + 2L]] <- rvec::rnorm_rvec(n = 1L,
-                                        mean = 2 * tmp[[j + 1L]] - tmp[[j]],
-                                        sd = sd)
+      tmp[[j + 2L]] <- 2 * tmp[[j + 1L]] - tmp[[j]] +
+        draw_innov_rvec(n = 1L, sd = sd, df = df)
     i_ans <- matrix_along_by_forecast[, i_by] + 1L
     ans[i_ans] <- tmp[-(1:2)]
   }
@@ -682,7 +685,8 @@ forecast_rw2_ar <- function(prior,
   .fitted_rw <- forecast_rw2(rw2_est = rw2_est,
                              sd = sd_rw,
                              matrix_along_by_est = matrix_est,
-                             matrix_along_by_forecast = matrix_forecast)
+                             matrix_along_by_forecast = matrix_forecast,
+                             df = df_innov(prior))
   .fitted_ar <- forecast_ar(ar_est = ar_est,
                             coef = coef,
                             sd = sd_ar,
@@ -752,7 +756,8 @@ forecast_rw2_svd <- function(prior,
   forecast_rw2(rw2_est = svd,
                sd = sd,
                matrix_along_by_est = matrix_along_by_est,
-               matrix_along_by_forecast = matrix_along_by_forecast)
+               matrix_along_by_forecast = matrix_along_by_forecast,
+               df = df_innov(prior))
 }
 
 

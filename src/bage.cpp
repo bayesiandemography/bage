@@ -474,6 +474,22 @@ Type log_dinnov(Type x,
     return dnorm(x, Type(0), sd_innov, true);
 }
 
+// Insert degrees of freedom for normal innovations
+// after the first element ('scale') of a vector of
+// constants for a random walk. Used by priors that
+// pass constants on to 'logpost_rw2random()' but
+// do not (yet) have a 'df' of their own.
+template <class Type>
+vector<Type> insert_df_normal(const vector<Type>& consts) {
+  int n = consts.size();
+  vector<Type> ans(n + 1);
+  ans[0] = consts[0];
+  ans[1] = Type(DF_NORMAL);
+  for (int i = 1; i < n; i++)
+    ans[i + 1] = consts[i];
+  return ans;
+}
+
 
 // AR priors ------------------------------------------------------------------
 
@@ -1038,8 +1054,9 @@ Type logpost_rw2random(const vector<Type>& rw,
 		       const vector<Type>& consts,
 		       const matrix<int>& matrix_along_by) {
   Type scale_innov = consts[0];
-  Type sd_init = consts[1];
-  Type sd_slope = consts[2];
+  Type df = consts[1];
+  Type sd_init = consts[2];
+  Type sd_slope = consts[3];
   Type log_sd_innov = hyper[0];
   Type sd_innov = exp(log_sd_innov);
   int n_along = matrix_along_by.rows();
@@ -1057,7 +1074,7 @@ Type logpost_rw2random(const vector<Type>& rw,
       int i_1 = matrix_along_by(i_along - 1, i_by);
       int i_0 = matrix_along_by(i_along - 2, i_by);
       Type diff = rw[i_2] - 2 * rw[i_1] + rw[i_0];
-      ans += dnorm(diff, Type(0), sd_innov, true);
+      ans += log_dinnov(diff, sd_innov, df);
     }
   }
   return ans;
@@ -1070,7 +1087,7 @@ Type logpost_rw2randomar(const vector<Type>& effectfree,
 			 const vector<Type>& consts,
 			 const matrix<int>& matrix_along_by_effectfree) {
   int n_hyper = hyper.size();
-  vector<Type> consts_rw = consts.head(3); // scale, sd, sd_slope
+  vector<Type> consts_rw = insert_df_normal(vector<Type>(consts.head(3))); // scale, df, sd, sd_slope
   vector<Type> consts_ar = consts.tail(5);
   vector<Type> hyper_rw = hyper.head(1);
   vector<Type> hyper_ar = hyper.tail(n_hyper - 1);
@@ -1094,7 +1111,7 @@ Type logpost_rw2randomseasfix(const vector<Type>& effectfree,
 			      const vector<Type>& consts,
 			      const matrix<int>& matrix_along_by_effectfree) {
   vector<Type> consts_seas = consts.head(2); // n_seas, sd_seas
-  vector<Type> consts_rw = consts.tail(3); // scale, sd, sd_slope
+  vector<Type> consts_rw = insert_df_normal(vector<Type>(consts.tail(3))); // scale, df, sd, sd_slope
   vector<Type> rw = alpha_randomseasfix(effectfree,
 					hyperrandfree,
 					consts_seas,
@@ -1112,7 +1129,7 @@ Type logpost_rw2randomseasvary(const vector<Type>& effectfree,
 			       const vector<Type>& consts,
 			       const matrix<int>& matrix_along_by_effectfree) {
   vector<Type> consts_seas = consts.head(3); // n_seas, scale_seas, sd_seas
-  vector<Type> consts_rw = consts.tail(3); // scale, sd, sd_slope
+  vector<Type> consts_rw = insert_df_normal(vector<Type>(consts.tail(3))); // scale, df, sd, sd_slope
   vector<Type> hyper_seas = hyper.head(1); // log_sd_seas
   vector<Type> hyper_rw = hyper.tail(1); // log_sd
   vector<Type> rw = alpha_randomseasvary(effectfree,
@@ -1131,7 +1148,8 @@ Type logpost_rw2zero(const vector<Type>& rw,
 		     const vector<Type>& consts,
 		     const matrix<int>& matrix_along_by) {
   Type scale_innov = consts[0];
-  Type sd_slope = consts[1];
+  Type df = consts[1];
+  Type sd_slope = consts[2];
   Type log_sd_innov = hyper[0];
   Type sd_innov = exp(log_sd_innov);
   int n_along = matrix_along_by.rows();
@@ -1142,14 +1160,15 @@ Type logpost_rw2zero(const vector<Type>& rw,
     int i_0 = matrix_along_by(0, i_by);
     int i_1 = matrix_along_by(1, i_by);
     ans += dnorm(rw[i_0], Type(0), sd_slope, true);
+    // innovation, given implicit initial value of 0
     Type diff = rw[i_1] - 2 * rw[i_0];
-    ans += dnorm(diff, Type(0), sd_innov, true);
+    ans += log_dinnov(diff, sd_innov, df);
     for (int i_along = 2; i_along < n_along; i_along++) {
       int i_2 = matrix_along_by(i_along, i_by);
       int i_1 = matrix_along_by(i_along - 1, i_by);
       int i_0 = matrix_along_by(i_along - 2, i_by);
       Type diff = rw[i_2] - 2 * rw[i_1] + rw[i_0];
-      ans += dnorm(diff, Type(0), sd_innov, true);
+      ans += log_dinnov(diff, sd_innov, df);
     }
   }
   return ans;
@@ -1223,10 +1242,11 @@ Type logpost_rw2zeroseasfix(const vector<Type>& effectfree,
 			    const vector<Type>& consts,
 			    const matrix<int>& matrix_along_by_effectfree) {
   vector<Type> consts_seas = consts.head(2); // n_seas, sd_seas
-  vector<Type> consts_rw(3);
+  vector<Type> consts_rw(4);
   consts_rw[0] = consts[2]; // scale
-  consts_rw[1] = consts[1]; // sd_seas, used for sd
-  consts_rw[2] = consts[3]; // sd_slope
+  consts_rw[1] = Type(DF_NORMAL); // df
+  consts_rw[2] = consts[1]; // sd_seas, used for sd
+  consts_rw[3] = consts[3]; // sd_slope
   vector<Type> rw = alpha_zeroseasfix(effectfree,
 				      hyperrandfree,
 				      consts_seas,
@@ -1244,10 +1264,11 @@ Type logpost_rw2zeroseasvary(const vector<Type>& effectfree,
 			     const vector<Type>& consts,
 			     const matrix<int>& matrix_along_by_effectfree) {
   vector<Type> consts_seas = consts.head(3); // n_seas, scale_seas, sd_seas
-  vector<Type> consts_rw(3);
+  vector<Type> consts_rw(4);
   consts_rw[0] = consts[3]; // scale
-  consts_rw[1] = consts[2]; // sd_seas, used for sd
-  consts_rw[2] = consts[4]; // sd_slope
+  consts_rw[1] = Type(DF_NORMAL); // df
+  consts_rw[2] = consts[2]; // sd_seas, used for sd
+  consts_rw[3] = consts[4]; // sd_slope
   vector<Type> hyper_seas = hyper.head(1); // log_sd_seas
   vector<Type> hyper_rw = hyper.tail(1); // log_sd
   vector<Type> rw = alpha_zeroseasvary(effectfree,
@@ -1265,7 +1286,8 @@ Type logpost_spline(const vector<Type>& effectfree,
    		    const vector<Type>& hyper,
 		    const vector<Type>& consts,
 		    const matrix<int>& matrix_along_by_effectfree) {
-  return logpost_rw2random(effectfree, hyper, consts, matrix_along_by_effectfree);
+  vector<Type> consts_rw = insert_df_normal(consts); // scale, df, sd, sd_slope
+  return logpost_rw2random(effectfree, hyper, consts_rw, matrix_along_by_effectfree);
 }
 
 template <class Type>

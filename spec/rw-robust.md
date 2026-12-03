@@ -1,6 +1,6 @@
 # Robust random walks: t-distributed innovations
 
-Design agreed; implementation in progress (steps 1-2 done). Branch `rw-robust`
+Design agreed; implementation in progress (steps 1-3 done). Branch `rw-robust`
 (off `dev` at 928919a).
 
 ## Problem
@@ -307,10 +307,29 @@ version in `test-all-priors.R`).
      load the *installed* bage, so it fails (old C++, new constants)
      unless the branch is installed. Run the suite with `R_LIBS`
      pointing at a scratch install of the branch.
-3. **`RW2()` and `SVD_RW2()`** (`rw2random`, `rw2zero`,
-   `svd_rw2random`, `svd_rw2zero`). `logpost_rw2random()` is also
-   called by `Sp()`, `RW2_AR()` and the `RW2_Seas()` classes: they
-   pass `df = Inf` (permanently for `Sp()`).
+3. **`RW2()` and `SVD_RW2()` (done).** (`rw2random`, `rw2zero`,
+   `svd_rw2random`, `svd_rw2zero`.) Constants: random
+   `(scale, df, sd, sd_slope)`; zero `(scale, df, sd_slope)`.
+   `logpost_rw2random()` is also called by `Sp()`, `RW2_AR()` and the
+   `RW2_Seas()` classes: their C++ inserts `DF_NORMAL` after `scale`
+   (new C++ helper `insert_df_normal()`, or explicit construction
+   for the `rw2zeroseas*` classes). `Sp()` keeps normal innovations
+   permanently. The inline RW2 innovations in `logpost_rw2zeroar()`
+   are untouched until step 5.
+   - `draw_vals_rw2()` and `forecast_rw2()` take a required `df`;
+     callers pass `df_innov()` (giving `Inf` for priors without
+     `df`).
+   - Partial matching: `specific$sd` matches `sd_slope` when a prior
+     has no `sd` field (first caught as a bug in the new R reference
+     for `rw2zero`). The new helpers read `specific[["df"]]`.
+   - Regression check: `dev/rw-robust/regress-objective.R` computes
+     TMB's objective at random parameter values for 20 priors that
+     share random-walk code (seasonal, AR, `Sp()`, `RW2_Infant()`,
+     DRW, plus `RW()` and `RW2()` with `df = NULL`). Identical before
+     and after this step.
+   - Tests: TMB versus R for `RW2()` (random, zero, interaction,
+     normal), `SVD_RW2()`, and `Sp()` (still normal); unit tests as
+     in step 2; `df` versions in `test-all-priors.R`.
 4. **`RW_Seas()`, `RW2_Seas()`**, with the note that `df` does not
    affect seasonal effects.
 5. **`RW2_AR()`, `RW2_AR1()`** (`rw2randomar`, `rw2zeroar`; the

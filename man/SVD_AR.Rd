@@ -94,7 +94,8 @@ SVD_RW2(
   s = 1,
   sd = 1,
   sd_slope = 1,
-  con = c("none", "by")
+  con = c("none", "by"),
+  df = NULL
 )
 }
 \arguments{
@@ -144,7 +145,7 @@ for initial slope. Default is \code{1}.}
 slope. Default is \code{0}.}
 
 \item{df}{Degrees of freedom for innovations
-in \code{SVD_RW()}.
+in \code{SVD_RW()} and \code{SVD_RW2()}.
 If \code{NULL} (the default), innovations are
 normally distributed. If a positive number,
 possibly \code{Inf}, innovations have a t distribution

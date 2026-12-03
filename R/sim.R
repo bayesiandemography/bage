@@ -834,11 +834,13 @@ draw_vals_rw <- function(sd, sd_init, matrix_along_by, levels_effect, df) {
 #' @param sd_slope Double
 #' @param matrix_along_by Matrix with map for along and by dimensions
 #' @param levels_effect Names of elements
+#' @param df Degrees of freedom for innovations.
+#' `Inf` for normal innovations.
 #'
 #' @returns A matrix, with dimnames.
 #'
 #' @noRd
-draw_vals_rw2 <- function(sd, sd_init, sd_slope, matrix_along_by, levels_effect) {
+draw_vals_rw2 <- function(sd, sd_init, sd_slope, matrix_along_by, levels_effect, df) {
   n_sim <- length(sd)
   n_along <- nrow(matrix_along_by)
   n_by <- ncol(matrix_along_by)
@@ -847,9 +849,8 @@ draw_vals_rw2 <- function(sd, sd_init, sd_slope, matrix_along_by, levels_effect)
   ans[1L, ] <- stats::rnorm(n = n_by * n_sim, sd = sd_init)
   ans[2L, ] <- stats::rnorm(n = n_by * n_sim, mean = ans[1L, ], sd = sd_slope)
   for (i_along in seq.int(from = 3L, to = n_along))
-    ans[i_along, ] <- stats::rnorm(n = n_by * n_sim,
-                                   mean = 2 * ans[i_along - 1L, ] - ans[i_along - 2L, ],
-                                   sd = sd)
+    ans[i_along, ] <- 2 * ans[i_along - 1L, ] - ans[i_along - 2L, ] +
+      draw_innov(n = n_by * n_sim, sd = sd, df = df)
   ans <- matrix(ans, nrow = n_along * n_by, ncol = n_sim)
   i <- match(sort(matrix_along_by), matrix_along_by)
   ans <- ans[i, , drop = FALSE]

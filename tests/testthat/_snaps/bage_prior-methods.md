@@ -835,3 +835,57 @@
              con: none
               df: 4
 
+---
+
+    Code
+      print(RW2(df = 4))
+    Output
+        RW2(df=4) 
+               s: 1
+              sd: 1
+        sd_slope: 1
+           along: NULL
+             con: none
+              df: 4
+
+---
+
+    Code
+      print(RW2(sd = 0, df = 3))
+    Output
+        RW2(sd=0,df=3) 
+               s: 1
+              sd: 0
+        sd_slope: 1
+           along: NULL
+             con: none
+              df: 3
+
+---
+
+    Code
+      print(SVD_RW2(HMD, df = 4))
+    Output
+        SVD_RW2(HMD,df=4) 
+            ssvd: HMD
+          n_comp: 3
+               s: 1
+              sd: 1
+        sd_slope: 1
+             con: none
+              df: 4
+
+---
+
+    Code
+      print(SVD_RW2(HMD, sd = 0, df = 4))
+    Output
+        SVD_RW2(HMD,sd=0,df=4) 
+            ssvd: HMD
+          n_comp: 3
+               s: 1
+              sd: 0
+        sd_slope: 1
+             con: none
+              df: 4
+

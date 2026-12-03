@@ -262,7 +262,7 @@ draw_true_given_obs_pois_skellam_exact <- function(y_obs,
 #'
 #' @noRd
 df_innov <- function(prior) {
-  df <- prior$specific$df
+  df <- prior$specific[["df"]]
   if (is.null(df))
     Inf
   else
@@ -283,7 +283,7 @@ df_innov <- function(prior) {
 #'
 #' @noRd
 nm_sd_innov <- function(prior) {
-  if (is.null(prior$specific$df))
+  if (is.null(prior$specific[["df"]]))
     "sd"
   else
     "scale"

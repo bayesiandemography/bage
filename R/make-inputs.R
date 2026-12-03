@@ -1908,7 +1908,7 @@ print_prior_slot <- function(prior, nm, slot) {
 #'
 #' @noRd
 print_prior_slot_df <- function(prior) {
-  if (!is.null(prior$specific$df))
+  if (!is.null(prior$specific[["df"]]))
     print_prior_slot(prior = prior, nm = "df", slot = "df")
   invisible(NULL)
 }
@@ -2036,7 +2036,7 @@ str_call_args_con <- function(prior) {
 #'
 #' @noRd
 str_call_args_df <- function(prior) {
-  df <- prior$specific$df
+  df <- prior$specific[["df"]]
   if (is.null(df))
     ""
   else
