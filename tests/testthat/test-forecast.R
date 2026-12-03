@@ -1760,7 +1760,7 @@ test_that("'make_data_forecast_labels' works - original timevar is character, la
                   data = data,
                   exposure = exposure)
   ans <- make_data_forecast_labels(mod = mod,
-                                   labels_forecast = as.character(2006:2008))
+                                   labels_forecast = 2006:2008)
   expect_identical(names(ans), names(data))
   expect_true(all(is.na(ans$deaths)))
   expect_true(all(is.na(ans$exposure)))
@@ -1769,6 +1769,22 @@ test_that("'make_data_forecast_labels' works - original timevar is character, la
   expect_setequal(ans$sex, data$sex)
   expect_setequal(ans$time, 2006:2008)
   expect_true(is.character(ans$time))
+})
+
+test_that("'make_data_forecast_labels' works - original timevar is integer, labels is non-numeric character", {
+  set.seed(0)
+  data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
+  data[["deaths"]] <- rpois(n = nrow(data), lambda = 100)
+  data[["exposure"]] <- 100
+  formula <- deaths ~ age * sex + sex * time
+  mod <- mod_pois(formula = formula,
+                  data = data,
+                  exposure = exposure)
+  ans <- make_data_forecast_labels(mod = mod,
+                                   labels_forecast = c("2006a", "2006b"))
+  expect_true(is.character(ans[["time"]]))
+  expect_setequal(ans[["time"]], c("2006a", "2006b"))
+  expect_true(all(is.na(ans[["deaths"]])))
 })
 
 test_that("'make_data_forecast_labels' works - with covariates", {

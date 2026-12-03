@@ -1510,6 +1510,27 @@ test_that("'draw_fitted_given_outcome' works with 'bage_mod_binom'", {
   expect_equal(ans_obtained, ans_expected)
 })
 
+test_that("'draw_fitted_full' works when outcome and offset are rvecs", {
+  outcome <- rvec::rvec_dbl(matrix(c(1, NA, 3, 4, 5, 6), nrow = 3))
+  offset <- rvec::rvec_dbl(matrix(c(10, 20, 30, 40, 50, NA), nrow = 3))
+  expected <- rvec::rvec_dbl(matrix(c(0.1, 0.2, 0.3, 0.4, 0.5, 0.6), nrow = 3))
+  disp <- rvec::rvec_dbl(matrix(c(0.5, 0.7), nrow = 1))
+  calc <- function(outcome, offset, expected, disp)
+    outcome + 10 * offset + 100 * expected + 1000 * disp
+  ans_obtained <- draw_fitted_full(outcome = outcome,
+                                   offset = offset,
+                                   expected = expected,
+                                   disp = disp,
+                                   calc = calc)
+  ## missing outcome or offset set to 0 in both
+  outcome_m <- matrix(c(1, 0, 3, 4, 5, 0), nrow = 3)
+  offset_m <- matrix(c(10, 0, 30, 40, 50, 0), nrow = 3)
+  expected_m <- matrix(c(0.1, 0.2, 0.3, 0.4, 0.5, 0.6), nrow = 3)
+  disp_m <- matrix(rep(c(0.5, 0.7), each = 3), nrow = 3)
+  ans_expected <- rvec::rvec_dbl(outcome_m + 10 * offset_m + 100 * expected_m + 1000 * disp_m)
+  expect_equal(ans_obtained, ans_expected)
+})
+
 test_that("'draw_fitted_given_outcome' matches the full-vector calculations", {
   local_mocked_bindings(chunk_size_linpred = function(n_row, n_draw) 3L)
   draw_reference <- function(distribution, outcome, offset, expected, disp) {

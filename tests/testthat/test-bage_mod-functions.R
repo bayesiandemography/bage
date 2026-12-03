@@ -679,6 +679,17 @@ test_that("'set_prior' unfits a fitted model", {
     expect_false(is_fitted(mod))
 })
 
+test_that("'set_prior' works with formula that has no environment", {
+  data <- expand.grid(age = 0:4, time = 2000:2005)
+  data[["deaths"]] <- 1
+  data[["popn"]] <- 100
+  mod <- mod_pois(deaths ~ age + time, data = data, exposure = popn)
+  formula <- time ~ RW2()
+  environment(formula) <- NULL
+  ans <- set_prior(mod, formula)
+  expect_s3_class(ans[["priors"]][["time"]], "bage_prior_rw2random")
+})
+
 test_that("'set_prior' works with when order of components of interaction changed", {
     data <- expand.grid(age = 0:2, time = 2000:2001, sex = 1:2)
     data$popn <- seq_len(nrow(data))
