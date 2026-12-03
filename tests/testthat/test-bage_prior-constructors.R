@@ -2069,3 +2069,8 @@ test_that("'new_bage_prior_svd_rw2zero' works", {
                         con = "none",
                         df = NULL))
 })
+
+test_that("'RW2_AR' and 'RW2_AR1' name 's_ar' in errors about 's_ar'", {
+  expect_error(RW2_AR(s_ar = 0), "`s_ar`")
+  expect_error(RW2_AR1(s_ar = -1), "`s_ar`")
+})
