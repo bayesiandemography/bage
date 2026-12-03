@@ -42,6 +42,18 @@
 
 ## Bug fixes
 
+* Draws of seasonal effects from `RW_Seas()` and `RW2_Seas()` priors,
+  as used by `generate()`, `report_sim()`, and `components()` and
+  `augment()` with unfitted models, now follow the model in the help.
+  Previously, seasonal effects in the first year were correlated, and,
+  when seasonal effects varied over time (`s_seas > 0`), the first
+  season of each later year was fixed at 0, and later years did not
+  sum to zero.
+* Forecasts of seasonal effects that vary over time (`RW_Seas()` and
+  `RW2_Seas()` with `s_seas > 0`) now make each year sum to zero, as
+  in the model: the last season of each year is minus the sum of the
+  other seasons. Previously, every season was forecast as a random
+  walk.
 * When fitting models with `RW2_AR(sd = 0)` or `RW2_AR1(sd = 0)`,
   the second value of the trend (the first being fixed at 0) had
   the standard deviation of the innovations, rather than `sd_slope`,

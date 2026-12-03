@@ -1320,7 +1320,7 @@ test_that("'forecast_seasfix' works", {
 })
 
 
-## 'forecast_seasfix' ---------------------------------------------------------
+## 'forecast_seasvary' --------------------------------------------------------
 
 test_that("'forecast_seasvary' works", {
   set.seed(0)
@@ -1334,29 +1334,45 @@ test_that("'forecast_seasvary' works", {
                                     sd = sd,
                                     matrix_along_by_est = matrix_along_by_est,
                                     matrix_along_by_forecast = matrix_along_by_forecast)
+  ## estimation periods 1-5, forecast periods 6-11; with 2 seasons,
+  ## periods 6, 8, 10 are the last season of their year
   ans_expected <- rvec::rnorm_rvec(n = 12, n_draw = 10)
   set.seed(1)
-  ans_expected[1] <- rvec::rnorm_rvec(n = 1,
-                                      seas_est[4],
-                                      sd = sd)
-  ans_expected[2] <- rvec::rnorm_rvec(n = 1,
-                                      mean = seas_est[5],
-                                      sd = sd)
-  for (i in 3:6)
-    ans_expected[i] <- rvec::rnorm_rvec(n = 1,
-                                        mean = ans_expected[i-2],
-                                        sd = sd)
-  ans_expected[7] <- rvec::rnorm_rvec(n = 1,
-                                      seas_est[9],
-                                      sd = sd)
-  ans_expected[8] <- rvec::rnorm_rvec(n = 1,
-                                      mean = seas_est[10],
-                                      sd = sd)
-  for (i in 9:12)
-    ans_expected[i] <- rvec::rnorm_rvec(n = 1,
-                                        mean = ans_expected[i-2],
-                                        sd = sd)
+  ans_expected[1] <- -seas_est[5]
+  ans_expected[2] <- rvec::rnorm_rvec(n = 1, mean = seas_est[5], sd = sd)
+  ans_expected[3] <- -ans_expected[2]
+  ans_expected[4] <- rvec::rnorm_rvec(n = 1, mean = ans_expected[2], sd = sd)
+  ans_expected[5] <- -ans_expected[4]
+  ans_expected[6] <- rvec::rnorm_rvec(n = 1, mean = ans_expected[4], sd = sd)
+  ans_expected[7] <- -seas_est[10]
+  ans_expected[8] <- rvec::rnorm_rvec(n = 1, mean = seas_est[10], sd = sd)
+  ans_expected[9] <- -ans_expected[8]
+  ans_expected[10] <- rvec::rnorm_rvec(n = 1, mean = ans_expected[8], sd = sd)
+  ans_expected[11] <- -ans_expected[10]
+  ans_expected[12] <- rvec::rnorm_rvec(n = 1, mean = ans_expected[10], sd = sd)
   expect_equal(ans_obtained, ans_expected)
+})
+
+test_that("'forecast_seasvary' gives years that sum to zero", {
+  set.seed(0)
+  n_seas <- 4L
+  seas_est <- rvec::rnorm_rvec(n = 6, n_draw = 5)
+  sd <- rvec::runif_rvec(n = 1, n_draw = 5)
+  matrix_along_by_est <- matrix(0:5, nr = 6)
+  matrix_along_by_forecast <- matrix(0:9, nr = 10)
+  ans <- forecast_seasvary(n_seas = n_seas,
+                           seas_est = seas_est,
+                           sd = sd,
+                           matrix_along_by_est = matrix_along_by_est,
+                           matrix_along_by_forecast = matrix_along_by_forecast)
+  ## estimation periods 1-6, forecast periods 7-16: years 2, 3, 4
+  ## are periods 5-8, 9-12, 13-16
+  all <- c(seas_est, ans)
+  for (year in 2:4) {
+    i <- seq.int(to = 4 * year, length.out = 4)
+    expect_equal(as.matrix(sum(all[i])), matrix(0, nrow = 1, ncol = 5),
+                 ignore_attr = TRUE)
+  }
 })
 
 

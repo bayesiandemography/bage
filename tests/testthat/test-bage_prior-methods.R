@@ -4956,16 +4956,18 @@ test_that("'forecast_term' works with bage_prior_rwrandomseasvary", {
   rw_forecast[1] <- rvec::rnorm_rvec(n = 1, mean = rw_est[5], sd = sd)
   for (i in 2:6)
     rw_forecast[i] <- rvec::rnorm_rvec(n = 1, mean = rw_forecast[i-1], sd = sd)
-  ans_expected$.fitted[13] <- rvec::rnorm_rvec(n = 1,
-                                               components$.fitted[11],
-                                               sd = sd_seas)
+  ## forecast periods 6-11; with 2 seasons, periods 6, 8, 10 are
+  ## the last season of their year, so equal minus the other season
+  ans_expected$.fitted[13] <- -components$.fitted[12]
   ans_expected$.fitted[14] <- rvec::rnorm_rvec(n = 1,
                                                components$.fitted[12],
                                                sd = sd_seas)
-  for (i in 3:6)
+  for (i in c(4, 6)) {
+    ans_expected$.fitted[11 + i] <- -ans_expected$.fitted[10 + i]
     ans_expected$.fitted[12 + i] <- rvec::rnorm_rvec(n = 1,
                                                      ans_expected$.fitted[10 + i],
                                                      sd = sd_seas)
+  }
   effect_forecast <- ans_expected$.fitted[13:18] + rw_forecast
   ans_expected$.fitted[1:6] <- effect_forecast
   ans_expected$.fitted[7:12] <- rw_forecast
@@ -5295,16 +5297,18 @@ test_that("'forecast_term' works with bage_prior_rwzeroseasvary", {
   rw_forecast[1] <- rvec::rnorm_rvec(n = 1, mean = rw_est[5], sd = sd)
   for (i in 2:6)
     rw_forecast[i] <- rvec::rnorm_rvec(n = 1, mean = rw_forecast[i-1], sd = sd)
-  ans_expected$.fitted[13] <- rvec::rnorm_rvec(n = 1,
-                                               components$.fitted[11],
-                                               sd = sd_seas)
+  ## forecast periods 6-11; with 2 seasons, periods 6, 8, 10 are
+  ## the last season of their year, so equal minus the other season
+  ans_expected$.fitted[13] <- -components$.fitted[12]
   ans_expected$.fitted[14] <- rvec::rnorm_rvec(n = 1,
                                                components$.fitted[12],
                                                sd = sd_seas)
-  for (i in 3:6)
+  for (i in c(4, 6)) {
+    ans_expected$.fitted[11 + i] <- -ans_expected$.fitted[10 + i]
     ans_expected$.fitted[12 + i] <- rvec::rnorm_rvec(n = 1,
                                                      ans_expected$.fitted[10 + i],
                                                      sd = sd_seas)
+  }
   effect_forecast <- ans_expected$.fitted[13:18] + rw_forecast
   ans_expected$.fitted[1:6] <- effect_forecast
   ans_expected$.fitted[7:12] <- rw_forecast
@@ -5710,16 +5714,18 @@ test_that("'forecast_term' works with bage_prior_rw2randomseasvary", {
     rw2_forecast[i] <- rvec::rnorm_rvec(n = 1,
                                         mean = 2 * rw2_forecast[i-1] - rw2_forecast[i-2],
                                         sd = sd)
-  ans_expected$.fitted[13] <- rvec::rnorm_rvec(n = 1,
-                                               components$.fitted[11],
-                                               sd = sd_seas)
+  ## forecast periods 6-11; with 2 seasons, periods 6, 8, 10 are
+  ## the last season of their year, so equal minus the other season
+  ans_expected$.fitted[13] <- -components$.fitted[12]
   ans_expected$.fitted[14] <- rvec::rnorm_rvec(n = 1,
                                                components$.fitted[12],
                                                sd = sd_seas)
-  for (i in 3:6)
+  for (i in c(4, 6)) {
+    ans_expected$.fitted[11 + i] <- -ans_expected$.fitted[10 + i]
     ans_expected$.fitted[12 + i] <- rvec::rnorm_rvec(n = 1,
                                                      ans_expected$.fitted[10 + i],
                                                      sd = sd_seas)
+  }
   effect_forecast <- ans_expected$.fitted[13:18] + rw2_forecast
   ans_expected$.fitted[1:6] <- effect_forecast
   ans_expected$.fitted[7:12] <- rw2_forecast
@@ -6177,16 +6183,18 @@ test_that("'forecast_term' works with bage_prior_rw2zeroseasvary", {
     rw2_forecast[i] <- rvec::rnorm_rvec(n = 1,
                                         mean = 2 * rw2_forecast[i-1] - rw2_forecast[i-2],
                                         sd = sd)
-  ans_expected$.fitted[13] <- rvec::rnorm_rvec(n = 1,
-                                               components$.fitted[11],
-                                               sd = sd_seas)
+  ## forecast periods 6-11; with 2 seasons, periods 6, 8, 10 are
+  ## the last season of their year, so equal minus the other season
+  ans_expected$.fitted[13] <- -components$.fitted[12]
   ans_expected$.fitted[14] <- rvec::rnorm_rvec(n = 1,
                                                components$.fitted[12],
                                                sd = sd_seas)
-  for (i in 3:6)
+  for (i in c(4, 6)) {
+    ans_expected$.fitted[11 + i] <- -ans_expected$.fitted[10 + i]
     ans_expected$.fitted[12 + i] <- rvec::rnorm_rvec(n = 1,
                                                      ans_expected$.fitted[10 + i],
                                                      sd = sd_seas)
+  }
   effect_forecast <- ans_expected$.fitted[13:18] + rw2_forecast
   ans_expected$.fitted[1:6] <- effect_forecast
   ans_expected$.fitted[7:12] <- rw2_forecast

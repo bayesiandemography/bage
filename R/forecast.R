@@ -812,6 +812,11 @@ forecast_seasfix <- function(n_seas,
 ## HAS_TESTS
 #' Forecast Time-Varying Seasonal Effects
 #'
+#' Each season follows a random walk across years, except
+#' that the last season of each year is minus the sum of the
+#' other seasons in that year. Years are counted from the
+#' start of the estimation period.
+#'
 #' @param n_seas Number of seasons.
 #' @param seas_est Historical estimates. An rvec.
 #' @param sd Standard deviation for seasonal effects. An rvec of length 1.
@@ -838,8 +843,13 @@ forecast_seasvary <- function(n_seas,
   for (i_by in seq_len(n_by)) {
     i_tail <- matrix_along_by_est[s_tail, i_by] + 1L
     tmp[s_head] <- seas_est[i_tail]
-    for (j in seq_len(n_along_forecast))
-      tmp[[j + n_seas]] <- rvec::rnorm_rvec(n = 1L, mean = tmp[[j]], sd = sd)
+    for (j in seq_len(n_along_forecast)) {
+      is_last_seas <- (n_along_est + j) %% n_seas == 0L
+      if (is_last_seas)
+        tmp[[j + n_seas]] <- -1 * sum(tmp[seq.int(from = j + 1L, length.out = n_seas - 1L)])
+      else
+        tmp[[j + n_seas]] <- rvec::rnorm_rvec(n = 1L, mean = tmp[[j]], sd = sd)
+    }
     i_ans <- matrix_along_by_forecast[, i_by] + 1L
     ans[i_ans] <- tmp[-s_head]
   }

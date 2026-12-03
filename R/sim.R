@@ -956,7 +956,10 @@ draw_vals_sd_seas <- function(prior, n_sim) {
 ## HAS_TESTS
 #' Generate Draws for Fixed Seasonal Effects
 #'
-#' Each column is one draw.
+#' Each column is one draw. Seasonal effects in the first
+#' year are independent N(0, sd_init^2), except the last,
+#' which is minus the sum of the others. Later years repeat
+#' the first.
 #'
 #' @param n_seas Number of seasons
 #' @param sd_init Scalar. SD of initial values
@@ -969,15 +972,11 @@ draw_vals_sd_seas <- function(prior, n_sim) {
 draw_vals_seasfix <- function(n_seas, sd_init, matrix_along_by, n_sim) {
   n_along <- nrow(matrix_along_by)
   n_by <- ncol(matrix_along_by)
-  ans <- matrix(NA_real_, nrow = n_along, ncol = n_by * n_sim)
-  m <- diag(n_seas - 1L)
-  m[, 1L] <- 1
-  m <- rbind(m, -1 * colSums(m))
-  z <- matrix(stats::rnorm(n = (n_seas - 1L) * n_by * n_sim, sd = sd_init),
-              nrow = n_seas - 1L)
-  ans[seq_len(n_seas), ] <- m %*% z
-  for (i_along in seq.int(from = n_seas + 1L, to = n_along))
-    ans[i_along, ] <- ans[i_along - n_seas, ]
+  first <- matrix(stats::rnorm(n = (n_seas - 1L) * n_by * n_sim, sd = sd_init),
+                  nrow = n_seas - 1L)
+  first <- rbind(first, -1 * colSums(first))
+  i_seas <- (seq_len(n_along) - 1L) %% n_seas + 1L
+  ans <- first[i_seas, , drop = FALSE]
   ans <- matrix(ans, nrow = n_along * n_by, ncol = n_sim)
   i <- match(sort(matrix_along_by), matrix_along_by)
   ans <- ans[i, , drop = FALSE]
@@ -988,11 +987,15 @@ draw_vals_seasfix <- function(n_seas, sd_init, matrix_along_by, n_sim) {
 ## HAS_TESTS
 #' Generate Draws for Time-Varying Seasonal Effects
 #'
-#' Each column is one draw.
+#' Each column is one draw. Seasonal effects in the first
+#' year are independent N(0, sd_init^2), and in later years
+#' follow random walks across years, with standard deviation
+#' 'sd_innov', except that the last season of every year is
+#' minus the sum of the other seasons in that year.
 #'
 #' @param n_seas Number of seasons
 #' @param sd_init Scalar. SD of initial values.
-#' @param sd_innov Vector of values. SD of innoviations
+#' @param sd_innov Vector of values. SD of innovations
 #' @param matrix_along_by Matrix with map for along and by dimensions
 #'
 #' @returns A matrix, with dimnames.
@@ -1002,20 +1005,26 @@ draw_vals_seasvary <- function(n_seas, sd_init, sd_innov, matrix_along_by) {
   n_sim <- length(sd_innov)
   n_along <- nrow(matrix_along_by)
   n_by <- ncol(matrix_along_by)
-  ans <- matrix(0, nrow = n_along, ncol = n_by * n_sim)
-  m <- diag(n_seas - 1L)
-  m[, 1L] <- 1
-  m <- rbind(m, -1 * colSums(m))
-  z <- matrix(stats::rnorm(n = (n_seas - 1L) * n_by * n_sim, sd = sd_init),
-              nrow = n_seas - 1L)
-  ans[seq_len(n_seas), ] <- m %*% z
+  n_val <- n_by * n_sim
+  ans <- matrix(NA_real_, nrow = n_along, ncol = n_val)
   sd_innov <- rep(sd_innov, each = n_by)
-  for (i_along in seq.int(from = n_seas + 1L, to = n_along)) {
-    is_first_seas <- (i_along - 1L) %% n_seas == 0L
-    if (!is_first_seas)
-      ans[i_along, ] <- stats::rnorm(n = n_by * n_sim,
-                                     mean = ans[i_along - n_seas, ],
-                                     sd = sd_innov)
+  sum_seas <- rep(0, times = n_val)
+  for (i_along in seq_len(n_along)) {
+    index_seas <- (i_along - 1L) %% n_seas
+    is_last_seas <- index_seas == n_seas - 1L
+    if (is_last_seas) {
+      ans[i_along, ] <- -1 * sum_seas
+      sum_seas <- rep(0, times = n_val)
+    }
+    else {
+      is_first_year <- i_along < n_seas
+      if (is_first_year)
+        val <- stats::rnorm(n = n_val, sd = sd_init)
+      else
+        val <- stats::rnorm(n = n_val, mean = ans[i_along - n_seas, ], sd = sd_innov)
+      ans[i_along, ] <- val
+      sum_seas <- sum_seas + val
+    }
   }
   ans <- matrix(ans, nrow = n_along * n_by, ncol = n_sim)
   i <- match(sort(matrix_along_by), matrix_along_by)

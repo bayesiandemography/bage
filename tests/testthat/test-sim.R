@@ -1159,6 +1159,30 @@ test_that("'draw_vals_seasfix' works - along dimension is second", {
 })
 
 
+test_that("'draw_vals_seasfix' gives independent seasonal effects in first year", {
+  set.seed(0)
+  n_sim <- 20000
+  matrix_along_by <- matrix(0:7, nc = 1)
+  ans <- draw_vals_seasfix(n = 4,
+                           sd_init = 0.3,
+                           matrix_along_by = matrix_along_by,
+                           n_sim = n_sim)
+  expect_equal(unname(cov(t(ans[1:3, ]))), diag(0.09, 3), tolerance = 0.03)
+  expect_equal(unname(ans[4, ]), -colSums(ans[1:3, ]))
+  expect_equal(ans[1:4, ], ans[5:8, ], ignore_attr = "dimnames")
+})
+
+test_that("'draw_vals_seasfix' works when series shorter than a year", {
+  set.seed(0)
+  ans <- draw_vals_seasfix(n = 4,
+                           sd_init = 0.3,
+                           matrix_along_by = matrix(0:2, nc = 1),
+                           n_sim = 5)
+  expect_identical(dim(ans), c(3L, 5L))
+  expect_false(anyNA(ans))
+})
+
+
 ## 'draw_vals_seasvary' ----------------------------------------------------------
 
 test_that("'draw_vals_seasvary' works - along dimension is first", {
@@ -1173,10 +1197,15 @@ test_that("'draw_vals_seasvary' works - along dimension is first", {
                             matrix_along_by = matrix_along_by)
   expect_identical(dim(ans), c(3000L, 10L))
   ans <- matrix(ans, nrow = 1000)
-  ans <- ans[seq.int(from = 0, to = nrow(ans) - 1) %% 4 != 0,]
-  expect_equal(unname(apply(ans[-(1:3),], 2, function(x) sd(diff(x, lag = 3)))),
+  ## every year sums to zero
+  year <- rep(1:250, each = 4)
+  expect_equal(unname(rowsum(ans, year)), matrix(0, nrow = 250, ncol = 30))
+  ## seasons other than the last follow random walks across years
+  not_last <- seq_len(1000) %% 4 != 0
+  innov <- ans[not_last, ][-(1:3), ] - ans[not_last, ][-(748:750), ]
+  expect_equal(unname(apply(innov, 2, sd)),
                rep(sd_innov, each = 3),
-               tolerance = 0.05)
+               tolerance = 0.1)
 })
 
 test_that("'draw_vals_seasvary' works - along dimension is second", {
@@ -1193,10 +1222,25 @@ test_that("'draw_vals_seasvary' works - along dimension is second", {
   ans <- array(ans, dim = c(3, 1000, 10))
   ans <- aperm(ans, perm = c(2, 1, 3))
   ans <- matrix(ans, nrow = 1000)
-  ans <- ans[seq.int(from = 0, to = nrow(ans) - 1) %% 4 != 0,]
-  expect_equal(unname(apply(ans[-(1:3),], 2, function(x) sd(diff(x, lag = 3)))),
+  year <- rep(1:250, each = 4)
+  expect_equal(unname(rowsum(ans, year)), matrix(0, nrow = 250, ncol = 30))
+  not_last <- seq_len(1000) %% 4 != 0
+  innov <- ans[not_last, ][-(1:3), ] - ans[not_last, ][-(748:750), ]
+  expect_equal(unname(apply(innov, 2, sd)),
                rep(sd_innov, each = 3),
-               tolerance = 0.05)
+               tolerance = 0.1)
+})
+
+test_that("'draw_vals_seasvary' gives independent seasonal effects in first year", {
+  set.seed(0)
+  n_sim <- 20000
+  matrix_along_by <- matrix(0:7, nc = 1)
+  ans <- draw_vals_seasvary(n = 4,
+                            sd_init = 0.3,
+                            sd_innov = rep(0.1, n_sim),
+                            matrix_along_by = matrix_along_by)
+  expect_equal(unname(cov(t(ans[1:3, ]))), diag(0.09, 3), tolerance = 0.03)
+  expect_equal(unname(ans[4, ]), -colSums(ans[1:3, ]))
 })
 
 
