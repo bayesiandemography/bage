@@ -1,6 +1,6 @@
 # Under-coverage of effects in simulation studies: diagnosis
 
-Status: step 1 done; next step to be agreed. Work on `dev` (diagnostic scripts only,
+Status: steps 1 and 3 done (step 2 skipped); question answered. Work on `dev` (diagnostic scripts only,
 in `dev/coverage/`; no change to the package unless a programming
 error is found, in which case the fix is planned separately).
 
@@ -126,3 +126,67 @@ small. That is consistent with approximation of the posterior for
 the same model object simulate the same data. This follows from
 storing seeds in the model, which makes results reproducible, but it
 is easy to miss; the help for `report_sim()` does not mention it.
+
+### Step 3 (2026-12-03)
+
+Scripts: `dev/coverage/check-tmbstan.R`, `dev/coverage/rw-pois.stan`.
+Step 2 was skipped: after step 1, only `sd` was in question, and
+step 3 answers that directly.
+
+**Method.** Same baseline model and 200 datasets simulated from the
+prior. Each dataset fitted with bage and with MCMC (NUTS in rstan, 4
+chains of 2,000 draws after warm-up).
+
+- The MCMC model is written independently of bage, in Stan, with a
+  non-centred random walk.
+- NUTS via `tmbstan` on bage's own TMB objective, which is centred,
+  was tried first and abandoned: divergent transitions on every
+  dataset tried, Rhat above 1.01, effective sample size about 55 for
+  `sd`.
+- MCMC diagnostics for the Stan model: 162 of 200 datasets had no
+  divergent transitions, 27 had 1-4, 11 had 5 or more; one dataset
+  had Rhat above 1.01; smallest effective sample size for `sd` 639.
+  95% coverage of `sd` is 0.98 on the datasets with no divergences,
+  so the divergences do not drive the results.
+
+**Results.** Rank histograms (10 bins, 20 expected per bin) and
+coverage:
+
+| quantity | method | rank histogram | 50% | 95% |
+|---|---|---|---|---|
+| `sd` | bage | 60 17 22 17 19 19 19 14 10 3 | 0.45 | 0.83 |
+| `sd` | MCMC | 15 20 24 16 23 20 26 20 23 13 | 0.55 | 0.97 |
+| dispersion | bage | 18 19 21 19 22 19 17 21 17 27 | 0.48 | 0.94 |
+| dispersion | MCMC | 19 20 23 18 20 17 16 19 25 23 | 0.48 | 0.95 |
+| effect, period 1 | bage | 13 17 17 18 23 25 30 19 23 15 | 0.58 | 0.97 |
+| effect, period 1 | MCMC | 16 19 21 19 19 30 21 15 22 18 | 0.53 | 0.98 |
+| effect, period 15 | bage | 17 21 18 21 19 22 28 22 15 17 | 0.53 | 0.95 |
+| effect, period 15 | MCMC | 25 20 20 18 20 24 22 22 14 15 | 0.51 | 0.93 |
+| effect, period 30 | bage | 17 19 18 23 12 32 22 23 18 16 | 0.53 | 0.95 |
+| effect, period 30 | MCMC | 22 21 23 18 20 20 21 15 24 16 | 0.50 | 0.93 |
+
+Posterior for `sd`, averaged within quarters of the true `sd`:
+
+| true `sd` (mean) | median, bage | median, MCMC | 2.5%, bage | 2.5%, MCMC | 97.5%, bage | 97.5%, MCMC |
+|---|---|---|---|---|---|---|
+| 0.018 | 0.078 | 0.055 | 0.020 | 0.0028 | 0.30 | 0.18 |
+| 0.049 | 0.092 | 0.066 | 0.026 | 0.0043 | 0.34 | 0.21 |
+| 0.085 | 0.093 | 0.068 | 0.028 | 0.0053 | 0.33 | 0.20 |
+| 0.159 | 0.115 | 0.090 | 0.043 | 0.0135 | 0.34 | 0.23 |
+
+**Answer.** The miscalibration of `sd` is approximation error, not a
+programming error.
+
+- MCMC, on the same simulated data, from a model written
+  independently of bage, is calibrated for `sd`.
+- bage's posterior for `sd` is shifted upwards relative to the exact
+  posterior, at every level of the true `sd`. Its lower 2.5% bound
+  is 3 to 7 times MCMC's, and its upper 97.5% bound about 1.6 times.
+  So the true `sd` falls below bage's interval too often, mainly
+  when it is small.
+- Dispersion and the effects are calibrated under both methods, and
+  bage's ranks for them are close to MCMC's. The error in `sd` does
+  not reach the effects in this model.
+- The simulation, the log density and `report_sim()`'s comparison are
+  consistent with an independent implementation; no programming error
+  was found.
