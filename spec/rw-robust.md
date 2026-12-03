@@ -355,3 +355,16 @@ version in `test-all-priors.R`).
   `sd`. Check whether the C++ is deliberate (e.g. the
   parameterisation of the first seasonal effect) or whether one side
   is wrong.
+- **Replace `$` with `[[ ]]` throughout bage (separate piece of work,
+  after this one; before the move to dmodel).** New global rule
+  (CLAUDE.md, "Extracting from lists"). Prompted by partial matching
+  found during step 3: `mod$dimnames_term` and two test typos
+  (fixed on `dev`, 83217df). Scale: about 1,730 extractions and 150
+  assignments in `R/`, 2,450 and 1,490 in `tests/`. Convert from the
+  parse tree (`getParseData()`), not regex, file by file with tests
+  passing; `R/` before `tests/`. Add a test (skipped on CRAN) that
+  fails on any `$` in `R/` or `tests/`, and
+  `options(warnPartialMatchDollar = TRUE)` in
+  `tests/testthat/setup.R`. Until then, new helpers on this branch
+  use `[[ ]]`; edits inside existing functions follow the
+  surrounding style.
