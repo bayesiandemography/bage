@@ -473,28 +473,30 @@ version in `test-all-priors.R`).
    **Part 2: calibration** (`report_sim()`, 30 periods, intercept
    fixed at 0, `s = 0.1`, about 20 deaths per period, 200 simulated
    datasets per setting, the same datasets for both estimation
-   models):
+   models). Corrected 2026-12-03: the first version of this part
+   reused one simulated dataset 200 times, because `report_sim()`
+   simulates from seeds stored in the model, and the script set only
+   the global seed; it now calls `set_seeds()` for each simulation
+   (see `spec/coverage-diagnosis.md`).
 
-   | simulated with | estimated with | time effect 50% / 95% coverage | 95% width | `.fitted` 50% / 95% coverage |
-   |----------------|----------------|--------------------------------|-----------|------------------------------|
-   | `RW(df = 4)`   | `RW(df = 4)`   | 0.45 / 0.81                    | 1.46      | 0.38 / 0.94                  |
-   | `RW(df = 4)`   | `RW()`         | 0.44 / 0.81                    | 1.45      | 0.38 / 0.94                  |
-   | `RW()`         | `RW()`         | 0.28 / 0.72                    | 0.87      | 0.51 / 0.95                  |
-   | `RW()`         | `RW(df = 4)`   | 0.28 / 0.72                    | 0.87      | 0.51 / 0.95                  |
+   | simulated with | estimated with | failed | time effect 50% / 95% coverage | mean 95% width | tau 95% coverage | `.fitted` 50% / 95% coverage |
+   |----------------|----------------|--------|--------------------------------|----------------|------------------|------------------------------|
+   | `RW(df = 4)`   | `RW(df = 4)`   | 1      | 0.49 / 0.93                    | 5.40           | 0.71             | 0.50 / 0.95                  |
+   | `RW(df = 4)`   | `RW()`         | 0      | 0.49 / 0.93                    | 0.99           | -                | 0.50 / 0.95                  |
+   | `RW()`         | `RW()`         | 0      | 0.52 / 0.95                    | 0.95           | 0.81             | 0.50 / 0.95                  |
+   | `RW()`         | `RW(df = 4)`   | 0      | 0.51 / 0.95                    | 0.95           | -                | 0.50 / 0.95                  |
 
-   - Estimating with t innovations gives the same coverage as
-     estimating with normal innovations, both when the data come
-     from a t model and when they come from a normal one. With small
-     counts, the data say little about the tails of the innovations,
-     so the two estimation models give nearly the same answers.
-   - Coverage of the time effect is below nominal in all four
-     settings, including the normal-normal baseline, so it is not
-     caused by t innovations. Coverage of tau, where the two models
-     agree on its meaning, is 1.0.
-   - No fits failed (0 of 800). In an earlier run (population 1e4,
-     `report_sim(n_sim = 200)` in one call, different random stream),
-     one simulated dataset from `RW(df = 4)` failed with the error
-     described in Part 3.
+   - Coverage of the time effect and of `.fitted` is close to
+     nominal in all four settings, slightly lower (0.93) when the data
+     come from t innovations.
+   - The mean 95% width for t estimated with t (5.40) is dominated by
+     a few simulated series with very large jumps, where the t model
+     gives wide intervals.
+   - Coverage of tau (`sd` or `scale`) is below nominal: 0.81 with
+     normal innovations, 0.71 with t. Being studied in
+     `spec/coverage-diagnosis.md`.
+   - One of 200 fits failed with `df = 4` (data simulated from the
+     t prior), with the error described in Part 3.
 
    **Part 3: fitting failures.** Fits that failed, out of 10 series:
 

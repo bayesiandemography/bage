@@ -105,11 +105,15 @@ part1 |>
 
 ## report_sim() stops at the first simulated dataset whose fit fails,
 ## so it is called one simulation at a time; failures are counted,
-## and coverage is averaged over the fits that succeed. With the same
-## seed, the same data are simulated for each estimation model.
+## and coverage is averaged over the fits that succeed. report_sim()
+## simulates from seeds stored in 'mod_sim', not from the global
+## random number stream, so the stored seeds are reset for each
+## simulation with set_seeds(); with the same 'seed', the same data
+## are simulated for each estimation model.
 
 run_sim_one <- function(mod_est, mod_sim, seed) {
   set.seed(seed)
+  mod_sim <- set_seeds(mod_sim)
   ans <- tryCatch(suppressWarnings(quiet(report_sim(mod_est = mod_est,
                                                     mod_sim = mod_sim,
                                                     n_sim = 1))),
