@@ -509,6 +509,29 @@ forecast_lin_trend_svd <- function(prior,
 
 
 ## HAS_TESTS
+#' Generate Innovations for a Random Walk, as an rvec
+#'
+#' Equivalent of [draw_innov()] for forecasting,
+#' where `sd` is an rvec. With `df = Inf`, the draws
+#' are identical to `rvec::rnorm_rvec(n = n, sd = sd)`.
+#'
+#' @param n Number of draws
+#' @param sd Scale of innovations. An rvec of length 1.
+#' @param df Degrees of freedom. A positive number,
+#' possibly `Inf`. Typically from [df_innov()].
+#'
+#' @returns An rvec of length `n`.
+#'
+#' @noRd
+draw_innov_rvec <- function(n, sd, df) {
+  if (is.infinite(df))
+    rvec::rnorm_rvec(n = n, sd = sd)
+  else
+    sd * rvec::rt_rvec(n = n, df = df, n_draw = rvec::n_draw(sd))
+}
+
+
+## HAS_TESTS
 #' Forecast a Random Walk
 #'
 #' @param rw_est Historical estimates. An rvec.

@@ -118,6 +118,25 @@ test_that("works for x = 0 and x = size", {
 })
 
 
+## 'df_innov' ----------------------------------------------------------------
+
+test_that("'df_innov' returns Inf when df is NULL or absent", {
+  prior <- RW()
+  prior$specific$df <- NULL
+  expect_identical(df_innov(prior), Inf)
+  prior$specific["df"] <- list(NULL)
+  expect_identical(df_innov(prior), Inf)
+})
+
+test_that("'df_innov' returns df when supplied", {
+  prior <- RW()
+  prior$specific$df <- 4
+  expect_identical(df_innov(prior), 4)
+  prior$specific$df <- Inf
+  expect_identical(df_innov(prior), Inf)
+})
+
+
 ## 'dskellam' -----------------------------------------------------------------
 
 test_that("'dskellam' degenerate cases: both mus are zero -> point mass at 0", {

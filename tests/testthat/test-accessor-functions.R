@@ -64,7 +64,31 @@ test_that("'get_from_comp_sd' works", {
                    components$.fitted[[6]])
   expect_error(get_from_comp_sd(components = components,
                                      term = "sex"),
-               "Internal error")
+               "internal error")
+})
+
+test_that("'get_from_comp_sd' finds 'scale'", {
+  components <- tibble::tibble(
+    term = "age",
+    component = c(rep("effect", 5), rep("hyper", 2)),
+    level = c(0:4, "sd_seas", "scale"),
+    .fitted = rvec::runif_rvec(n = 7)
+  )
+  expect_identical(get_from_comp_sd(components = components,
+                                    term = "age"),
+                   components$.fitted[[7]])
+})
+
+test_that("'get_from_comp_sd' throws internal error if both 'sd' and 'scale'", {
+  components <- tibble::tibble(
+    term = "age",
+    component = c(rep("effect", 5), rep("hyper", 2)),
+    level = c(0:4, "sd", "scale"),
+    .fitted = rvec::runif_rvec(n = 7)
+  )
+  expect_error(get_from_comp_sd(components = components,
+                                term = "age"),
+               "internal error")
 })
 
 ## 'get_from_comp_sd_ar' ----------------------------------------------------

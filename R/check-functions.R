@@ -1347,6 +1347,37 @@ check_scale <- function(x, nm_x, zero_ok) {
 
 
 ## HAS_TESTS
+#' Check Degrees of Freedom for Innovations
+#'
+#' Check that `x` is `NULL` or a single
+#' positive number. `Inf` is allowed.
+#'
+#' @param x `NULL` or a positive number.
+#' @param nm_x Name for `x` to be
+#' used in error messages.
+#'
+#' @return TRUE, invisibly
+#'
+#' @noRd
+check_df <- function(x, nm_x) {
+  if (is.null(x))
+    return(invisible(TRUE))
+  if (!is.numeric(x))
+    cli::cli_abort(c("{.arg {nm_x}} has class {.cls {class(x)}}.",
+                     "*" = "{.arg {nm_x}} must be {.code NULL} or a number."))
+  if (length(x) != 1L)
+    cli::cli_abort(c("{.arg {nm_x}} has length {.val {length(x)}}.",
+                     "*" = "{.arg {nm_x}} must be {.code NULL} or a single number."))
+  if (is.na(x))
+    cli::cli_abort("{.arg {nm_x}} is {.val {NA}}.")
+  if (x <= 0)
+    cli::cli_abort(c("{.arg {nm_x}} is {.val {x}}.",
+                     "*" = "{.arg {nm_x}} must be greater than {.val {0}}."))
+  invisible(TRUE)
+}
+
+
+## HAS_TESTS
 #' Check a String
 #'
 #' Check that `x` is a character vector

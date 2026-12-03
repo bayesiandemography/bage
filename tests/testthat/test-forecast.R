@@ -835,6 +835,27 @@ test_that("'forecast_lin_trend_svd' works", {
 })
 
 
+## 'draw_innov_rvec' ----------------------------------------------------------
+
+test_that("'draw_innov_rvec' with df = Inf gives same draws as 'rnorm_rvec'", {
+  sd <- rvec::rvec_dbl(matrix(c(0.5, 2, 3), nrow = 1))
+  set.seed(0)
+  ans_obtained <- draw_innov_rvec(n = 2, sd = sd, df = Inf)
+  set.seed(0)
+  ans_expected <- rvec::rnorm_rvec(n = 2, sd = sd)
+  expect_identical(ans_obtained, ans_expected)
+})
+
+test_that("'draw_innov_rvec' with finite df gives scaled t draws", {
+  sd <- rvec::rvec_dbl(matrix(c(0.5, 2, 3), nrow = 1))
+  set.seed(0)
+  ans_obtained <- draw_innov_rvec(n = 2, sd = sd, df = 4)
+  set.seed(0)
+  ans_expected <- sd * rvec::rt_rvec(n = 2, df = 4, n_draw = 3)
+  expect_identical(ans_obtained, ans_expected)
+})
+
+
 ## 'forecast_rw' --------------------------------------------------------------
 
 test_that("'forecast_rw' works with n_by = 1", {

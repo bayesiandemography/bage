@@ -248,6 +248,29 @@ draw_true_given_obs_pois_skellam_exact <- function(y_obs,
 
 
 ## HAS_TESTS
+#' Degrees of Freedom for Random-Walk Innovations
+#'
+#' Returns the degrees of freedom used internally:
+#' `Inf` (normal innovations) when `df` is `NULL`,
+#' including priors created by versions of bage
+#' without a `df` field, and otherwise the value
+#' of `df`.
+#'
+#' @param prior An object of class `"bage_prior"`.
+#'
+#' @returns A positive number, possibly `Inf`.
+#'
+#' @noRd
+df_innov <- function(prior) {
+  df <- prior$specific$df
+  if (is.null(df))
+    Inf
+  else
+    df
+}
+
+
+## HAS_TESTS
 #' Skellam Density
 #'
 #' Uses approximation when numbers large.

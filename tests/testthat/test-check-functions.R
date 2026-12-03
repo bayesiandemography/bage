@@ -1407,6 +1407,43 @@ test_that("'check_rows_forecast' throws correct error with include_estimates", {
 })
 
 
+## 'check_df' -----------------------------------------------------------------
+
+test_that("'check_df' returns TRUE with valid inputs", {
+  expect_true(check_df(NULL, nm_x = "df"))
+  expect_true(check_df(4, nm_x = "df"))
+  expect_true(check_df(4L, nm_x = "df"))
+  expect_true(check_df(0.5, nm_x = "df"))
+  expect_true(check_df(Inf, nm_x = "df"))
+})
+
+test_that("'check_df' returns correct error with non-numeric", {
+  expect_error(check_df("4", nm_x = "df"),
+               "`df` has class <character>.")
+})
+
+test_that("'check_df' returns correct error with wrong length", {
+  expect_error(check_df(c(3, 4), nm_x = "df"),
+               "`df` has length 2.")
+  expect_error(check_df(numeric(), nm_x = "df"),
+               "`df` has length 0.")
+})
+
+test_that("'check_df' returns correct error with NA", {
+  expect_error(check_df(NA_real_, nm_x = "df"),
+               "`df` is NA.")
+})
+
+test_that("'check_df' returns correct error with non-positive", {
+  expect_error(check_df(0, nm_x = "df"),
+               "`df` is 0.")
+  expect_error(check_df(-1, nm_x = "df"),
+               "must be greater than 0.")
+  expect_error(check_df(-Inf, nm_x = "df"),
+               "`df` is -Inf.")
+})
+
+
 ## 'check_scale' --------------------------------------------------------------
 
 test_that("'check_scale' returns TRUE with valid inputs", {

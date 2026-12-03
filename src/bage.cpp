@@ -454,6 +454,25 @@ Type log_dskellam_rr3(Type x, Type mu1, Type mu2) {
 }
 
 
+// Random-walk innovations ----------------------------------------------------
+
+// Log density of an innovation in a random walk.
+// Normal with sd 'sd_innov' when 'df' is infinite,
+// otherwise t with 'df' degrees of freedom and
+// scale 'sd_innov'. 'df' is data (a constant),
+// so branching on it is safe for automatic
+// differentiation. Mirrors R function 'draw_innov()'.
+template <class Type>
+Type log_dinnov(Type x,
+		Type sd_innov,
+		Type df) {
+  if (std::isfinite(asDouble(df)))
+    return dt(x / sd_innov, df, true) - log(sd_innov);
+  else
+    return dnorm(x, Type(0), sd_innov, true);
+}
+
+
 // AR priors ------------------------------------------------------------------
 
 // Convert partial autocorrelations to AR coefficients,

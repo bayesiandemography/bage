@@ -232,6 +232,35 @@ test_that("'draw_outcome_true' throws expected error with invalid 'nm_distn'", {
 })
 
 
+## 'draw_innov' ---------------------------------------------------------------
+
+test_that("'draw_innov' with df = Inf gives same draws as 'rnorm'", {
+  sd <- c(0.5, 2, 3)
+  set.seed(0)
+  ans_obtained <- draw_innov(n = 3, sd = sd, df = Inf)
+  set.seed(0)
+  ans_expected <- stats::rnorm(n = 3, sd = sd)
+  expect_identical(ans_obtained, ans_expected)
+})
+
+test_that("'draw_innov' with finite df gives scaled t draws", {
+  set.seed(0)
+  ans_obtained <- draw_innov(n = 3, sd = 2, df = 4)
+  set.seed(0)
+  ans_expected <- 2 * stats::rt(n = 3, df = 4)
+  expect_identical(ans_obtained, ans_expected)
+})
+
+test_that("'draw_innov' with finite df has quantiles of scaled t", {
+  set.seed(0)
+  x <- draw_innov(n = 100000, sd = 2, df = 3)
+  p <- c(0.01, 0.1, 0.5, 0.9, 0.99)
+  expect_equal(unname(stats::quantile(x, p)),
+               2 * stats::qt(p, df = 3),
+               tolerance = 0.03)
+})
+
+
 ## 'draw_vals_ar' -------------------------------------------------------------
 
 test_that("'draw_vals_ar' works with bage_prior_ar - n_by = 1", {

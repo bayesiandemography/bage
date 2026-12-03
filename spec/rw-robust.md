@@ -1,6 +1,6 @@
 # Robust random walks: t-distributed innovations
 
-Design agreed; implementation not started. Branch `rw-robust`
+Design agreed; implementation in progress (step 1 done). Branch `rw-robust`
 (off `dev` at 928919a).
 
 ## Problem
@@ -261,11 +261,20 @@ passing. Each prior step covers the constructor, `specific$df`,
 simulation, forecasting, help, and tests (including a `df = 4`
 version in `test-all-priors.R`).
 
-1. **Helpers.** R: `check_df()`, `draw_innov()` and its rvec
-   counterpart, plus the shared help text (`@param df`, section
-   "t-distributed innovations") in `RW()`. C++: `log_dinnov()` under
-   its own section heading. Accessors that find tau by name accept
-   `sd` or `scale`.
+1. **Helpers (done).** R: `check_df()`; `df_innov(prior)`, which
+   turns `specific$df` (`NULL`, or absent in old objects) into the
+   number used internally (`Inf` for normal); `draw_innov(n, sd, df)`
+   and `draw_innov_rvec()`, which take a numeric `df` (so the
+   `NULL` -> `Inf` conversion lives only in `df_innov()`) and give
+   draws identical to `rnorm()` / `rnorm_rvec()` when `df = Inf`.
+   `get_from_comp_sd()` accepts level `sd` or `scale` (internal error
+   if neither or both), so it needs no `prior` argument. C++:
+   `log_dinnov()` under section "Random-walk innovations".
+   - The shared help text moves to step 2: documenting `df` before
+     `RW()` has the argument would fail `R CMD check`.
+   - `RW2_AR()` names its RW hyper-parameter `sd_rw`: under decision 6
+     it would become `scale_rw`, with `get_from_comp_sd_rw()` adjusted
+     to match. Confirm at step 5.
 2. **`RW()` and `SVD_RW()`** (`rwrandom`, `rwzero`,
    `svd_rwrandom`, `svd_rwzero`). The SVD classes pass their
    constants straight to `logpost_rwrandom()` / `logpost_rwzero()`,

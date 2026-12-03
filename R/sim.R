@@ -856,6 +856,31 @@ draw_vals_rw2 <- function(sd, sd_init, sd_slope, matrix_along_by, levels_effect)
 }
 
 ## HAS_TESTS
+#' Generate Innovations for a Random Walk
+#'
+#' Draws from a normal distribution when `df`
+#' is infinite, and from a scaled t distribution
+#' otherwise. With `df = Inf`, the draws are
+#' identical to `stats::rnorm(n = n, sd = sd)`.
+#'
+#' @param n Number of draws
+#' @param sd Scale of innovations (standard deviation,
+#' if `df` is infinite). Recycled to length `n`.
+#' @param df Degrees of freedom. A positive number,
+#' possibly `Inf`. Typically from [df_innov()].
+#'
+#' @returns A numeric vector of length `n`.
+#'
+#' @noRd
+draw_innov <- function(n, sd, df) {
+  if (is.infinite(df))
+    stats::rnorm(n = n, sd = sd)
+  else
+    sd * stats::rt(n = n, df = df)
+}
+
+
+## HAS_TESTS
 #' Draw the 'sd' parameter for a prior
 #'
 #' @param prior An object of class 'bage_prior'
