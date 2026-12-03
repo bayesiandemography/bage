@@ -557,11 +557,37 @@ Type logpost_ar_inner(const vector<Type>& effectfree,
   return ans;
 }
 
+// Fixed seasonal effects, where 'seas' holds the first n_seas - 1
+// seasonal effects of each series (classes with sd > 0)
 template <class Type>
-Type logpost_seasfix(const vector<Type>& seas,
-		     const vector<Type>& consts) {
+Type logpost_seasfix_random(const vector<Type>& seas,
+			    const vector<Type>& consts) {
   Type sd_seas = consts[1];
   return dnorm(seas, Type(0), sd_seas, true).sum();
+}
+
+// Fixed seasonal effects, where 'seas' holds seasonal effects 2 to
+// n_seas - 1 of each series, measured relative to the first, which
+// equals the first element of the series in 'effectfree' (classes
+// with sd = 0). The prior for the first seasonal effect is supplied
+// by the random walk.
+template <class Type>
+Type logpost_seasfix_zero(const vector<Type>& seas,
+			  const vector<Type>& effectfree,
+			  const vector<Type>& consts,
+			  const matrix<int>& matrix_along_by_effectfree) {
+  int n_seas = CppAD::Integer(consts[0]);
+  Type sd_seas = consts[1];
+  int n_by = matrix_along_by_effectfree.cols();
+  Type ans = Type(0);
+  for (int i_by = 0; i_by < n_by; i_by++) {
+    Type seas_first = effectfree[matrix_along_by_effectfree(0, i_by)];
+    for (int i_along_seas = 0; i_along_seas < n_seas - 2; i_along_seas++) {
+      int i_seas = i_along_seas + i_by * (n_seas - 2);
+      ans += dnorm(seas_first + seas[i_seas], Type(0), sd_seas, true);
+    }
+  }
+  return ans;
 }
 
 // Seasonal effects that vary over time, where 'seas' holds every
@@ -602,12 +628,15 @@ Type logpost_seasvary_random(const vector<Type>& seas,
 // Seasonal effects that vary over time, where 'seas' holds every
 // seasonal effect except the first season of the first year and the
 // last season of each year, each measured relative to the first
-// season of the first year (classes with sd = 0).
+// season of the first year, which equals the first element of the
+// series in 'effectfree' (classes with sd = 0). The prior for the
+// first seasonal effect is supplied by the random walk.
 template <class Type>
 Type logpost_seasvary_zero(const vector<Type>& seas,
-		      const vector<Type>& hyper,
-		      const vector<Type>& consts,
-		      const matrix<int>& matrix_along_by_effectfree) {
+			   const vector<Type>& effectfree,
+			   const vector<Type>& hyper,
+			   const vector<Type>& consts,
+			   const matrix<int>& matrix_along_by_effectfree) {
   int n_seas = CppAD::Integer(consts[0]);
   Type scale_innov = consts[1];
   Type sd_init = consts[2];
@@ -618,14 +647,15 @@ Type logpost_seasvary_zero(const vector<Type>& seas,
   Type ans = Type(0);
   ans += dnorm(sd_innov, Type(0), scale_innov, true) + log_sd_innov;
   for (int i_by = 0; i_by < n_by; i_by++) {
+    Type seas_first = effectfree[matrix_along_by_effectfree(0, i_by)];
     for (int i_along_seas = 0; i_along_seas < n_along_seas; i_along_seas++) {
       int i_seas = i_along_seas + i_by * n_along_seas;
-      int is_initial_season = i_along_seas < n_seas - 2;
-      int is_second_element_first_season = i_along_seas == n_seas - 2;
-      if (is_initial_season) {
-	ans += dnorm(seas[i_seas], Type(0), sd_init, true);
+      bool is_first_year = i_along_seas < n_seas - 2;
+      bool is_first_season_second_year = i_along_seas == n_seas - 2;
+      if (is_first_year) {
+	ans += dnorm(seas_first + seas[i_seas], Type(0), sd_init, true);
       }
-      else if (is_second_element_first_season) {
+      else if (is_first_season_second_year) {
 	ans += dnorm(seas[i_seas], Type(0), sd_innov, true);
       }
       else {
@@ -957,7 +987,7 @@ Type logpost_rwrandomseasfix(const vector<Type>& effectfree,
 					consts_seas,
 					matrix_along_by_effectfree);
   Type ans = Type(0);
-  ans += logpost_seasfix(hyperrandfree, consts_seas);
+  ans += logpost_seasfix_random(hyperrandfree, consts_seas);
   ans += logpost_rwrandom(rw, hyper, consts_rw, matrix_along_by_effectfree);
   return ans;
 }
@@ -1025,7 +1055,7 @@ Type logpost_rwzeroseasfix(const vector<Type>& effectfree,
 				      consts_seas,
 				      matrix_along_by_effectfree);
   Type ans = Type(0);
-  ans += logpost_seasfix(hyperrandfree, consts_seas);
+  ans += logpost_seasfix_zero(hyperrandfree, effectfree, consts_seas, matrix_along_by_effectfree);
   ans += logpost_rwrandom(rw, hyper, consts_rw, matrix_along_by_effectfree);
   return ans;
 }
@@ -1048,7 +1078,7 @@ Type logpost_rwzeroseasvary(const vector<Type>& effectfree,
 				       consts_seas,
 				       matrix_along_by_effectfree);
   Type ans = Type(0);
-  ans += logpost_seasvary_zero(hyperrandfree, hyper_seas, consts_seas, matrix_along_by_effectfree);
+  ans += logpost_seasvary_zero(hyperrandfree, effectfree, hyper_seas, consts_seas, matrix_along_by_effectfree);
   ans += logpost_rwrandom(rw, hyper_rw, consts_rw, matrix_along_by_effectfree);
   return ans;
 }
@@ -1155,7 +1185,7 @@ Type logpost_rw2randomseasfix(const vector<Type>& effectfree,
 					consts_seas,
 					matrix_along_by_effectfree);
   Type ans = Type(0);
-  ans += logpost_seasfix(hyperrandfree, consts_seas);
+  ans += logpost_seasfix_random(hyperrandfree, consts_seas);
   ans += logpost_rw2random(rw, hyper, consts_rw, matrix_along_by_effectfree);
   return ans;
 }
@@ -1288,7 +1318,7 @@ Type logpost_rw2zeroseasfix(const vector<Type>& effectfree,
 				      consts_seas,
 				      matrix_along_by_effectfree);
   Type ans = Type(0);
-  ans += logpost_seasfix(hyperrandfree, consts_seas);
+  ans += logpost_seasfix_zero(hyperrandfree, effectfree, consts_seas, matrix_along_by_effectfree);
   ans += logpost_rw2random(rw, hyper, consts_rw, matrix_along_by_effectfree);
   return ans;
 }
@@ -1312,7 +1342,7 @@ Type logpost_rw2zeroseasvary(const vector<Type>& effectfree,
 				       consts_seas,
 				       matrix_along_by_effectfree);
   Type ans = Type(0);
-  ans += logpost_seasvary_zero(hyperrandfree, hyper_seas, consts_seas, matrix_along_by_effectfree);
+  ans += logpost_seasvary_zero(hyperrandfree, effectfree, hyper_seas, consts_seas, matrix_along_by_effectfree);
   ans += logpost_rw2random(rw, hyper_rw, consts_rw, matrix_along_by_effectfree);
   return ans;
 }
