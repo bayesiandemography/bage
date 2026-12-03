@@ -10776,7 +10776,7 @@ print.bage_prior_rw2zeroseasfix <- function(x, ...) {
 
 ## HAS_TESTS
 #' @export
-print.bage_prior_rw2zeroseasfix <- function(x, ...) {
+print.bage_prior_rw2zeroseasvary <- function(x, ...) {
   n_offset <- get_print_prior_n_offset()
   print_prior_header(x)
   print_prior_slot(prior = x, nm = "n_seas", slot = "n_seas")
@@ -10787,23 +10787,6 @@ print.bage_prior_rw2zeroseasfix <- function(x, ...) {
   print_prior_slot(prior = x, nm = "sd_seas", slot = "sd_seas")
   print_prior_slot(prior = x, nm = "along", slot = "along")
   print_prior_slot(prior = x, nm = "con", slot = "con")
-  invisible(x)
-}
-
-## HAS_TESTS
-#' @export
-print.bage_prior_rw2zeroseasvary <- function(x, ...) {
-  print_prior(x,
-              nms = c("n_seas",
-                      "s_seas",
-                      "s", "sd", "sd_slope",
-                      "sd_seas",
-                      "along", "con"),
-              slots = c("n_seas",
-                        "scale_seas",
-                        "scale", "sd", "sd_slope",
-                        "sd_seas",
-                        "along", "con"))
   print_prior_slot_df(x)
   invisible(x)
 }

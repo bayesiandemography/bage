@@ -380,7 +380,7 @@
     Output
         RW2_Seas(n_seas=2,s_seas=0,sd=0) 
           n_seas: 2
-          s_seas: NULL
+          s_seas: 0
                s: 1
               sd: 0
         sd_slope: 1
@@ -397,7 +397,7 @@
           n_seas: 2
           s_seas: 1
                s: 1
-              sd: NULL
+              sd: 0
         sd_slope: 1
          sd_seas: 1
            along: NULL
@@ -942,11 +942,12 @@
     Output
         RW2_Seas(n_seas=4,s_seas=0,sd=0,df=4) 
           n_seas: 4
-          s_seas: NULL
+          s_seas: 0
                s: 1
               sd: 0
         sd_slope: 1
          sd_seas: 1
            along: NULL
              con: none
+              df: 4
 
