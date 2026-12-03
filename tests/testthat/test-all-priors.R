@@ -694,6 +694,150 @@ testthat::test_that("'rwzero interaction, df", {
   expect_s3_class(rep, "tbl_df")
 })
 
+testthat::test_that("'rwrandomseasfix main effect, df", {
+  set.seed(0)
+  mod <- make_all_priors_mod_pois() |>
+    set_prior(time ~ RW_Seas(n_seas = 3, s_seas = 0, df = 4)) |>
+    fit()
+  expect_s3_class(mod, "bage_mod_pois")
+  comp <- components(mod)
+  expect_s3_class(comp, "tbl_df")
+  expect_all_priors_components(mod, comp)
+  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
+  expect_true(any(comp$component == "season"))
+  fc <- forecast(mod, labels = 2027:2028)
+  expect_s3_class(fc, "tbl_df")
+  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  rep <- replicate_data(mod, n = 2)
+  expect_s3_class(rep, "tbl_df")
+})
+
+testthat::test_that("'rwrandomseasvary interaction, df", {
+  set.seed(0)
+  mod <- make_all_priors_mod_pois(use_interaction = TRUE) |>
+    set_prior(age:time ~ RW_Seas(n_seas = 3, s_seas = 1, df = 4)) |>
+    fit()
+  expect_s3_class(mod, "bage_mod_pois")
+  comp <- components(mod)
+  expect_s3_class(comp, "tbl_df")
+  expect_all_priors_components(mod, comp)
+  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
+  expect_true(any(comp$component == "season"))
+  fc <- forecast(mod, labels = 2027:2028)
+  expect_s3_class(fc, "tbl_df")
+  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  rep <- replicate_data(mod, n = 2)
+  expect_s3_class(rep, "tbl_df")
+})
+
+testthat::test_that("'rwzeroseasfix interaction, df", {
+  set.seed(0)
+  mod <- make_all_priors_mod_pois(use_interaction = TRUE) |>
+    set_prior(age:time ~ RW_Seas(n_seas = 3, s_seas = 0, sd = 0, df = 2)) |>
+    fit()
+  expect_s3_class(mod, "bage_mod_pois")
+  comp <- components(mod)
+  expect_s3_class(comp, "tbl_df")
+  expect_all_priors_components(mod, comp)
+  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
+  expect_true(any(comp$component == "season"))
+  fc <- forecast(mod, labels = 2027:2028)
+  expect_s3_class(fc, "tbl_df")
+  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  rep <- replicate_data(mod, n = 2)
+  expect_s3_class(rep, "tbl_df")
+})
+
+testthat::test_that("'rwzeroseasvary main effect, df", {
+  set.seed(0)
+  mod <- make_all_priors_mod_pois() |>
+    set_prior(time ~ RW_Seas(n_seas = 3, s_seas = 1, sd = 0, df = Inf)) |>
+    fit()
+  expect_s3_class(mod, "bage_mod_pois")
+  comp <- components(mod)
+  expect_s3_class(comp, "tbl_df")
+  expect_all_priors_components(mod, comp)
+  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
+  expect_true(any(comp$component == "season"))
+  fc <- forecast(mod, labels = 2027:2028)
+  expect_s3_class(fc, "tbl_df")
+  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  rep <- replicate_data(mod, n = 2)
+  expect_s3_class(rep, "tbl_df")
+})
+
+testthat::test_that("'rw2randomseasfix main effect, df", {
+  set.seed(0)
+  mod <- make_all_priors_mod_pois() |>
+    set_prior(time ~ RW2_Seas(n_seas = 3, s_seas = 0, df = 4)) |>
+    fit()
+  expect_s3_class(mod, "bage_mod_pois")
+  comp <- components(mod)
+  expect_s3_class(comp, "tbl_df")
+  expect_all_priors_components(mod, comp)
+  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
+  expect_true(any(comp$component == "season"))
+  fc <- forecast(mod, labels = 2027:2028)
+  expect_s3_class(fc, "tbl_df")
+  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  rep <- replicate_data(mod, n = 2)
+  expect_s3_class(rep, "tbl_df")
+})
+
+testthat::test_that("'rw2randomseasvary interaction, df", {
+  set.seed(0)
+  mod <- make_all_priors_mod_pois(use_interaction = TRUE) |>
+    set_prior(age:time ~ RW2_Seas(n_seas = 3, s_seas = 1, df = 4)) |>
+    fit()
+  expect_s3_class(mod, "bage_mod_pois")
+  comp <- components(mod)
+  expect_s3_class(comp, "tbl_df")
+  expect_all_priors_components(mod, comp)
+  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
+  expect_true(any(comp$component == "season"))
+  fc <- forecast(mod, labels = 2027:2028)
+  expect_s3_class(fc, "tbl_df")
+  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  rep <- replicate_data(mod, n = 2)
+  expect_s3_class(rep, "tbl_df")
+})
+
+testthat::test_that("'rw2zeroseasfix interaction, df", {
+  set.seed(0)
+  mod <- make_all_priors_mod_pois(use_interaction = TRUE) |>
+    set_prior(age:time ~ RW2_Seas(n_seas = 3, s_seas = 0, sd = 0, df = 2)) |>
+    fit()
+  expect_s3_class(mod, "bage_mod_pois")
+  comp <- components(mod)
+  expect_s3_class(comp, "tbl_df")
+  expect_all_priors_components(mod, comp)
+  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
+  expect_true(any(comp$component == "season"))
+  fc <- forecast(mod, labels = 2027:2028)
+  expect_s3_class(fc, "tbl_df")
+  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  rep <- replicate_data(mod, n = 2)
+  expect_s3_class(rep, "tbl_df")
+})
+
+testthat::test_that("'rw2zeroseasvary main effect, df", {
+  set.seed(0)
+  mod <- make_all_priors_mod_pois() |>
+    set_prior(time ~ RW2_Seas(n_seas = 3, s_seas = 1, sd = 0, df = Inf)) |>
+    fit()
+  expect_s3_class(mod, "bage_mod_pois")
+  comp <- components(mod)
+  expect_s3_class(comp, "tbl_df")
+  expect_all_priors_components(mod, comp)
+  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
+  expect_true(any(comp$component == "season"))
+  fc <- forecast(mod, labels = 2027:2028)
+  expect_s3_class(fc, "tbl_df")
+  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  rep <- replicate_data(mod, n = 2)
+  expect_s3_class(rep, "tbl_df")
+})
+
 testthat::test_that("'rwrandomseasfix main effect", {
   set.seed(0)
   mod <- make_all_priors_mod_pois() |>

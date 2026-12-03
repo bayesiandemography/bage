@@ -230,75 +230,83 @@ const.bage_prior <- function(prior) prior$const
 
 ## HAS_TESTS
 #' @export
-const.bage_prior_rwrandom <- function(prior) {
-  specific <- prior$specific
-  c(scale = specific$scale,
-    df = df_innov(prior),
-    sd = specific$sd)
-}
+const.bage_prior_rwrandom <- function(prior)
+  make_const_rw(prior = prior, nms = c("scale", "df", "sd"))
 
 ## HAS_TESTS
 #' @export
-const.bage_prior_rwzero <- function(prior) {
-  specific <- prior$specific
-  c(scale = specific$scale,
-    df = df_innov(prior))
-}
+const.bage_prior_rwrandomseasfix <- function(prior)
+  make_const_rw(prior = prior, nms = c("n_seas", "sd_seas", "scale", "df", "sd"))
 
 ## HAS_TESTS
 #' @export
-const.bage_prior_svd_rwrandom <- function(prior) {
-  specific <- prior$specific
-  c(scale = specific$scale,
-    df = df_innov(prior),
-    sd = specific$sd)
-}
+const.bage_prior_rwrandomseasvary <- function(prior)
+  make_const_rw(prior = prior, nms = c("n_seas", "scale_seas", "sd_seas", "scale", "df", "sd"))
 
 ## HAS_TESTS
 #' @export
-const.bage_prior_svd_rwzero <- function(prior) {
-  specific <- prior$specific
-  c(scale = specific$scale,
-    df = df_innov(prior))
-}
+const.bage_prior_rwzero <- function(prior)
+  make_const_rw(prior = prior, nms = c("scale", "df"))
 
 ## HAS_TESTS
 #' @export
-const.bage_prior_rw2random <- function(prior) {
-  specific <- prior$specific
-  c(scale = specific$scale,
-    df = df_innov(prior),
-    sd = specific$sd,
-    sd_slope = specific$sd_slope)
-}
+const.bage_prior_rwzeroseasfix <- function(prior)
+  make_const_rw(prior = prior, nms = c("n_seas", "sd_seas", "scale", "df"))
 
 ## HAS_TESTS
 #' @export
-const.bage_prior_rw2zero <- function(prior) {
-  specific <- prior$specific
-  c(scale = specific$scale,
-    df = df_innov(prior),
-    sd_slope = specific$sd_slope)
-}
+const.bage_prior_rwzeroseasvary <- function(prior)
+  make_const_rw(prior = prior, nms = c("n_seas", "scale_seas", "sd_seas", "scale", "df"))
 
 ## HAS_TESTS
 #' @export
-const.bage_prior_svd_rw2random <- function(prior) {
-  specific <- prior$specific
-  c(scale = specific$scale,
-    df = df_innov(prior),
-    sd = specific$sd,
-    sd_slope = specific$sd_slope)
-}
+const.bage_prior_rw2random <- function(prior)
+  make_const_rw(prior = prior, nms = c("scale", "df", "sd", "sd_slope"))
 
 ## HAS_TESTS
 #' @export
-const.bage_prior_svd_rw2zero <- function(prior) {
-  specific <- prior$specific
-  c(scale = specific$scale,
-    df = df_innov(prior),
-    sd_slope = specific$sd_slope)
-}
+const.bage_prior_rw2randomseasfix <- function(prior)
+  make_const_rw(prior = prior, nms = c("n_seas", "sd_seas", "scale", "df", "sd", "sd_slope"))
+
+## HAS_TESTS
+#' @export
+const.bage_prior_rw2randomseasvary <- function(prior)
+  make_const_rw(prior = prior, nms = c("n_seas", "scale_seas", "sd_seas", "scale", "df", "sd", "sd_slope"))
+
+## HAS_TESTS
+#' @export
+const.bage_prior_rw2zero <- function(prior)
+  make_const_rw(prior = prior, nms = c("scale", "df", "sd_slope"))
+
+## HAS_TESTS
+#' @export
+const.bage_prior_rw2zeroseasfix <- function(prior)
+  make_const_rw(prior = prior, nms = c("n_seas", "sd_seas", "scale", "df", "sd_slope"))
+
+## HAS_TESTS
+#' @export
+const.bage_prior_rw2zeroseasvary <- function(prior)
+  make_const_rw(prior = prior, nms = c("n_seas", "scale_seas", "sd_seas", "scale", "df", "sd_slope"))
+
+## HAS_TESTS
+#' @export
+const.bage_prior_svd_rwrandom <- function(prior)
+  make_const_rw(prior = prior, nms = c("scale", "df", "sd"))
+
+## HAS_TESTS
+#' @export
+const.bage_prior_svd_rwzero <- function(prior)
+  make_const_rw(prior = prior, nms = c("scale", "df"))
+
+## HAS_TESTS
+#' @export
+const.bage_prior_svd_rw2random <- function(prior)
+  make_const_rw(prior = prior, nms = c("scale", "df", "sd", "sd_slope"))
+
+## HAS_TESTS
+#' @export
+const.bage_prior_svd_rw2zero <- function(prior)
+  make_const_rw(prior = prior, nms = c("scale", "df", "sd_slope"))
 
 
 ## 'draw_vals_effect' ---------------------------------------------------------
@@ -1413,7 +1421,9 @@ draw_vals_hyper.bage_prior_rwrandom <- function(prior, n_sim) {
 #' @export
 draw_vals_hyper.bage_prior_rwrandomseasfix <- function(prior, n_sim) {
   sd <- draw_vals_sd(prior = prior, n_sim = n_sim)
-  list(sd = sd)
+  ans <- list(sd)
+  names(ans) <- nm_sd_innov(prior)
+  ans
 }
 
 ## HAS_TESTS
@@ -1421,8 +1431,9 @@ draw_vals_hyper.bage_prior_rwrandomseasfix <- function(prior, n_sim) {
 draw_vals_hyper.bage_prior_rwrandomseasvary <- function(prior, n_sim) {
   sd_seas <- draw_vals_sd_seas(prior = prior, n_sim = n_sim)
   sd <- draw_vals_sd(prior = prior, n_sim = n_sim)
-  list(sd_seas = sd_seas,
-       sd = sd)
+  ans <- list(sd_seas, sd)
+  names(ans) <- c("sd_seas", nm_sd_innov(prior))
+  ans
 }
 
 ## HAS_TESTS
@@ -1438,7 +1449,9 @@ draw_vals_hyper.bage_prior_rwzero <- function(prior, n_sim) {
 #' @export
 draw_vals_hyper.bage_prior_rwzeroseasfix <- function(prior, n_sim) {
   sd <- draw_vals_sd(prior = prior, n_sim = n_sim)
-  list(sd = sd)
+  ans <- list(sd)
+  names(ans) <- nm_sd_innov(prior)
+  ans
 }
 
 ## HAS_TESTS
@@ -1446,8 +1459,9 @@ draw_vals_hyper.bage_prior_rwzeroseasfix <- function(prior, n_sim) {
 draw_vals_hyper.bage_prior_rwzeroseasvary <- function(prior, n_sim) {
   sd_seas <- draw_vals_sd_seas(prior = prior, n_sim = n_sim)
   sd <- draw_vals_sd(prior = prior, n_sim = n_sim)
-  list(sd_seas = sd_seas,
-       sd = sd)
+  ans <- list(sd_seas, sd)
+  names(ans) <- c("sd_seas", nm_sd_innov(prior))
+  ans
 }
 
 ## HAS_TESTS
@@ -1481,7 +1495,9 @@ draw_vals_hyper.bage_prior_rw2randomar <- function(prior, n_sim) {
 #' @export
 draw_vals_hyper.bage_prior_rw2randomseasfix <- function(prior, n_sim) {
   sd <- draw_vals_sd(prior = prior, n_sim = n_sim)
-  list(sd = sd)
+  ans <- list(sd)
+  names(ans) <- nm_sd_innov(prior)
+  ans
 }
 
 ## HAS_TESTS
@@ -1489,8 +1505,9 @@ draw_vals_hyper.bage_prior_rw2randomseasfix <- function(prior, n_sim) {
 draw_vals_hyper.bage_prior_rw2randomseasvary <- function(prior, n_sim) {
   sd_seas <- draw_vals_sd_seas(prior = prior, n_sim = n_sim)
   sd <- draw_vals_sd(prior = prior, n_sim = n_sim)
-  list(sd_seas = sd_seas,
-       sd = sd)
+  ans <- list(sd_seas, sd)
+  names(ans) <- c("sd_seas", nm_sd_innov(prior))
+  ans
 }
 
 ## HAS_TESTS
@@ -1517,7 +1534,9 @@ draw_vals_hyper.bage_prior_rw2zeroar <- function(prior, n_sim) {
 #' @export
 draw_vals_hyper.bage_prior_rw2zeroseasfix <- function(prior, n_sim) {
   sd <- draw_vals_sd(prior = prior, n_sim = n_sim)
-  list(sd = sd)
+  ans <- list(sd)
+  names(ans) <- nm_sd_innov(prior)
+  ans
 }
 
 ## HAS_TESTS
@@ -1525,8 +1544,9 @@ draw_vals_hyper.bage_prior_rw2zeroseasfix <- function(prior, n_sim) {
 draw_vals_hyper.bage_prior_rw2zeroseasvary <- function(prior, n_sim) {
   sd_seas <- draw_vals_sd_seas(prior = prior, n_sim = n_sim)
   sd <- draw_vals_sd(prior = prior, n_sim = n_sim)
-  list(sd_seas = sd_seas,
-       sd = sd)
+  ans <- list(sd_seas, sd)
+  names(ans) <- c("sd_seas", nm_sd_innov(prior))
+  ans
 }
 
 ## HAS_TESTS
@@ -1793,7 +1813,7 @@ draw_vals_hyperrand.bage_prior_rwrandomseasfix <- function(prior,
   n_seas <- prior$specific$n_seas
   sd_init <- prior$specific$sd
   sd_init_seas <- prior$specific$sd_seas
-  sd <- vals_hyper$sd
+  sd <- vals_hyper[[nm_sd_innov(prior)]]
   matrix_along_by_effect <- make_matrix_along_by_effect(prior = prior,
                                                         dimnames_term = dimnames_term,
                                                         var_time = var_time,
@@ -1836,7 +1856,7 @@ draw_vals_hyperrand.bage_prior_rwrandomseasvary <- function(prior,
                                                             n_sim) {
   con <- prior$specific$con
   n_seas <- prior$specific$n_seas
-  sd <- vals_hyper$sd
+  sd <- vals_hyper[[nm_sd_innov(prior)]]
   sd_init <- prior$specific$sd
   sd_init_seas <- prior$specific$sd_seas
   sd_innov_seas <- vals_hyper$sd_seas
@@ -1883,7 +1903,7 @@ draw_vals_hyperrand.bage_prior_rwzeroseasfix <- function(prior,
   con <- prior$specific$con
   n_seas <- prior$specific$n_seas
   sd_init_seas <- prior$specific$sd_seas
-  sd <- vals_hyper$sd
+  sd <- vals_hyper[[nm_sd_innov(prior)]]
   matrix_along_by_effect <- make_matrix_along_by_effect(prior = prior,
                                                         dimnames_term = dimnames_term,
                                                         var_time = var_time,
@@ -1926,7 +1946,7 @@ draw_vals_hyperrand.bage_prior_rwzeroseasvary <- function(prior,
                                                           n_sim) {
   con <- prior$specific$con
   n_seas <- prior$specific$n_seas
-  sd <- vals_hyper$sd
+  sd <- vals_hyper[[nm_sd_innov(prior)]]
   sd_init_seas <- prior$specific$sd_seas
   sd_innov_seas <- vals_hyper$sd_seas
   matrix_along_by_effect <- make_matrix_along_by_effect(prior = prior,
@@ -2020,7 +2040,7 @@ draw_vals_hyperrand.bage_prior_rw2randomseasfix <- function(prior,
   sd_init <- prior$specific$sd
   sd_slope <- prior$specific$sd_slope
   sd_init_seas <- prior$specific$sd_seas
-  sd <- vals_hyper$sd
+  sd <- vals_hyper[[nm_sd_innov(prior)]]
   matrix_along_by_effect <- make_matrix_along_by_effect(prior = prior,
                                                         dimnames_term = dimnames_term,
                                                         var_time = var_time,
@@ -2068,7 +2088,7 @@ draw_vals_hyperrand.bage_prior_rw2randomseasvary <- function(prior,
   sd_slope <- prior$specific$sd_slope
   sd_init_seas <- prior$specific$sd_seas
   sd_innov_seas <- vals_hyper$sd_seas
-  sd <- vals_hyper$sd
+  sd <- vals_hyper[[nm_sd_innov(prior)]]
   matrix_along_by_effect <- make_matrix_along_by_effect(prior = prior,
                                                         dimnames_term = dimnames_term,
                                                         var_time = var_time,
@@ -2159,7 +2179,7 @@ draw_vals_hyperrand.bage_prior_rw2zeroseasfix <- function(prior,
   n_seas <- prior$specific$n_seas
   sd_slope <- prior$specific$sd_slope
   sd_init_seas <- prior$specific$sd_seas
-  sd <- vals_hyper$sd
+  sd <- vals_hyper[[nm_sd_innov(prior)]]
   matrix_along_by_effect <- make_matrix_along_by_effect(prior = prior,
                                                         dimnames_term = dimnames_term,
                                                         var_time = var_time,
@@ -2206,7 +2226,7 @@ draw_vals_hyperrand.bage_prior_rw2zeroseasvary <- function(prior,
   sd_slope <- prior$specific$sd_slope
   sd_init_seas <- prior$specific$sd_seas
   sd_innov_seas <- vals_hyper$sd_seas
-  sd <- vals_hyper$sd
+  sd <- vals_hyper[[nm_sd_innov(prior)]]
   matrix_along_by_effect <- make_matrix_along_by_effect(prior = prior,
                                                         dimnames_term = dimnames_term,
                                                         var_time = var_time,
@@ -7023,12 +7043,12 @@ levels_hyper.bage_prior_rwrandom <- function(prior)
 ## HAS_TESTS
 #' @export
 levels_hyper.bage_prior_rwrandomseasfix <- function(prior)
-  "sd"
+  nm_sd_innov(prior)
 
 ## HAS_TESTS
 #' @export
 levels_hyper.bage_prior_rwrandomseasvary <- function(prior)
-  c("sd_seas", "sd")
+  c("sd_seas", nm_sd_innov(prior))
 
 ## HAS_TESTS
 #' @export
@@ -7038,12 +7058,12 @@ levels_hyper.bage_prior_rwzero <- function(prior)
 ## HAS_TESTS
 #' @export
 levels_hyper.bage_prior_rwzeroseasfix <- function(prior)
-  "sd"
+  nm_sd_innov(prior)
 
 ## HAS_TESTS
 #' @export
 levels_hyper.bage_prior_rwzeroseasvary <- function(prior)
-  c("sd_seas", "sd")
+  c("sd_seas", nm_sd_innov(prior))
 
 ## HAS_TESTS
 #' @export
@@ -7069,12 +7089,12 @@ levels_hyper.bage_prior_rw2randomar <- function(prior) {
 ## HAS_TESTS
 #' @export
 levels_hyper.bage_prior_rw2randomseasfix <- function(prior)
-  "sd"
+  nm_sd_innov(prior)
 
 ## HAS_TESTS
 #' @export
 levels_hyper.bage_prior_rw2randomseasvary <- function(prior)
-  c("sd_seas", "sd")
+  c("sd_seas", nm_sd_innov(prior))
 
 ## HAS_TESTS
 #' @export
@@ -7095,12 +7115,12 @@ levels_hyper.bage_prior_rw2zeroar <- function(prior) {
 ## HAS_TESTS
 #' @export
 levels_hyper.bage_prior_rw2zeroseasfix <- function(prior)
-  "sd"
+  nm_sd_innov(prior)
 
 ## HAS_TESTS
 #' @export
 levels_hyper.bage_prior_rw2zeroseasvary <- function(prior)
-  c("sd_seas", "sd")
+  c("sd_seas", nm_sd_innov(prior))
 
 ## HAS_TESTS
 #' @export
@@ -10546,6 +10566,7 @@ print.bage_prior_rwrandomseasfix <- function(x, ...) {
   print_prior_slot(prior = x, nm = "sd_seas", slot = "sd_seas")
   print_prior_slot(prior = x, nm = "along", slot = "along")
   print_prior_slot(prior = x, nm = "con", slot = "con")
+  print_prior_slot_df(x)
   invisible(x)
 }
 
@@ -10555,6 +10576,8 @@ print.bage_prior_rwrandomseasvary <- function(x, ...) {
   print_prior(x,
               nms = c("n_seas", "s_seas", "s", "sd", "sd_seas", "along", "con"),
               slots = c("n_seas", "scale_seas", "scale", "sd", "sd_seas", "along", "con"))
+  print_prior_slot_df(x)
+  invisible(x)
 }
 
 ## HAS_TESTS
@@ -10582,6 +10605,7 @@ print.bage_prior_rwzeroseasfix <- function(x, ...) {
   print_prior_slot(prior = x, nm = "sd_seas", slot = "sd_seas")
   print_prior_slot(prior = x, nm = "along", slot = "along")
   print_prior_slot(prior = x, nm = "con", slot = "con")
+  print_prior_slot_df(x)
   invisible(x)
 }
 
@@ -10597,6 +10621,7 @@ print.bage_prior_rwzeroseasvary <- function(x, ...) {
   print_prior_slot(prior = x, nm = "sd_seas", slot = "sd_seas")
   print_prior_slot(prior = x, nm = "along", slot = "along")
   print_prior_slot(prior = x, nm = "con", slot = "con")
+  print_prior_slot_df(x)
   invisible(x)
 }
 
@@ -10672,6 +10697,7 @@ print.bage_prior_rw2randomseasfix <- function(x, ...) {
   print_prior_slot(prior = x, nm = "sd_seas", slot = "sd_seas")
   print_prior_slot(prior = x, nm = "along", slot = "along")
   print_prior_slot(prior = x, nm = "con", slot = "con")
+  print_prior_slot_df(x)
   invisible(x)
 }
 
@@ -10689,6 +10715,8 @@ print.bage_prior_rw2randomseasvary <- function(x, ...) {
                         "scale", "sd", "sd_slope",
                         "sd_seas",
                         "along", "con"))
+  print_prior_slot_df(x)
+  invisible(x)
 }
 
 ## HAS_TESTS
@@ -10742,6 +10770,7 @@ print.bage_prior_rw2zeroseasfix <- function(x, ...) {
   print_prior_slot(prior = x, nm = "sd_seas", slot = "sd_seas")
   print_prior_slot(prior = x, nm = "along", slot = "along")
   print_prior_slot(prior = x, nm = "con", slot = "con")
+  print_prior_slot_df(x)
   invisible(x)
 }
 
@@ -10775,6 +10804,8 @@ print.bage_prior_rw2zeroseasvary <- function(x, ...) {
                         "scale", "sd", "sd_slope",
                         "sd_seas",
                         "along", "con"))
+  print_prior_slot_df(x)
+  invisible(x)
 }
 
 ## HAS_TESTS
@@ -11175,13 +11206,15 @@ str_call_prior.bage_prior_rwrandomseasfix <- function(prior) {
   args_sd_seas <- str_call_args_sd_seas(prior)
   args_along <- str_call_args_along(prior)
   args_con <- str_call_args_con(prior)
+  args_df <- str_call_args_df(prior)
   args <- c(args_n_seas,
             args_s_seas,
             args_scale,
             args_sd,
             args_sd_seas,
             args_along,
-            args_con)
+            args_con,
+            args_df)
   args <- args[nzchar(args)]
   args <- paste(args, collapse = ",")
   sprintf("RW_Seas(%s)", args)
@@ -11197,13 +11230,15 @@ str_call_prior.bage_prior_rwrandomseasvary <- function(prior) {
   args_sd_seas <- str_call_args_sd_seas(prior)
   args_along <- str_call_args_along(prior)
   args_con <- str_call_args_con(prior)
+  args_df <- str_call_args_df(prior)
   args <- c(args_n_seas,
             args_s_seas,
             args_scale,
             args_sd,
             args_sd_seas,
             args_along,
-            args_con)
+            args_con,
+            args_df)
   args <- args[nzchar(args)]
   args <- paste(args, collapse = ",")
   sprintf("RW_Seas(%s)", args)
@@ -11237,13 +11272,15 @@ str_call_prior.bage_prior_rwzeroseasfix <- function(prior) {
   args_sd_seas <- str_call_args_sd_seas(prior)
   args_along <- str_call_args_along(prior)
   args_con <- str_call_args_con(prior)
+  args_df <- str_call_args_df(prior)
   args <- c(args_n_seas,
             args_s_seas,
             args_scale,
             args_sd,
             args_sd_seas,
             args_along,
-            args_con)
+            args_con,
+            args_df)
   args <- args[nzchar(args)]
   args <- paste(args, collapse = ",")
   sprintf("RW_Seas(%s)", args)
@@ -11259,13 +11296,15 @@ str_call_prior.bage_prior_rwzeroseasvary <- function(prior) {
   args_sd_seas <- str_call_args_sd_seas(prior)
   args_along <- str_call_args_along(prior)
   args_con <- str_call_args_con(prior)
+  args_df <- str_call_args_df(prior)
   args <- c(args_n_seas,
             args_s_seas,
             args_scale,
             args_sd,
             args_sd_seas,
             args_along,
-            args_con)
+            args_con,
+            args_df)
   args <- args[nzchar(args)]
   args <- paste(args, collapse = ",")
   sprintf("RW_Seas(%s)", args)
@@ -11338,6 +11377,7 @@ str_call_prior.bage_prior_rw2randomseasfix <- function(prior) {
   args_sd_seas <- str_call_args_sd_seas(prior)
   args_along <- str_call_args_along(prior)
   args_con <- str_call_args_con(prior)
+  args_df <- str_call_args_df(prior)
   args <- c(args_n_seas,
             args_s_seas,
             args_scale,
@@ -11345,7 +11385,8 @@ str_call_prior.bage_prior_rw2randomseasfix <- function(prior) {
             args_sd_slope,
             args_sd_seas,
             args_along,
-            args_con)
+            args_con,
+            args_df)
   args <- args[nzchar(args)]
   args <- paste(args, collapse = ",")
   sprintf("RW2_Seas(%s)", args)
@@ -11362,6 +11403,7 @@ str_call_prior.bage_prior_rw2randomseasvary <- function(prior) {
   args_sd_seas <- str_call_args_sd_seas(prior)
   args_along <- str_call_args_along(prior)
   args_con <- str_call_args_con(prior)
+  args_df <- str_call_args_df(prior)
   args <- c(args_n_seas,
             args_s_seas,
             args_scale,
@@ -11369,7 +11411,8 @@ str_call_prior.bage_prior_rw2randomseasvary <- function(prior) {
             args_sd_slope,
             args_sd_seas,
             args_along,
-            args_con)
+            args_con,
+            args_df)
   args <- args[nzchar(args)]
   args <- paste(args, collapse = ",")
   sprintf("RW2_Seas(%s)", args)
@@ -11428,6 +11471,7 @@ str_call_prior.bage_prior_rw2zeroseasfix <- function(prior) {
   args_sd_seas <- str_call_args_sd_seas(prior)
   args_along <- str_call_args_along(prior)
   args_con <- str_call_args_con(prior)
+  args_df <- str_call_args_df(prior)
   args <- c(args_n_seas,
             args_s_seas,
             args_scale,
@@ -11435,7 +11479,8 @@ str_call_prior.bage_prior_rw2zeroseasfix <- function(prior) {
             args_sd_slope,
             args_sd_seas,
             args_along,
-            args_con)
+            args_con,
+            args_df)
   args <- args[nzchar(args)]
   args <- paste(args, collapse = ",")
   sprintf("RW2_Seas(%s)", args)
@@ -11452,6 +11497,7 @@ str_call_prior.bage_prior_rw2zeroseasvary <- function(prior) {
   args_sd_seas <- str_call_args_sd_seas(prior)
   args_along <- str_call_args_along(prior)
   args_con <- str_call_args_con(prior)
+  args_df <- str_call_args_df(prior)
   args <- c(args_n_seas,
             args_s_seas,
             args_scale,
@@ -11459,7 +11505,8 @@ str_call_prior.bage_prior_rw2zeroseasvary <- function(prior) {
             args_sd_slope,
             args_sd_seas,
             args_along,
-            args_con)
+            args_con,
+            args_df)
   args <- args[nzchar(args)]
   args <- paste(args, collapse = ",")
   sprintf("RW2_Seas(%s)", args)

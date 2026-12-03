@@ -207,9 +207,35 @@ test_that("'const' works with RW2 priors", {
                    c(scale = 1, df = Inf, sd_slope = 1))
 })
 
+test_that("'const' works with RW_Seas and RW2_Seas priors", {
+  expect_identical(const(RW_Seas(n_seas = 4, s_seas = 0, s = 0.5, sd = 0.3, sd_seas = 0.2)),
+                   c(n_seas = 4, sd_seas = 0.2, scale = 0.5, df = Inf, sd = 0.3))
+  expect_identical(const(RW_Seas(n_seas = 4, s_seas = 0.1, df = 4)),
+                   c(n_seas = 4, scale_seas = 0.1, sd_seas = 1, scale = 1, df = 4, sd = 1))
+  expect_identical(const(RW_Seas(n_seas = 4, s_seas = 0, sd = 0, df = 2)),
+                   c(n_seas = 4, sd_seas = 1, scale = 1, df = 2))
+  expect_identical(const(RW_Seas(n_seas = 4, s_seas = 0.1, sd = 0)),
+                   c(n_seas = 4, scale_seas = 0.1, sd_seas = 1, scale = 1, df = Inf))
+  expect_identical(const(RW2_Seas(n_seas = 4, s_seas = 0, sd_slope = 0.2, df = 4)),
+                   c(n_seas = 4, sd_seas = 1, scale = 1, df = 4, sd = 1, sd_slope = 0.2))
+  expect_identical(const(RW2_Seas(n_seas = 4, s_seas = 0.1)),
+                   c(n_seas = 4, scale_seas = 0.1, sd_seas = 1, scale = 1, df = Inf,
+                     sd = 1, sd_slope = 1))
+  expect_identical(const(RW2_Seas(n_seas = 4, s_seas = 0, sd = 0)),
+                   c(n_seas = 4, sd_seas = 1, scale = 1, df = Inf, sd_slope = 1))
+  expect_identical(const(RW2_Seas(n_seas = 4, s_seas = 0.1, sd = 0, df = 3)),
+                   c(n_seas = 4, scale_seas = 0.1, sd_seas = 1, scale = 1, df = 3, sd_slope = 1))
+})
+
 test_that("'const' works with RW priors created by old versions of bage", {
   for (prior in list(RW(), RW(sd = 0), SVD_RW(HMD), SVD_RW(HMD, sd = 0),
-                    RW2(), RW2(sd = 0), SVD_RW2(HMD), SVD_RW2(HMD, sd = 0))) {
+                    RW2(), RW2(sd = 0), SVD_RW2(HMD), SVD_RW2(HMD, sd = 0),
+                    RW_Seas(n_seas = 2, s_seas = 0), RW_Seas(n_seas = 2, s_seas = 1),
+                    RW_Seas(n_seas = 2, s_seas = 0, sd = 0),
+                    RW_Seas(n_seas = 2, s_seas = 1, sd = 0),
+                    RW2_Seas(n_seas = 2, s_seas = 0), RW2_Seas(n_seas = 2, s_seas = 1),
+                    RW2_Seas(n_seas = 2, s_seas = 0, sd = 0),
+                    RW2_Seas(n_seas = 2, s_seas = 1, sd = 0))) {
     old <- prior
     old$specific$df <- NULL
     old$const <- c(scale = 1)
@@ -2762,6 +2788,43 @@ test_that("'draw_vals_hyper' names scale hyper-parameter according to df", {
   expect_identical(names(draw_vals_hyper(RW2(sd = 0, df = 4), n_sim = 2)), "scale")
   expect_identical(names(draw_vals_hyper(SVD_RW2(HMD, df = 4), n_sim = 2)), "scale")
   expect_identical(names(draw_vals_hyper(SVD_RW2(HMD, sd = 0), n_sim = 2)), "sd")
+})
+
+test_that("'draw_vals_hyper' names scale hyper-parameter according to df - seasonal", {
+  set.seed(0)
+  expect_identical(names(draw_vals_hyper(RW_Seas(n_seas = 2, s_seas = 0), n_sim = 2)), "sd")
+  expect_identical(names(draw_vals_hyper(RW_Seas(n_seas = 2, s_seas = 0, df = 4), n_sim = 2)),
+                   "scale")
+  expect_identical(names(draw_vals_hyper(RW_Seas(n_seas = 2, s_seas = 1, sd = 0, df = 4),
+                                         n_sim = 2)),
+                   c("sd_seas", "scale"))
+  expect_identical(names(draw_vals_hyper(RW2_Seas(n_seas = 2, s_seas = 1), n_sim = 2)),
+                   c("sd_seas", "sd"))
+  expect_identical(names(draw_vals_hyper(RW2_Seas(n_seas = 2, s_seas = 0, sd = 0, df = Inf),
+                                         n_sim = 2)),
+                   "scale")
+  expect_identical(names(draw_vals_hyper(RW2_Seas(n_seas = 2, s_seas = 1, df = 4), n_sim = 2)),
+                   c("sd_seas", "scale"))
+})
+
+test_that("'draw_vals_hyperrand' works with seasonal priors with df", {
+  set.seed(0)
+  dimnames_term <- list(time = 2001:2010)
+  for (prior in list(RW_Seas(n_seas = 2, s_seas = 0, df = 4),
+                     RW_Seas(n_seas = 2, s_seas = 1, sd = 0, df = 4),
+                     RW2_Seas(n_seas = 2, s_seas = 1, df = 4),
+                     RW2_Seas(n_seas = 2, s_seas = 0, sd = 0, df = 4))) {
+    vals_hyper <- draw_vals_hyper(prior = prior, n_sim = 5)
+    ans <- draw_vals_hyperrand(prior = prior,
+                               vals_hyper = vals_hyper,
+                               dimnames_term = dimnames_term,
+                               var_time = "time",
+                               var_age = "age",
+                               var_sexgender = "sex",
+                               n_sim = 5)
+    expect_identical(names(ans), c("trend", "season"))
+    expect_true(all(is.finite(ans$trend)))
+  }
 })
 
 ## 'draw_vals_hyperrand' ------------------------------------------------------
@@ -9684,6 +9747,21 @@ test_that("'levels_hyper' works with RW priors with and without df", {
   expect_identical(levels_hyper(SVD_RW2(HMD, sd = 0, df = 4)), "scale")
 })
 
+test_that("'levels_hyper' works with seasonal priors with and without df", {
+  expect_identical(levels_hyper(RW_Seas(n_seas = 2, s_seas = 0)), "sd")
+  expect_identical(levels_hyper(RW_Seas(n_seas = 2, s_seas = 0, df = 4)), "scale")
+  expect_identical(levels_hyper(RW_Seas(n_seas = 2, s_seas = 1)), c("sd_seas", "sd"))
+  expect_identical(levels_hyper(RW_Seas(n_seas = 2, s_seas = 1, df = 4)), c("sd_seas", "scale"))
+  expect_identical(levels_hyper(RW_Seas(n_seas = 2, s_seas = 0, sd = 0, df = 4)), "scale")
+  expect_identical(levels_hyper(RW_Seas(n_seas = 2, s_seas = 1, sd = 0, df = 4)),
+                   c("sd_seas", "scale"))
+  expect_identical(levels_hyper(RW2_Seas(n_seas = 2, s_seas = 0, df = 4)), "scale")
+  expect_identical(levels_hyper(RW2_Seas(n_seas = 2, s_seas = 1, df = 4)), c("sd_seas", "scale"))
+  expect_identical(levels_hyper(RW2_Seas(n_seas = 2, s_seas = 0, sd = 0)), "sd")
+  expect_identical(levels_hyper(RW2_Seas(n_seas = 2, s_seas = 1, sd = 0, df = 4)),
+                   c("sd_seas", "scale"))
+})
+
 ## levels_hyperrand -----------------------------------------------------------
 
 test_that("'levels_hyperrand' works with 'bage_prior_ar'", {
@@ -13486,6 +13564,10 @@ test_that("'print' works with RW priors with df", {
   expect_snapshot(print(RW2(sd = 0, df = 3)))
   expect_snapshot(print(SVD_RW2(HMD, df = 4)))
   expect_snapshot(print(SVD_RW2(HMD, sd = 0, df = 4)))
+  expect_snapshot(print(RW_Seas(n_seas = 4, s_seas = 0, df = 4)))
+  expect_snapshot(print(RW_Seas(n_seas = 4, s_seas = 1, sd = 0, df = 4)))
+  expect_snapshot(print(RW2_Seas(n_seas = 4, s_seas = 1, df = 4)))
+  expect_snapshot(print(RW2_Seas(n_seas = 4, s_seas = 0, sd = 0, df = 4)))
 })
 
 ## 'str_call_prior' -----------------------------------------------------------
@@ -13504,6 +13586,14 @@ test_that("'str_call_prior' works with RW priors with df", {
   expect_identical(str_call_prior(SVD_RW2(HMD, df = 4)), "SVD_RW2(HMD,df=4)")
   expect_identical(str_call_prior(SVD_RW2(HMD, sd = 0, df = 4)),
                    "SVD_RW2(HMD,sd=0,df=4)")
+  expect_identical(str_call_prior(RW_Seas(n_seas = 4, s_seas = 0, df = 4)),
+                   "RW_Seas(n_seas=4,s_seas=0,df=4)")
+  expect_identical(str_call_prior(RW_Seas(n_seas = 4, s_seas = 1, sd = 0, df = 4)),
+                   "RW_Seas(n_seas=4,s_seas=1,sd=0,df=4)")
+  expect_identical(str_call_prior(RW2_Seas(n_seas = 4, s_seas = 1, df = Inf)),
+                   "RW2_Seas(n_seas=4,s_seas=1,df=Inf)")
+  expect_identical(str_call_prior(RW2_Seas(n_seas = 4, s_seas = 0, sd = 0, con = "by", df = 2)),
+                   "RW2_Seas(n_seas=4,s_seas=0,sd=0,con=\"by\",df=2)")
 })
 
 test_that("'str_call_prior' works with bage_prior_ar - AR1", {

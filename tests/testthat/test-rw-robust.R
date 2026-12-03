@@ -234,3 +234,95 @@ test_that("Sp prior in TMB still has normal innovations", {
     set_prior(age ~ Sp(n_comp = 8, s = 0.5, sd = 0.7, sd_slope = 0.3))
   expect_tmb_matches_r(mod, term = "age", n_series = 1L, logpost_r = logpost_rw2_r)
 })
+
+
+## RW_Seas(), RW2_Seas() ------------------------------------------------------
+
+## With seasonal effects set to zero, and the first element
+## of each series set to zero (which zero-initial-value classes
+## treat as a seasonal effect), the trend equals the
+## free parameters for the term, so switching from normal to
+## t innovations changes the log posterior by the difference
+## between the two densities summed over the trend's innovations.
+## Seasonal parts of the log posterior are unaffected by 'df',
+## so they cancel. 'n_diff' is 1 for RW_Seas(), 2 for RW2_Seas().
+expect_seas_df_change <- function(mod_normal, mod_t, term, n_series, n_diff) {
+  f_normal <- make_obj_no_data(mod_normal)
+  f_t <- make_obj_no_data(mod_t)
+  on.exit({TMB::FreeADFun(f_normal); TMB::FreeADFun(f_t)})
+  prior_t <- mod_t[["priors"]][[term]]
+  df <- df_innov(prior_t)
+  par <- f_t[["par"]]
+  terms_effectfree <- make_terms_effectfree(mod_t)
+  is_effect <- names(par) == "effectfree"
+  i_term <- which(is_effect)[terms_effectfree == term]
+  is_hyper <- names(par) == "hyper"
+  i_log_sd <- which(is_hyper)[match(nm_sd_innov(prior_t), levels_hyper(prior_t))]
+  is_hyperrand <- names(par) == "hyperrandfree"
+  for (i in 1:3) {
+    par[i_term] <- c(rep(0, n_series), rnorm(length(i_term) - n_series))
+    par[is_hyper] <- rnorm(sum(is_hyper))
+    par[is_hyperrand] <- 0
+    sd <- exp(par[[i_log_sd]])
+    x <- t(matrix(par[i_term], nrow = n_series))
+    innov <- apply(x, 2L, diff, differences = n_diff)
+    expected <- sum(log_dinnov_r(innov, sd = sd, df = df)) -
+      sum(stats::dnorm(innov, sd = sd, log = TRUE))
+    expect_equal(f_normal[["fn"]](par) - f_t[["fn"]](par), expected)
+  }
+}
+
+test_that("RW_Seas prior with t innovations in TMB matches R", {
+  set.seed(0)
+  data <- expand.grid(age = 1:2, time = 1:10)
+  data$popn <- 100
+  data$deaths <- NA_real_
+  for (s_seas in c(0, 1)) {
+    for (sd in c(1, 0)) {
+      mod_normal <- mod_pois(deaths ~ age:time, data = data, exposure = popn) |>
+        set_prior(`(Intercept)` ~ NFix()) |>
+        set_prior(age:time ~ RW_Seas(n_seas = 3, s_seas = s_seas, sd = sd))
+      mod_t <- set_prior(mod_normal,
+                         age:time ~ RW_Seas(n_seas = 3, s_seas = s_seas, sd = sd, df = 3))
+      expect_seas_df_change(mod_normal, mod_t, term = "age:time", n_series = 2L, n_diff = 1L)
+    }
+  }
+})
+
+test_that("RW2_Seas prior with t innovations in TMB matches R", {
+  set.seed(0)
+  data <- expand.grid(age = 1:2, time = 1:10)
+  data$popn <- 100
+  data$deaths <- NA_real_
+  for (s_seas in c(0, 1)) {
+    for (sd in c(1, 0)) {
+      mod_normal <- mod_pois(deaths ~ age:time, data = data, exposure = popn) |>
+        set_prior(`(Intercept)` ~ NFix()) |>
+        set_prior(age:time ~ RW2_Seas(n_seas = 3, s_seas = s_seas, sd = sd))
+      mod_t <- set_prior(mod_normal,
+                         age:time ~ RW2_Seas(n_seas = 3, s_seas = s_seas, sd = sd, df = 1))
+      expect_seas_df_change(mod_normal, mod_t, term = "age:time", n_series = 2L, n_diff = 2L)
+    }
+  }
+})
+
+test_that("RW_Seas and RW2_Seas with df = Inf give same TMB objective as default", {
+  set.seed(0)
+  data <- data.frame(time = 1:10, popn = 100, deaths = NA_real_)
+  for (prior in list(RW_Seas(n_seas = 3, s_seas = 1), RW2_Seas(n_seas = 3, s_seas = 0, sd = 0))) {
+    mod_null <- mod_pois(deaths ~ time, data = data, exposure = popn) |>
+      set_prior(time ~ RW_Seas(n_seas = 3, s_seas = 1))
+    mod_null[["priors"]][["time"]] <- prior
+    prior_inf <- prior
+    prior_inf[["specific"]][["df"]] <- Inf
+    mod_inf <- mod_null
+    mod_inf[["priors"]][["time"]] <- prior_inf
+    f_null <- make_obj_no_data(mod_null)
+    f_inf <- make_obj_no_data(mod_inf)
+    par <- f_null[["par"]]
+    par[] <- rnorm(length(par))
+    expect_equal(f_inf[["fn"]](par), f_null[["fn"]](par))
+    TMB::FreeADFun(f_null)
+    TMB::FreeADFun(f_inf)
+  }
+})

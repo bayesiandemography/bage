@@ -248,6 +248,38 @@ draw_true_given_obs_pois_skellam_exact <- function(y_obs,
 
 
 ## HAS_TESTS
+#' Make Constants for a Prior with a Random Walk
+#'
+#' Builds the vector of constants passed to TMB from
+#' the prior's `specific` field, rather than storing it,
+#' so that priors created by versions of bage without
+#' a `df` field still work. The degrees of freedom
+#' come from `df_innov()`, so `NULL` gives `Inf`.
+#'
+#' @param prior An object of class `"bage_prior"`.
+#' @param nms Names of constants, in the order
+#' expected by the C++ code. `"df"` is the degrees
+#' of freedom; all other names are fields of
+#' `prior[["specific"]]`.
+#'
+#' @returns A named numeric vector.
+#'
+#' @noRd
+make_const_rw <- function(prior, nms) {
+  specific <- prior[["specific"]]
+  ans <- vapply(nms,
+                function(nm) {
+                  if (nm == "df")
+                    df_innov(prior)
+                  else
+                    as.double(specific[[nm]])
+                },
+                0)
+  names(ans) <- nms
+  ans
+}
+
+## HAS_TESTS
 #' Degrees of Freedom for Random-Walk Innovations
 #'
 #' Returns the degrees of freedom used internally:

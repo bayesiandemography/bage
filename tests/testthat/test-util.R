@@ -118,6 +118,21 @@ test_that("works for x = 0 and x = size", {
 })
 
 
+## 'make_const_rw' ------------------------------------------------------------
+
+test_that("'make_const_rw' builds constants in the order given", {
+  prior <- RW_Seas(n_seas = 4, s_seas = 0.1, s = 0.5, sd = 0.3, df = 3)
+  ans <- make_const_rw(prior, nms = c("n_seas", "scale_seas", "sd_seas", "scale", "df", "sd"))
+  expect_identical(ans, c(n_seas = 4, scale_seas = 0.1, sd_seas = 1,
+                          scale = 0.5, df = 3, sd = 0.3))
+})
+
+test_that("'make_const_rw' uses Inf for df when df is NULL", {
+  prior <- RW(sd = 0)
+  expect_identical(make_const_rw(prior, nms = c("scale", "df")),
+                   c(scale = 1, df = Inf))
+})
+
 ## 'df_innov' ----------------------------------------------------------------
 
 test_that("'df_innov' returns Inf when df is NULL or absent", {

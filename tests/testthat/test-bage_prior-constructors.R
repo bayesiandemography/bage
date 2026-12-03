@@ -367,7 +367,8 @@ test_that("'RW_Seas' works with valid inputs", {
                                                   scale = 1,
                                                   sd = 1,
                                                   along = NULL,
-                                                  con = "none"))
+                                                  con = "none",
+                                                  df = NULL))
   expect_identical(RW_Seas(s = 0.3, sd_seas = 0.15, n_seas = 12, s_seas = 0.1, along = "reg",
                            con = "by", sd = 0.4),
                    new_bage_prior_rwrandomseasvary(n_seas = 12L,
@@ -376,13 +377,15 @@ test_that("'RW_Seas' works with valid inputs", {
                                                    scale = 0.3,
                                                    sd = 0.4,
                                                    along = "reg",
-                                                   con = "by"))
+                                                   con = "by",
+                                                   df = NULL))
   expect_identical(RW_Seas(n_seas = 2, s_seas = 0, sd = 0),
                    new_bage_prior_rwzeroseasfix(n_seas = 2L,
                                                 sd_seas = 1,
                                                 scale = 1,
                                                 along = NULL,
-                                                con = "none"))
+                                                con = "none",
+                                                df = NULL))
   expect_identical(RW_Seas(s = 0.3, sd_seas = 0.15, n_seas = 12, s_seas = 0.1, along = "reg",
                            con = "by", sd = 0),
                    new_bage_prior_rwzeroseasvary(n_seas = 12L,
@@ -390,7 +393,8 @@ test_that("'RW_Seas' works with valid inputs", {
                                                  sd_seas = 0.15,
                                                  scale = 0.3,
                                                  along = "reg",
-                                                 con = "by"))
+                                                 con = "by",
+                                                 df = NULL))
 })
 
 test_that("'RW2' works with valid inputs", {
@@ -525,7 +529,8 @@ test_that("'RW2_Seas' works with valid inputs", {
                                                    sd = 1,
                                                    sd_slope = 1,
                                                    along = NULL,
-                                                   con = "none"))
+                                                   con = "none",
+                                                   df = NULL))
   expect_identical(RW2_Seas(s = 0.3, n_seas = 12, sd_seas = 0.5,
                             s_seas = 0.1, along = "reg", sd_slope = 0.2,
                             con = "by", sd = 0.4),
@@ -536,14 +541,16 @@ test_that("'RW2_Seas' works with valid inputs", {
                                                     sd = 0.4,
                                                     sd_slope = 0.2,
                                                     along = "reg",
-                                                    con = "by"))
+                                                    con = "by",
+                                                    df = NULL))
   expect_identical(RW2_Seas(n_seas = 2, s_seas = 0, sd = 0),
                    new_bage_prior_rw2zeroseasfix(n_seas = 2L,
                                                    sd_seas = 1,
                                                    scale = 1,
                                                    sd_slope = 1,
                                                    along = NULL,
-                                                   con = "none"))
+                                                   con = "none",
+                                                   df = NULL))
   expect_identical(RW2_Seas(s = 0.3, n_seas = 12, sd_seas = 0.5,
                             s_seas = 0.1, along = "reg", sd_slope = 0.2,
                             con = "by", sd = 0),
@@ -553,7 +560,8 @@ test_that("'RW2_Seas' works with valid inputs", {
                                                     scale = 0.3,
                                                     sd_slope = 0.2,
                                                     along = "reg",
-                                                    con = "by"))
+                                                    con = "by",
+                                                    df = NULL))
 })
 
 test_that("'Sp' works with valid inputs", {
@@ -1241,6 +1249,30 @@ test_that("'new_bage_prior_normfixed' works", {
     expect_identical(obj$specific, list(sd = 1))
 })
 
+test_that("'RW_Seas' and 'RW2_Seas' work with valid inputs - df", {
+  expect_identical(RW_Seas(n_seas = 2, s_seas = 0, df = 4L),
+                   new_bage_prior_rwrandomseasfix(n_seas = 2L,
+                                                  sd_seas = 1,
+                                                  scale = 1,
+                                                  sd = 1,
+                                                  along = NULL,
+                                                  con = "none",
+                                                  df = 4))
+  expect_identical(RW2_Seas(n_seas = 2, s_seas = 1, sd = 0, df = Inf),
+                   new_bage_prior_rw2zeroseasvary(n_seas = 2L,
+                                                  scale_seas = 1,
+                                                  sd_seas = 1,
+                                                  scale = 1,
+                                                  sd_slope = 1,
+                                                  along = NULL,
+                                                  con = "none",
+                                                  df = Inf))
+  expect_error(RW_Seas(n_seas = 2, s_seas = 0, df = 0),
+               "`df` is 0.")
+  expect_error(RW2_Seas(n_seas = 2, s_seas = 0, df = "a"),
+               "`df` has class")
+})
+
 test_that("'new_bage_prior_rwrandom' works", {
   obj <- new_bage_prior_rwrandom(scale = 1, sd = 1, along = NULL, con = "none", df = NULL)
   expect_s3_class(obj, "bage_prior_rwrandom")
@@ -1260,20 +1292,19 @@ test_that("'new_bage_prior_rwrandomseasfix' works", {
                                       scale = 1,
                                       sd = 1,
                                       along = NULL,
-                                      con = "none")
+                                      con = "none",
+                                      df = NULL)
   expect_s3_class(obj, "bage_prior_rwrandomseasfix")
   expect_s3_class(obj, "bage_prior")
   expect_identical(obj$i_prior, 20L)
-  expect_identical(obj$const, c(n_seas = 4,
-                                sd_seas = 1,
-                                scale = 1,
-                                sd = 1))
+  expect_null(obj$const)
   expect_identical(obj$specific, list(n_seas = 4,
                                       sd_seas = 1,
                                       scale = 1,
                                       sd = 1,
                                       along = NULL,
-                                      con = "none"))
+                                      con = "none",
+                                      df = NULL))
 })
 
 test_that("'new_bage_prior_rwrandomseasvary' works", {
@@ -1283,15 +1314,12 @@ test_that("'new_bage_prior_rwrandomseasvary' works", {
                                          scale = 1,
                                          sd = 1,
                                          along = NULL,
-                                         con = "none")
+                                         con = "none",
+                                         df = NULL)
   expect_s3_class(obj, "bage_prior_rwrandomseasvary")
   expect_s3_class(obj, "bage_prior")
   expect_identical(obj$i_prior, 21L)
-  expect_identical(obj$const, c(n_seas = 4,
-                                scale_seas = 1,
-                                sd_seas = 1,
-                                scale = 1,
-                                sd = 1))
+  expect_null(obj$const)
   expect_identical(obj$specific,
                    list(n_seas = 4,
                         scale_seas = 1,
@@ -1299,7 +1327,8 @@ test_that("'new_bage_prior_rwrandomseasvary' works", {
                         scale = 1,
                         sd = 1,
                         along = NULL,
-                        con = "none"))
+                        con = "none",
+                        df = NULL))
 })
 
 test_that("'new_bage_prior_rwzero' works", {
@@ -1319,16 +1348,18 @@ test_that("'new_bage_prior_rwzeroseasfix' works", {
                                       sd_seas = 1,
                                       scale = 1,
                                       along = NULL,
-                                      con = "none")
+                                      con = "none",
+                                      df = NULL)
   expect_s3_class(obj, "bage_prior_rwzeroseasfix")
   expect_s3_class(obj, "bage_prior")
   expect_identical(obj$i_prior, 10L)
-  expect_identical(obj$const, c(n_seas = 4, sd_seas = 1, scale = 1))
+  expect_null(obj$const)
   expect_identical(obj$specific, list(n_seas = 4,
                                       sd_seas = 1,
                                       scale = 1,
                                       along = NULL,
-                                      con = "none"))
+                                      con = "none",
+                                      df = NULL))
 })
 
 test_that("'new_bage_prior_rwzeroseasvary' works", {
@@ -1337,21 +1368,20 @@ test_that("'new_bage_prior_rwzeroseasvary' works", {
                                    sd_seas = 1,
                                    scale = 1,
                                    along = NULL,
-                                   con = "none")
+                                   con = "none",
+                                   df = NULL)
   expect_s3_class(obj, "bage_prior_rwzeroseasvary")
   expect_s3_class(obj, "bage_prior")
   expect_identical(obj$i_prior, 11L)
-  expect_identical(obj$const, c(n_seas = 4,
-                                scale_seas = 1,
-                                sd_seas = 1,
-                                scale = 1))
+  expect_null(obj$const)
   expect_identical(obj$specific,
                    list(n_seas = 4,
                         scale_seas = 1,
                         sd_seas = 1,
                         scale = 1,
                         along = NULL,
-                        con = "none"))
+                        con = "none",
+                        df = NULL))
 })
 
 test_that("'new_bage_prior_rw2infant' works", {
@@ -1431,18 +1461,20 @@ test_that("'new_bage_prior_rw2randomseasfix' works", {
                                          sd = 1,
                                          sd_slope = 1,
                                          along = NULL,
-                                         con = "none")
+                                         con = "none",
+                                         df = NULL)
   expect_s3_class(obj, "bage_prior_rw2randomseasfix")
   expect_s3_class(obj, "bage_prior")
   expect_identical(obj$i_prior, 23L)
-  expect_identical(obj$const, c(n_seas = 4, sd_seas = 1, scale = 1, sd = 1, sd_slope = 1))
+  expect_null(obj$const)
   expect_identical(obj$specific, list(n_seas = 4,
                                       sd_seas = 1,
                                       scale = 1,
                                       sd = 1,
                                       sd_slope = 1,
                                       along = NULL,
-                                      con = "none"))
+                                      con = "none",
+                                      df = NULL))
 })
 
 test_that("'new_bage_prior_rw2randomseasvary' works", {
@@ -1453,16 +1485,12 @@ test_that("'new_bage_prior_rw2randomseasvary' works", {
                                           scale_seas = 1,
                                           sd_seas = 1,
                                           along = NULL,
-                                          con = "none")
+                                          con = "none",
+                                          df = NULL)
   expect_s3_class(obj, "bage_prior_rw2randomseasvary")
   expect_s3_class(obj, "bage_prior")
   expect_identical(obj$i_prior, 24L)
-  expect_identical(obj$const, c(n_seas = 4,
-                                scale_seas = 1,
-                                sd_seas = 1,
-                                scale = 1,
-                                sd = 1,
-                                sd_slope = 1))
+  expect_null(obj$const)
   expect_identical(obj$specific, list(n_seas = 4,
                                       scale_seas = 1,
                                       sd_seas = 1,
@@ -1470,7 +1498,8 @@ test_that("'new_bage_prior_rw2randomseasvary' works", {
                                       sd = 1,
                                       sd_slope = 1,
                                       along = NULL,
-                                      con = "none"))
+                                      con = "none",
+                                      df = NULL))
 })
 
 test_that("'new_bage_prior_rw2zero' works", {
@@ -1530,17 +1559,19 @@ test_that("'new_bage_prior_rw2zeroseasfix' works", {
                                        scale = 1,
                                        sd_slope = 1,
                                        along = NULL,
-                                       con = "none")
+                                       con = "none",
+                                       df = NULL)
   expect_s3_class(obj, "bage_prior_rw2zeroseasfix")
   expect_s3_class(obj, "bage_prior")
   expect_identical(obj$i_prior, 12L)
-  expect_identical(obj$const, c(n_seas = 4, sd_seas = 1, scale = 1, sd_slope = 1))
+  expect_null(obj$const)
   expect_identical(obj$specific, list(n_seas = 4,
                                       sd_seas = 1,
                                       scale = 1,
                                       sd_slope = 1,
                                       along = NULL,
-                                      con = "none"))
+                                      con = "none",
+                                      df = NULL))
 })
 
 test_that("'new_bage_prior_rw2zeroseasvary' works", {
@@ -1550,18 +1581,20 @@ test_that("'new_bage_prior_rw2zeroseasvary' works", {
                                         scale = 1,
                                         sd_slope = 1,
                                         along = NULL,
-                                        con = "none")
+                                        con = "none",
+                                        df = NULL)
   expect_s3_class(obj, "bage_prior_rw2zeroseasvary")
   expect_s3_class(obj, "bage_prior")
   expect_identical(obj$i_prior, 13L)
-  expect_identical(obj$const, c(n_seas = 4, scale_seas = 1, sd_seas = 1, scale = 1, sd_slope = 1))
+  expect_null(obj$const)
   expect_identical(obj$specific, list(n_seas = 4,
                                       scale_seas = 1,
                                       sd_seas = 1,
                                       scale = 1,
                                       sd_slope = 1,
                                       along = NULL,
-                                      con = "none"))
+                                      con = "none",
+                                      df = NULL))
 })
 
 test_that("'new_bage_prior_spline' works", {

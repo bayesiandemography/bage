@@ -889,3 +889,64 @@
              con: none
               df: 4
 
+---
+
+    Code
+      print(RW_Seas(n_seas = 4, s_seas = 0, df = 4))
+    Output
+        RW_Seas(n_seas=4,s_seas=0,df=4) 
+          n_seas: 4
+          s_seas: 0
+               s: 1
+              sd: 1
+         sd_seas: 1
+           along: NULL
+             con: none
+              df: 4
+
+---
+
+    Code
+      print(RW_Seas(n_seas = 4, s_seas = 1, sd = 0, df = 4))
+    Output
+        RW_Seas(n_seas=4,s_seas=1,sd=0,df=4) 
+          n_seas: 4
+          s_seas: 1
+               s: 1
+              sd: 0
+         sd_seas: 1
+           along: NULL
+             con: none
+              df: 4
+
+---
+
+    Code
+      print(RW2_Seas(n_seas = 4, s_seas = 1, df = 4))
+    Output
+        RW2_Seas(n_seas=4,s_seas=1,df=4) 
+          n_seas: 4
+          s_seas: 1
+               s: 1
+              sd: 1
+        sd_slope: 1
+         sd_seas: 1
+           along: NULL
+             con: none
+              df: 4
+
+---
+
+    Code
+      print(RW2_Seas(n_seas = 4, s_seas = 0, sd = 0, df = 4))
+    Output
+        RW2_Seas(n_seas=4,s_seas=0,sd=0,df=4) 
+          n_seas: 4
+          s_seas: NULL
+               s: 1
+              sd: 0
+        sd_slope: 1
+         sd_seas: 1
+           along: NULL
+             con: none
+

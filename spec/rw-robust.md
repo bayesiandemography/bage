@@ -1,6 +1,6 @@
 # Robust random walks: t-distributed innovations
 
-Design agreed; implementation in progress (steps 1-3 done). Branch `rw-robust`
+Design agreed; implementation in progress (steps 1-4 done). Branch `rw-robust`
 (off `dev` at 928919a).
 
 ## Problem
@@ -330,8 +330,31 @@ version in `test-all-priors.R`).
    - Tests: TMB versus R for `RW2()` (random, zero, interaction,
      normal), `SVD_RW2()`, and `Sp()` (still normal); unit tests as
      in step 2; `df` versions in `test-all-priors.R`.
-4. **`RW_Seas()`, `RW2_Seas()`**, with the note that `df` does not
-   affect seasonal effects.
+4. **`RW_Seas()`, `RW2_Seas()` (done).** (`rw{random,zero}seas{fix,vary}`,
+   `rw2{random,zero}seas{fix,vary}`.) `df` goes into the constants
+   after `scale`, e.g. `rwrandomseasvary`
+   `(n_seas, scale_seas, sd_seas, scale, df, sd)`; the C++ reads it
+   in place of `DF_NORMAL`. Only `RW2_AR()` (until step 5) and `Sp()`
+   still insert `DF_NORMAL`.
+   - New helper `make_const_rw(prior, nms)` builds a named constants
+     vector from `specific`, with `"df"` from `df_innov()`. The
+     `const()` methods for all 16 random-walk classes now use it.
+   - Help: inherits the "t-distributed innovations" section and `df`
+     from `RW()`; the description says seasonal effects keep normal
+     innovations.
+   - Tests: TMB versus R for all eight classes, by setting the
+     seasonal effects (and, for the zero classes, the first element
+     of each series, which they treat as a seasonal effect) to zero,
+     so that the change in the objective from `df` equals the
+     difference between t and normal densities over the trend's
+     innovations; `df = Inf` versus `NULL`; unit tests as in step 2;
+     `df` versions in `test-all-priors.R`. Regression check
+     identical for the 20 priors.
+   - Found while adding print snapshots: a duplicate definition of
+     `print.bage_prior_rw2zeroseasfix()` (really the method for
+     `rw2zeroseasvary`) overrode the correct one, so `RW2_Seas(s_seas
+     = 0, sd = 0)` printed `s_seas: NULL` and `RW2_Seas(s_seas = 1,
+     sd = 0)` printed `sd: NULL`. Fixed in a separate commit.
 5. **`RW2_AR()`, `RW2_AR1()`** (`rw2randomar`, `rw2zeroar`; the
    latter has its RW2 innovations inline).
 6. **`RW2_Infant()`.**

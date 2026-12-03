@@ -1236,6 +1236,11 @@ RW <- function(s = 1,
 #' greater than `0` produces seasonal effects
 #' that evolve over time.
 #'
+#' Supplying a value for `df` gives the random walk
+#' t-distributed innovations. Seasonal effects
+#' are not affected: their innovations stay normal.
+#' See the section on t-distributed innovations below.
+#'
 #' @section Mathematical details:
 #'
 #' When `RW_Seas()` is used with a main effect,
@@ -1272,9 +1277,12 @@ RW <- function(s = 1,
 #' Parameter \eqn{\tau} has a half-normal prior
 #' \deqn{\tau \sim \text{N}^+(0, \mathtt{s}^2).}
 #'
+#' @inheritSection RW t-distributed innovations
+#'
 #' @inheritSection AR Constraints
 #' 
 #' @inheritParams AR
+#' @inheritParams RW
 #' @param n_seas Number of seasons
 #' @param s_seas Scale for innovations
 #' in seasonal effects. Can be `0`. When
@@ -1312,7 +1320,10 @@ RW <- function(s = 1,
 #' RW_Seas(n_seas = 4, s_seas = 1)
 #'
 #' ## first term in random walk fixed at 0
-#' RW_Seas(n_seas = 4, s_seas = 1, sd = 0)       
+#' RW_Seas(n_seas = 4, s_seas = 1, sd = 0)
+#'
+#' ## t-distributed innovations in random walk
+#' RW_Seas(n_seas = 4, s_seas = 1, df = 4)
 #' @export
 RW_Seas <- function(n_seas,
                     s_seas,
@@ -1320,17 +1331,21 @@ RW_Seas <- function(n_seas,
                     sd = 1,
                     sd_seas = 1,
                     along = NULL,
-                    con = c("none", "by")) {
+                    con = c("none", "by"),
+                    df = NULL) {
   check_n(n = n_seas, nm_n = "n_seas", min = 2L)
   check_scale(s, nm_x = "s", zero_ok = FALSE)
   check_scale(sd, nm_x = "sd", zero_ok = TRUE)
   check_scale(s_seas, nm_x = "s_seas", zero_ok = TRUE)
   check_scale(sd_seas, nm_x = "sd_seas", zero_ok = FALSE)
+  check_df(df, nm_x = "df")
   n_seas <- as.integer(n_seas)
   scale <- as.double(s)
   sd <- as.double(sd)
   scale_seas <- as.double(s_seas)
   sd_seas <- as.double(sd_seas)
+  if (!is.null(df))
+    df <- as.double(df)
   if (!is.null(along))
     check_string(along, nm_x = "along")
   con <- match.arg(con)
@@ -1342,14 +1357,16 @@ RW_Seas <- function(n_seas,
                                       scale = scale,
                                       sd = sd,
                                       along = along,
-                                      con = con)
+                                      con = con,
+                                      df = df)
     else
       new_bage_prior_rwzeroseasvary(n_seas = n_seas,
                                     scale_seas = scale_seas,
                                     sd_seas = sd_seas,
                                     scale = scale,
                                     along = along,
-                                    con = con)
+                                    con = con,
+                                    df = df)
   }
   else {
     if (sd > 0)
@@ -1358,13 +1375,15 @@ RW_Seas <- function(n_seas,
                                      scale = scale,
                                      sd = sd,
                                      along = along,
-                                     con = con)
+                                     con = con,
+                                     df = df)
     else
       new_bage_prior_rwzeroseasfix(n_seas = n_seas,
                                    sd_seas = sd_seas,
                                    scale = scale,
                                    along = along,
-                                   con = con)
+                                   con = con,
+                                   df = df)
   }
 }
 
@@ -1930,6 +1949,11 @@ RW2_Infant <- function(s = 1,
 #' greater than `0` produces seasonal effects
 #' that evolve over time.
 #'
+#' Supplying a value for `df` gives the random walk
+#' t-distributed innovations. Seasonal effects
+#' are not affected: their innovations stay normal.
+#' See the section on t-distributed innovations below.
+#'
 #' @section Mathematical details:
 #'
 #' When `RW2_Seas()` is used with a main effect,
@@ -1968,6 +1992,8 @@ RW2_Infant <- function(s = 1,
 #' Parameter \eqn{\tau} has a half-normal prior
 #' \deqn{\tau \sim \text{N}^+(0, \mathtt{s}^2)}.
 #' 
+#' @inheritSection RW t-distributed innovations
+#'
 #' @inheritSection AR Constraints
 #'
 #' @inheritParams RW_Seas
@@ -1998,7 +2024,10 @@ RW2_Infant <- function(s = 1,
 #' RW2_Seas(n_seas = 4, s_seas = 1)
 #'
 #' ## first term in random walk fixed at 0
-#' RW2_Seas(n_seas = 4, s_seas = 1, sd = 0)       
+#' RW2_Seas(n_seas = 4, s_seas = 1, sd = 0)
+#'
+#' ## t-distributed innovations in random walk
+#' RW2_Seas(n_seas = 4, s_seas = 1, df = 4)
 #' @export
 RW2_Seas <- function(n_seas,
                      s_seas,
@@ -2007,19 +2036,23 @@ RW2_Seas <- function(n_seas,
                      sd_slope = 1,
                      sd_seas = 1,
                      along = NULL,
-                     con = c("none", "by")) {
+                     con = c("none", "by"),
+                     df = NULL) {
   check_n(n = n_seas, nm_n = "n_seas", min = 2L)
   check_scale(s, nm_x = "s", zero_ok = FALSE)
   check_scale(sd, nm_x = "sd", zero_ok = TRUE)
   check_scale(sd_slope, nm_x = "sd_slope", zero_ok = FALSE)
   check_scale(s_seas, nm_x = "s_seas", zero_ok = TRUE)
   check_scale(sd_seas, nm_x = "sd_seas", zero_ok = FALSE)
+  check_df(df, nm_x = "df")
   n_seas <- as.integer(n_seas)
   scale <- as.double(s)
   sd <- as.double(sd)
   sd_slope <- as.double(sd_slope)
   scale_seas = as.double(s_seas)
   sd_seas = as.double(sd_seas)
+  if (!is.null(df))
+    df <- as.double(df)
   if (!is.null(along))
     check_string(along, nm_x = "along")
   con <- match.arg(con)
@@ -2032,7 +2065,8 @@ RW2_Seas <- function(n_seas,
                                        sd = sd,
                                        sd_slope = sd_slope,
                                        along = along,
-                                       con = con)
+                                       con = con,
+                                       df = df)
     else
       new_bage_prior_rw2zeroseasvary(n_seas = n_seas,
                                      scale_seas = scale_seas,
@@ -2040,7 +2074,8 @@ RW2_Seas <- function(n_seas,
                                      scale = scale,
                                      sd_slope = sd_slope,
                                      along = along,
-                                     con = con)
+                                     con = con,
+                                     df = df)
   }
   else {
     if (sd > 0) 
@@ -2050,14 +2085,16 @@ RW2_Seas <- function(n_seas,
                                       sd = sd,
                                       sd_slope = sd_slope,
                                       along = along,
-                                      con = con)
+                                      con = con,
+                                      df = df)
     else
       new_bage_prior_rw2zeroseasfix(n_seas = n_seas,
                                     sd_seas = sd_seas,
                                     scale = scale,
                                     sd_slope = sd_slope,
                                     along = along,
-                                    con = con)
+                                    con = con,
+                                    df = df)
   }    
 }
 
@@ -3186,18 +3223,16 @@ new_bage_prior_rwrandomseasfix <- function(n_seas,
                                            scale,
                                            sd,
                                            along,
-                                           con) {
+                                           con,
+                                           df) {
   ans <- list(i_prior = 20L,
-              const = c(n_seas = n_seas,       ## put season-related quantities at beginning
-                        sd_seas = sd_seas,
-                        scale = scale,
-                        sd = sd),
               specific = list(n_seas = n_seas, ## put season-related quantities at beginning
                               sd_seas = sd_seas,
                               scale = scale,
                               sd = sd,
                               along = along,
-                              con = con))
+                              con = con,
+                              df = df))
   class(ans) <- c("bage_prior_rwrandomseasfix", "bage_prior")
   ans
 }
@@ -3209,20 +3244,17 @@ new_bage_prior_rwrandomseasvary <- function(n_seas,
                                             scale,
                                             sd,
                                             along,
-                                            con) {
+                                            con,
+                                            df) {
   ans <- list(i_prior = 21L,
-              const = c(n_seas = n_seas,       ## put season-related quantities at beginning
-                        scale_seas = scale_seas,
-                        sd_seas = sd_seas,
-                        scale = scale,
-                        sd = sd),
               specific = list(n_seas = n_seas, ## put season-related quantities at beginning
                               scale_seas = scale_seas,
                               sd_seas = sd_seas,
                               scale = scale,
                               sd = sd,
                               along = along,
-                              con = con))
+                              con = con,
+                              df = df))
   class(ans) <- c("bage_prior_rwrandomseasvary", "bage_prior")
   ans
 }
@@ -3246,16 +3278,15 @@ new_bage_prior_rwzeroseasfix <- function(n_seas,
                                          sd_seas,
                                          scale,
                                          along,
-                                         con) {
+                                         con,
+                                         df) {
   ans <- list(i_prior = 10L,
-              const = c(n_seas = n_seas,       ## put season-related quantities at beginning
-                        sd_seas = sd_seas,
-                        scale = scale),
               specific = list(n_seas = n_seas, ## put season-related quantities at beginning
                               sd_seas = sd_seas,
                               scale = scale,
                               along = along,
-                              con = con))
+                              con = con,
+                              df = df))
   class(ans) <- c("bage_prior_rwzeroseasfix", "bage_prior")
   ans
 }
@@ -3266,18 +3297,16 @@ new_bage_prior_rwzeroseasvary <- function(n_seas,
                                           sd_seas,
                                           scale,
                                           along,
-                                          con) {
+                                          con,
+                                          df) {
   ans <- list(i_prior = 11L,
-              const = c(n_seas = n_seas,       ## put season-related quantities at beginning
-                        scale_seas = scale_seas,
-                        sd_seas = sd_seas,
-                        scale = scale),
               specific = list(n_seas = n_seas, ## put season-related quantities at beginning
                               scale_seas = scale_seas,
                               sd_seas = sd_seas,
                               scale = scale,
                               along = along,
-                              con = con))
+                              con = con,
+                              df = df))
   class(ans) <- c("bage_prior_rwzeroseasvary", "bage_prior")
   ans
 }
@@ -3362,20 +3391,17 @@ new_bage_prior_rw2randomseasfix <- function(n_seas,
                                             sd,
                                             sd_slope,
                                             along,
-                                            con) {
+                                            con,
+                                            df) {
   ans <- list(i_prior = 23L,
-              const = c(n_seas = n_seas,       ## put season-related quantities at beginning
-                        sd_seas = sd_seas,
-                        scale = scale,
-                        sd = sd,
-                        sd_slope = sd_slope),
               specific = list(n_seas = n_seas, ## put season-related quantities at beginning
                               sd_seas = sd_seas,
                               scale = scale,
                               sd = sd,
                               sd_slope = sd_slope,
                               along = along,
-                              con = con))
+                              con = con,
+                              df = df))
   class(ans) <- c("bage_prior_rw2randomseasfix", "bage_prior")
   ans
 }
@@ -3388,14 +3414,9 @@ new_bage_prior_rw2randomseasvary <- function(n_seas,
                                              sd,
                                              sd_slope,
                                              along,
-                                             con) {
+                                             con,
+                                             df) {
   ans <- list(i_prior = 24L,
-              const = c(n_seas = n_seas,       ## put season-related quantities at beginning
-                        scale_seas = scale_seas,
-                        sd_seas = sd_seas,
-                        scale = scale,
-                        sd = sd,
-                        sd_slope = sd_slope),
               specific = list(n_seas = n_seas, ## put season-related quantities at beginning
                               scale_seas = scale_seas,
                               sd_seas = sd_seas,
@@ -3403,7 +3424,8 @@ new_bage_prior_rw2randomseasvary <- function(n_seas,
                               sd = sd,
                               sd_slope = sd_slope,
                               along = along,
-                              con = con))
+                              con = con,
+                              df = df))
   class(ans) <- c("bage_prior_rw2randomseasvary", "bage_prior")
   ans
 }
@@ -3467,18 +3489,16 @@ new_bage_prior_rw2zeroseasfix <- function(n_seas,
                                           scale,
                                           sd_slope,
                                           along,
-                                          con) {
+                                          con,
+                                          df) {
   ans <- list(i_prior = 12L,
-              const = c(n_seas = n_seas,       ## put season-related quantities at beginning
-                        sd_seas = sd_seas,
-                        scale = scale,
-                        sd_slope = sd_slope),
               specific = list(n_seas = n_seas, ## put season-related quantities at beginning
                               sd_seas = sd_seas,
                               scale = scale,
                               sd_slope = sd_slope,
                               along = along,
-                              con = con))
+                              con = con,
+                              df = df))
   class(ans) <- c("bage_prior_rw2zeroseasfix", "bage_prior")
   ans
 }
@@ -3490,20 +3510,17 @@ new_bage_prior_rw2zeroseasvary <- function(n_seas,
                                            scale,
                                            sd_slope,
                                            along,
-                                           con) {
+                                           con,
+                                           df) {
   ans <- list(i_prior = 13L,
-              const = c(n_seas = n_seas,       ## put season-related quantities at beginning
-                        scale_seas = scale_seas,
-                        sd_seas = sd_seas,
-                        scale = scale,
-                        sd_slope = sd_slope),
               specific = list(n_seas = n_seas, ## put season-related quantities at beginning
                               scale_seas = scale_seas,
                               sd_seas = sd_seas,
                               scale = scale,
                               sd_slope = sd_slope,
                               along = along,
-                              con = con))
+                              con = con,
+                              df = df))
   class(ans) <- c("bage_prior_rw2zeroseasvary", "bage_prior")
   ans
 }
