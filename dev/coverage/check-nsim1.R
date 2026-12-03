@@ -1,6 +1,9 @@
 ## Step 1 of spec/coverage-diagnosis.md: does report_sim() give the
 ## same coverage in one call (n_sim = 100) as in 100 calls with
-## n_sim = 1 (as in dev/rw-robust/validate.R, part 2)?
+## n_sim = 1 (as in the first version of dev/rw-robust/validate.R,
+## part 2)? It does not: the 100 calls all simulate the same dataset,
+## because report_sim() uses seeds stored in the model object, and
+## set.seed() does not change them. Kept as a demonstration.
 ## Run from package root: Rscript dev/coverage/check-nsim1.R
 
 devtools::load_all(quiet = TRUE)
