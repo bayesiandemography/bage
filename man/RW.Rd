@@ -103,6 +103,8 @@ Values between 3 and 7 suit series with
 occasional jumps. Setting \code{df} to \code{1} gives
 a Cauchy distribution. Setting \code{df} to \code{Inf}
 gives the same model as the default.
+Setting \code{df} to 2 or less can make
+\link[=fit.bage_mod]{fit()} fail.
 
 When \code{df} is supplied, \eqn{\tau} is a scale
 parameter, rather than a standard deviation, and

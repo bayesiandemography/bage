@@ -169,7 +169,7 @@ Priors built on random walks have an optional argument `df`. The priors are `RW(
 \end{equation}
 Nothing else in the model changes. In particular, initial values, the seasonal effects in `RW_Seas()` and `RW2_Seas()`, and the AR components in `RW2_AR()` and `RW2_AR1()` keep their normal distributions, and $\tau_m$ keeps its half-normal prior.
 
-With $\nu_m = 1$, the t distribution is a Cauchy distribution. As $\nu_m$ increases, the t distribution approaches the normal, and `df = Inf` gives the same model as the default. Smaller values of $\nu_m$ allow occasional large jumps, such as those caused by wars, pandemics, or changes in definitions, while leaving typical steps similar in size to steps under normal innovations. Values between 3 and 7 suit series with occasional jumps.
+With $\nu_m = 1$, the t distribution is a Cauchy distribution. As $\nu_m$ increases, the t distribution approaches the normal, and `df = Inf` gives the same model as the default. Smaller values of $\nu_m$ allow occasional large jumps, such as those caused by wars, pandemics, or changes in definitions, while leaving typical steps similar in size to steps under normal innovations. Values between 3 and 7 suit series with occasional jumps. Setting `df` to 2 or less can make fitting fail.
 
 When `df` is supplied, $\tau_m$ is a scale parameter, rather than a standard deviation, and is labelled `"scale"` rather than `"sd"` in the output of `components()` (`"scale_rw"` rather than `"sd_rw"` in `RW2_AR()` and `RW2_AR1()`). When $\nu_m > 2$, the standard deviation of the innovations is
 \begin{equation}

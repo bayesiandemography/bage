@@ -516,8 +516,9 @@ version in `test-all-priors.R`).
      indefinite.
    - No failures at `df = 4`, the middle of the range the help
      recommends (3-7). Failures at `df = 2` and `df = 1` are common.
-     The help says `df = 1` gives a Cauchy distribution, without
-     warning that fitting may fail.
+     Agreed response (option (a)): one sentence in the shared help
+     section and the vignette, "Setting `df` to 2 or less can make
+     `fit()` fail." No change to the code; decision 5 stands.
 10. **Finish:** `R CMD check` clean with `NOT_CRAN=true`; spec marked
     done; merge into `dev` (plain merge if every commit passes
     tests, otherwise `--no-ff`); delete the branch.

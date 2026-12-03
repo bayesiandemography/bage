@@ -1150,6 +1150,8 @@ NFix <- function(sd = 1) {
 #' occasional jumps. Setting `df` to `1` gives
 #' a Cauchy distribution. Setting `df` to `Inf`
 #' gives the same model as the default.
+#' Setting `df` to 2 or less can make
+#' [fit()][fit.bage_mod] fail.
 #'
 #' When `df` is supplied, \eqn{\tau} is a scale
 #' parameter, rather than a standard deviation, and
