@@ -1,6 +1,9 @@
 # Under-coverage of effects in simulation studies: diagnosis
 
-Status: steps 1 and 3 done (step 2 skipped); question answered. Work on `dev` (diagnostic scripts only,
+Status: steps 1 and 3 done (step 2 skipped); question answered.
+Investigation paused (2026-12-03): effects of the approximation error
+are likely to be application-specific. Follow-up recorded in
+`spec/future-work.md` (simulation studies of forecasting). Work on `dev` (diagnostic scripts only,
 in `dev/coverage/`; no change to the package unless a programming
 error is found, in which case the fix is planned separately).
 
