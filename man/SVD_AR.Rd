@@ -115,7 +115,7 @@ combined SVDs in terms involving sex or gender.
 Default is \code{TRUE}.
 See below for details.}
 
-\item{n_coef}{Number of AR coefficients in \code{SVD_RW()}.}
+\item{n_coef}{Number of AR coefficients in \code{SVD_AR()}.}
 
 \item{s}{Scale for standard deviations terms.
 Default is \code{1}. Can be \code{0} in \code{SVD_Lin()}.}
@@ -164,7 +164,7 @@ sex/gender and time, where the coefficients evolve over time.
 \code{SVD_AR()}, \code{SVD_AR1()},
 \code{SVD_Lin()},
 \code{SVD_RW()}, \code{SVD_RW2()},
-\code{SVD_DRW()}, and \code{SVD_RW2()},
+\code{SVD_DRW()}, and \code{SVD_DRW2()}
 priors assume that, in any given period,
 the age profiles or age-sex profiles for the quantity
 being modelled looks like they were drawn at random
@@ -210,11 +210,11 @@ by applying the singular value decomposition, and then standardizing.
 With \code{SVD_AR()}, the prior for the \eqn{k}th element
 of \eqn{\pmb{\alpha}_t} or \eqn{\pmb{\alpha}_{u,t}} is
 
-\deqn{\alpha_{k,t} = \phi_1 \alpha_{k,t-1} + \cdots + \phi_n \beta_{k,t-n} + \epsilon_{k,t}}
+\deqn{\alpha_{k,t} = \phi_1 \alpha_{k,t-1} + \cdots + \phi_n \alpha_{k,t-n} + \epsilon_{k,t}}
 
 or
 
-\deqn{\alpha_{k,u,t} = \phi_1 \alpha_{k,u,t-1} + \cdots + \phi_n \beta_{k,u,t-n} + \epsilon_{k,u,t};}
+\deqn{\alpha_{k,u,t} = \phi_1 \alpha_{k,u,t-1} + \cdots + \phi_n \alpha_{k,u,t-n} + \epsilon_{k,u,t};}
 
 with \code{SVD_AR1()}, it is
 
@@ -240,7 +240,7 @@ or
 
 \deqn{\alpha_{k,u,t} = \alpha_{k,u,t-1} + \epsilon_{k,u,t};}
 
-and with \code{SVD_RW2()}, it is
+with \code{SVD_RW2()}, it is
 
 \deqn{\alpha_{k,t} = 2 \alpha_{k,t-1} - \alpha_{k,t-2} + \epsilon_{k,t}}
 

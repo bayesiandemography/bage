@@ -445,7 +445,7 @@ DRW <- function(s = 1,
 #'
 #' \deqn{\beta_1 \sim \text{N}(0, \mathtt{sd}^2)}
 #' \deqn{\beta_2 \sim \text{N}(\beta_1, \mathtt{sd\_slope}^2)} 
-#' \deqn{\beta_j \sim \text{N}(\beta_{j-1} + \phi (\beta_{j-1} - \beta_{j-2}), \tau^2), \quad j = 2, \cdots, J}
+#' \deqn{\beta_j \sim \text{N}(\beta_{j-1} + \phi (\beta_{j-1} - \beta_{j-2}), \tau^2), \quad j = 3, \cdots, J}
 #'
 #' and when it is used with an interaction,
 #'
@@ -2474,7 +2474,7 @@ SVD <- function(ssvd,
 #' `SVD_AR()`, `SVD_AR1()`,
 #' `SVD_Lin()`,
 #' `SVD_RW()`, `SVD_RW2()`,
-#'  `SVD_DRW()`, and `SVD_RW2()`,
+#'  `SVD_DRW()`, and `SVD_DRW2()`
 #' priors assume that, in any given period,
 #' the age profiles or age-sex profiles for the quantity
 #' being modelled looks like they were drawn at random
@@ -2517,11 +2517,11 @@ SVD <- function(ssvd,
 #' With `SVD_AR()`, the prior for the \eqn{k}th element
 #' of \eqn{\pmb{\alpha}_t} or \eqn{\pmb{\alpha}_{u,t}} is
 #'
-#' \deqn{\alpha_{k,t} = \phi_1 \alpha_{k,t-1} + \cdots + \phi_n \beta_{k,t-n} + \epsilon_{k,t}}
+#' \deqn{\alpha_{k,t} = \phi_1 \alpha_{k,t-1} + \cdots + \phi_n \alpha_{k,t-n} + \epsilon_{k,t}}
 #'
 #' or
 #'
-#' \deqn{\alpha_{k,u,t} = \phi_1 \alpha_{k,u,t-1} + \cdots + \phi_n \beta_{k,u,t-n} + \epsilon_{k,u,t};}
+#' \deqn{\alpha_{k,u,t} = \phi_1 \alpha_{k,u,t-1} + \cdots + \phi_n \alpha_{k,u,t-n} + \epsilon_{k,u,t};}
 #'
 #' with `SVD_AR1()`, it is
 #'
@@ -2547,7 +2547,7 @@ SVD <- function(ssvd,
 #'
 #' \deqn{\alpha_{k,u,t} = \alpha_{k,u,t-1} + \epsilon_{k,u,t};}
 #' 
-#' and with `SVD_RW2()`, it is
+#' with `SVD_RW2()`, it is
 #'
 #' \deqn{\alpha_{k,t} = 2 \alpha_{k,t-1} - \alpha_{k,t-2} + \epsilon_{k,t}}
 #'
@@ -2586,7 +2586,7 @@ SVD <- function(ssvd,
 #' @inheritSection RW t-distributed innovations
 #'
 #' @inheritParams SVD
-#' @param n_coef Number of AR coefficients in `SVD_RW()`.
+#' @param n_coef Number of AR coefficients in `SVD_AR()`.
 #' @param s Scale for standard deviations terms.
 #' Default is `1`. Can be `0` in `SVD_Lin()`.
 #' @param sd Standard deviation

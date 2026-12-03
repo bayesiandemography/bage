@@ -85,7 +85,7 @@ When \code{DRW2()} is used with a main effect,
 
 \deqn{\beta_1 \sim \text{N}(0, \mathtt{sd}^2)}
 \deqn{\beta_2 \sim \text{N}(\beta_1, \mathtt{sd\_slope}^2)}
-\deqn{\beta_j \sim \text{N}(\beta_{j-1} + \phi (\beta_{j-1} - \beta_{j-2}), \tau^2), \quad j = 2, \cdots, J}
+\deqn{\beta_j \sim \text{N}(\beta_{j-1} + \phi (\beta_{j-1} - \beta_{j-2}), \tau^2), \quad j = 3, \cdots, J}
 
 and when it is used with an interaction,
 
