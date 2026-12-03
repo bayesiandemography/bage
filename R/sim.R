@@ -1784,7 +1784,7 @@ vals_hyper_to_dataframe_one <- function(nm, vals_hyper, n_sim) {
 #' @noRd
 vals_hyperrand_to_dataframe <- function(mod, vals_hyperrand, n_sim) {
   priors <- mod$priors
-  dimnames_term <- mod$dimnames_term
+  dimnames_term <- mod$dimnames_terms
   var_age <- mod$var_age
   var_time <- mod$var_time
   var_sexgender <- mod$var_sexgender

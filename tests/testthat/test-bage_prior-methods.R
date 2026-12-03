@@ -3224,7 +3224,7 @@ test_that("'draw_vals_hyperrand' works with bage_prior_svd_lin", {
                                                            var_sexgender = var_sexgender,
                                                            append_zero = FALSE)
   slope <- draw_vals_slope(mean_slope = prior$specific$mean_slope,
-                           sd_slope = prior$specifi$sd_slope,
+                           sd_slope = prior$specific$sd_slope,
                            matrix_along_by = matrix_along_by,
                            n_sim = n_sim)
   rownames(slope) <- paste0("slope.comp", 1:3, ".", rep(1:3, each = 3))
@@ -3590,7 +3590,7 @@ test_that("'draw_vals_svd' works with 'bage_prior_svd_lin'", {
                                 n_sim = n_sim)
   set.seed(0)
   matrix_along_by_free <- matrix(aperm(array(0:44, c(3, 3, 5)), c(3, 1, 2)), nr = 5)
-  slope <- draw_vals_slope(mean_slope = prior$specifi$mean_slope,
+  slope <- draw_vals_slope(mean_slope = prior$specific$mean_slope,
                            sd_slope = prior$specific$sd_slope,
                            matrix_along_by = matrix_along_by_free,
                            n_sim = n_sim)
@@ -3628,7 +3628,7 @@ test_that("'draw_vals_svd' works with 'bage_prior_svd_linex'", {
                                 n_sim = n_sim)
   set.seed(0)
   matrix_along_by_free <- matrix(aperm(array(0:44, c(3, 3, 5)), c(3, 1, 2)), nr = 5)
-  slope <- draw_vals_slope(mean_slope = prior$specifi$mean_slope,
+  slope <- draw_vals_slope(mean_slope = prior$specific$mean_slope,
                            sd_slope = prior$specific$sd_slope,
                            matrix_along_by = matrix_along_by_free,
                            n_sim = n_sim)
