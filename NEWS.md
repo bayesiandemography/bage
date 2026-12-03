@@ -42,6 +42,21 @@
 
 ## Bug fixes
 
+* Fitting models with `RW_Seas()` and `RW2_Seas()` priors now uses the
+  model described in the help (#129). Estimates change in the
+  following cases:
+  - `RW_Seas()` with `sd > 0`, when `sd` differs from `sd_seas`:
+    the initial value of the random walk had standard deviation
+    `sd_seas`, not `sd`;
+  - `RW_Seas()` and `RW2_Seas()` with `sd > 0`, `s_seas = 0`, and an
+    interaction: the last season was attached to the wrong element
+    of the term;
+  - `RW_Seas()` and `RW2_Seas()` with `sd > 0` and `s_seas > 0`: one
+    seasonal effect in the first year had the wrong standard
+    deviation;
+  - `RW_Seas()` and `RW2_Seas()` with `sd = 0`: seasonal effects in
+    the first year were correlated, and all but the first had too
+    much variance.
 * Draws of seasonal effects from `RW_Seas()` and `RW2_Seas()` priors,
   as used by `generate()`, `report_sim()`, and `components()` and
   `augment()` with unfitted models, now follow the model in the help.
