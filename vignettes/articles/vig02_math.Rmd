@@ -141,7 +141,7 @@ where
 
 Each $\pmb{\beta}^{(m)}$, $m > 0$, can be a main effect, involving a single dimension, or an interaction, involving two dimensions. Some priors, when applied to an interaction, treat one dimension, referred to as the 'along' dimension, differently from the remaining dimensions, referred to as 'by' dimensions. A random walk prior (Section \@ref(sec:pr-rw)), for instance, consists of an independent random walk along the 'along' dimension, within each combination of the 'by' dimensions.
 
-We use $v = 1, \cdots, V_m$ to denote position within the 'along' dimension, and $u = 1, \cdots, V_m$ to denote position within a classification formed by the 'by' dimensions. When there are no sum-to-zero constraints (see below), $U_m = \prod_k d_k$ where $d_k$ is the number of elements in the $k$th 'by' variable. When there are sum-to-zero constraints, $U_m = \prod_k (d_k - 1)$.
+We use $v = 1, \cdots, V_m$ to denote position within the 'along' dimension, and $u = 1, \cdots, U_m$ to denote position within a classification formed by the 'by' dimensions. When there are no sum-to-zero constraints (see below), $U_m = \prod_k d_k$ where $d_k$ is the number of elements in the $k$th 'by' variable. When there are sum-to-zero constraints, $U_m = \prod_k (d_k - 1)$.
 
 If a prior involves an 'along' dimension but the user does not specify one, the procedure for choosing a dimension is as follows:
 
@@ -257,6 +257,7 @@ If the prior includes sum-to-zero constraints, means are subtracted from the for
 
 ```
 RW(s = 1,
+   sd = 1,
    along = NULL,
    con = c("none", "by"))
 ```
@@ -322,7 +323,8 @@ Damped Random walk
   \beta_{u,1}^{(m)} & \sim \text{N}\left(0, (A_0^{(m)})^2\right) \\
   \beta_{u,v}^{(m)} & \sim \text{N}(\phi_m \beta_{u,v-1}^{(m)}, \tau_m^2), \quad v = 2, \cdots, V_m \\
   \phi_m & = a_{0m} + (a_{1m} - a_{0m}) \phi_m^{\prime} \\
-  \phi_m^{\prime} & \sim \text{Beta}(S_1^{(m)}, S_2^{(m)})
+  \phi_m^{\prime} & \sim \text{Beta}(S_1^{(m)}, S_2^{(m)}) \\
+  \tau_m & \sim \text{N}^+\left(0, (A_{\tau}^{(m)})^2\right)
 \end{align}
 
 $A_0^{(m)}$ can be 0, implying that $\beta_{u,1}^{(m)}$ is fixed at 0.
@@ -1059,7 +1061,8 @@ The `SVD_RW()` prior is identical to the `SVD()` prior except that the coefficie
 
 ```
 SVD_RW(ssvd,
-       n_comp = NULL,
+       v = NULL,
+       n_comp = 3,
        indep = TRUE,
        s = 1,
        sd = 1,
@@ -1068,15 +1071,16 @@ SVD_RW(ssvd,
 where
 
 - `ssvd` is an object containing $\pmb{F}$ and $\pmb{g}$
+- `v` is the version of `ssvd` to use, with `NULL` giving the latest
 - `n_comp` is $K_m$
 - `indep` determines whether and independent or joint model will be used if the term being modelled contains a sex or gender variable.
 - `s` is $A_{\tau}^{(m)}$
 - `sd` is $A_0^{(m)}$
 
 
-## SVD_RW2(), SVD_AR(), SVD_AR1() {#sec:pr-svd-oth}
+## SVD_RW2(), SVD_DRW(), SVD_DRW2(), SVD_Lin(), SVD_AR(), SVD_AR1() {#sec:pr-svd-oth}
 
-The `SVD_RW2()`, `SVD_AR()` and `SVD_AR1()` priors have the same structure as the `SVD_RW()` prior, but with `RW2()`, `AR()`, and `AR1()` priors for the along dimension taking the place of the `RW()` prior.
+The `SVD_RW2()`, `SVD_DRW()`, `SVD_DRW2()`, `SVD_Lin()`, `SVD_AR()` and `SVD_AR1()` priors have the same structure as the `SVD_RW()` prior, but with `RW2()`, `DRW()`, `DRW2()`, `Lin()`, `AR()`, and `AR1()` priors for the along dimension taking the place of the `RW()` prior.
 
 ## Known {#sec:pr-known}
 
