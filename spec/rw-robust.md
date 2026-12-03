@@ -530,7 +530,7 @@ version in `test-all-priors.R`).
 ## To come back to later
 
 - **Initial-value sd in seasonal random walks (possible bug, separate
-  from this work).** In `logpost_rwrandomseasfix()`,
+  from this work; issue #129).** In `logpost_rwrandomseasfix()`,
   `logpost_rwrandomseasvary()` and the RW2 equivalents
   (`src/bage.cpp`), the random walk's initial-value sd is taken
   from `sd_seas` (comment: "sd_seas, used for sd"), but
@@ -539,7 +539,7 @@ version in `test-all-priors.R`).
   parameterisation of the first seasonal effect) or whether one side
   is wrong.
 - **Replace `$` with `[[ ]]` throughout bage (separate piece of work,
-  after this one; before the move to dmodel).** New global rule
+  after this one; before the move to dmodel; issue #130).** New global rule
   (CLAUDE.md, "Extracting from lists"). Prompted by partial matching
   found during step 3: `mod$dimnames_term` and two test typos
   (fixed on `dev`, 83217df). Scale: about 1,730 extractions and 150

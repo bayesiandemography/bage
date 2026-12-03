@@ -2,8 +2,8 @@
 
 Status: steps 1 and 3 done (step 2 skipped); question answered.
 Investigation paused (2026-12-03): effects of the approximation error
-are likely to be application-specific. Follow-up recorded in
-`spec/future-work.md` (simulation studies of forecasting). Work on `dev` (diagnostic scripts only,
+are likely to be application-specific. Follow-up: issue #128
+(simulation studies of forecasts). Work on `dev` (diagnostic scripts only,
 in `dev/coverage/`; no change to the package unless a programming
 error is found, in which case the fix is planned separately).
 
