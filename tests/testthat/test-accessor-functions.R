@@ -122,7 +122,23 @@ test_that("'get_from_comp_sd_rw' works", {
                    components$.fitted[[8]])
   expect_error(get_from_comp_sd_rw(components = components,
                                    term = "sex"),
-               "Internal error")
+               "internal error")
+})
+
+test_that("'get_from_comp_sd_rw' works with 'scale_rw'", {
+  components <- tibble::tibble(
+    term = "age",
+    component = c(rep("effect", 5), rep("hyper", 3)),
+    level = c(0:4, "scale_rw", "coef", "sd_ar"),
+    .fitted = rvec::runif_rvec(n = 8)
+  )
+  expect_identical(get_from_comp_sd_rw(components = components,
+                                       term = "age"),
+                   components$.fitted[[6]])
+  components$level[[7]] <- "sd_rw"
+  expect_error(get_from_comp_sd_rw(components = components,
+                                   term = "age"),
+               "More than one value")
 })
 
 ## 'get_from_comp_sd_seas' ----------------------------------------------------

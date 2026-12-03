@@ -280,6 +280,21 @@ make_const_rw <- function(prior, nms) {
 }
 
 ## HAS_TESTS
+#' Name of the Innovation Scale Hyper-Parameter in RW2_AR Priors
+#'
+#' `"sd_rw"` when innovations are normal (`df` is `NULL`),
+#' `"scale_rw"` when `df` is supplied. Used by `RW2_AR()`
+#' and `RW2_AR1()`, whose AR part has its own `"sd_ar"`.
+#'
+#' @param prior An object of class `"bage_prior"`.
+#'
+#' @returns `"sd_rw"` or `"scale_rw"`.
+#'
+#' @noRd
+nm_sd_innov_rw <- function(prior)
+  paste0(nm_sd_innov(prior), "_rw")
+
+## HAS_TESTS
 #' Degrees of Freedom for Random-Walk Innovations
 #'
 #' Returns the degrees of freedom used internally:

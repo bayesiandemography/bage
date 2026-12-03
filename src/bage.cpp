@@ -1087,7 +1087,7 @@ Type logpost_rw2randomar(const vector<Type>& effectfree,
 			 const vector<Type>& consts,
 			 const matrix<int>& matrix_along_by_effectfree) {
   int n_hyper = hyper.size();
-  vector<Type> consts_rw = insert_df_normal(vector<Type>(consts.head(3))); // scale, df, sd, sd_slope
+  vector<Type> consts_rw = consts.head(4); // scale, df, sd, sd_slope
   vector<Type> consts_ar = consts.tail(5);
   vector<Type> hyper_rw = hyper.head(1);
   vector<Type> hyper_ar = hyper.tail(n_hyper - 1);
@@ -1206,7 +1206,8 @@ Type logpost_rw2zeroar(const vector<Type>& effectfree,
 			  matrix_along_by_effectfree);
   // RW2 part
   Type scale_innov = consts[0];
-  Type sd_slope = consts[1];
+  Type df = consts[1];
+  Type sd_slope = consts[2];
   Type log_sd_innov = hyper[0];
   Type sd_innov = exp(log_sd_innov);
   ans += dnorm(sd_innov, Type(0), scale_innov, true) + log_sd_innov;
@@ -1224,7 +1225,7 @@ Type logpost_rw2zeroar(const vector<Type>& effectfree,
       Type rw_1 = effectfree[i_1] - ar[i_1];
       Type rw_0 = effectfree[i_0] - ar[i_0];
       Type diff = rw_2 - 2 * rw_1 + rw_0;
-      ans += dnorm(diff, Type(0), sd_innov, true);
+      ans += log_dinnov(diff, sd_innov, df);
     }
   }
   // total

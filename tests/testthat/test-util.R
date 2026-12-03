@@ -163,6 +163,12 @@ test_that("'nm_sd_innov' works", {
   expect_identical(nm_sd_innov(prior), "sd")
 })
 
+test_that("'nm_sd_innov_rw' works", {
+  expect_identical(nm_sd_innov_rw(RW2_AR()), "sd_rw")
+  expect_identical(nm_sd_innov_rw(RW2_AR(df = 4)), "scale_rw")
+  expect_identical(nm_sd_innov_rw(RW2_AR1(sd = 0, df = Inf)), "scale_rw")
+})
+
 
 ## 'dskellam' -----------------------------------------------------------------
 

@@ -450,7 +450,8 @@ test_that("'RW2_AR' works with valid inputs", {
                                               scale_ar = 1,
                                               along = NULL,
                                               con = "none",
-                                              nm = "RW2_AR"))
+                                              nm = "RW2_AR",
+                                              df = NULL))
   expect_identical(RW2_AR(sd_slope = 0.1,
                           s_rw = 0.3,
                           sd = 0.5,
@@ -470,7 +471,8 @@ test_that("'RW2_AR' works with valid inputs", {
                                               scale_ar = 0.5,
                                               along = "reg",
                                               con = "by",
-                                              nm = "RW2_AR"))
+                                              nm = "RW2_AR",
+                                              df = NULL))
   expect_identical(RW2_AR1(sd_slope = 0.1,
                            s_rw = 0.3,
                            sd = 0.5,
@@ -489,7 +491,8 @@ test_that("'RW2_AR' works with valid inputs", {
                                               scale_ar = 0.5,
                                               along = "reg",
                                               con = "by",
-                                              nm = "RW2_AR1"))
+                                              nm = "RW2_AR1",
+                                              df = NULL))
   expect_identical(RW2_AR(sd = 0),
                    new_bage_prior_rw2zeroar(scale_rw = 1,
                                             sd_slope = 1,
@@ -501,7 +504,8 @@ test_that("'RW2_AR' works with valid inputs", {
                                             scale_ar = 1,
                                             along = NULL,
                                             con = "none",
-                                            nm = "RW2_AR"))
+                                            nm = "RW2_AR",
+                                            df = NULL))
   expect_identical(RW2_AR(sd_slope = 0.1,
                           s_rw = 0.3,
                           sd = 0,
@@ -517,7 +521,8 @@ test_that("'RW2_AR' works with valid inputs", {
                                             scale_ar = 1,
                                             along = "reg",
                                             con = "by",
-                                            nm = "RW2_AR"))
+                                            nm = "RW2_AR",
+                                            df = NULL))
 })
 
 
@@ -1414,6 +1419,38 @@ test_that("'new_bage_prior_rw2random' works", {
                         df = NULL))
 })
 
+test_that("'RW2_AR' and 'RW2_AR1' work with valid inputs - df", {
+  expect_identical(RW2_AR(df = 4L),
+                   new_bage_prior_rw2randomar(scale_rw = 1,
+                                              sd = 1,
+                                              sd_slope = 1,
+                                              n_coef = 2L,
+                                              shape1 = 5,
+                                              shape2 = 5,
+                                              min = -1,
+                                              max = 1,
+                                              scale_ar = 1,
+                                              along = NULL,
+                                              con = "none",
+                                              nm = "RW2_AR",
+                                              df = 4))
+  expect_identical(RW2_AR1(sd = 0, df = Inf),
+                   new_bage_prior_rw2zeroar(scale_rw = 1,
+                                            sd_slope = 1,
+                                            n_coef = 1L,
+                                            shape1 = 5,
+                                            shape2 = 5,
+                                            min = 0.8,
+                                            max = 0.98,
+                                            scale_ar = 1,
+                                            along = NULL,
+                                            con = "none",
+                                            nm = "RW2_AR1",
+                                            df = Inf))
+  expect_error(RW2_AR(df = -1), "`df` is -1.")
+  expect_error(RW2_AR1(df = NA_real_), "`df` is NA.")
+})
+
 test_that("'new_bage_prior_rw2randomar' works", {
   obj <- new_bage_prior_rw2randomar(scale_rw = 1,
                                     sd = 1,
@@ -1426,19 +1463,12 @@ test_that("'new_bage_prior_rw2randomar' works", {
                                     scale_ar = 1,
                                     along = NULL,
                                     con = "none",
-                                    nm = "RW2_AR")
+                                    nm = "RW2_AR",
+                                    df = NULL)
   expect_s3_class(obj, "bage_prior_rw2randomar")
   expect_s3_class(obj, "bage_prior")
   expect_identical(obj$i_prior, 37L)
-  expect_identical(obj$const,
-                   c(scale_rw = 1,
-                     sd = 1,
-                     sd_slope = 1,
-                     shape1 = 5,
-                     shape2 = 5,
-                     min = -1,
-                     max = 1,
-                     scale_ar = 1))
+  expect_null(obj$const)
   expect_identical(obj$specific,
                    list(scale_rw = 1,
                         sd = 1,
@@ -1451,7 +1481,8 @@ test_that("'new_bage_prior_rw2randomar' works", {
                         scale_ar = 1,
                         along = NULL,
                         con = "none",
-                        nm = "RW2_AR"))
+                        nm = "RW2_AR",
+                        df = NULL))
 })
 
 test_that("'new_bage_prior_rw2randomseasfix' works", {
@@ -1527,18 +1558,12 @@ test_that("'new_bage_prior_rw2zeroar' works", {
                                   scale_ar = 1,
                                   along = NULL,
                                   con = "none",
-                                  nm = "RW2_AR")
+                                  nm = "RW2_AR",
+                                  df = NULL)
   expect_s3_class(obj, "bage_prior_rw2zeroar")
   expect_s3_class(obj, "bage_prior")
   expect_identical(obj$i_prior, 38L)
-  expect_identical(obj$const,
-                   c(scale_rw = 1,
-                     sd_slope = 1,
-                     shape1 = 5,
-                     shape2 = 5,
-                     min = -1,
-                     max = 1,
-                     scale_ar = 1))
+  expect_null(obj$const)
   expect_identical(obj$specific,
                    list(scale_rw = 1,
                         sd_slope = 1,
@@ -1550,7 +1575,8 @@ test_that("'new_bage_prior_rw2zeroar' works", {
                         scale_ar = 1,
                         along = NULL,
                         con = "none",
-                        nm = "RW2_AR"))
+                        nm = "RW2_AR",
+                        df = NULL))
 })
 
 test_that("'new_bage_prior_rw2zeroseasfix' works", {

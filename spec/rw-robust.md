@@ -1,6 +1,6 @@
 # Robust random walks: t-distributed innovations
 
-Design agreed; implementation in progress (steps 1-4 done). Branch `rw-robust`
+Design agreed; implementation in progress (steps 1-5 done). Branch `rw-robust`
 (off `dev` at 928919a).
 
 ## Problem
@@ -355,8 +355,23 @@ version in `test-all-priors.R`).
      `rw2zeroseasvary`) overrode the correct one, so `RW2_Seas(s_seas
      = 0, sd = 0)` printed `s_seas: NULL` and `RW2_Seas(s_seas = 1,
      sd = 0)` printed `sd: NULL`. Fixed in a separate commit.
-5. **`RW2_AR()`, `RW2_AR1()`** (`rw2randomar`, `rw2zeroar`; the
-   latter has its RW2 innovations inline).
+5. **`RW2_AR()`, `RW2_AR1()` (done).** (`rw2randomar`, `rw2zeroar`;
+   the latter has its RW2 innovations inline.) Constants: random
+   `(scale_rw, df, sd, sd_slope, shape1, shape2, min, max, scale_ar)`;
+   zero `(scale_rw, df, sd_slope, shape1, ..., scale_ar)`, built by
+   `make_const_rw()`; no `const` field stored. Only `Sp()` still
+   inserts `DF_NORMAL`.
+   - Confirmed: the RW hyper-parameter is `sd_rw` without `df` and
+     `scale_rw` with it (new helper `nm_sd_innov_rw()`), in
+     `levels_hyper()`, `draw_vals_hyper()` and `transform_hyper()`
+     (whose names now follow `levels_hyper()`).
+     `get_from_comp_sd_rw()` accepts either, with internal errors
+     if neither or both.
+   - The AR part keeps normal innovations; the help says so.
+   - Tests: TMB versus R for both classes with `df` (AR part held at
+     zero), `df = Inf` versus `NULL`; unit tests as in step 2; `df`
+     versions in `test-all-priors.R`. Regression check identical
+     for the 20 priors (against the commit with the bug fix below).
    - Bug found and fixed first, in a separate commit (agreed): the
      C++ for `rw2zeroar` gave the trend's second value
      N(0, tau^2) and its first difference N(0, sd_slope^2), with

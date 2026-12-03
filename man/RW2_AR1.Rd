@@ -15,7 +15,8 @@ RW2_AR1(
   min = 0.8,
   max = 0.98,
   along = NULL,
-  con = c("none", "by")
+  con = c("none", "by"),
+  df = NULL
 )
 }
 \arguments{
@@ -46,6 +47,12 @@ interactions.}
 \item{con}{Constraints on parameters.
 Current choices are \code{"none"} and \code{"by"}.
 Default is \code{"none"}. See below for details.}
+
+\item{df}{Degrees of freedom for innovations.
+If \code{NULL} (the default), innovations are
+normally distributed. If a positive number,
+possibly \code{Inf}, innovations have a t distribution
+with \code{df} degrees of freedom. See below for details.}
 }
 \value{
 An object of class \code{"bage_prior_rw2randomar"}
@@ -68,7 +75,16 @@ Parameters controlling the RW2 process:
 \item \code{s_rw}
 \item \code{sd}
 \item \code{sd_slope}
+\item \code{df}
 }
+
+Supplying a value for \code{df} gives the random walk
+t-distributed innovations. The AR process is not
+affected: its innovations stay normal. With \code{df},
+the scale of the random walk's innovations is
+labelled \code{"scale_rw"} rather than \code{"sd_rw"}
+in the output of \link[=components.bage_mod]{components()}.
+See the section on t-distributed innovations below.
 
 Parameters controlling the AR1 process:
 \itemize{
@@ -128,6 +144,46 @@ where
 \deqn{\phi' \sim \text{Beta}(\mathtt{shape1}, \mathtt{shape2}).}
 }
 
+\section{t-distributed innovations}{
+
+
+By default, innovations in the random walk
+are normally distributed. Supplying a value for \code{df}
+replaces this normal distribution with a t distribution:
+each term of the form \eqn{\text{N}(m, \tau^2)}
+in the model for innovations becomes
+\eqn{\text{t}_{\mathtt{df}}(m, \tau^2)}, a t distribution
+with \code{df} degrees of freedom, location \eqn{m},
+and scale \eqn{\tau}. Other parts of the
+model, such as initial values, are unaffected.
+
+With t-distributed innovations, most steps in the
+random walk are similar in size to steps with
+normal innovations, but occasional steps are much larger.
+The prior can then accommodate occasional jumps,
+such as those caused by wars, pandemics,
+or changes in definitions, without making the
+rest of the series less smooth.
+Smaller values of \code{df} give more extreme jumps.
+Values between 3 and 7 suit series with
+occasional jumps. Setting \code{df} to \code{1} gives
+a Cauchy distribution. Setting \code{df} to \code{Inf}
+gives the same model as the default.
+
+When \code{df} is supplied, \eqn{\tau} is a scale
+parameter, rather than a standard deviation, and
+is labelled \code{"scale"} rather than \code{"sd"}
+in the output of \link[=components.bage_mod]{components()}.
+When \code{df} is greater than 2, the standard deviation
+of the innovations is
+\eqn{\tau \sqrt{\mathtt{df} / (\mathtt{df} - 2)}}.
+Otherwise it is infinite.
+
+Forecasts also use t-distributed innovations,
+so they include occasional large jumps. These
+mainly affect the outer quantiles of forecasts.
+}
+
 \section{Constraints}{
 
 
@@ -154,6 +210,9 @@ to sum to 0.
 \examples{
 RW2_AR1()
 RW2_AR1(sd_slope = 2, s_ar = 0.5)
+
+## t-distributed innovations in random walk
+RW2_AR1(df = 4)
 }
 \seealso{
 \itemize{

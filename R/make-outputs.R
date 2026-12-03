@@ -2598,6 +2598,9 @@ transform_hyper_rw_ar <- function(prior) {
     ans <- (max - min) * ans_raw + min
     ans
   }
-  rep(list(sd_rw = exp, coef = shifted_inv_logit, sd_ar = exp),
-      times = c(1L, n_coef, 1L))
+  ans <- rep(list(exp, shifted_inv_logit, exp),
+             times = c(1L, n_coef, 1L))
+  names(ans) <- rep(c(nm_sd_innov_rw(prior), "coef", "sd_ar"),
+                    times = c(1L, n_coef, 1L))
+  ans
 }

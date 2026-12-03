@@ -260,6 +260,13 @@ const.bage_prior_rwzeroseasvary <- function(prior)
 
 ## HAS_TESTS
 #' @export
+const.bage_prior_rw2randomar <- function(prior)
+  make_const_rw(prior = prior,
+                nms = c("scale_rw", "df", "sd", "sd_slope",
+                        "shape1", "shape2", "min", "max", "scale_ar"))
+
+## HAS_TESTS
+#' @export
 const.bage_prior_rw2random <- function(prior)
   make_const_rw(prior = prior, nms = c("scale", "df", "sd", "sd_slope"))
 
@@ -272,6 +279,13 @@ const.bage_prior_rw2randomseasfix <- function(prior)
 #' @export
 const.bage_prior_rw2randomseasvary <- function(prior)
   make_const_rw(prior = prior, nms = c("n_seas", "scale_seas", "sd_seas", "scale", "df", "sd", "sd_slope"))
+
+## HAS_TESTS
+#' @export
+const.bage_prior_rw2zeroar <- function(prior)
+  make_const_rw(prior = prior,
+                nms = c("scale_rw", "df", "sd_slope",
+                        "shape1", "shape2", "min", "max", "scale_ar"))
 
 ## HAS_TESTS
 #' @export
@@ -1486,9 +1500,9 @@ draw_vals_hyper.bage_prior_rw2randomar <- function(prior, n_sim) {
   coef <- draw_vals_coef(prior = prior, n_sim = n_sim)
   sd_rw <- draw_vals_sd_rw(prior = prior, n_sim = n_sim)
   sd_ar <- draw_vals_sd_ar(prior = prior, n_sim = n_sim)
-  list(coef = coef,
-       sd_rw = sd_rw,
-       sd_ar = sd_ar)
+  ans <- list(coef, sd_rw, sd_ar)
+  names(ans) <- c("coef", nm_sd_innov_rw(prior), "sd_ar")
+  ans
 }
 
 ## HAS_TESTS
@@ -1525,9 +1539,9 @@ draw_vals_hyper.bage_prior_rw2zeroar <- function(prior, n_sim) {
   coef <- draw_vals_coef(prior = prior, n_sim = n_sim)
   sd_rw <- draw_vals_sd_rw(prior = prior, n_sim = n_sim)
   sd_ar <- draw_vals_sd_ar(prior = prior, n_sim = n_sim)
-  list(coef = coef,
-       sd_rw = sd_rw,
-       sd_ar = sd_ar)
+  ans <- list(coef, sd_rw, sd_ar)
+  names(ans) <- c("coef", nm_sd_innov_rw(prior), "sd_ar")
+  ans
 }
 
 ## HAS_TESTS
@@ -1992,7 +2006,7 @@ draw_vals_hyperrand.bage_prior_rw2randomar <- function(prior,
   con <- prior$specific$con
   sd_init <- prior$specific$sd
   sd_slope <- prior$specific$sd_slope
-  sd_rw <- vals_hyper$sd_rw
+  sd_rw <- vals_hyper[[nm_sd_innov_rw(prior)]]
   matrix_along_by_effect <- make_matrix_along_by_effect(prior = prior,
                                                         dimnames_term = dimnames_term,
                                                         var_time = var_time,
@@ -2132,7 +2146,7 @@ draw_vals_hyperrand.bage_prior_rw2zeroar <- function(prior,
                                                      n_sim) {
   con <- prior$specific$con
   sd_slope <- prior$specific$sd_slope
-  sd_rw <- vals_hyper$sd_rw
+  sd_rw <- vals_hyper[[nm_sd_innov_rw(prior)]]
   matrix_along_by_effect <- make_matrix_along_by_effect(prior = prior,
                                                         dimnames_term = dimnames_term,
                                                         var_time = var_time,
@@ -7083,7 +7097,7 @@ levels_hyper.bage_prior_rw2randomar <- function(prior) {
     coef <- "coef"
   else
     coef <- paste0("coef", seq_len(n_coef))
-  c("sd_rw", coef, "sd_ar")
+  c(nm_sd_innov_rw(prior), coef, "sd_ar")
 }
 
 ## HAS_TESTS
@@ -7109,7 +7123,7 @@ levels_hyper.bage_prior_rw2zeroar <- function(prior) {
     coef <- "coef"
   else
     coef <- paste0("coef", seq_len(n_coef))
-  c("sd_rw", coef, "sd_ar")
+  c(nm_sd_innov_rw(prior), coef, "sd_ar")
 }
 
 ## HAS_TESTS
@@ -10682,6 +10696,8 @@ print.bage_prior_rw2randomar <- function(x, ...) {
                "along", "con")
   }    
   print_prior(prior = x, nms = nms, slots = slots)
+  print_prior_slot_df(x)
+  invisible(x)
 }
 
 ## HAS_TESTS
@@ -10753,6 +10769,7 @@ print.bage_prior_rw2zeroar <- function(x, ...) {
   }
   print_prior_slot(prior = x, nm = "along", slot = "along")
   print_prior_slot(prior = x, nm = "con", slot = "con")
+  print_prior_slot_df(x)
   invisible(x)
 }
 
@@ -11338,12 +11355,14 @@ str_call_prior.bage_prior_rw2randomar <- function(prior) {
   args_ar <- str_call_args_ar(prior, suffix = "ar")
   args_along <- str_call_args_along(prior)
   args_con <- str_call_args_con(prior)
+  args_df <- str_call_args_df(prior)
   args <- c(args_scale_rw,
             args_sd,
             args_sd_slope,
             args_ar,
             args_along,
-            args_con)
+            args_con,
+            args_df)
   args <- args[nzchar(args)]
   args <- paste(args, collapse = ",")
   sprintf("%s(%s)", prior$specific$nm, args)
@@ -11431,12 +11450,14 @@ str_call_prior.bage_prior_rw2zeroar <- function(prior) {
   args_ar <- str_call_args_ar(prior, suffix = "ar")
   args_along <- str_call_args_along(prior)
   args_con <- str_call_args_con(prior)
+  args_df <- str_call_args_df(prior)
   args <- c(args_scale_rw,
             args_sd,
             args_sd_slope,
             args_ar,
             args_along,
-            args_con)
+            args_con,
+            args_df)
   args <- args[nzchar(args)]
   args <- paste(args, collapse = ",")
   sprintf("%s(%s)", prior$specific$nm, args)

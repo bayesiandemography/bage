@@ -410,3 +410,37 @@ test_that("RW2_AR prior in TMB matches R - zero", {
   mod <- set_prior(mod, age:time ~ RW2_AR1(sd = 0, sd_slope = 0.3))
   expect_tmb_matches_r_rw2ar(mod, term = "age:time", n_series = 2L)
 })
+
+test_that("RW2_AR prior with t innovations in TMB matches R", {
+  set.seed(0)
+  data <- expand.grid(age = 1:2, time = 1:8)
+  data$popn <- 100
+  data$deaths <- NA_real_
+  mod <- mod_pois(deaths ~ age:time, data = data, exposure = popn) |>
+    set_prior(`(Intercept)` ~ NFix()) |>
+    set_prior(age:time ~ RW2_AR(sd = 0.5, sd_slope = 0.3, df = 3))
+  expect_tmb_matches_r_rw2ar(mod, term = "age:time", n_series = 2L)
+  mod <- set_prior(mod, age:time ~ RW2_AR(sd = 0, sd_slope = 0.3, df = 1))
+  expect_tmb_matches_r_rw2ar(mod, term = "age:time", n_series = 2L)
+  mod <- set_prior(mod, age:time ~ RW2_AR1(df = 5))
+  expect_tmb_matches_r_rw2ar(mod, term = "age:time", n_series = 2L)
+  mod <- set_prior(mod, age:time ~ RW2_AR1(sd = 0, df = 5))
+  expect_tmb_matches_r_rw2ar(mod, term = "age:time", n_series = 2L)
+})
+
+test_that("RW2_AR with df = Inf gives same TMB objective as default", {
+  set.seed(0)
+  data <- data.frame(time = 1:10, popn = 100, deaths = NA_real_)
+  for (sd in c(1, 0)) {
+    mod_null <- mod_pois(deaths ~ time, data = data, exposure = popn) |>
+      set_prior(time ~ RW2_AR(sd = sd))
+    mod_inf <- set_prior(mod_null, time ~ RW2_AR(sd = sd, df = Inf))
+    f_null <- make_obj_no_data(mod_null)
+    f_inf <- make_obj_no_data(mod_inf)
+    par <- f_null[["par"]]
+    par[] <- rnorm(length(par))
+    expect_equal(f_inf[["fn"]](par), f_null[["fn"]](par))
+    TMB::FreeADFun(f_null)
+    TMB::FreeADFun(f_inf)
+  }
+})

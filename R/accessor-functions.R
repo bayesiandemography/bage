@@ -112,7 +112,11 @@ get_from_comp_sd_ar <- function(components, term) {
 }
 
 ## HAS_TESTS
-#' Get Fitted Values for 'sd_rw' from 'components'
+#' Get Fitted Values for 'sd_rw' or 'scale_rw' from 'components'
+#'
+#' The hyper-parameter is called `"sd_rw"` when
+#' innovations are normal (`df` is `NULL`), and
+#' `"scale_rw"` when `df` is supplied.
 #'
 #' @param components A tibble with estimates for hyper-parameters
 #' @param term Name of term
@@ -123,11 +127,18 @@ get_from_comp_sd_ar <- function(components, term) {
 get_from_comp_sd_rw <- function(components, term) {
   is_term <- components$term == term
   is_hyper <- components$component == "hyper"
-  is_sd_rw <- components$level == "sd_rw"
+  is_sd_rw <- components$level %in% c("sd_rw", "scale_rw")
   is_get <- is_term & is_hyper & is_sd_rw
   if (!any(is_get))
-    cli::cli_abort(paste("Internal error: No values with term {.val {term}},",
-                         "component {.val hyper}, and level {.val sd_rw}."))
+    cli::cli_abort(paste("No values with term {.val {term}},",
+                         "component {.val hyper}, and level",
+                         "{.val sd_rw} or {.val scale_rw}."),
+                   .internal = TRUE)
+  if (sum(is_get) > 1L)
+    cli::cli_abort(paste("More than one value with term {.val {term}},",
+                         "component {.val hyper}, and level",
+                         "{.val sd_rw} or {.val scale_rw}."),
+                   .internal = TRUE)
   components$.fitted[is_get]
 }
 

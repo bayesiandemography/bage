@@ -951,3 +951,38 @@
              con: none
               df: 4
 
+---
+
+    Code
+      print(RW2_AR(df = 4))
+    Output
+        RW2_AR(df=4) 
+            s_rw: 1
+              sd: 1
+        sd_slope: 1
+          n_coef: 2
+            s_ar: 1
+          shape1: 5
+          shape2: 5
+           along: NULL
+             con: none
+              df: 4
+
+---
+
+    Code
+      print(RW2_AR1(sd = 0, df = 4))
+    Output
+        RW2_AR1(sd=0,df=4) 
+            s_rw: 1
+              sd: 0
+        sd_slope: 1
+            s_ar: 1
+          shape1: 5
+          shape2: 5
+             min: 0.8
+             max: 0.98
+           along: NULL
+             con: none
+              df: 4
+

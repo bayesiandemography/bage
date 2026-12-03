@@ -1526,6 +1526,15 @@ RW2 <- function(s = 1,
 #' - `s_rw`
 #' - `sd`
 #' - `sd_slope`
+#' - `df`
+#'
+#' Supplying a value for `df` gives the random walk
+#' t-distributed innovations. The AR process is not
+#' affected: its innovations stay normal. With `df`,
+#' the scale of the random walk's innovations is
+#' labelled `"scale_rw"` rather than `"sd_rw"`
+#' in the output of [components()][components.bage_mod()].
+#' See the section on t-distributed innovations below.
 #'
 #' Parameters controlling the AR process:
 #'
@@ -1585,9 +1594,12 @@ RW2 <- function(s = 1,
 #' Function [components()] reports the AR coefficients
 #' \eqn{\phi_k}, not the partial autocorrelations.
 #'
+#' @inheritSection RW t-distributed innovations
+#'
 #' @inheritSection AR Constraints
 #' 
 #' @inheritParams AR
+#' @inheritParams RW
 #' @param s_rw Scale for the innovations in the
 #' RW2 process. Default is `1`.
 #' @param sd Standard deviation for initial term
@@ -1614,6 +1626,9 @@ RW2 <- function(s = 1,
 #' @examples
 #' RW2_AR()
 #' RW2_AR(sd_slope = 2, n_coef = 3, s_ar = 0.5)
+#'
+#' ## t-distributed innovations in random walk
+#' RW2_AR(df = 4)
 #' @export
 RW2_AR <- function(s_rw = 1,
                    sd = 1,
@@ -1623,7 +1638,8 @@ RW2_AR <- function(s_rw = 1,
                    shape1 = 5,
                    shape2 = 5,
                    along = NULL,
-                   con = c("none", "by")) {
+                   con = c("none", "by"),
+                   df = NULL) {
   check_scale(s_rw, nm_x = "s_rw", zero_ok = FALSE)
   check_scale(sd, nm_x = "sd", zero_ok = TRUE)
   check_scale(sd_slope, nm_x = "sd_slope", zero_ok = FALSE)
@@ -1631,6 +1647,9 @@ RW2_AR <- function(s_rw = 1,
   check_scale(s_ar, nm_x = "s_rw", zero_ok = FALSE)
   check_scale(shape1, nm_x = "shape1", zero_ok = FALSE)
   check_scale(shape2, nm_x = "shape2", zero_ok = FALSE)
+  check_df(df, nm_x = "df")
+  if (!is.null(df))
+    df <- as.double(df)
   if (!is.null(along))
     check_string(along, nm_x = "along")
   con <- match.arg(con)
@@ -1653,7 +1672,8 @@ RW2_AR <- function(s_rw = 1,
                                scale_ar = scale_ar,
                                along = along,
                                con = con,
-                               nm = "RW2_AR")
+                               nm = "RW2_AR",
+                               df = df)
   else
     new_bage_prior_rw2zeroar(scale_rw = scale_rw,
                              sd_slope = sd_slope,
@@ -1665,7 +1685,8 @@ RW2_AR <- function(s_rw = 1,
                              scale_ar = scale_ar,
                              along = along,
                              con = con,
-                             nm = "RW2_AR")
+                             nm = "RW2_AR",
+                             df = df)
 }
 
 
@@ -1688,6 +1709,15 @@ RW2_AR <- function(s_rw = 1,
 #' - `s_rw`
 #' - `sd`
 #' - `sd_slope`
+#' - `df`
+#'
+#' Supplying a value for `df` gives the random walk
+#' t-distributed innovations. The AR process is not
+#' affected: its innovations stay normal. With `df`,
+#' the scale of the random walk's innovations is
+#' labelled `"scale_rw"` rather than `"sd_rw"`
+#' in the output of [components()][components.bage_mod()].
+#' See the section on t-distributed innovations below.
 #'
 #' Parameters controlling the AR1 process:
 #'
@@ -1742,9 +1772,12 @@ RW2_AR <- function(s_rw = 1,
 #' 
 #' \deqn{\phi' \sim \text{Beta}(\mathtt{shape1}, \mathtt{shape2}).}
 #'
+#' @inheritSection RW t-distributed innovations
+#'
 #' @inheritSection AR Constraints
 #' 
 #' @inheritParams AR
+#' @inheritParams RW
 #' @param s_rw Scale for the innovations in the
 #' RW2 process. Default is `1`.
 #' @param sd Standard deviation for initial term
@@ -1777,6 +1810,9 @@ RW2_AR <- function(s_rw = 1,
 #' @examples
 #' RW2_AR1()
 #' RW2_AR1(sd_slope = 2, s_ar = 0.5)
+#'
+#' ## t-distributed innovations in random walk
+#' RW2_AR1(df = 4)
 #' @export
 RW2_AR1 <- function(s_rw = 1,
                     sd = 1,
@@ -1787,14 +1823,18 @@ RW2_AR1 <- function(s_rw = 1,
                     min = 0.8,
                     max = 0.98,
                     along = NULL,
-                    con = c("none", "by")) {
+                    con = c("none", "by"),
+                    df = NULL) {
   check_scale(s_rw, nm_x = "s_rw", zero_ok = FALSE)
   check_scale(sd, nm_x = "sd", zero_ok = TRUE)
   check_scale(sd_slope, nm_x = "sd_slope", zero_ok = FALSE)
   check_scale(s_ar, nm_x = "s_rw", zero_ok = FALSE)
   check_scale(shape1, nm_x = "shape1", zero_ok = FALSE)
   check_scale(shape2, nm_x = "shape2", zero_ok = FALSE)
+  check_df(df, nm_x = "df")
   check_min_max_ar(min = min, max = max)
+  if (!is.null(df))
+    df <- as.double(df)
   if (!is.null(along))
     check_string(along, nm_x = "along")
   con <- match.arg(con)
@@ -1818,7 +1858,8 @@ RW2_AR1 <- function(s_rw = 1,
                                scale_ar = scale_ar,
                                along = along,
                                con = con,
-                               nm = "RW2_AR1")
+                               nm = "RW2_AR1",
+                               df = df)
   else
     new_bage_prior_rw2zeroar(scale_rw = scale_rw,
                              sd_slope = sd_slope,
@@ -1830,7 +1871,8 @@ RW2_AR1 <- function(s_rw = 1,
                              scale_ar = scale_ar,
                              along = along,
                              con = con,
-                             nm = "RW2_AR1")
+                             nm = "RW2_AR1",
+                             df = df)
 }
 
 
@@ -3357,16 +3399,9 @@ new_bage_prior_rw2randomar <- function(scale_rw,
                                        scale_ar,
                                        along,
                                        con,
-                                       nm) {
+                                       nm,
+                                       df) {
   ans <- list(i_prior = 37L,
-              const = c(scale_rw = scale_rw,
-                        sd = sd,
-                        sd_slope = sd_slope,
-                        shape1 = shape1,
-                        shape2 = shape2,
-                        min = min,
-                        max = max,
-                        scale_ar = scale_ar),
               specific = list(scale_rw = scale_rw,
                               sd = sd,
                               sd_slope = sd_slope,
@@ -3378,7 +3413,8 @@ new_bage_prior_rw2randomar <- function(scale_rw,
                               scale_ar = scale_ar,
                               along = along,
                               con = con,
-                              nm = nm))
+                              nm = nm,
+                              df = df))
   class(ans) <- c("bage_prior_rw2randomar", "bage_prior")
   ans
 }
@@ -3458,15 +3494,9 @@ new_bage_prior_rw2zeroar <- function(scale_rw,
                                      scale_ar,
                                      along,
                                      con,
-                                     nm) {
+                                     nm,
+                                     df) {
   ans <- list(i_prior = 38L,
-              const = c(scale_rw = scale_rw,
-                        sd_slope = sd_slope,
-                        shape1 = shape1,
-                        shape2 = shape2,
-                        min = min,
-                        max = max,
-                        scale_ar = scale_ar),
               specific = list(scale_rw = scale_rw,
                               sd_slope = sd_slope,
                               n_coef = n_coef,
@@ -3477,7 +3507,8 @@ new_bage_prior_rw2zeroar <- function(scale_rw,
                               scale_ar = scale_ar,
                               along = along,
                               con = con,
-                              nm = nm))
+                              nm = nm,
+                              df = df))
   class(ans) <- c("bage_prior_rw2zeroar", "bage_prior")
   ans
 }
