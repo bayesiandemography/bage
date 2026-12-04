@@ -35,8 +35,8 @@ probabilities, ie counts divided by exposure or size
 \item \code{.fitted} Draws of rates, probabilities,
 or means.
 \item \code{.expected} Draws of expected values for
-rates or probabilities (in Poisson
-that include exposure, or in binomial models.)
+rates or probabilities (in Poisson and binomial
+models that have a dispersion term.)
 }
 
 Uncertain quantities are represented using

@@ -63,7 +63,7 @@ then (ii) conditional on these hyper-parameters,
 drawing values for the rates or probabilities,
 and finally (iii) conditional on these
 rates or probabilities, drawing values for the
-outcome variable. The `"expected" option
+outcome variable. The \code{"expected"} option
 is only possible in Poisson and binomial models,
 and only when dispersion is non-zero.
 }

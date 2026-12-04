@@ -77,8 +77,8 @@ generics::augment
 #' - `.fitted` Draws of rates, probabilities,
 #'   or means.
 #' - `.expected` Draws of expected values for
-#'   rates or probabilities (in Poisson
-#'   that include exposure, or in binomial models.)
+#'   rates or probabilities (in Poisson and binomial
+#'   models that have a dispersion term.)
 #'
 #' Uncertain quantities are represented using
 #' [rvecs][rvec::rvec()].
@@ -3090,7 +3090,7 @@ remove_covariates.bage_mod <- function(mod) {
 #' drawing values for the rates or probabilities,
 #' and finally (iii) conditional on these
 #' rates or probabilities, drawing values for the
-#' outcome variable. The `"expected" option
+#' outcome variable. The `"expected"` option
 #' is only possible in Poisson and binomial models,
 #' and only when dispersion is non-zero.
 #'

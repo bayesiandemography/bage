@@ -67,9 +67,9 @@ In these cases, exposure \eqn{w_i} can be set to 1
 for all \eqn{i}.
 
 The rates \eqn{\gamma_i} are assumed to be drawn
-a gamma distribution
+from a gamma distribution with a shape-rate parameterization
 
-\deqn{y_i \sim \text{Gamma}(\xi^{-1}, (\xi \mu_i)^{-1})}
+\deqn{\gamma_i \sim \text{Gamma}(\xi^{-1}, (\xi \mu_i)^{-1})}
 
 where
 \itemize{
