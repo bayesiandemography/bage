@@ -342,17 +342,9 @@ mod_binom <- function(formula, data, size) {
 #' 
 #' @section Specifying weights:
 #'
-#' There are three options for creating an unweighted
-#' model:
-#'
-#' - do not supply a value for the `weights` variable;
-#' - set `weights` equal to `NULL`; or
-#' - `r lifecycle::badge("deprecated")` set weights equal
-#'   to `1`, though this option is deprecated, and will
-#'   eventually be removed.
-#'
-#' To create a weighted model, supply the name of
-#' the weighting variable in `data`, quoted or unquoted.
+#' `weights` is the name of a variable in `data`,
+#' quoted or unquoted, or `NULL`. Use `NULL` for
+#' an unweighted model.
 #'
 #' @section Mathematical details:
 #'
@@ -405,8 +397,8 @@ mod_binom <- function(formula, data, size) {
 #' specifying the outcome and predictors.
 #' @param data A data frame containing outcome,
 #' predictor, and, optionally, weights variables.
-#' @param weights Name of the weights variable,
-#' a `1`, or a formula. See below for details.
+#' @param weights The name of a variable in `data`,
+#' or `NULL`. See below for details.
 #'
 #' @returns An object of class `bage_mod_norm`.
 #'
@@ -422,7 +414,7 @@ mod_binom <- function(formula, data, size) {
 #' - [forecast()] Forecast parameters and outcomes
 #' - [report_sim()] Check model using a simulation study
 #' - [replicate_data()] Check model using replicate data
-#'   data for a model
+#'   for a model
 #' - [Mathematical Details](https://bayesiandemography.github.io/bage/articles/vig02_math.html)
 #'   Detailed description of models
 #'
@@ -484,6 +476,8 @@ mod_norm <- function(formula, data, weights = NULL) {
       outcome_sd <- 1
     else
       outcome_sd <- stats::sd(outcome, na.rm = TRUE)
+    if (isTRUE(outcome_sd == 0))
+      outcome_sd <- 1
     outcome <- (outcome - outcome_mean) / outcome_sd
     args[["outcome"]] <- outcome
   }

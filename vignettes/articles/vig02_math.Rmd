@@ -114,7 +114,7 @@ where
   \bar{w} & = \frac{\sum_{i=1}^n w_i}{n}.
 \end{align}
 
-Mean $\mu_i$ and stanard deviation $\xi$ are defined on scale that used standardized versinos of $y$ and $w$. Standardizing allows us to apply the same priors as we use for the Poisson and binomial models.
+Mean $\mu_i$ and standard deviation $\xi$ are on a scale defined by standardized versions of $y_i$ and $w_i$. Standardizing allows us to apply the same priors as we use for the Poisson and binomial models.
 
 
 # Model for prior means {#sec:means}

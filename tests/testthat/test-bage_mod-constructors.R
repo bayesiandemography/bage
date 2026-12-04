@@ -157,6 +157,17 @@ test_that("'mod_norm' works with valid inputs - no response", {
     expect_s3_class(ans_obtained, "bage_mod_norm")
 })
 
+test_that("'mod_norm' uses sd 1 when all outcomes are equal", {
+    data <- expand.grid(age = 0:2, time = 2000:2001, sex = 1:2)
+    data$income <- 3
+    formula <- income ~ age:sex + time
+    ans_obtained <- mod_norm(formula = formula,
+                             data = data)
+    expect_identical(ans_obtained$outcome_mean, 3)
+    expect_identical(ans_obtained$outcome_sd, 1)
+    expect_true(all(ans_obtained$outcome == 0))
+})
+
 test_that("'mod_norm' works with no values for outcome variable", {
     data <- expand.grid(age = 0:2, time = 2000:2001, sex = 1:2)
     data$popn <- seq_len(nrow(data))

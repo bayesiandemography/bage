@@ -13,8 +13,8 @@ specifying the outcome and predictors.}
 \item{data}{A data frame containing outcome,
 predictor, and, optionally, weights variables.}
 
-\item{weights}{Name of the weights variable,
-a \code{1}, or a formula. See below for details.}
+\item{weights}{The name of a variable in \code{data},
+or \code{NULL}. See below for details.}
 }
 \value{
 An object of class \code{bage_mod_norm}.
@@ -52,18 +52,9 @@ original scale. See \code{\link[=components]{components()}} for details.
 \section{Specifying weights}{
 
 
-There are three options for creating an unweighted
-model:
-\itemize{
-\item do not supply a value for the \code{weights} variable;
-\item set \code{weights} equal to \code{NULL}; or
-\item \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} set weights equal
-to \code{1}, though this option is deprecated, and will
-eventually be removed.
-}
-
-To create a weighted model, supply the name of
-the weighting variable in \code{data}, quoted or unquoted.
+\code{weights} is the name of a variable in \code{data},
+quoted or unquoted, or \code{NULL}. Use \code{NULL} for
+an unweighted model.
 }
 
 \section{Mathematical details}{
@@ -142,7 +133,7 @@ together with original data
 \item \code{\link[=forecast]{forecast()}} Forecast parameters and outcomes
 \item \code{\link[=report_sim]{report_sim()}} Check model using a simulation study
 \item \code{\link[=replicate_data]{replicate_data()}} Check model using replicate data
-data for a model
+for a model
 \item \href{https://bayesiandemography.github.io/bage/articles/vig02_math.html}{Mathematical Details}
 Detailed description of models
 }
