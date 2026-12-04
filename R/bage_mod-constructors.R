@@ -191,21 +191,20 @@ mod_pois <- function(formula,
 #'
 #' The likelihood is
 #' 
-#' \deqn{y_i \sim \text{binomial}(\gamma_i; w_i)}
+#' \deqn{y_i \sim \text{Binomial}(w_i, \gamma_i)}
 #'
 #' where
 #'
-#' - subscript \eqn{i} identifies some combination of the the
+#' - subscript \eqn{i} identifies some combination of the
 #'   classifying variables, such as age, sex, and time;
-#' - \eqn{y_i} is a count, such of number of births,
-#'   such as age, sex, and region;
+#' - \eqn{y_i} is a count, such as the number of births;
 #' - \eqn{\gamma_i} is a probability of 'success'; and
 #' - \eqn{w_i} is the number of trials.
 #'
-#' The probabilities \eqn{\gamma_i} are assumed to be drawn 
-#' a beta distribution
+#' The probabilities \eqn{\gamma_i} are assumed to be drawn
+#' from a beta distribution
 #'
-#' \deqn{y_i \sim \text{Beta}(\xi^{-1} \mu_i, \xi^{-1} (1 - \mu_i))}
+#' \deqn{\gamma_i \sim \text{Beta}(\xi^{-1} \mu_i, \xi^{-1} (1 - \mu_i))}
 #'
 #' where
 #'

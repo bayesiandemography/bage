@@ -36,22 +36,21 @@ or an age-time interaction.)
 
 The likelihood is
 
-\deqn{y_i \sim \text{binomial}(\gamma_i; w_i)}
+\deqn{y_i \sim \text{Binomial}(w_i, \gamma_i)}
 
 where
 \itemize{
-\item subscript \eqn{i} identifies some combination of the the
+\item subscript \eqn{i} identifies some combination of the
 classifying variables, such as age, sex, and time;
-\item \eqn{y_i} is a count, such of number of births,
-such as age, sex, and region;
+\item \eqn{y_i} is a count, such as the number of births;
 \item \eqn{\gamma_i} is a probability of 'success'; and
 \item \eqn{w_i} is the number of trials.
 }
 
 The probabilities \eqn{\gamma_i} are assumed to be drawn
-a beta distribution
+from a beta distribution
 
-\deqn{y_i \sim \text{Beta}(\xi^{-1} \mu_i, \xi^{-1} (1 - \mu_i))}
+\deqn{\gamma_i \sim \text{Beta}(\xi^{-1} \mu_i, \xi^{-1} (1 - \mu_i))}
 
 where
 \itemize{
