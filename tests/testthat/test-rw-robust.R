@@ -577,7 +577,7 @@ test_that("DRW prior in TMB matches R", {
       set_prior(`(Intercept)` ~ NFix())
     mod <- set_prior(mod, time ~ DRW(s = 0.7, sd = 0.5, df = df))
     expect_tmb_matches_r(mod, term = "time", n_series = 1L, logpost_r = logpost_drw_r)
-    mod <- set_prior(mod, time ~ DRW(sd = 0, min = 0, max = 1, df = df))
+    mod <- set_prior(mod, time ~ DRW(sd = 0, min = 0, max = 0.95, df = df))
     expect_tmb_matches_r(mod, term = "time", n_series = 1L, logpost_r = logpost_drw_r)
     mod <- mod_pois(deaths ~ age:time, data = data, exposure = popn) |>
       set_prior(`(Intercept)` ~ NFix())
@@ -596,7 +596,7 @@ test_that("DRW2 prior in TMB matches R", {
       set_prior(`(Intercept)` ~ NFix())
     mod <- set_prior(mod, time ~ DRW2(s = 0.7, sd = 0.5, sd_slope = 0.3, df = df))
     expect_tmb_matches_r(mod, term = "time", n_series = 1L, logpost_r = logpost_drw2_r)
-    mod <- set_prior(mod, time ~ DRW2(sd = 0, sd_slope = 0.4, min = 0, max = 1, df = df))
+    mod <- set_prior(mod, time ~ DRW2(sd = 0, sd_slope = 0.4, min = 0, max = 0.95, df = df))
     expect_tmb_matches_r(mod, term = "time", n_series = 1L, logpost_r = logpost_drw2_r)
     mod <- mod_pois(deaths ~ age:time, data = data, exposure = popn) |>
       set_prior(`(Intercept)` ~ NFix())

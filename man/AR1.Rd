@@ -23,7 +23,8 @@ for the AR coefficient. Defaults are \code{5} and \code{5}.}
 
 \item{min, max}{Minimum and maximum values
 for autocorrelation coefficient.
-Defaults are \code{0.8} and \code{0.98}.}
+Defaults are \code{0.8} and \code{0.98}.
+Must be strictly between \code{-1} and \code{1}.}
 
 \item{along}{Name of the variable to be used
 as the 'along' variable. Only used with
@@ -120,7 +121,7 @@ to sum to 0.
 
 \examples{
 AR1()
-AR1(min = 0, max = 1, s = 2.4)
+AR1(min = 0, max = 0.95, s = 2.4)
 AR1(along = "cohort")
 }
 \references{

@@ -375,7 +375,7 @@ $A_0^{(m)}$ can be 0, implying that $\beta_{u,1}^{(m)}$ is fixed at 0.
 
 $A_{\tau}^{(m)}$ (`s`), `shape1`, and `shape2` must be positive.
 
-We require that $-1 \le a_{0m} < a_{1m} \le 1$.
+We require that $-1 < a_{0m} < a_{1m} < 1$.
 
 If `df` is supplied, the normal distributions for $\beta_{u,v}^{(m)}$, $v \ge 2$, are replaced by t distributions with $\nu_m$ degrees of freedom, in the model and in forecasts (Section \@ref(sec:t-innov)).
 
@@ -439,7 +439,7 @@ $A_0^{(m)}$ can be 0, implying that $\beta_{u,1}^{(m)}$ is fixed at 0.
 
 $A_{\eta}^{(m)}$, $A_{\tau}^{(m)}$ (`s`), `shape1`, and `shape2` must be positive.
 
-We require that $-1 \le a_{0m} < a_{1m} \le 1$.
+We require that $-1 < a_{0m} < a_{1m} < 1$.
 
 If `df` is supplied, the normal distributions for $\beta_{u,v}^{(m)}$, $v \ge 3$, are replaced by t distributions with $\nu_m$ degrees of freedom, in the model and in forecasts (Section \@ref(sec:t-innov)).
 

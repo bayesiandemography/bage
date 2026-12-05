@@ -43,6 +43,14 @@ test_that("'AR1' throws current error when min >= max", {
                  "`max` is less than or equal to `min`")
 })
 
+test_that("'AR1' rejects bounds on the unit root", {
+    expect_error(AR1(min = -1, max = 0.9),
+                 "`min` is less than or equal to -1.")
+    expect_error(AR1(min = 0, max = 1),
+                 "`max` is greater than or equal to 1.")
+    expect_s3_class(AR1(min = -0.5, max = 0.5), "bage_prior_ar")
+})
+
 
 test_that("'DRW' works with valid inputs", {
   expect_identical(DRW(),
@@ -144,6 +152,17 @@ test_that("'DRW2' works with valid inputs", {
                                            along = "reg",
                                            con = "by",
                                            df = NULL))
+})
+
+test_that("'DRW' and 'DRW2' reject bounds of -1 and 1", {
+  expect_error(DRW(min = -1, max = 0.9),
+               "`min` is less than or equal to -1.")
+  expect_error(DRW(min = 0, max = 1),
+               "`max` is greater than or equal to 1.")
+  expect_error(DRW2(min = -1, max = 0.9),
+               "`min` is less than or equal to -1.")
+  expect_error(DRW2(sd = 0, min = 0, max = 1),
+               "`max` is greater than or equal to 1.")
 })
 
 test_that("'Known' works with valid inputs", {

@@ -30,7 +30,8 @@ Must be positive.}
 
 \item{min, max}{Minimum and maximum values
 for damping coefficient.
-Defaults are \code{0.8} and \code{0.98}.}
+Defaults are \code{0.8} and \code{0.98}.
+Must be strictly between \code{-1} and \code{1}.}
 
 \item{along}{Name of the variable to be used
 as the 'along' variable. Only used with
@@ -185,7 +186,7 @@ to sum to 0.
 
 \examples{
 DRW()
-DRW(min = 0, max = 1)
+DRW(min = 0, max = 0.95)
 DRW(sd = 0)
 
 ## t-distributed innovations

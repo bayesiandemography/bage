@@ -625,13 +625,17 @@ check_lt_one <- function(x, nm_x, nm_df) {
 ## HAS_TESTS
 #' Check that 'min' and 'max' Arguments for AR Valid
 #'
-#' @param min Minimum value for damping coefficient(s)
-#' @param max Maximum value for damping coefficient(s)
+#' With `open = TRUE`, both bounds must lie strictly inside (-1, 1),
+#' as required by `AR1()`. Otherwise the bounds may equal -1 and 1.
+#'
+#' @param min Minimum value for the coefficient.
+#' @param max Maximum value for the coefficient.
+#' @param open Whether the bounds must be strictly inside (-1, 1).
 #'
 #' @returns TRUE, invisibly
 #'
 #' @noRd
-check_min_max_ar <- function(min, max) {
+check_min_max_ar <- function(min, max, open = FALSE) {
   for (nm in c("min", "max")) {
     val <- get(nm)
     if (!is.numeric(val))
@@ -642,14 +646,26 @@ check_min_max_ar <- function(min, max) {
                        i = "{.arg {nm}} has length {.val {length(val)}}."))
     if (is.na(val))
       cli::cli_abort("{.arg {nm}} is {.val {NA}}.")
-    if (val < -1)
-      cli::cli_abort(c("{.arg {nm}} is less than -1.",
-                       i = "{.arg {nm}} should be between -1 and 1.",
-                       i = "{.arg {nm}}: {.val {val}}"))
-    if (val > 1)
-      cli::cli_abort(c("{.arg {nm}} is greater than 1.",
-                       i = "{.arg {nm}} should be between -1 and 1.",
-                       i = "{.arg {nm}}: {.val {val}}"))
+    if (open) {
+      if (val <= -1)
+        cli::cli_abort(c("{.arg {nm}} is less than or equal to -1.",
+                         i = "{.arg {nm}} must be greater than -1 and less than 1.",
+                         i = "{.arg {nm}}: {.val {val}}"))
+      if (val >= 1)
+        cli::cli_abort(c("{.arg {nm}} is greater than or equal to 1.",
+                         i = "{.arg {nm}} must be greater than -1 and less than 1.",
+                         i = "{.arg {nm}}: {.val {val}}"))
+    }
+    else {
+      if (val < -1)
+        cli::cli_abort(c("{.arg {nm}} is less than -1.",
+                         i = "{.arg {nm}} should be between -1 and 1.",
+                         i = "{.arg {nm}}: {.val {val}}"))
+      if (val > 1)
+        cli::cli_abort(c("{.arg {nm}} is greater than 1.",
+                         i = "{.arg {nm}} should be between -1 and 1.",
+                         i = "{.arg {nm}}: {.val {val}}"))
+    }
   }    
   if (max <= min)
     cli::cli_abort(c("{.arg max} is less than or equal to {.arg min}.",

@@ -24,6 +24,8 @@
 
 ## Changes to priors
 
+* `DRW()` and `DRW2()` now require `-1 < min < max < 1`. Previously
+  `min` and `max` could equal `-1` and `1`.
 * `AR()`, `Lin_AR()`, `RW2_AR()`, and `SVD_AR()` now guarantee that
   the AR process is stationary. Previously, each AR coefficient had
   its own prior on (-1, 1), which, when `n_coef` is 2 or more, allowed
@@ -42,6 +44,10 @@
 
 ## Bug fixes
 
+* `AR1()` now requires `-1 < min < max < 1`. Previously `min` and
+  `max` could equal `-1` and `1`. The Mathematical Details vignette
+  already required the strict inequality, which keeps the
+  autocorrelation inside the stationary range.
 * `set_prior()` now rejects priors other than `NFix()` and `Known()`
   for the intercept. Previously `N()` was accepted. The Mathematical
   Details vignette already described this restriction.

@@ -402,9 +402,9 @@ test_that("'draw_vals_coef_drw' works with valid inputs", {
   ans <- draw_vals_coef_drw(prior, n_sim = 5)
   expect_true(all(ans > 0.8))
   expect_true(all(ans < 0.98))
-  prior <- DRW2(min = 0, max = 1)
+  prior <- DRW2(min = 0, max = 0.9)
   ans <- draw_vals_coef_drw(prior, n_sim = 10000)
-  expect_equal(mean(ans), 0.5, tolerance = 0.01)
+  expect_equal(mean(ans), 0.45, tolerance = 0.01)
 })
 
 

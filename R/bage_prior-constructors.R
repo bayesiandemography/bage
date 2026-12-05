@@ -213,6 +213,7 @@ AR <- function(n_coef = 2,
 #' @param min,max Minimum and maximum values
 #' for autocorrelation coefficient.
 #' Defaults are `0.8` and `0.98`.
+#' Must be strictly between `-1` and `1`.
 #'
 #' @returns An object of class `"bage_prior_ar"`.
 #'
@@ -234,7 +235,7 @@ AR <- function(n_coef = 2,
 #'
 #' @examples
 #' AR1()
-#' AR1(min = 0, max = 1, s = 2.4)
+#' AR1(min = 0, max = 0.95, s = 2.4)
 #' AR1(along = "cohort")
 #' @export
 AR1 <- function(s = 1,
@@ -247,7 +248,7 @@ AR1 <- function(s = 1,
   check_scale(s, nm_x = "s", zero_ok = FALSE)
   check_scale(shape1, nm_x = "shape1", zero_ok = FALSE)
   check_scale(shape2, nm_x = "shape2", zero_ok = FALSE)
-  check_min_max_ar(min = min, max = max)
+  check_min_max_ar(min = min, max = max, open = TRUE)
   scale <- as.double(s)
   shape1 <- as.double(shape1)
   shape2 <- as.double(shape2)
@@ -350,6 +351,7 @@ AR1 <- function(s = 1,
 #' @param min,max Minimum and maximum values
 #' for damping coefficient.
 #' Defaults are `0.8` and `0.98`.
+#' Must be strictly between `-1` and `1`.
 #'
 #' @returns An object of class `"bage_prior_drwrandom"`
 #' or `"bage_prior_drwzero"`.
@@ -371,7 +373,7 @@ AR1 <- function(s = 1,
 #'
 #' @examples
 #' DRW()
-#' DRW(min = 0, max = 1)
+#' DRW(min = 0, max = 0.95)
 #' DRW(sd = 0)
 #'
 #' ## t-distributed innovations
@@ -390,7 +392,7 @@ DRW <- function(s = 1,
   check_scale(sd, nm_x = "sd", zero_ok = TRUE)
   check_scale(shape1, nm_x = "shape1", zero_ok = FALSE)
   check_scale(shape2, nm_x = "shape2", zero_ok = FALSE)
-  check_min_max_ar(min = min, max = max)
+  check_min_max_ar(min = min, max = max, open = TRUE)
   check_df(df, nm_x = "df")
   scale <- as.double(s)
   sd <- as.double(sd)
@@ -510,6 +512,7 @@ DRW <- function(s = 1,
 #' @param min,max Minimum and maximum values
 #' for damping coefficient.
 #' Defaults are `0.8` and `0.98`.
+#' Must be strictly between `-1` and `1`.
 #'
 #' @returns An object of class `"bage_prior_drw2random"`
 #' or `"bage_prior_drw2zero"`.
@@ -531,7 +534,7 @@ DRW <- function(s = 1,
 #' @examples
 #' DRW2()
 #' DRW2(s = 0.5)
-#' DRW2(min = 0, max = 1)
+#' DRW2(min = 0, max = 0.95)
 #'
 #' ## t-distributed innovations
 #' DRW2(df = 4)
@@ -551,7 +554,7 @@ DRW2 <- function(s = 1,
   check_scale(sd_slope, nm_x = "sd_slope", zero_ok = FALSE)
   check_scale(shape1, nm_x = "shape1", zero_ok = FALSE)
   check_scale(shape2, nm_x = "shape2", zero_ok = FALSE)
-  check_min_max_ar(min = min, max = max)
+  check_min_max_ar(min = min, max = max, open = TRUE)
   check_df(df, nm_x = "df")
   if (!is.null(along))
     check_string(along, nm_x = "along")
