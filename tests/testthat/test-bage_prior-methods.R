@@ -4804,6 +4804,90 @@ test_that("'forecast_term' works with bage_prior_rwrandom - n_by = 2, con is 'by
   expect_equal(ans$.fitted[6], -ans$.fitted[12])
 })
 
+test_that("'forecast_term' with RW con by and finite df continues one reduced walk", {
+  set.seed(0)
+  prior <- RW(con = "by", df = 3)
+  dimnames_term <- list(year = 2001:2005,
+                        reg = 1:2)
+  var_time <- "year"
+  var_age <- "age"
+  var_sexgender <- "sex"
+  labels_forecast <- as.character(2006:2011)
+  components <- vctrs::vec_rbind(tibble::tibble(term = "year:reg",
+                                                component = "hyper",
+                                                level = "sd",
+                                                .fitted = rvec::runif_rvec(n = 1, n_draw = 10)),
+                                 tibble::tibble(term = "year:reg",
+                                                component = "effect",
+                                                level = paste(2001:2005,
+                                                              rep(1:2, each = 5),
+                                                              sep = "."),
+                                                .fitted = rvec::rnorm_rvec(n = 10, n_draw = 10)))
+  set.seed(1)
+  ans <- forecast_term(prior = prior,
+                       dimnames_term = dimnames_term,
+                       var_time = var_time,
+                       var_age = var_age,
+                       var_sexgender = var_sexgender,
+                       components = components,
+                       labels_forecast = labels_forecast)
+  Z <- make_matrix_unconstr_constr(2)
+  beta_last <- components$.fitted[c(6, 11)]
+  alpha <- t(Z) %*% beta_last
+  sd <- components$.fitted[1]
+  set.seed(1)
+  alpha_forecast <- rep(alpha, times = 6)
+  for (j in seq_len(6)) {
+    alpha <- alpha + draw_innov_rvec(n = 1L, sd = sd, df = 3)
+    alpha_forecast[j] <- alpha
+  }
+  m <- make_matrix_unconstr_constr_along(c(6, 2))
+  expect_equal(ans$.fitted, m %*% alpha_forecast)
+})
+
+test_that("'forecast_term' with RW con by continues the reduced walk when time is not first", {
+  set.seed(0)
+  prior <- RW(con = "by", df = 3)
+  dimnames_term <- list(reg = 1:2,
+                        year = 2001:2005)
+  var_time <- "year"
+  var_age <- "age"
+  var_sexgender <- "sex"
+  labels_forecast <- as.character(2006:2008)
+  components <- vctrs::vec_rbind(tibble::tibble(term = "reg:year",
+                                                component = "hyper",
+                                                level = "sd",
+                                                .fitted = rvec::runif_rvec(n = 1, n_draw = 4)),
+                                 tibble::tibble(term = "reg:year",
+                                                component = "effect",
+                                                level = paste(rep(1:2, times = 5),
+                                                              rep(2001:2005, each = 2),
+                                                              sep = "."),
+                                                .fitted = rvec::rnorm_rvec(n = 10, n_draw = 4)))
+  set.seed(1)
+  ans <- forecast_term(prior = prior,
+                       dimnames_term = dimnames_term,
+                       var_time = var_time,
+                       var_age = var_age,
+                       var_sexgender = var_sexgender,
+                       components = components,
+                       labels_forecast = labels_forecast)
+  Z <- make_matrix_unconstr_constr(2)
+  beta_last <- components$.fitted[c(10, 11)]
+  alpha <- t(Z) %*% beta_last
+  sd <- components$.fitted[1]
+  set.seed(1)
+  alpha_forecast <- rep(alpha, times = 3)
+  for (j in seq_len(3)) {
+    alpha <- alpha + draw_innov_rvec(n = 1L, sd = sd, df = 3)
+    alpha_forecast[j] <- alpha
+  }
+  m_z <- make_matrix_unconstr_constr_along(c(3, 2))
+  m_from <- make_matrix_perm_along_from_front(i_along = 2L,
+                                              dim_after = c(2, 3))
+  expect_equal(ans$.fitted, (m_from %*% m_z) %*% alpha_forecast)
+})
+
 test_that("'forecast_term' works with bage_prior_rwrandomseasfix", {
   set.seed(0)
   prior <- RW_Seas(n_seas = 2, s_seas = 0)

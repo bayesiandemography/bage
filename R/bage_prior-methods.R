@@ -3185,17 +3185,23 @@ forecast_term.bage_prior_rwrandom <- function(prior,
                                                           var_age = var_age)
   rw_est <- get_from_comp_effect(components = components, term = term)
   sd <- get_from_comp_sd(components = components, term = term)
-  .fitted <- forecast_rw(rw_est = rw_est,
-                         sd = sd,
-                         matrix_along_by_est = matrix_along_by_est,
-                         matrix_along_by_forecast = matrix_along_by_forecast,
-                         df = df_innov(prior))
+  df <- df_innov(prior)
   if (con == "by")
-    .fitted <- con_by_fitted(prior = prior,
-                             fitted = .fitted,
-                             dimnames_term = dimnames_forecast,
-                             var_time = var_time,
-                             var_age = var_age)
+    .fitted <- forecast_rw_con_by(prior = prior,
+                                  rw_est = rw_est,
+                                  sd = sd,
+                                  matrix_along_by_est = matrix_along_by_est,
+                                  matrix_along_by_forecast = matrix_along_by_forecast,
+                                  dimnames_term = dimnames_forecast,
+                                  var_time = var_time,
+                                  var_age = var_age,
+                                  df = df)
+  else
+    .fitted <- forecast_rw(rw_est = rw_est,
+                           sd = sd,
+                           matrix_along_by_est = matrix_along_by_est,
+                           matrix_along_by_forecast = matrix_along_by_forecast,
+                           df = df)
   tibble::tibble(term = term,
                  component = "effect",
                  level = levels_forecast,
@@ -3337,17 +3343,23 @@ forecast_term.bage_prior_rwzero <- function(prior,
                                                           var_age = var_age)
   rw_est <- get_from_comp_effect(components = components, term = term)
   sd <- get_from_comp_sd(components = components, term = term)
-  .fitted <- forecast_rw(rw_est = rw_est,
-                         sd = sd,
-                         matrix_along_by_est = matrix_along_by_est,
-                         matrix_along_by_forecast = matrix_along_by_forecast,
-                         df = df_innov(prior))
+  df <- df_innov(prior)
   if (con == "by")
-    .fitted <- con_by_fitted(prior = prior,
-                             fitted = .fitted,
-                             dimnames_term = dimnames_forecast,
-                             var_time = var_time,
-                             var_age = var_age)
+    .fitted <- forecast_rw_con_by(prior = prior,
+                                  rw_est = rw_est,
+                                  sd = sd,
+                                  matrix_along_by_est = matrix_along_by_est,
+                                  matrix_along_by_forecast = matrix_along_by_forecast,
+                                  dimnames_term = dimnames_forecast,
+                                  var_time = var_time,
+                                  var_age = var_age,
+                                  df = df)
+  else
+    .fitted <- forecast_rw(rw_est = rw_est,
+                           sd = sd,
+                           matrix_along_by_est = matrix_along_by_est,
+                           matrix_along_by_forecast = matrix_along_by_forecast,
+                           df = df)
   tibble::tibble(term = term,
                  component = "effect",
                  level = levels_forecast,
