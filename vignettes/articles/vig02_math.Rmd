@@ -666,6 +666,10 @@ Second-order random walk with infant indicator. Designed for age profiles for mo
   \tau_m & \sim \text{N}^+\left(0, (A_{\tau}^{(m)})^2\right)
 \end{align}
 
+where $V_m \ge 3$.
+
+$A_{\tau}^{(m)}$ (`s`) and $A_{\eta}^{(m)}$ (`sd_slope`) must be positive.
+
 When $U_m > 1$, constraints (Section \@ref(sec:constraints)) can be applied.
 
 
