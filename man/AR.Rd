@@ -17,8 +17,8 @@ AR(
 \item{n_coef}{Number of lagged terms in the
 model, ie the order of the model. Default is \code{2}.}
 
-\item{s}{Scale for the prior for the innovations.
-Default is \code{1}.}
+\item{s}{Scale for the prior for the marginal standard deviation
+of the AR process. Default is \code{1}.}
 
 \item{shape1, shape2}{Parameters for beta-distribution prior
 for partial autocorrelations. Defaults are \code{5} and \code{5}.}
@@ -51,8 +51,8 @@ By default, the autoregressive processes
 have order 2. Alternative choices can be
 specified through the \code{n_coef} argument.
 
-Argument \code{s} controls the size of innovations.
-Smaller values for \code{s} tend to give smoother estimates.
+Argument \code{s} controls the amount of variation.
+Smaller values for \code{s} tend to shrink the series towards zero.
 }
 \section{Mathematical details}{
 

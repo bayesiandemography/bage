@@ -19,8 +19,8 @@
 #' have order 2. Alternative choices can be
 #' specified through the `n_coef` argument.
 #' 
-#' Argument `s` controls the size of innovations.
-#' Smaller values for `s` tend to give smoother estimates.
+#' Argument `s` controls the amount of variation.
+#' Smaller values for `s` tend to shrink the series towards zero.
 #'
 #' @section Mathematical details:
 #'
@@ -85,8 +85,8 @@
 #' 
 #' @param n_coef Number of lagged terms in the
 #' model, ie the order of the model. Default is `2`.
-#' @param s Scale for the prior for the innovations.
-#' Default is `1`.
+#' @param s Scale for the prior for the marginal standard deviation
+#' of the AR process. Default is `1`.
 #' @param shape1,shape2 Parameters for beta-distribution prior
 #' for partial autocorrelations. Defaults are `5` and `5`.
 #' @param along Name of the variable to be used
@@ -206,6 +206,8 @@ AR <- function(n_coef = 2,
 #' @inheritSection AR Constraints
 #' 
 #' @inheritParams AR
+#' @param s Scale for the prior for the innovations.
+#' Default is `1`.
 #' @param shape1,shape2 Parameters for beta-distribution prior
 #' for the AR coefficient. Defaults are `5` and `5`.
 #' @param min,max Minimum and maximum values
@@ -497,6 +499,8 @@ DRW <- function(s = 1,
 #' 
 #' @inheritParams AR
 #' @inheritParams RW
+#' @param s Scale for the prior for the innovations.
+#' Default is `1`.
 #' @param sd Standard deviation
 #' of initial value. Default is `1`. Can be `0`.
 #' @param sd_slope Standard deviation
@@ -1173,6 +1177,8 @@ NFix <- function(sd = 1) {
 #' @inheritSection AR Constraints
 #' 
 #' @inheritParams AR
+#' @param s Scale for the prior for the innovations.
+#' Default is `1`.
 #' @param sd Standard deviation
 #' of initial value. Default is `1`.
 #' Can be `0`.
@@ -1476,6 +1482,8 @@ RW_Seas <- function(n_seas,
 #' 
 #' @inheritParams AR
 #' @inheritParams RW
+#' @param s Scale for the prior for the innovations.
+#' Default is `1`.
 #' @param sd Standard deviation
 #' of initial value. Default is `1`. Can be `0`.
 #' @param sd_slope Standard deviation
@@ -2220,6 +2228,8 @@ RW2_Seas <- function(n_seas,
 #' @inheritSection AR Constraints
 #' 
 #' @inheritParams AR
+#' @param s Scale for the prior for the innovations.
+#' Default is `1`.
 #' @param sd Standard deviation in prior for first
 #' element of random walk.
 #' @param sd_slope Standard deviation in prior
