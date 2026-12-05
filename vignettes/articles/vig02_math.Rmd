@@ -720,6 +720,8 @@ The coefficients $\phi_1^{(m)}, \cdots, \phi_{K_m}^{(m)}$ are derived from parti
 
 $A_{\tau}^{(m)}$ (`s_rw`), $A_{\tilde{\tau}}^{(m)}$ (`s_ar`), $A_{\eta}^{(m)}$ (`sd_slope`), `shape1`, `shape2`, and `df` (if supplied) must all be positive.
 
+If `df` is supplied, the normal distributions for $\alpha_{u,v}^{(m)}$, $v \ge 3$, are replaced by t distributions with $\nu_m$ degrees of freedom, in the model and in forecasts (Section \@ref(sec:t-innov)). The AR errors stay normal.
+
 When $U_m > 1$, constraints (Section \@ref(sec:constraints)) can be applied.
 
 
@@ -758,7 +760,7 @@ RW2_AR(s_rw = 1,
 - `shape2` is $S_2^{(m)}$
 - `along` is used to identify 'along' and 'by' variables
 - if `con` is `"by"`, sum-to-zero constraints are applied
-- `df` is $\nu_m$. The default, `NULL`, gives normal innovations (Section \@ref(sec:t-innov)).
+- `df` is $\nu_m$. The default, `NULL`, gives normal innovations for the random walk. If `df` is supplied, it affects only that walk, and the AR errors stay normal (Section \@ref(sec:t-innov)).
 
 
 ## RW2_AR1() {#sec:pr-rw2-ar1}
