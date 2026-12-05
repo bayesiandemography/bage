@@ -1565,6 +1565,136 @@ test_that("'draw_vals_effect' works with bage_prior_rw2infant - n_by = 4, con = 
   expect_equal(as.numeric(apply(a, c(1, 3), mean)), rep(0, 100))
 })
 
+test_that("'draw_vals_effect' with RW2_Infant con by maps one reduced series", {
+  prior <- RW2_Infant(con = "by", df = 3)
+  n_sim <- 4
+  dimnames_term <- list(age = 1:5, reg = 1:3)
+  var_time <- "time"
+  var_age <- "age"
+  var_sexgender <- "sex"
+  vals_hyper <- draw_vals_hyper(prior = prior, n_sim = n_sim)
+  sd <- vals_hyper$scale
+  n_along <- 5
+  n_free <- 2
+  set.seed(1)
+  ans <- draw_vals_effect(prior = prior,
+                          vals_hyper = vals_hyper,
+                          vals_hyperrand = list(),
+                          vals_spline = NULL,
+                          vals_svd = NULL,
+                          dimnames_term = dimnames_term,
+                          var_time = var_time,
+                          var_age = var_age,
+                          var_sexgender = var_sexgender,
+                          n_sim = n_sim)
+  matrix_along_by <- matrix(seq_len(n_along * n_free) - 1L,
+                            nrow = n_along,
+                            ncol = n_free)
+  set.seed(1)
+  value <- draw_vals_rw2(sd = sd,
+                         sd_init = 0,
+                         sd_slope = prior$specific$sd_slope,
+                         matrix_along_by = matrix_along_by,
+                         levels_effect = seq_len(n_along * n_free),
+                         df = 3)
+  i_infant <- matrix_along_by[1L, ] + 1L
+  n_draw <- ncol(value)
+  infant <- rnorm(n = length(i_infant) * n_draw)
+  value[i_infant, ] <- infant
+  m <- make_matrix_unconstr_constr_along(c(n_along, 3))
+  expected <- Matrix::as.matrix(m %*% value)
+  dimnames(expected) <- list(dimnames_to_levels(dimnames_term), NULL)
+  expect_equal(ans, expected)
+})
+
+test_that("'generate' works with bage_prior_rw2infant", {
+  x <- RW2_Infant()
+  set.seed(0)
+  n_along <- 20
+  n_by <- 1
+  n_draw <- 25
+  ans_obtained <- generate(x, n_along = n_along, n_by = n_by, n_draw = n_draw)
+  set.seed(0)
+  sd <- draw_vals_sd(x, n_sim = n_draw)
+  sd_slope <- x$specific$sd_slope
+  value <- draw_vals_rw2(sd = sd,
+                         sd_init = 0,
+                         sd_slope = sd_slope,
+                         matrix_along_by = matrix(seq_len(n_along) - 1L, ncol = 1),
+                         levels_effect = seq_len(n_along),
+                         df = Inf)
+  value[1L, ] <- rnorm(n_draw)
+  draw <- rep(seq_len(n_draw), each = n_along)
+  draw <- paste("Draw", draw)
+  draw <- factor(draw, levels = unique(draw))
+  ans_expected <- tibble(draw = draw,
+                         by = factor("By 1"),
+                         along = rep(seq_len(n_along), times = n_draw),
+                         value = as.double(value))
+  expect_equal(ans_obtained, ans_expected)
+})
+
+test_that("'generate' works with bage_prior_rw2infant, n_by = 2", {
+  x <- RW2_Infant()
+  set.seed(0)
+  n_along <- 10
+  n_by <- 2
+  n_draw <- 25
+  ans_obtained <- generate(x, n_along = n_along, n_by = n_by, n_draw = n_draw)
+  set.seed(0)
+  sd <- draw_vals_sd(x, n_sim = n_draw)
+  sd_slope <- x$specific$sd_slope
+  matrix_along_by <- matrix(seq_len(n_along * n_by) - 1L,
+                            nrow = n_along,
+                            ncol = n_by)
+  value <- draw_vals_rw2(sd = sd,
+                         sd_init = 0,
+                         sd_slope = sd_slope,
+                         matrix_along_by = matrix_along_by,
+                         levels_effect = seq_len(n_along * n_by),
+                         df = Inf)
+  i_infant <- matrix_along_by[1L, ] + 1L
+  infant <- rnorm(n = length(i_infant) * n_draw)
+  value[i_infant, ] <- infant
+  draw <- rep(seq_len(n_draw), each = n_along * n_by)
+  draw <- paste("Draw", draw)
+  draw <- factor(draw, levels = unique(draw))
+  ans_expected <- tibble(draw = draw,
+                         by = factor(rep(rep(paste("By", 1:2), each = n_along), times = n_draw)),
+                         along = rep(seq_len(n_along), times = n_by * n_draw),
+                         value = as.double(value))
+  expect_equal(ans_obtained, ans_expected)
+})
+
+test_that("'generate' works with bage_prior_rw2infant, n_by = 2, con = 'by'", {
+  x <- RW2_Infant(con = "by", df = 3)
+  set.seed(0)
+  n_along <- 10
+  n_by <- 2
+  n_draw <- 25
+  ans_obtained <- generate(x, n_along = n_along, n_by = n_by, n_draw = n_draw)
+  set.seed(0)
+  sd <- draw_vals_sd(x, n_sim = n_draw)
+  sd_slope <- x$specific$sd_slope
+  value <- draw_vals_rw2(sd = sd,
+                         sd_init = 0,
+                         sd_slope = sd_slope,
+                         matrix_along_by = matrix(seq_len(n_along) - 1L, ncol = 1),
+                         levels_effect = seq_len(n_along),
+                         df = 3)
+  value[1L, ] <- rnorm(n_draw)
+  m <- make_matrix_unconstr_constr_along(dim_after = c(n_along, n_by))
+  value <- as.double(m %*% value)
+  draw <- rep(seq_len(n_draw), each = n_along * n_by)
+  draw <- paste("Draw", draw)
+  draw <- factor(draw, levels = unique(draw))
+  ans_expected <- tibble(draw = draw,
+                         by = factor(rep(rep(paste("By", 1:2), each = n_along), times = n_draw)),
+                         along = rep(seq_len(n_along), times = n_by * n_draw),
+                         value = value)
+  expect_equal(ans_obtained, ans_expected)
+})
+
 test_that("'draw_vals_effect' works with bage_prior_rw2random - n_by = 4, con is 'none'", {
   prior <- RW2()
   n_sim <- 10

@@ -1226,6 +1226,84 @@ draw_vals_rw2_con_by <- function(sd,
   ans
 }
 
+
+## HAS_TESTS
+#' Replace the First Age in Each Series with an Infant Draw
+#'
+#' The random walk is drawn with an implicit level of 0
+#' at the first age. These draws replace that level with
+#' independent standard normal values.
+#'
+#' @param ans Matrix of series, with one column per draw.
+#' @param i_infant Row indices of the first age in each series.
+#'
+#' @returns A matrix.
+#'
+#' @noRd
+insert_rw2infant_vals <- function(ans, i_infant) {
+  n_by <- length(i_infant)
+  n_sim <- ncol(ans)
+  infant <- stats::rnorm(n = n_by * n_sim)
+  ans[i_infant, ] <- infant
+  ans
+}
+
+
+## HAS_TESTS
+#' Generate Draws from a Constrained Second-Order Random Walk
+#' with an Infant Indicator
+#'
+#' Draw the free walks, replace the first age of each free
+#' series with an infant draw, and map to the constrained
+#' series with the same basis used in estimation.
+#' Used when `con` is `"by"`.
+#'
+#' @param sd Vector of innovation scales, one per draw.
+#' @param sd_slope Standard deviation of the initial slope.
+#' @param i_along Index of the along dimension.
+#' @param dim Dimensions of the term.
+#' @param levels_effect Names of elements of the full term.
+#' @param df Degrees of freedom for innovations.
+#' `Inf` for normal innovations.
+#'
+#' @returns A matrix, with dimnames.
+#'
+#' @noRd
+draw_vals_rw2infant_con_by <- function(sd,
+                                       sd_slope,
+                                       i_along,
+                                       dim,
+                                       levels_effect,
+                                       df) {
+  n_along <- dim[[i_along]]
+  dim_by <- dim[-i_along]
+  Z <- make_matrix_unconstr_constr(dim_by)
+  n_free <- ncol(Z)
+  matrix_along_by_free <- matrix(seq_len(n_along * n_free) - 1L,
+                                 nrow = n_along,
+                                 ncol = n_free)
+  levels_free <- seq_len(n_along * n_free)
+  ans <- draw_vals_rw2(sd = sd,
+                       sd_init = 0,
+                       sd_slope = sd_slope,
+                       matrix_along_by = matrix_along_by_free,
+                       levels_effect = levels_free,
+                       df = df)
+  i_infant <- matrix_along_by_free[1L, ] + 1L
+  ans <- insert_rw2infant_vals(ans = ans,
+                               i_infant = i_infant)
+  s <- seq_along(dim)
+  dim_along_first <- dim[c(i_along, s[-i_along])]
+  m_z <- make_matrix_unconstr_constr_along(dim_along_first)
+  m_from <- make_matrix_perm_along_from_front(i_along = i_along,
+                                              dim_after = dim)
+  m <- m_from %*% m_z
+  ans <- m %*% ans
+  ans <- Matrix::as.matrix(ans)
+  dimnames(ans) <- list(levels_effect, NULL)
+  ans
+}
+
 ## HAS_TESTS
 #' Generate Innovations for a Random Walk
 #'

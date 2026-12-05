@@ -18,6 +18,7 @@
 \alias{generate.bage_prior_rwzero}
 \alias{generate.bage_prior_rwzeroseasfix}
 \alias{generate.bage_prior_rwzeroseasvary}
+\alias{generate.bage_prior_rw2infant}
 \alias{generate.bage_prior_rw2random}
 \alias{generate.bage_prior_rw2randomar}
 \alias{generate.bage_prior_rw2randomseasfix}
@@ -74,6 +75,8 @@
 \method{generate}{bage_prior_rwzeroseasfix}(x, n_along = 20, n_by = 1, n_draw = 25, ...)
 
 \method{generate}{bage_prior_rwzeroseasvary}(x, n_along = 20, n_by = 1, n_draw = 25, ...)
+
+\method{generate}{bage_prior_rw2infant}(x, n_along = 20, n_by = 1, n_draw = 25, ...)
 
 \method{generate}{bage_prior_rw2random}(x, n_along = 20, n_by = 1, n_draw = 25, ...)
 
