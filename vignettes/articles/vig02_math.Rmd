@@ -153,7 +153,7 @@ If a prior involves an 'along' dimension but the user does not specify one, the 
 
 ### Constraints {#sec:constraints}
 
-With some combinations of terms and priors, some $\pmb{\beta}^{(m)}$ are only weakly identified, and have diffuse prior distributions. Even when this happens, however, the quantity $\mu_i = \sum_{m=0}^M \beta_{j_i^m}^{(m)}$ is still well identified, so the weak identification may not matter to the aims of the analysis.
+With some combinations of terms and priors, some $\pmb{\beta}^{(m)}$ are only weakly identified, and have diffuse prior distributions. Even when this happens, however, the quantity $g(\mu_i) = \sum_{m=0}^M \beta_{j_i^m}^{(m)}$ is still well identified, so the weak identification may not matter to the aims of the analysis.
 
 If, however, stronger identification is required, it can be achieved by imposing constraints on the elements of the $\pmb{\beta}^{(m)}$. This is done via the `con` argument. At present only two choices for `con` have been implemented. The first is `"none"`, where no constraints are applied. This is the default. The second is `"by"`.
 
