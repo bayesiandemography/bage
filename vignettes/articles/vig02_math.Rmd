@@ -491,9 +491,12 @@ DRW2(s = 1,
 \begin{equation}
   \beta_{u,v}^{(m)} \sim \text{N}\left(\phi_1^{(m)} \beta_{u,v-1}^{(m)} + \cdots + \phi_{K_m}^{(m)} \beta_{u,v-{K_m}}^{(m)},  \omega_m^2\right), \quad v = K_m + 1, \cdots, V_m.
 \end{equation}
-Internally, TMB derives values for $\beta_{u,v}^{(m)}, v = 1, \cdots, K_m$, and for $\omega_m$, that imply a stationary distribution, and that give every term $\beta_{u,v}^{(m)}$ the same marginal variance. We denote this marginal variance $\tau_m^2$, and assign it a prior
+
+where $V_m \ge K_m + 1$.
+
+Internally, TMB uses the Durbin-Levinson recursion, under the assumption of stationarity, to derive values for $\beta_{u,v}^{(m)}$, $v = 1, \cdots, K_m$, and for $\omega_m$. This gives every term $\beta_{u,v}^{(m)}$ the same marginal variance. We denote this marginal variance $\tau_m^2$, and assign it a prior
 \begin{equation}
-  \tau_m  \sim \text{N}^+(0, A_{\tau}^{(m)2}).
+  \tau_m  \sim \text{N}^+(0, (A_{\tau}^{(m)})^2).
 \end{equation}
 The coefficients $\phi_1^{(m)}, \cdots, \phi_{K_m}^{(m)}$ are derived from partial autocorrelations $r_1^{(m)}, \cdots, r_{K_m}^{(m)}$, using the Durbin-Levinson recursion
 \begin{align}
@@ -509,6 +512,9 @@ Each of the $r_k^{(m)}$ has prior
 \begin{equation}
   \frac{r_k^{(m)} + 1}{2} \sim \text{Beta}(S_1^{(m)}, S_2^{(m)}).
 \end{equation}
+
+$A_{\tau}^{(m)}$ (`s`), `shape1`, and `shape2` must be positive.
+
 When $K_m = 1$, $\phi_1^{(m)} = r_1^{(m)}$.
 
 
@@ -536,7 +542,8 @@ AR(n_coef = 2,
 - `s` is $A_{\tau}^{(m)}$
 - `shape1` is $S_1^{(m)}$
 - `shape2` is $S_2^{(m)}$
-- `along` is used to indentify the 'along' and 'by' dimensions
+- `along` is used to identify the 'along' and 'by' dimensions
+- if `con` is `"by"`, sum-to-zero constraints are applied
 
 
 ## AR1() {#sec:pr-ar1}
