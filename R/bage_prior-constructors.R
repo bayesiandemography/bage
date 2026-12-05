@@ -438,7 +438,7 @@ DRW <- function(s = 1,
 #' Damping often improves forecast accuracy.
 #'
 #' If `DRW2()` is used with an interaction,
-#' a separate damped random walk is constructed
+#' a separate damped second-order random walk is constructed
 #' within each combination of the
 #' 'by' variables.
 #'

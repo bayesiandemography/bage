@@ -426,14 +426,18 @@ Damped second-order random walk
 
 \begin{align}
   \beta_{u,1}^{(m)} & \sim \text{N}\left(0, (A_0^{(m)})^2\right) \\
-  \beta_{u,2}^{(m)} & \sim \text{N}\left(\beta_{u,1}, (A_{\eta}^{(m)})^2\right) \\
+  \beta_{u,2}^{(m)} & \sim \text{N}\left(\beta_{u,1}^{(m)}, (A_{\eta}^{(m)})^2\right) \\
   \beta_{u,v}^{(m)} & \sim \text{N}\left(\beta_{u,v-1}^{(m)} + \phi_m (\beta_{u,v-1}^{(m)} - \beta_{u,v-2}^{(m)}), \tau_m^2\right), \quad v = 3, \cdots, V_m \\
   \phi_m & = a_{0m} + (a_{1m} - a_{0m}) \phi_m^{\prime} \\
   \phi_m^{\prime} & \sim \text{Beta}(S_1^{(m)}, S_2^{(m)}) \\
   \tau_m & \sim \text{N}^+\left(0, (A_{\tau}^{(m)})^2\right)
 \end{align}
 
+where $V_m \ge 3$.
+
 $A_0^{(m)}$ can be 0, implying that $\beta_{u,1}^{(m)}$ is fixed at 0.
+
+$A_{\eta}^{(m)}$, $A_{\tau}^{(m)}$ (`s`), `shape1`, and `shape2` must be positive.
 
 We require that $-1 \le a_{0m} < a_{1m} \le 1$.
 

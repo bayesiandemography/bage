@@ -68,7 +68,7 @@ Damping often improves forecast accuracy.
 }
 \details{
 If \code{DRW2()} is used with an interaction,
-a separate damped random walk is constructed
+a separate damped second-order random walk is constructed
 within each combination of the
 'by' variables.
 
