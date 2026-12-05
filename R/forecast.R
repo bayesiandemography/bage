@@ -738,6 +738,81 @@ forecast_rw2 <- function(rw2_est,
 
 
 ## HAS_TESTS
+#' Forecast a Second-Order Random Walk in the Reduced Space
+#'
+#' Used when `con` is `"by"`. The stored effect is the
+#' full constrained series. Forecasting continues the
+#' free second-order random walks and maps each future
+#' step back with the same basis used in estimation.
+#'
+#' @param prior Object of class 'bage_prior'
+#' @param rw2_est Historical estimates. An rvec.
+#' @param sd Standard deviation or scale. An rvec of length 1.
+#' @param matrix_along_by_est Matrix mapping along and by
+#' dimensions to position in estimates.
+#' @param matrix_along_by_forecast Matrix mapping along and by
+#' dimensions to position in forecasts.
+#' @param dimnames_term Dimnames for the forecast term.
+#' @param var_time Name of time variable, or NULL.
+#' @param var_age Name of age variable, or NULL.
+#' @param df Degrees of freedom for innovations.
+#' `Inf` for normal innovations.
+#'
+#' @returns An rvec
+#'
+#' @noRd
+forecast_rw2_con_by <- function(prior,
+                                rw2_est,
+                                sd,
+                                matrix_along_by_est,
+                                matrix_along_by_forecast,
+                                dimnames_term,
+                                var_time,
+                                var_age,
+                                df) {
+  n_along_est <- nrow(matrix_along_by_est)
+  n_along_forecast <- nrow(matrix_along_by_forecast)
+  i_last <- matrix_along_by_est[n_along_est, ] + 1L
+  i_second_last <- matrix_along_by_est[n_along_est - 1L, ] + 1L
+  beta_last <- rw2_est[i_last]
+  beta_second_last <- rw2_est[i_second_last]
+  i_along <- make_i_along(prior = prior,
+                          dimnames_term = dimnames_term,
+                          var_time = var_time,
+                          var_age = var_age)
+  dim <- lengths(dimnames_term)
+  dim_by <- dim[-i_along]
+  Z <- make_matrix_unconstr_constr(dim_by)
+  alpha_last <- t(Z) %*% beta_last
+  alpha_second_last <- t(Z) %*% beta_second_last
+  n_free <- ncol(Z)
+  matrix_along_by_est_free <- matrix(seq_len(n_along_est * n_free) - 1L,
+                                     nrow = n_along_est,
+                                     ncol = n_free)
+  matrix_along_by_forecast_free <- matrix(seq_len(n_along_forecast * n_free) - 1L,
+                                          nrow = n_along_forecast,
+                                          ncol = n_free)
+  i_last_free <- matrix_along_by_est_free[n_along_est, ] + 1L
+  i_second_last_free <- matrix_along_by_est_free[n_along_est - 1L, ] + 1L
+  rw2_est_free <- rep(alpha_last[[1L]], times = n_along_est * n_free)
+  rw2_est_free[i_second_last_free] <- alpha_second_last
+  rw2_est_free[i_last_free] <- alpha_last
+  alpha_forecast <- forecast_rw2(rw2_est = rw2_est_free,
+                                 sd = sd,
+                                 matrix_along_by_est = matrix_along_by_est_free,
+                                 matrix_along_by_forecast = matrix_along_by_forecast_free,
+                                 df = df)
+  s <- seq_along(dim)
+  dim_along_first <- dim[c(i_along, s[-i_along])]
+  m_z <- make_matrix_unconstr_constr_along(dim_along_first)
+  m_from <- make_matrix_perm_along_from_front(i_along = i_along,
+                                              dim_after = dim)
+  m <- m_from %*% m_z
+  m %*% alpha_forecast
+}
+
+
+## HAS_TESTS
 forecast_rw2_ar <- function(prior,
                             dimnames_term,
                             var_time,

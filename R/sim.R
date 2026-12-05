@@ -909,6 +909,59 @@ draw_vals_rw2 <- function(sd, sd_init, sd_slope, matrix_along_by, levels_effect,
   ans
 }
 
+
+## HAS_TESTS
+#' Generate Draws from a Constrained Second-Order Random Walk
+#'
+#' Draw the free second-order random walks and map them
+#' to the constrained series with the same basis used in
+#' estimation. Used when `con` is `"by"`.
+#'
+#' @param sd Vector of innovation scales, one per draw.
+#' @param sd_init Standard deviation of initial values.
+#' @param sd_slope Standard deviation of the initial slope.
+#' @param i_along Index of the along dimension.
+#' @param dim Dimensions of the term.
+#' @param levels_effect Names of elements of the full term.
+#' @param df Degrees of freedom for innovations.
+#' `Inf` for normal innovations.
+#'
+#' @returns A matrix, with dimnames.
+#'
+#' @noRd
+draw_vals_rw2_con_by <- function(sd,
+                                 sd_init,
+                                 sd_slope,
+                                 i_along,
+                                 dim,
+                                 levels_effect,
+                                 df) {
+  n_along <- dim[[i_along]]
+  dim_by <- dim[-i_along]
+  Z <- make_matrix_unconstr_constr(dim_by)
+  n_free <- ncol(Z)
+  matrix_along_by_free <- matrix(seq_len(n_along * n_free) - 1L,
+                                 nrow = n_along,
+                                 ncol = n_free)
+  levels_free <- seq_len(n_along * n_free)
+  ans <- draw_vals_rw2(sd = sd,
+                       sd_init = sd_init,
+                       sd_slope = sd_slope,
+                       matrix_along_by = matrix_along_by_free,
+                       levels_effect = levels_free,
+                       df = df)
+  s <- seq_along(dim)
+  dim_along_first <- dim[c(i_along, s[-i_along])]
+  m_z <- make_matrix_unconstr_constr_along(dim_along_first)
+  m_from <- make_matrix_perm_along_from_front(i_along = i_along,
+                                              dim_after = dim)
+  m <- m_from %*% m_z
+  ans <- m %*% ans
+  ans <- Matrix::as.matrix(ans)
+  dimnames(ans) <- list(levels_effect, NULL)
+  ans
+}
+
 ## HAS_TESTS
 #' Generate Innovations for a Random Walk
 #'

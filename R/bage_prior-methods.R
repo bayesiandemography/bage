@@ -954,27 +954,32 @@ draw_vals_effect.bage_prior_rw2random <- function(prior,
   sd_slope <- prior$specific$sd_slope
   con <- prior$specific$con
   sd <- vals_hyper[[nm_sd_innov(prior)]]
+  df <- df_innov(prior)
   i_along <- make_i_along(prior = prior,
                           dimnames_term = dimnames_term,
                           var_time = var_time,
                           var_age = var_age)
   dim <- lengths(dimnames_term)
-  matrix_along_by_effect <- make_matrix_along_by_inner(i_along = i_along,
-                                                       dim = dim)
   levels_effect <- dimnames_to_levels(dimnames_term)
-  ans <- draw_vals_rw2(sd = sd,
-                       sd_init = sd_init,
-                       sd_slope = sd_slope,
-                       matrix_along_by = matrix_along_by_effect,
-                       levels_effect = levels_effect,
-                       df = df_innov(prior))
-  if (con == "by") {
-    m <- make_matrix_con_by(i_along = i_along,
-                              dim = dim)
-    ans <- m %*% ans
-    ans <- Matrix::as.matrix(ans)
+  if (con == "by")
+    ans <- draw_vals_rw2_con_by(sd = sd,
+                                sd_init = sd_init,
+                                sd_slope = sd_slope,
+                                i_along = i_along,
+                                dim = dim,
+                                levels_effect = levels_effect,
+                                df = df)
+  else {
+    matrix_along_by_effect <- make_matrix_along_by_inner(i_along = i_along,
+                                                         dim = dim)
+    ans <- draw_vals_rw2(sd = sd,
+                         sd_init = sd_init,
+                         sd_slope = sd_slope,
+                         matrix_along_by = matrix_along_by_effect,
+                         levels_effect = levels_effect,
+                         df = df)
   }
-  ans  
+  ans
 }
 
 ## HAS_TESTS
@@ -1040,30 +1045,35 @@ draw_vals_effect.bage_prior_rw2zero <- function(prior,
                                                 var_age,
                                                 var_sexgender,
                                                 n_sim) {
-  con <- prior$specific$con
   sd_slope <- prior$specific$sd_slope
+  con <- prior$specific$con
   sd <- vals_hyper[[nm_sd_innov(prior)]]
+  df <- df_innov(prior)
   i_along <- make_i_along(prior = prior,
                           dimnames_term = dimnames_term,
                           var_time = var_time,
                           var_age = var_age)
   dim <- lengths(dimnames_term)
-  matrix_along_by_effect <- make_matrix_along_by_inner(i_along = i_along,
-                                                       dim = dim)
   levels_effect <- dimnames_to_levels(dimnames_term)
-  ans <- draw_vals_rw2(sd = sd,
-                       sd_init = 0,
-                       sd_slope = sd_slope,
-                       matrix_along_by = matrix_along_by_effect,
-                       levels_effect = levels_effect,
-                       df = df_innov(prior))
-  if (con == "by") {
-    m <- make_matrix_con_by(i_along = i_along,
-                              dim = dim)
-    ans <- m %*% ans
-    ans <- Matrix::as.matrix(ans)
+  if (con == "by")
+    ans <- draw_vals_rw2_con_by(sd = sd,
+                                sd_init = 0,
+                                sd_slope = sd_slope,
+                                i_along = i_along,
+                                dim = dim,
+                                levels_effect = levels_effect,
+                                df = df)
+  else {
+    matrix_along_by_effect <- make_matrix_along_by_inner(i_along = i_along,
+                                                         dim = dim)
+    ans <- draw_vals_rw2(sd = sd,
+                         sd_init = 0,
+                         sd_slope = sd_slope,
+                         matrix_along_by = matrix_along_by_effect,
+                         levels_effect = levels_effect,
+                         df = df)
   }
-  ans  
+  ans
 }
 
 ## HAS_TESTS
@@ -3509,17 +3519,23 @@ forecast_term.bage_prior_rw2random <- function(prior,
                                                           var_age = var_age)
   rw2_est <- get_from_comp_effect(components = components, term = term)
   sd <- get_from_comp_sd(components = components, term = term)
-  .fitted <- forecast_rw2(rw2_est = rw2_est,
-                          sd = sd,
-                          matrix_along_by_est = matrix_along_by_est,
-                          matrix_along_by_forecast = matrix_along_by_forecast,
-                          df = df_innov(prior))
+  df <- df_innov(prior)
   if (con == "by")
-    .fitted <- con_by_fitted(prior = prior,
-                               fitted = .fitted,
-                               dimnames_term = dimnames_forecast,
-                               var_time = var_time,
-                               var_age = var_age)
+    .fitted <- forecast_rw2_con_by(prior = prior,
+                                   rw2_est = rw2_est,
+                                   sd = sd,
+                                   matrix_along_by_est = matrix_along_by_est,
+                                   matrix_along_by_forecast = matrix_along_by_forecast,
+                                   dimnames_term = dimnames_forecast,
+                                   var_time = var_time,
+                                   var_age = var_age,
+                                   df = df)
+  else
+    .fitted <- forecast_rw2(rw2_est = rw2_est,
+                            sd = sd,
+                            matrix_along_by_est = matrix_along_by_est,
+                            matrix_along_by_forecast = matrix_along_by_forecast,
+                            df = df)
   tibble::tibble(term = term,
                  component = "effect",
                  level = levels_forecast,
@@ -3677,17 +3693,23 @@ forecast_term.bage_prior_rw2zero <- function(prior,
                                                           var_age = var_age)
   rw2_est <- get_from_comp_effect(components = components, term = term)
   sd <- get_from_comp_sd(components = components, term = term)
-  .fitted <- forecast_rw2(rw2_est = rw2_est,
-                          sd = sd,
-                          matrix_along_by_est = matrix_along_by_est,
-                          matrix_along_by_forecast = matrix_along_by_forecast,
-                          df = df_innov(prior))
+  df <- df_innov(prior)
   if (con == "by")
-    .fitted <- con_by_fitted(prior = prior,
-                               fitted = .fitted,
-                               dimnames_term = dimnames_forecast,
-                               var_time = var_time,
-                               var_age = var_age)
+    .fitted <- forecast_rw2_con_by(prior = prior,
+                                   rw2_est = rw2_est,
+                                   sd = sd,
+                                   matrix_along_by_est = matrix_along_by_est,
+                                   matrix_along_by_forecast = matrix_along_by_forecast,
+                                   dimnames_term = dimnames_forecast,
+                                   var_time = var_time,
+                                   var_age = var_age,
+                                   df = df)
+  else
+    .fitted <- forecast_rw2(rw2_est = rw2_est,
+                            sd = sd,
+                            matrix_along_by_est = matrix_along_by_est,
+                            matrix_along_by_forecast = matrix_along_by_forecast,
+                            df = df)
   tibble::tibble(term = term,
                  component = "effect",
                  level = levels_forecast,
@@ -4468,6 +4490,34 @@ generate_prior_helper.bage_prior_rwzero <- function(x,
                                             n_draw = n_draw)
 }
 
+## HAS_TESTS
+#' @export
+generate_prior_helper.bage_prior_rw2random <- function(x,
+                                                       n_element,
+                                                       n_along,
+                                                       n_by,
+                                                       n_draw) {
+  generate_prior_helper.bage_prior_rwrandom(x = x,
+                                            n_element = n_element,
+                                            n_along = n_along,
+                                            n_by = n_by,
+                                            n_draw = n_draw)
+}
+
+## HAS_TESTS
+#' @export
+generate_prior_helper.bage_prior_rw2zero <- function(x,
+                                                     n_element,
+                                                     n_along,
+                                                     n_by,
+                                                     n_draw) {
+  generate_prior_helper.bage_prior_rwrandom(x = x,
+                                            n_element = n_element,
+                                            n_along = n_along,
+                                            n_by = n_by,
+                                            n_draw = n_draw)
+}
+
 
 ## 'generate' -----------------------------------------------------------------
 
@@ -5111,15 +5161,16 @@ generate.bage_prior_rw2random <- function(x,
   ans <- l$ans
   matrix_along_by <- l$matrix_along_by
   levels_effect <- l$levels_effect
+  df <- df_innov(x)
   sd <- draw_vals_sd(prior = x, n_sim = n_draw)
   value <- draw_vals_rw2(sd = sd,
                          sd_init = sd_init,
                          sd_slope = sd_slope,
                          matrix_along_by = matrix_along_by,
                          levels_effect = levels_effect,
-                         df = df_innov(x))
+                         df = df)
   if (con == "by") {
-    m <- make_matrix_con_by(i_along = 1L, dim = c(n_along, n_by))
+    m <- make_matrix_unconstr_constr_along(dim_after = c(n_along, n_by))
     value <- m %*% value
   }
   value <- as.double(value)
@@ -5274,15 +5325,16 @@ generate.bage_prior_rw2zero <- function(x,
   ans <- l$ans
   matrix_along_by <- l$matrix_along_by
   levels_effect <- l$levels_effect
+  df <- df_innov(x)
   sd <- draw_vals_sd(prior = x, n_sim = n_draw)
   value <- draw_vals_rw2(sd = sd,
                          sd_init = 0,
                          sd_slope = sd_slope,
                          matrix_along_by = matrix_along_by,
                          levels_effect = levels_effect,
-                         df = df_innov(x))
+                         df = df)
   if (con == "by") {
-    m <- make_matrix_con_by(i_along = 1L, dim = c(n_along, n_by))
+    m <- make_matrix_unconstr_constr_along(dim_after = c(n_along, n_by))
     value <- m %*% value
   }
   value <- as.double(value)
