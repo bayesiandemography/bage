@@ -705,9 +705,11 @@ RW2_Infant(s = 1,
   \epsilon_{u,v}^{(m)} & \sim \text{N}\left(\phi_1^{(m)} \epsilon_{u,v-1}^{(m)} + \cdots + \phi_{K_m}^{(m)} \epsilon_{u,v-{K_m}}^{(m)},  \omega_m^2\right), \quad v = K_m + 1, \cdots, V_m
 \end{align}
 
+where $V_m \ge 3$.
+
 $A_0^{(m)}$ can be 0, implying that $\alpha_{u,1}^{(m)}$ is fixed at 0.
 
-Internally, TMB derives values for $\epsilon_{u,v}^{(m)}, v = 1, \cdots, K_m$, and for $\omega_m$, that provide the $\epsilon_{u,v}^{(m)}$ with a stationary distribution in which each term has the same marginal variance. We denote this marginal variance $\tilde{\tau}_m^2$, and assign it a prior
+Internally, TMB uses the Durbin-Levinson recursion, under the assumption of stationarity, to derive values for $\epsilon_{u,v}^{(m)}$, $v = 1, \cdots, K_m$, and for $\omega_m$. This gives every term $\epsilon_{u,v}^{(m)}$ the same marginal variance. We denote this marginal variance $\tilde{\tau}_m^2$, and assign it a prior
 \begin{equation}
   \tilde{\tau}_m  \sim \text{N}^+(0, (A_{\tilde{\tau}}^{(m)})^2).
 \end{equation}
@@ -715,6 +717,8 @@ The coefficients $\phi_1^{(m)}, \cdots, \phi_{K_m}^{(m)}$ are derived from parti
 \begin{equation}
   \frac{r_k^{(m)} + 1}{2} \sim \text{Beta}(S_1^{(m)}, S_2^{(m)}).
 \end{equation}
+
+$A_{\tau}^{(m)}$ (`s_rw`), $A_{\tilde{\tau}}^{(m)}$ (`s_ar`), $A_{\eta}^{(m)}$ (`sd_slope`), `shape1`, `shape2`, and `df` (if supplied) must all be positive.
 
 When $U_m > 1$, constraints (Section \@ref(sec:constraints)) can be applied.
 
