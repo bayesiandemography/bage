@@ -85,6 +85,30 @@ check_con_n_by <- function(con, n_by, nm) {
 
 
 ## HAS_TESTS
+#' Check that an Intercept Prior is NFix or Known
+#'
+#' @param prior Object of class 'bage_prior'
+#' @param nm Name of the term
+#'
+#' @returns TRUE, invisibly.
+#'
+#' @noRd
+check_prior_intercept <- function(prior, nm) {
+  is_intercept <- identical(nm, "(Intercept)")
+  if (!is_intercept)
+    return(invisible(TRUE))
+  is_ok <- inherits(prior, "bage_prior_normfixed") ||
+    inherits(prior, "bage_prior_known")
+  if (!is_ok) {
+    str <- str_call_prior(prior)
+    cli::cli_abort(c("Prior for {.var {nm}} must be {.fun NFix} or {.fun Known}.",
+                     i = "Prior supplied: {.val {str}}."))
+  }
+  invisible(TRUE)
+}
+
+
+## HAS_TESTS
 #' Check Formula Used When Creating Covariates
 #'
 #' @param formula One-sided formula describing covariates

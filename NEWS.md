@@ -42,6 +42,9 @@
 
 ## Bug fixes
 
+* `set_prior()` now rejects priors other than `NFix()` and `Known()`
+  for the intercept. Previously `N()` was accepted. The Mathematical
+  Details vignette already described this restriction.
 * Fitting models with `RW_Seas()` and `RW2_Seas()` priors now uses the
   model described in the help (#129). Estimates change in the
   following cases:

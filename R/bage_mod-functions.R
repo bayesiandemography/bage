@@ -1484,6 +1484,8 @@ set_prior <- function(mod, formula) {
     }
     cli::cli_abort(msg)
   }
+  nm_term <- nms_terms[[i]]
+  check_prior_intercept(prior = prior, nm = nm_term)
   dimnames_term <- dimnames_terms[[i]]
   is_prior_ok_for_term(prior = prior,
                        dimnames_term = dimnames_term,

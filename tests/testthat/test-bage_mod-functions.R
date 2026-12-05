@@ -630,6 +630,26 @@ test_that("'set_prior' works with valid inputs", {
     expect_s3_class(mod_rw$priors[["age:sex"]], "bage_prior_normfixed")
 })
 
+test_that("'set_prior' allows only NFix and Known for the intercept", {
+    data <- expand.grid(age = 0:2, time = 2000:2001, sex = 1:2)
+    data$popn <- seq_len(nrow(data))
+    data$deaths <- rev(seq_len(nrow(data)))
+    formula <- deaths ~ age + sex + time
+    mod <- mod_pois(formula = formula,
+                    data = data,
+                    exposure = popn)
+    mod_nfix <- set_prior(mod, `(Intercept)` ~ NFix(sd = 2))
+    expect_s3_class(mod_nfix$priors[["(Intercept)"]], "bage_prior_normfixed")
+    mod_known <- set_prior(mod, `(Intercept)` ~ Known(0))
+    expect_s3_class(mod_known$priors[["(Intercept)"]], "bage_prior_known")
+    mod_n <- set_prior(mod, age ~ N())
+    expect_s3_class(mod_n$priors[["age"]], "bage_prior_norm")
+    expect_error(set_prior(mod, `(Intercept)` ~ N()),
+                 "Prior for `\\(Intercept\\)` must be `NFix\\(\\)` or `Known\\(\\)`.")
+    expect_error(set_prior(mod, `(Intercept)` ~ RW()),
+                 "Prior supplied: \"RW\\(\\)\".")
+})
+
 test_that("'set_prior' throws correct error with invalid response", {
     data <- expand.grid(age = 0:2, time = 2000:2001, sex = 1:2)
     data$popn <- seq_len(nrow(data))

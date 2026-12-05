@@ -77,6 +77,26 @@ test_that("'check_con_n_by' throws correct error with invalid inputs", {
 })
 
 
+## 'check_prior_intercept' ----------------------------------------------------
+
+test_that("'check_prior_intercept' returns TRUE with valid inputs", {
+  expect_true(check_prior_intercept(prior = NFix(), nm = "(Intercept)"))
+  expect_true(check_prior_intercept(prior = NFix(sd = 2), nm = "(Intercept)"))
+  expect_true(check_prior_intercept(prior = Known(0), nm = "(Intercept)"))
+  expect_true(check_prior_intercept(prior = N(), nm = "age"))
+  expect_true(check_prior_intercept(prior = RW(), nm = "time"))
+})
+
+test_that("'check_prior_intercept' throws correct error with invalid inputs", {
+  expect_error(check_prior_intercept(prior = N(), nm = "(Intercept)"),
+               "Prior for `\\(Intercept\\)` must be `NFix\\(\\)` or `Known\\(\\)`.")
+  expect_error(check_prior_intercept(prior = N(), nm = "(Intercept)"),
+               "Prior supplied: \"N\\(\\)\".")
+  expect_error(check_prior_intercept(prior = RW(), nm = "(Intercept)"),
+               "Prior supplied: \"RW\\(\\)\".")
+})
+
+
 ## 'check_covariates_formula' -------------------------------------------------
 
 test_that("'check_covariates_formula' works with valid inputs", {
