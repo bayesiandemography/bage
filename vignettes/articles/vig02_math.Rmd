@@ -911,13 +911,13 @@ Second-order random walk, with seasonal effect
   \lambda_{u,v}^{(m)} & \sim \text{N}\left(0, (A_{\lambda}^{(m)})^2\right), \quad v = 1, \cdots, S_m - 1 \\
   \lambda_{u,v}^{(m)} & = -\sum_{s=1}^{S_m-1} \lambda_{u,v-s}^{(m)}, \quad v = S_m,\; 2S_m,  \cdots \\
   \lambda_{u,v}^{(m)} & \sim \text{N}(\lambda_{u,v-S_m}^{(m)}, \omega_m^2), \quad \text{otherwise} \\
-  \tau_m & \sim \text{N}^+\left(0, A_{\tau}^{(m)2}\right) \\
-  \omega_m & \sim \text{N}^+\left(0, A_{\omega}^{(m)2}\right)
+  \tau_m & \sim \text{N}^+\left(0, (A_{\tau}^{(m)})^2\right) \\
+  \omega_m & \sim \text{N}^+\left(0, (A_{\omega}^{(m)})^2\right)
 \end{align}
 
 $A_0^{(m)}$ can be 0, implying that $\alpha_{u,1}^{(m)}$ is fixed at 0.
 
-$A_{\omega}^{(m)2}$ can be set to zero, implying that seasonal effects are fixed over time.
+$A_{\omega}^{(m)}$ can be set to zero, implying that seasonal effects are fixed over time.
 
 When $U_m > 1$, constraints (Section \@ref(sec:constraints)) can be applied.
 
@@ -925,10 +925,10 @@ When $U_m > 1$, constraints (Section \@ref(sec:constraints)) can be applied.
 ### Forecasting
 
 \begin{align}
-  \alpha_{J_m+h}^{(m)} & \sim \text{N}(2 \alpha_{J_m+h-1}^{(m)} - \alpha_{J_m+h-2}^{(m)}, \tau_m^2) \\
-  \lambda_{J_m+h}^{(m)} & = -\sum_{s=1}^{S_m-1} \lambda_{J_m+h-s}^{(m)}, \quad J_m + h = S_m,\; 2S_m, \cdots \\
-  \lambda_{J_m+h}^{(m)} & \sim \text{N}(\lambda_{J_m+h-S_m}^{(m)}, \omega_m^2), \quad \text{otherwise} \\
-  \beta_{J_m+h}^{(m)} & = \alpha_{J_m+h}^{(m)} + \lambda_{J_m+h}^{(m)}
+  \alpha_{u,V_m+h}^{(m)} & \sim \text{N}(2 \alpha_{u,V_m+h-1}^{(m)} - \alpha_{u,V_m+h-2}^{(m)}, \tau_m^2) \\
+  \lambda_{u,V_m+h}^{(m)} & = -\sum_{s=1}^{S_m-1} \lambda_{u,V_m+h-s}^{(m)}, \quad V_m + h = S_m,\; 2S_m, \cdots \\
+  \lambda_{u,V_m+h}^{(m)} & \sim \text{N}(\lambda_{u,V_m+h-S_m}^{(m)}, \omega_m^2), \quad \text{otherwise} \\
+  \beta_{u,V_m+h}^{(m)} & = \alpha_{u,V_m+h}^{(m)} + \lambda_{u,V_m+h}^{(m)}
 \end{align}
 
 where $h = 1, \cdots, H$.
