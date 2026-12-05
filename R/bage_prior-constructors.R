@@ -157,7 +157,7 @@ AR <- function(n_coef = 2,
 #' Typically used with time effects or with
 #' interactions that involve time.
 #'
-#' If `AR()` is used with an interaction,
+#' If `AR1()` is used with an interaction,
 #' separate AR processes are constructed along
 #' the 'along' variable, within each combination of the
 #' 'by' variables.
@@ -165,8 +165,8 @@ AR <- function(n_coef = 2,
 #' Arguments `min` and `max` can be used to specify
 #' the permissible range for autocorrelation.
 #'
-#' Argument `s` controls the size of innovations. Smaller values
-#' for `s` tend to give smoother estimates.
+#' Argument `s` controls the amount of variation.
+#' Smaller values for `s` tend to shrink the series towards zero.
 #'
 #' @section Mathematical details:
 #'
@@ -206,8 +206,8 @@ AR <- function(n_coef = 2,
 #' @inheritSection AR Constraints
 #' 
 #' @inheritParams AR
-#' @param s Scale for the prior for the innovations.
-#' Default is `1`.
+#' @param s Scale for the prior for the marginal standard deviation
+#' of the AR process. Default is `1`.
 #' @param shape1,shape2 Parameters for beta-distribution prior
 #' for the AR coefficient. Defaults are `5` and `5`.
 #' @param min,max Minimum and maximum values

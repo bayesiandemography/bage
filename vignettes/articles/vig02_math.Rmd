@@ -548,7 +548,7 @@ AR(n_coef = 2,
 
 ## AR1() {#sec:pr-ar1}
 
-Special case or `AR()`, with extra options for autocorrelation coefficient.
+Special case of `AR()`, with extra options for autocorrelation coefficient.
 
 ### Model
 
@@ -557,7 +557,7 @@ Special case or `AR()`, with extra options for autocorrelation coefficient.
   \beta_{u,v}^{(m)} & \sim \text{N}(\phi_m \beta_{u,v-1}^{(m)}, (1 - \phi_m^2) \tau_m^2) \quad v = 2, \cdots, V_m \\
   \phi_m & = a_{0,m} + (a_{1,m} - a_{0,m}) \phi_m^{\prime} \\
   \phi_m^{\prime} & \sim \text{Beta}(S_1^{(m)}, S_2^{(m)}) \\
-  \tau_m & \sim \text{N}^+\left(0, A_{\tau}^{(m)2}\right).
+  \tau_m & \sim \text{N}^+\left(0, (A_{\tau}^{(m)})^2\right).
 \end{align}
 This is adapted from the specification used for AR1 densities in [TMB](http://kaskr.github.io/adcomp/classdensity_1_1AR1__t.html). It implies that the marginal variance of all $\beta_{u,v}^{(m)}$ is $\tau_m^2$. We require that $-1 < a_{0m} < a_{1m} < 1$.
 
@@ -566,7 +566,7 @@ This is adapted from the specification used for AR1 densities in [TMB](http://ka
 ### Forecasting
 
 \begin{equation}
-  \beta_{J_m + h}^{(m)} \sim \text{N}\left(\phi_m \beta_{J_m + h - 1}^{(m)}, (1 - \phi_m^2) \tau_m^2\right)
+  \beta_{u,V_m + h}^{(m)} \sim \text{N}\left(\phi_m \beta_{u,V_m + h - 1}^{(m)}, (1 - \phi_m^2) \tau_m^2\right)
 \end{equation}
 
 where $h = 1, \cdots, H$.

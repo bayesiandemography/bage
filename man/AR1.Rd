@@ -15,8 +15,8 @@ AR1(
 )
 }
 \arguments{
-\item{s}{Scale for the prior for the innovations.
-Default is \code{1}.}
+\item{s}{Scale for the prior for the marginal standard deviation
+of the AR process. Default is \code{1}.}
 
 \item{shape1, shape2}{Parameters for beta-distribution prior
 for the AR coefficient. Defaults are \code{5} and \code{5}.}
@@ -45,7 +45,7 @@ Typically used with time effects or with
 interactions that involve time.
 }
 \details{
-If \code{AR()} is used with an interaction,
+If \code{AR1()} is used with an interaction,
 separate AR processes are constructed along
 the 'along' variable, within each combination of the
 'by' variables.
@@ -53,8 +53,8 @@ the 'along' variable, within each combination of the
 Arguments \code{min} and \code{max} can be used to specify
 the permissible range for autocorrelation.
 
-Argument \code{s} controls the size of innovations. Smaller values
-for \code{s} tend to give smoother estimates.
+Argument \code{s} controls the amount of variation.
+Smaller values for \code{s} tend to shrink the series towards zero.
 }
 \section{Mathematical details}{
 
