@@ -67,6 +67,9 @@ separate random walks are constructed along
 the 'along' variable, within each combination
 of the 'by' variables.
 
+The 'along' dimension must have length at least
+the larger of 3 and \code{n_coef + 1}.
+
 Parameters controlling the RW2 process:
 \itemize{
 \item \code{s_rw}

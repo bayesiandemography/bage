@@ -1562,6 +1562,9 @@ RW2 <- function(s = 1,
 #' the 'along' variable, within each combination
 #' of the 'by' variables.
 #'
+#' The 'along' dimension must have length at least
+#' the larger of 3 and `n_coef + 1`.
+#'
 #' Parameters controlling the RW2 process:
 #'
 #' - `s_rw`

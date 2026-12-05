@@ -10274,6 +10274,36 @@ test_that("'is_prior_ok_for_term' works with bage_prior_rw2randomar - n_by = 1",
                                      var_age = "age"))
 })
 
+test_that("'is_prior_ok_for_term' requires RW2_AR along length at least max of 3 and n_coef + 1", {
+  expect_true(is_prior_ok_for_term(prior = RW2_AR(),
+                                   dimnames_term = list(time = 2001:2003),
+                                   var_time = "time",
+                                   var_age = "age"))
+  expect_error(is_prior_ok_for_term(prior = RW2_AR(),
+                                    dimnames_term = list(time = 2001:2002),
+                                    var_time = "time",
+                                    var_age = "age"),
+               "at least 3 elements")
+  expect_true(is_prior_ok_for_term(prior = RW2_AR(n_coef = 1),
+                                   dimnames_term = list(time = 2001:2003),
+                                   var_time = "time",
+                                   var_age = "age"))
+  expect_error(is_prior_ok_for_term(prior = RW2_AR(n_coef = 1),
+                                    dimnames_term = list(time = 2001:2002),
+                                    var_time = "time",
+                                    var_age = "age"),
+               "at least 3 elements")
+  expect_true(is_prior_ok_for_term(prior = RW2_AR(n_coef = 4),
+                                   dimnames_term = list(reg = 1:2, time = 2001:2005),
+                                   var_time = "time",
+                                   var_age = "age"))
+  expect_error(is_prior_ok_for_term(prior = RW2_AR(n_coef = 4),
+                                    dimnames_term = list(reg = 1:2, time = 2001:2004),
+                                    var_time = "time",
+                                    var_age = "age"),
+               "at least 5 elements")
+})
+
 test_that("'is_prior_ok_for_term' works with bage_prior_rw2randomseasfix", {
     expect_true(is_prior_ok_for_term(prior = RW2_Seas(n_seas = 2, s_seas = 0),
                                      dimnames_term = list(time = 2001:2010),
@@ -10310,6 +10340,36 @@ test_that("'is_prior_ok_for_term' works with bage_prior_rw2zeroar - n_by = 1", {
                                      dimnames_term = list(time = 2001:2010),
                                      var_time = "time",
                                      var_age = "age"))
+})
+
+test_that("'is_prior_ok_for_term' requires RW2_AR sd 0 along length at least max of 3 and n_coef + 1", {
+  expect_true(is_prior_ok_for_term(prior = RW2_AR(sd = 0),
+                                   dimnames_term = list(time = 2001:2003),
+                                   var_time = "time",
+                                   var_age = "age"))
+  expect_error(is_prior_ok_for_term(prior = RW2_AR(sd = 0),
+                                    dimnames_term = list(time = 2001:2002),
+                                    var_time = "time",
+                                    var_age = "age"),
+               "at least 3 elements")
+  expect_true(is_prior_ok_for_term(prior = RW2_AR(sd = 0, n_coef = 1),
+                                   dimnames_term = list(time = 2001:2003),
+                                   var_time = "time",
+                                   var_age = "age"))
+  expect_error(is_prior_ok_for_term(prior = RW2_AR(sd = 0, n_coef = 1),
+                                    dimnames_term = list(time = 2001:2002),
+                                    var_time = "time",
+                                    var_age = "age"),
+               "at least 3 elements")
+  expect_true(is_prior_ok_for_term(prior = RW2_AR(sd = 0, n_coef = 4),
+                                   dimnames_term = list(reg = 1:2, time = 2001:2005),
+                                   var_time = "time",
+                                   var_age = "age"))
+  expect_error(is_prior_ok_for_term(prior = RW2_AR(sd = 0, n_coef = 4),
+                                    dimnames_term = list(reg = 1:2, time = 2001:2004),
+                                    var_time = "time",
+                                    var_age = "age"),
+               "at least 5 elements")
 })
 
 test_that("'is_prior_ok_for_term' works with bage_prior_rw2zeroseasfix", {

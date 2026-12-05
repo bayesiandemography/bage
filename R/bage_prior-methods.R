@@ -6628,7 +6628,8 @@ is_prior_ok_for_term.bage_prior_rw2randomar <- function(prior,
                                                         var_time,
                                                         var_age,
                                                         var_sexgender) {
-  min_length_along <- 3L
+  n_coef <- prior$specific$n_coef
+  min_length_along <- max(3L, n_coef + 1L)
   is_prior_ok_for_term_along(prior = prior,
                              min_length_along = min_length_along,
                              dimnames_term = dimnames_term,
@@ -6695,7 +6696,8 @@ is_prior_ok_for_term.bage_prior_rw2zeroar <- function(prior,
                                                         var_time,
                                                         var_age,
                                                         var_sexgender) {
-  min_length_along <- 3L
+  n_coef <- prior$specific$n_coef
+  min_length_along <- max(3L, n_coef + 1L)
   is_prior_ok_for_term_along(prior = prior,
                              min_length_along = min_length_along,
                              dimnames_term = dimnames_term,
