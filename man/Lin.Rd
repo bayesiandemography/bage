@@ -83,7 +83,7 @@ When \eqn{\mathtt{s} = 0}, the model reduces to
 
 or
 
-\deqn{\beta_{u,v} = (v = (V + 1)/2) \eta_u}
+\deqn{\beta_{u,v} = (v - (V + 1)/2) \eta_u}
 \deqn{\eta_u \sim \text{N}(\mathtt{mean\_slope}, \mathtt{sd\_slope}^2)}.
 }
 

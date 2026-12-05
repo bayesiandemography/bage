@@ -707,24 +707,27 @@ draw_vals_effect.bage_prior_linex <- function(prior,
                           var_time = var_time,
                           var_age = var_age)
   dim <- lengths(dimnames_term)
-  matrix_along_by <- make_matrix_along_by(i_along = i_along,
-                                          dim = dim,
-                                          dimnames = dimnames_term)
-  slope <- draw_vals_slope(mean_slope = mean_slope,
-                           sd_slope = sd_slope,
-                           matrix_along_by = matrix_along_by,
-                           n_sim = n_sim)
   levels_effect <- dimnames_to_levels(dimnames_term)
-  ans <- draw_vals_lintrend(slope = slope,
-                            matrix_along_by = matrix_along_by,
-                            labels = levels_effect)
-  if (con == "by") {
-    m <- make_matrix_con_by(i_along = i_along,
-                              dim = dim)
-    ans <- m %*% ans
-    ans <- Matrix::as.matrix(ans)
+  if (con == "by")
+    ans <- draw_vals_linex_con_by(mean_slope = mean_slope,
+                                  sd_slope = sd_slope,
+                                  i_along = i_along,
+                                  dim = dim,
+                                  levels_effect = levels_effect,
+                                  n_sim = n_sim)
+  else {
+    matrix_along_by <- make_matrix_along_by(i_along = i_along,
+                                            dim = dim,
+                                            dimnames = dimnames_term)
+    slope <- draw_vals_slope(mean_slope = mean_slope,
+                             sd_slope = sd_slope,
+                             matrix_along_by = matrix_along_by,
+                             n_sim = n_sim)
+    ans <- draw_vals_lintrend(slope = slope,
+                              matrix_along_by = matrix_along_by,
+                              labels = levels_effect)
   }
-  ans  
+  ans
 }
 
 ## HAS_TESTS
@@ -1829,43 +1832,39 @@ draw_vals_hyperrand.bage_prior_lin <- function(prior,
   mean_slope <- prior$const[["mean_slope"]]
   sd_slope <- prior$const[["sd_slope"]]
   sd <- vals_hyper$sd
-  matrix_along_by_effect <- make_matrix_along_by_effect(prior = prior,
-                                                        dimnames_term = dimnames_term,
-                                                        var_time = var_time,
-                                                        var_age = var_age)
-  slope <- draw_vals_slope(mean_slope = mean_slope,
-                           sd_slope = sd_slope,
-                           matrix_along_by = matrix_along_by_effect,
-                           n_sim = n_sim)
   labels <- dimnames_to_levels(dimnames_term)
-  trend <- draw_vals_lintrend(slope = slope,
-                              matrix_along_by = matrix_along_by_effect,
-                              labels = labels)
-  error <- draw_vals_norm(sd = sd,
-                          labels = labels)
   if (con == "by") {
     i_along <- make_i_along(prior = prior,
                             dimnames_term = dimnames_term,
                             var_time = var_time,
                             var_age = var_age)
     dim <- lengths(dimnames_term)
-    m <- make_matrix_con_by(i_along = i_along,
-                            dim = dim)
-    trend <- m %*% trend
-    error <- m %*% error
-    trend <- Matrix::as.matrix(trend)
-    error <- Matrix::as.matrix(error)
-    n_by <- ncol(matrix_along_by_effect)
-    slope <- matrix(NA_real_, nrow = n_by, ncol = n_sim)
-    for (i_by in seq_len(n_by)) {
-      i_1 <- matrix_along_by_effect[1L, i_by] + 1L
-      i_2 <- matrix_along_by_effect[2L, i_by] + 1L
-      slope[i_by, ] <- trend[i_2, ] - trend[i_1, ]
-    }
+    ans <- draw_vals_lin_con_by(mean_slope = mean_slope,
+                                sd_slope = sd_slope,
+                                sd = sd,
+                                i_along = i_along,
+                                dim = dim,
+                                levels_effect = labels)
   }
-  list(slope = slope,
-       trend = trend,
-       error = error)
+  else {
+    matrix_along_by_effect <- make_matrix_along_by_effect(prior = prior,
+                                                          dimnames_term = dimnames_term,
+                                                          var_time = var_time,
+                                                          var_age = var_age)
+    slope <- draw_vals_slope(mean_slope = mean_slope,
+                             sd_slope = sd_slope,
+                             matrix_along_by = matrix_along_by_effect,
+                             n_sim = n_sim)
+    trend <- draw_vals_lintrend(slope = slope,
+                                matrix_along_by = matrix_along_by_effect,
+                                labels = labels)
+    error <- draw_vals_norm(sd = sd,
+                            labels = labels)
+    ans <- list(slope = slope,
+                trend = trend,
+                error = error)
+  }
+  ans
 }
 
 ## HAS_TESTS
@@ -4497,6 +4496,34 @@ generate_prior_helper.bage_prior_ar <- function(x,
 
 ## HAS_TESTS
 #' @export
+generate_prior_helper.bage_prior_lin <- function(x,
+                                                 n_element,
+                                                 n_along,
+                                                 n_by,
+                                                 n_draw) {
+  generate_prior_helper.bage_prior_rwrandom(x = x,
+                                            n_element = n_element,
+                                            n_along = n_along,
+                                            n_by = n_by,
+                                            n_draw = n_draw)
+}
+
+## HAS_TESTS
+#' @export
+generate_prior_helper.bage_prior_linex <- function(x,
+                                                   n_element,
+                                                   n_along,
+                                                   n_by,
+                                                   n_draw) {
+  generate_prior_helper.bage_prior_rwrandom(x = x,
+                                            n_element = n_element,
+                                            n_along = n_along,
+                                            n_by = n_by,
+                                            n_draw = n_draw)
+}
+
+## HAS_TESTS
+#' @export
 generate_prior_helper.bage_prior_rwrandom <- function(x,
                                                       n_element,
                                                       n_along,
@@ -4900,7 +4927,7 @@ generate.bage_prior_lin <- function(x,
                          matrix_along_by = matrix_along_by,
                          labels = levels_effect)
   if (con == "by") {
-    m <- make_matrix_con_by(i_along = 1L, dim = c(n_along, n_by))
+    m <- make_matrix_unconstr_constr_along(dim_after = c(n_along, n_by))
     value <- m %*% value
   }
   ans$value <- as.double(value)
@@ -4974,7 +5001,7 @@ generate.bage_prior_linex <- function(x,
                               matrix_along_by = matrix_along_by,
                               labels = levels_effect)
   if (con == "by") {
-    m <- make_matrix_con_by(i_along = 1L, dim = c(n_along, n_by))
+    m <- make_matrix_unconstr_constr_along(dim_after = c(n_along, n_by))
     value <- m %*% value
   }
   value <- as.double(value)

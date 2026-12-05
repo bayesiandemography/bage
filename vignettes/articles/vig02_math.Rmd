@@ -607,7 +607,11 @@ The defaults for `min` and `max` are based on the defaults for function `ets()` 
   \tau_m & \sim \text{N}^+\left(0, (A_{\tau}^{(m)})^2\right)
 \end{align}
 
+where $V_m \ge 2$.
+
 Note that $\sum_{v=1}^{V_m} \alpha_{u,v}^{(m)} = 0$.
+
+$A_{\eta}^{(m)}$ (`sd_slope`) must be positive.
 
 Scale parameter $A_{\tau}^{(m)}$ is allowed to equal 0, in which case the model reduces to
 \begin{align}
@@ -643,7 +647,7 @@ Lin(s = 1,
 - `s` is $A_{\tau}^{(m)}$
 - `mean_slope` is $B_{\eta}^{(m)}$
 - `sd_slope` is $A_{\eta}^{(m)}$
-- `along` is used to indentify 'along' and 'by' dimensions
+- `along` is used to identify 'along' and 'by' dimensions
 - if `con` is `"by"`, sum-to-zero constraints are applied
 
 

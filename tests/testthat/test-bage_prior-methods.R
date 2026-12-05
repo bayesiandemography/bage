@@ -932,6 +932,42 @@ test_that("'draw_vals_effect' works with bage_prior_linex - n_by = 2, con is 'by
   expect_equal(as.numeric(apply(a, c(1, 3), mean)), rep(0, 130))
 })
 
+test_that("'draw_vals_effect' with Lin s = 0 con by maps one reduced series", {
+  prior <- Lin(s = 0, mean_slope = 0.4, along = "x", con = "by")
+  dimnames_term <- list(x = 1:6, y = 1:2)
+  var_time <- "time"
+  var_age <- "age"
+  var_sexgender <- "sex"
+  n_sim <- 4
+  n_along <- 6
+  set.seed(1)
+  ans <- draw_vals_effect(prior = prior,
+                          vals_hyper = NULL,
+                          vals_hyperrand = NULL,
+                          vals_spline = NULL,
+                          vals_svd = NULL,
+                          dimnames_term = dimnames_term,
+                          var_time = var_time,
+                          var_age = var_age,
+                          var_sexgender = var_sexgender,
+                          n_sim = n_sim)
+  matrix_along_by <- matrix(seq_len(n_along) - 1L,
+                            nrow = n_along,
+                            ncol = 1)
+  set.seed(1)
+  slope <- draw_vals_slope(mean_slope = prior$specific$mean_slope,
+                           sd_slope = prior$specific$sd_slope,
+                           matrix_along_by = matrix_along_by,
+                           n_sim = n_sim)
+  value <- draw_vals_lintrend(slope = slope,
+                              matrix_along_by = matrix_along_by,
+                              labels = seq_len(n_along))
+  m <- make_matrix_unconstr_constr_along(c(n_along, 2))
+  expected <- Matrix::as.matrix(m %*% value)
+  dimnames(expected) <- list(dimnames_to_levels(dimnames_term), NULL)
+  expect_equal(ans, expected)
+})
+
 test_that("'draw_vals_effect' works with bage_prior_norm", {
   prior <- N()
   n_sim <- 10
@@ -3246,6 +3282,44 @@ test_that("'draw_vals_hyperrand' works with bage_prior_lin - con is 'by'", {
   expect_equal(ans$slope[1,], ans$trend[2,] - ans$trend[1,])
   expect_equal(rowSums(matrix(ans$trend[,1], nr = 3)), rep(0, 3))
   expect_equal(rowSums(matrix(ans$error[,10], nr = 3)), rep(0, 3))
+})
+
+test_that("'draw_vals_hyperrand' with Lin con by maps one reduced series", {
+  prior <- Lin(mean_slope = 0.4, con = "by", along = "age")
+  n_sim <- 5
+  vals_hyper <- draw_vals_hyper(prior = prior, n_sim = n_sim)
+  dimnames_term <- list(age = 1:4, region = 1:2)
+  var_time <- "time"
+  var_age <- "age"
+  n_along <- 4
+  set.seed(1)
+  ans <- draw_vals_hyperrand(prior = prior,
+                             vals_hyper = vals_hyper,
+                             dimnames_term = dimnames_term,
+                             var_age = var_age,
+                             var_time = var_time,
+                             n_sim = n_sim)
+  sd <- vals_hyper$sd
+  matrix_along_by <- matrix(seq_len(n_along) - 1L,
+                            nrow = n_along,
+                            ncol = 1)
+  set.seed(1)
+  slope <- draw_vals_slope(mean_slope = prior$specific$mean_slope,
+                           sd_slope = prior$specific$sd_slope,
+                           matrix_along_by = matrix_along_by,
+                           n_sim = n_sim)
+  trend <- draw_vals_lintrend(slope = slope,
+                              matrix_along_by = matrix_along_by,
+                              labels = seq_len(n_along))
+  error <- draw_vals_norm(sd = sd, labels = seq_len(n_along))
+  m <- make_matrix_unconstr_constr_along(c(n_along, 2))
+  trend <- Matrix::as.matrix(m %*% trend)
+  error <- Matrix::as.matrix(m %*% error)
+  dimnames(trend) <- list(dimnames_to_levels(dimnames_term), NULL)
+  dimnames(error) <- list(dimnames_to_levels(dimnames_term), NULL)
+  expect_equal(ans$trend, trend)
+  expect_equal(ans$error, error)
+  expect_equal(ans$slope[1, ], trend[2, ] - trend[1, ])
 })
 
 test_that("'draw_vals_hyperrand' works with bage_prior_linar - con is 'none'", {
@@ -7700,24 +7774,27 @@ test_that("'generate' works with bage_prior_lin, n_by = 2", {
 })
 
 test_that("'generate' works with bage_prior_lin, n_by = 2, con = 'by'", {
-  x <- Lin(con = "by")
+  x <- Lin(mean_slope = 0.4, con = "by")
   set.seed(0)
   n_along <- 10
   n_by <- 2
   n_draw <- 25
   ans_obtained <- generate(x, n_along = n_along, n_by = n_by, n_draw = n_draw)
   set.seed(0)
-  slope <- rnorm(n = n_by * n_draw, mean = x$specific$mean_slope, sd = x$specific$sd_slope)
+  matrix_along_by <- matrix(seq_len(n_along) - 1L,
+                            nrow = n_along,
+                            ncol = 1)
+  slope <- draw_vals_slope(mean_slope = x$specific$mean_slope,
+                           sd_slope = x$specific$sd_slope,
+                           matrix_along_by = matrix_along_by,
+                           n_sim = n_draw)
   sd <- draw_vals_sd(x, n_sim = n_draw)
-  lin <- matrix(1:n_along - 0.5 * (n_along + 1), nrow = n_along, ncol = n_by * n_draw)
-  lin <- lin * rep(slope, each = n_along)
-  error <- matrix(rnorm(n_along * n_by * n_draw, sd = rep(sd, each = n_by * n_along)), nrow = n_along)
-  value <- lin + error
-  value <- array(value, c(n_along, n_by, n_draw))
-  means <- apply(value, c(1, 3), mean)
-  value[,1,] <- value[,1,] - means
-  value[,2,] <- value[,2,] - means
-  value <- as.numeric(value)
+  value <- draw_vals_lin(slope = slope,
+                         sd = sd,
+                         matrix_along_by = matrix_along_by,
+                         labels = seq_len(n_along))
+  m <- make_matrix_unconstr_constr_along(dim_after = c(n_along, n_by))
+  value <- as.double(m %*% value)
   draw <- rep(seq_len(n_draw), each = n_along * n_by)
   draw <- paste("Draw", draw)
   draw <- factor(draw, levels = unique(draw))
@@ -7858,22 +7935,25 @@ test_that("'generate' works with bage_prior_linex, n_by = 2", {
 })
 
 test_that("'generate' works with bage_prior_linex, n_by = 2, con = 'by'", {
-  x <- Lin(s = 0, con = "by")
+  x <- Lin(s = 0, mean_slope = 0.4, con = "by")
   set.seed(0)
   n_along <- 10
   n_draw <- 25
   n_by <- 2
   ans_obtained <- generate(x, n_along = n_along, n_by = n_by, n_draw = n_draw)
   set.seed(0)
-  slope <- rnorm(n = n_by * n_draw, mean = x$specific$mean_slope, sd = x$specific$sd_slope)
-  lin <- matrix(1:n_along - 0.5 * (n_along + 1), nrow = n_along, ncol = n_by * n_draw)
-  lin <- lin * rep(slope, each = n_along)
-  value <- as.numeric(lin)
-  value <- array(value, c(n_along, n_by, n_draw))
-  means <- apply(value, c(1, 3), mean)
-  value[,1,] <- value[,1,] - means
-  value[,2,] <- value[,2,] - means
-  value <- as.numeric(value)
+  matrix_along_by <- matrix(seq_len(n_along) - 1L,
+                            nrow = n_along,
+                            ncol = 1)
+  slope <- draw_vals_slope(mean_slope = x$specific$mean_slope,
+                           sd_slope = x$specific$sd_slope,
+                           matrix_along_by = matrix_along_by,
+                           n_sim = n_draw)
+  value <- draw_vals_lintrend(slope = slope,
+                              matrix_along_by = matrix_along_by,
+                              labels = seq_len(n_along))
+  m <- make_matrix_unconstr_constr_along(dim_after = c(n_along, n_by))
+  value <- as.double(m %*% value)
   draw <- rep(seq_len(n_draw), each = n_along * n_by)
   draw <- paste("Draw", draw)
   draw <- factor(draw, levels = unique(draw))

@@ -932,6 +932,115 @@ draw_vals_lintrend <- function(slope, matrix_along_by, labels) {
 
 
 ## HAS_TESTS
+#' Generate Draws from a Constrained Line
+#'
+#' Draw the free lines and their errors, then map them
+#' to the constrained series with the same basis used in
+#' estimation. Used when `con` is `"by"`.
+#'
+#' @param mean_slope Prior mean of the slope.
+#' @param sd_slope Prior standard deviation of the slope.
+#' @param sd Vector of error scales, one per draw.
+#' @param i_along Index of the along dimension.
+#' @param dim Dimensions of the term.
+#' @param levels_effect Names of elements of the full term.
+#'
+#' @returns A list with the constrained slopes, trend, and errors.
+#'
+#' @noRd
+draw_vals_lin_con_by <- function(mean_slope, sd_slope, sd, i_along, dim, levels_effect) {
+  n_along <- dim[[i_along]]
+  n_sim <- length(sd)
+  dim_by <- dim[-i_along]
+  Z <- make_matrix_unconstr_constr(dim_by)
+  n_free <- ncol(Z)
+  matrix_along_by_free <- matrix(seq_len(n_along * n_free) - 1L,
+                                 nrow = n_along,
+                                 ncol = n_free)
+  levels_free <- seq_len(n_along * n_free)
+  slope <- draw_vals_slope(mean_slope = mean_slope,
+                           sd_slope = sd_slope,
+                           matrix_along_by = matrix_along_by_free,
+                           n_sim = n_sim)
+  trend <- draw_vals_lintrend(slope = slope,
+                              matrix_along_by = matrix_along_by_free,
+                              labels = levels_free)
+  error <- draw_vals_norm(sd = sd,
+                          labels = levels_free)
+  s <- seq_along(dim)
+  dim_along_first <- dim[c(i_along, s[-i_along])]
+  m_z <- make_matrix_unconstr_constr_along(dim_along_first)
+  m_from <- make_matrix_perm_along_from_front(i_along = i_along,
+                                              dim_after = dim)
+  m <- m_from %*% m_z
+  trend <- m %*% trend
+  error <- m %*% error
+  trend <- Matrix::as.matrix(trend)
+  error <- Matrix::as.matrix(error)
+  dimnames(trend) <- list(levels_effect, NULL)
+  dimnames(error) <- list(levels_effect, NULL)
+  matrix_along_by_effect <- make_matrix_along_by_inner(i_along = i_along,
+                                                       dim = dim)
+  n_by <- ncol(matrix_along_by_effect)
+  slope <- matrix(NA_real_, nrow = n_by, ncol = n_sim)
+  for (i_by in seq_len(n_by)) {
+    i_1 <- matrix_along_by_effect[1L, i_by] + 1L
+    i_2 <- matrix_along_by_effect[2L, i_by] + 1L
+    slope[i_by, ] <- trend[i_2, ] - trend[i_1, ]
+  }
+  list(slope = slope,
+       trend = trend,
+       error = error)
+}
+
+
+## HAS_TESTS
+#' Generate Draws from a Constrained Line with No Errors
+#'
+#' Draw the free slopes and map the lines to the constrained
+#' series with the same basis used in estimation.
+#' Used when `con` is `"by"` and `s` is 0.
+#'
+#' @param mean_slope Prior mean of the slope.
+#' @param sd_slope Prior standard deviation of the slope.
+#' @param i_along Index of the along dimension.
+#' @param dim Dimensions of the term.
+#' @param levels_effect Names of elements of the full term.
+#' @param n_sim Number of draws.
+#'
+#' @returns A matrix, with dimnames.
+#'
+#' @noRd
+draw_vals_linex_con_by <- function(mean_slope, sd_slope, i_along, dim, levels_effect, n_sim) {
+  n_along <- dim[[i_along]]
+  dim_by <- dim[-i_along]
+  Z <- make_matrix_unconstr_constr(dim_by)
+  n_free <- ncol(Z)
+  matrix_along_by_free <- matrix(seq_len(n_along * n_free) - 1L,
+                                 nrow = n_along,
+                                 ncol = n_free)
+  levels_free <- seq_len(n_along * n_free)
+  slope <- draw_vals_slope(mean_slope = mean_slope,
+                           sd_slope = sd_slope,
+                           matrix_along_by = matrix_along_by_free,
+                           n_sim = n_sim)
+  trend <- draw_vals_lintrend(slope = slope,
+                              matrix_along_by = matrix_along_by_free,
+                              labels = levels_free)
+  s <- seq_along(dim)
+  dim_along_first <- dim[c(i_along, s[-i_along])]
+  m_z <- make_matrix_unconstr_constr_along(dim_along_first)
+  m_from <- make_matrix_perm_along_from_front(i_along = i_along,
+                                              dim_after = dim)
+  m <- m_from %*% m_z
+  trend <- m %*% trend
+  trend <- Matrix::as.matrix(trend)
+  dimnames(trend) <- list(levels_effect, NULL)
+  trend
+}
+
+
+## HAS_TESTS
 #' Generate Draws from Normal Distribution
 #'
 #' @param sd Vector of values
