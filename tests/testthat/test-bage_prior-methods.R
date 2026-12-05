@@ -1529,7 +1529,7 @@ test_that("'draw_vals_effect' works with bage_prior_rw2infant - n_by = 4, con is
                                    var_age = var_age,
                                    var_sexgender = var_sexgender,
                                    n_sim = n_sim)
-  ans_expected[c(1, 11, 21, 31)] <- rnorm(4)
+  ans_expected[c(1, 11, 21, 31), ] <- rnorm(4 * n_sim)
   expect_identical(ans_obtained, ans_expected)
 })
 

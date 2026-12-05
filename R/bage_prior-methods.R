@@ -955,7 +955,9 @@ draw_vals_effect.bage_prior_rw2infant <- function(prior,
                                                 dim = dim)
   i_infant <- matrix_along_by[1L, ] + 1L
   n_by <- ncol(matrix_along_by)
-  ans[i_infant] <- stats::rnorm(n = n_by)
+  n_sim <- ncol(ans)
+  infant <- stats::rnorm(n = n_by * n_sim)
+  ans[i_infant, ] <- infant
   if (con == "by") {
     m <- make_matrix_con_by(i_along = i_along,
                               dim = dim)
