@@ -71,6 +71,8 @@ separate random walks are constructed along
 the 'along' variable, within each combination
 of the 'by' variables.
 
+The 'along' dimension must have length at least 3.
+
 Parameters controlling the RW2 process:
 \itemize{
 \item \code{s_rw}
@@ -221,7 +223,7 @@ RW2_AR1(df = 4)
 \seealso{
 \itemize{
 \item \code{\link[=RW2_AR]{RW2_AR()}} Generalization of \code{RW2_AR1()}
-\item \code{\link[=Lin_AR1]{Lin_AR1()}} Sepcial case of \code{RW2_AR1()}
+\item \code{\link[=Lin_AR1]{Lin_AR1()}} Linear with AR1 errors
 \item \code{\link[=RW2]{RW2()}} Second-order random walk
 \item \code{\link[=AR1]{AR1()}} AR1 process
 \item \link{priors} Overview of priors implemented in \pkg{bage}

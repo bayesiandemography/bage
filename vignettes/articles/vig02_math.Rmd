@@ -765,14 +765,14 @@ RW2_AR(s_rw = 1,
 
 ## RW2_AR1() {#sec:pr-rw2-ar1}
 
-Special case or `RW2_AR()`, with extra options for autocorrelation coefficient.
+Special case of `RW2_AR()`, with extra options for autocorrelation coefficient.
 
 ### Model
 
 \begin{align}
   \beta_{u,v}^{(m)} & = \alpha_{u,v}^{(m)} + \epsilon_{u,v}^{(m)} \\
   \alpha_{u,1}^{(m)} & \sim \text{N}\left(0, (A_0^{(m)})^2\right) \\
-  \alpha_{u,2}^{(m)} & \sim \text{N}\left(\alpha_{u,1}, (A_{\eta}^{(m)})^2\right) \\
+  \alpha_{u,2}^{(m)} & \sim \text{N}\left(\alpha_{u,1}^{(m)}, (A_{\eta}^{(m)})^2\right) \\
   \alpha_{u,v}^{(m)} & \sim \text{N}\left(2 \alpha_{u,v-1}^{(m)} - \alpha_{u,v-2}^{(m)}, \tau_m^2\right), \quad v = 3, \cdots, V_m \\
   \tau_m & \sim \text{N}^+\left(0, (A_{\tau}^{(m)})^2\right) \\
   \epsilon_{u,1}^{(m)} & \sim \text{N}\left(0, \tilde{\tau}_m^2 \right) \\
@@ -782,7 +782,11 @@ Special case or `RW2_AR()`, with extra options for autocorrelation coefficient.
   \tilde{\tau}_m & \sim \text{N}^+\left(0, (A_{\tilde{\tau}}^{(m)})^2\right).
 \end{align}
 
+where $V_m \ge 3$.
+
 $A_0^{(m)}$ can be 0, implying that $\alpha_{u,1}^{(m)}$ is fixed at 0.
+
+$A_{\tau}^{(m)}$ (`s_rw`), $A_{\eta}^{(m)}$ (`sd_slope`), $A_{\tilde{\tau}}^{(m)}$ (`s_ar`), `shape1`, `shape2`, and `df` (if supplied) must all be positive.
 
 We require that $-1 < a_{0,m} < a_{1,m} < 1$.
 
@@ -824,9 +828,9 @@ RW2_AR1(s_rw = 1,
 - `shape2` is $S_2^{(m)}$
 - `min` is $a_{0,m}$
 - `max` is $a_{1,m}$
-- `along` is used to indentify 'along' and 'by' variables
+- `along` is used to identify 'along' and 'by' variables
 - if `con` is `"by"`, sum-to-zero constraints are applied
-- `df` is $\nu_m$. The default, `NULL`, gives normal innovations (Section \@ref(sec:t-innov)).
+- `df` is $\nu_m$. The default, `NULL`, gives normal innovations. A non-`NULL` value gives the random walk innovations a t distribution (Section \@ref(sec:t-innov)).
 
 
 ## RW_Seas() {#sec:rwseas}

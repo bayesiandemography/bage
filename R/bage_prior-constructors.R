@@ -1748,6 +1748,8 @@ RW2_AR <- function(s_rw = 1,
 #' the 'along' variable, within each combination
 #' of the 'by' variables.
 #'
+#' The 'along' dimension must have length at least 3.
+#'
 #' Parameters controlling the RW2 process:
 #'
 #' - `s_rw`
@@ -1844,7 +1846,7 @@ RW2_AR <- function(s_rw = 1,
 #'
 #' @seealso
 #' - [RW2_AR()] Generalization of `RW2_AR1()`
-#' - [Lin_AR1()] Sepcial case of `RW2_AR1()`
+#' - [Lin_AR1()] Linear with AR1 errors
 #' - [RW2()] Second-order random walk
 #' - [AR1()] AR1 process
 #' - [priors] Overview of priors implemented in \pkg{bage}
