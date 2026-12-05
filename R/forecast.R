@@ -1242,6 +1242,147 @@ forecast_seasvary <- function(n_seas,
 
 
 ## HAS_TESTS
+#' Forecast Fixed Seasonal Effects in the Reduced Space
+#'
+#' Used when `con` is `"by"`. The stored season is the
+#' full constrained series. Forecasting continues the
+#' free seasonal series and maps each future step back
+#' with the same basis used in estimation.
+#'
+#' @param prior Object of class 'bage_prior'.
+#' @param n_seas Number of seasons.
+#' @param seas_est Historical estimates. An rvec.
+#' @param matrix_along_by_est Matrix mapping along and by
+#' dimensions to position in estimates.
+#' @param matrix_along_by_forecast Matrix mapping along and by
+#' dimensions to position in forecasts.
+#' @param dimnames_term Dimnames for the forecast term.
+#' @param var_time Name of time variable, or NULL.
+#' @param var_age Name of age variable, or NULL.
+#'
+#' @returns An rvec
+#'
+#' @noRd
+forecast_seasfix_con_by <- function(prior,
+                                    n_seas,
+                                    seas_est,
+                                    matrix_along_by_est,
+                                    matrix_along_by_forecast,
+                                    dimnames_term,
+                                    var_time,
+                                    var_age) {
+  n_along_est <- nrow(matrix_along_by_est)
+  n_along_forecast <- nrow(matrix_along_by_forecast)
+  i_along <- make_i_along(prior = prior,
+                          dimnames_term = dimnames_term,
+                          var_time = var_time,
+                          var_age = var_age)
+  dim <- lengths(dimnames_term)
+  dim_by <- dim[-i_along]
+  Z <- make_matrix_unconstr_constr(dim_by)
+  n_free <- ncol(Z)
+  s_tail <- seq.int(to = n_along_est, length.out = n_seas)
+  matrix_along_by_est_free <- matrix(seq_len(n_along_est * n_free) - 1L,
+                                     nrow = n_along_est,
+                                     ncol = n_free)
+  matrix_along_by_forecast_free <- matrix(seq_len(n_along_forecast * n_free) - 1L,
+                                          nrow = n_along_forecast,
+                                          ncol = n_free)
+  seas_est_free <- rep(seas_est[[1L]], times = n_along_est * n_free)
+  for (i_tail in s_tail) {
+    i_beta <- matrix_along_by_est[i_tail, ] + 1L
+    beta <- seas_est[i_beta]
+    alpha <- t(Z) %*% beta
+    i_alpha <- matrix_along_by_est_free[i_tail, ] + 1L
+    seas_est_free[i_alpha] <- alpha
+  }
+  alpha_forecast <- forecast_seasfix(n_seas = n_seas,
+                                     seas_est = seas_est_free,
+                                     matrix_along_by_est = matrix_along_by_est_free,
+                                     matrix_along_by_forecast = matrix_along_by_forecast_free)
+  s <- seq_along(dim)
+  dim_along_first <- dim[c(i_along, s[-i_along])]
+  m_z <- make_matrix_unconstr_constr_along(dim_along_first)
+  m_from <- make_matrix_perm_along_from_front(i_along = i_along,
+                                              dim_after = dim)
+  m <- m_from %*% m_z
+  m %*% alpha_forecast
+}
+
+
+## HAS_TESTS
+#' Forecast Time-Varying Seasonal Effects in the Reduced Space
+#'
+#' Used when `con` is `"by"`. The stored season is the
+#' full constrained series. Forecasting continues the
+#' free seasonal series and maps each future step back
+#' with the same basis used in estimation.
+#'
+#' @param prior Object of class 'bage_prior'.
+#' @param n_seas Number of seasons.
+#' @param seas_est Historical estimates. An rvec.
+#' @param sd Standard deviation for seasonal effects. An rvec of length 1.
+#' @param matrix_along_by_est Matrix mapping along and by
+#' dimensions to position in estimates.
+#' @param matrix_along_by_forecast Matrix mapping along and by
+#' dimensions to position in forecasts.
+#' @param dimnames_term Dimnames for the forecast term.
+#' @param var_time Name of time variable, or NULL.
+#' @param var_age Name of age variable, or NULL.
+#'
+#' @returns An rvec
+#'
+#' @noRd
+forecast_seasvary_con_by <- function(prior,
+                                     n_seas,
+                                     seas_est,
+                                     sd,
+                                     matrix_along_by_est,
+                                     matrix_along_by_forecast,
+                                     dimnames_term,
+                                     var_time,
+                                     var_age) {
+  n_along_est <- nrow(matrix_along_by_est)
+  n_along_forecast <- nrow(matrix_along_by_forecast)
+  i_along <- make_i_along(prior = prior,
+                          dimnames_term = dimnames_term,
+                          var_time = var_time,
+                          var_age = var_age)
+  dim <- lengths(dimnames_term)
+  dim_by <- dim[-i_along]
+  Z <- make_matrix_unconstr_constr(dim_by)
+  n_free <- ncol(Z)
+  s_tail <- seq.int(to = n_along_est, length.out = n_seas)
+  matrix_along_by_est_free <- matrix(seq_len(n_along_est * n_free) - 1L,
+                                     nrow = n_along_est,
+                                     ncol = n_free)
+  matrix_along_by_forecast_free <- matrix(seq_len(n_along_forecast * n_free) - 1L,
+                                          nrow = n_along_forecast,
+                                          ncol = n_free)
+  seas_est_free <- rep(seas_est[[1L]], times = n_along_est * n_free)
+  for (i_tail in s_tail) {
+    i_beta <- matrix_along_by_est[i_tail, ] + 1L
+    beta <- seas_est[i_beta]
+    alpha <- t(Z) %*% beta
+    i_alpha <- matrix_along_by_est_free[i_tail, ] + 1L
+    seas_est_free[i_alpha] <- alpha
+  }
+  alpha_forecast <- forecast_seasvary(n_seas = n_seas,
+                                      seas_est = seas_est_free,
+                                      sd = sd,
+                                      matrix_along_by_est = matrix_along_by_est_free,
+                                      matrix_along_by_forecast = matrix_along_by_forecast_free)
+  s <- seq_along(dim)
+  dim_along_first <- dim[c(i_along, s[-i_along])]
+  m_z <- make_matrix_unconstr_constr_along(dim_along_first)
+  m_from <- make_matrix_perm_along_from_front(i_along = i_along,
+                                              dim_after = dim)
+  m <- m_from %*% m_z
+  m %*% alpha_forecast
+}
+
+
+## HAS_TESTS
 #' Helper Function for 'forecast_term' Methods for
 #' Damped Random Walk Priors
 #'
