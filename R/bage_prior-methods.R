@@ -2205,33 +2205,43 @@ draw_vals_hyperrand.bage_prior_rw2randomseasfix <- function(prior,
   sd_slope <- prior$specific$sd_slope
   sd_init_seas <- prior$specific$sd_seas
   sd <- vals_hyper[[nm_sd_innov(prior)]]
-  matrix_along_by_effect <- make_matrix_along_by_effect(prior = prior,
-                                                        dimnames_term = dimnames_term,
-                                                        var_time = var_time,
-                                                        var_age = var_age)
+  df <- df_innov(prior)
   labels <- dimnames_to_levels(dimnames_term)
-  trend <- draw_vals_rw2(sd = sd,
-                         sd_init = sd_init,
-                         sd_slope = sd_slope,
-                         matrix_along_by = matrix_along_by_effect,
-                         levels_effect = labels,
-                         df = df_innov(prior))
-  season <- draw_vals_seasfix(n_seas = n_seas,
-                              sd_init = sd_init_seas,
-                              matrix_along_by = matrix_along_by_effect,
-                              n_sim = n_sim)
   if (con == "by") {
     i_along <- make_i_along(prior = prior,
                             dimnames_term = dimnames_term,
                             var_time = var_time,
                             var_age = var_age)
     dim <- lengths(dimnames_term)
-    m <- make_matrix_con_by(i_along = i_along,
-                            dim = dim)
-    trend <- m %*% trend
-    season <- m %*% season
-    trend <- Matrix::as.matrix(trend)
-    season <- Matrix::as.matrix(season)
+    trend <- draw_vals_rw2_con_by(sd = sd,
+                                  sd_init = sd_init,
+                                  sd_slope = sd_slope,
+                                  i_along = i_along,
+                                  dim = dim,
+                                  levels_effect = labels,
+                                  df = df)
+    season <- draw_vals_seasfix_con_by(n_seas = n_seas,
+                                       sd_init = sd_init_seas,
+                                       i_along = i_along,
+                                       dim = dim,
+                                       levels_effect = labels,
+                                       n_sim = n_sim)
+  }
+  else {
+    matrix_along_by_effect <- make_matrix_along_by_effect(prior = prior,
+                                                          dimnames_term = dimnames_term,
+                                                          var_time = var_time,
+                                                          var_age = var_age)
+    trend <- draw_vals_rw2(sd = sd,
+                           sd_init = sd_init,
+                           sd_slope = sd_slope,
+                           matrix_along_by = matrix_along_by_effect,
+                           levels_effect = labels,
+                           df = df)
+    season <- draw_vals_seasfix(n_seas = n_seas,
+                                sd_init = sd_init_seas,
+                                matrix_along_by = matrix_along_by_effect,
+                                n_sim = n_sim)
   }
   list(trend = trend,
        season = season)
@@ -2253,33 +2263,43 @@ draw_vals_hyperrand.bage_prior_rw2randomseasvary <- function(prior,
   sd_init_seas <- prior$specific$sd_seas
   sd_innov_seas <- vals_hyper$sd_seas
   sd <- vals_hyper[[nm_sd_innov(prior)]]
-  matrix_along_by_effect <- make_matrix_along_by_effect(prior = prior,
-                                                        dimnames_term = dimnames_term,
-                                                        var_time = var_time,
-                                                        var_age = var_age)
+  df <- df_innov(prior)
   labels <- dimnames_to_levels(dimnames_term)
-  trend <- draw_vals_rw2(sd = sd,
-                         sd_init = sd_init,
-                         sd_slope = sd_slope,
-                         matrix_along_by = matrix_along_by_effect,
-                         levels_effect = labels,
-                         df = df_innov(prior))
-  season <- draw_vals_seasvary(n_seas = n_seas,
-                               sd_init = sd_init_seas,
-                               sd_innov = sd_innov_seas,
-                               matrix_along_by = matrix_along_by_effect)
   if (con == "by") {
     i_along <- make_i_along(prior = prior,
                             dimnames_term = dimnames_term,
                             var_time = var_time,
                             var_age = var_age)
     dim <- lengths(dimnames_term)
-    m <- make_matrix_con_by(i_along = i_along,
-                            dim = dim)
-    trend <- m %*% trend
-    season <- m %*% season
-    trend <- Matrix::as.matrix(trend)
-    season <- Matrix::as.matrix(season)
+    trend <- draw_vals_rw2_con_by(sd = sd,
+                                  sd_init = sd_init,
+                                  sd_slope = sd_slope,
+                                  i_along = i_along,
+                                  dim = dim,
+                                  levels_effect = labels,
+                                  df = df)
+    season <- draw_vals_seasvary_con_by(n_seas = n_seas,
+                                        sd_init = sd_init_seas,
+                                        sd_innov = sd_innov_seas,
+                                        i_along = i_along,
+                                        dim = dim,
+                                        levels_effect = labels)
+  }
+  else {
+    matrix_along_by_effect <- make_matrix_along_by_effect(prior = prior,
+                                                          dimnames_term = dimnames_term,
+                                                          var_time = var_time,
+                                                          var_age = var_age)
+    trend <- draw_vals_rw2(sd = sd,
+                           sd_init = sd_init,
+                           sd_slope = sd_slope,
+                           matrix_along_by = matrix_along_by_effect,
+                           levels_effect = labels,
+                           df = df)
+    season <- draw_vals_seasvary(n_seas = n_seas,
+                                 sd_init = sd_init_seas,
+                                 sd_innov = sd_innov_seas,
+                                 matrix_along_by = matrix_along_by_effect)
   }
   list(trend = trend,
        season = season)
@@ -2349,33 +2369,43 @@ draw_vals_hyperrand.bage_prior_rw2zeroseasfix <- function(prior,
   sd_slope <- prior$specific$sd_slope
   sd_init_seas <- prior$specific$sd_seas
   sd <- vals_hyper[[nm_sd_innov(prior)]]
-  matrix_along_by_effect <- make_matrix_along_by_effect(prior = prior,
-                                                        dimnames_term = dimnames_term,
-                                                        var_time = var_time,
-                                                        var_age = var_age)
+  df <- df_innov(prior)
   labels <- dimnames_to_levels(dimnames_term)
-  trend <- draw_vals_rw2(sd = sd,
-                         sd_init = 0,
-                         sd_slope = sd_slope,
-                         matrix_along_by = matrix_along_by_effect,
-                         levels_effect = labels,
-                         df = df_innov(prior))
-  season <- draw_vals_seasfix(n_seas = n_seas,
-                              sd_init = sd_init_seas,
-                              matrix_along_by = matrix_along_by_effect,
-                              n_sim = n_sim)
   if (con == "by") {
     i_along <- make_i_along(prior = prior,
                             dimnames_term = dimnames_term,
                             var_time = var_time,
                             var_age = var_age)
     dim <- lengths(dimnames_term)
-    m <- make_matrix_con_by(i_along = i_along,
-                            dim = dim)
-    trend <- m %*% trend
-    season <- m %*% season
-    trend <- Matrix::as.matrix(trend)
-    season <- Matrix::as.matrix(season)
+    trend <- draw_vals_rw2_con_by(sd = sd,
+                                  sd_init = 0,
+                                  sd_slope = sd_slope,
+                                  i_along = i_along,
+                                  dim = dim,
+                                  levels_effect = labels,
+                                  df = df)
+    season <- draw_vals_seasfix_con_by(n_seas = n_seas,
+                                       sd_init = sd_init_seas,
+                                       i_along = i_along,
+                                       dim = dim,
+                                       levels_effect = labels,
+                                       n_sim = n_sim)
+  }
+  else {
+    matrix_along_by_effect <- make_matrix_along_by_effect(prior = prior,
+                                                          dimnames_term = dimnames_term,
+                                                          var_time = var_time,
+                                                          var_age = var_age)
+    trend <- draw_vals_rw2(sd = sd,
+                           sd_init = 0,
+                           sd_slope = sd_slope,
+                           matrix_along_by = matrix_along_by_effect,
+                           levels_effect = labels,
+                           df = df)
+    season <- draw_vals_seasfix(n_seas = n_seas,
+                                sd_init = sd_init_seas,
+                                matrix_along_by = matrix_along_by_effect,
+                                n_sim = n_sim)
   }
   list(trend = trend,
        season = season)
@@ -2396,33 +2426,43 @@ draw_vals_hyperrand.bage_prior_rw2zeroseasvary <- function(prior,
   sd_init_seas <- prior$specific$sd_seas
   sd_innov_seas <- vals_hyper$sd_seas
   sd <- vals_hyper[[nm_sd_innov(prior)]]
-  matrix_along_by_effect <- make_matrix_along_by_effect(prior = prior,
-                                                        dimnames_term = dimnames_term,
-                                                        var_time = var_time,
-                                                        var_age = var_age)
+  df <- df_innov(prior)
   labels <- dimnames_to_levels(dimnames_term)
-  trend <- draw_vals_rw2(sd = sd,
-                         sd_init = 0,
-                         sd_slope = sd_slope,
-                         matrix_along_by = matrix_along_by_effect,
-                         levels_effect = labels,
-                         df = df_innov(prior))
-  season <- draw_vals_seasvary(n_seas = n_seas,
-                               sd_init = sd_init_seas,
-                               sd_innov = sd_innov_seas,
-                               matrix_along_by = matrix_along_by_effect)
   if (con == "by") {
     i_along <- make_i_along(prior = prior,
                             dimnames_term = dimnames_term,
                             var_time = var_time,
                             var_age = var_age)
     dim <- lengths(dimnames_term)
-    m <- make_matrix_con_by(i_along = i_along,
-                            dim = dim)
-    trend <- m %*% trend
-    season <- m %*% season
-    trend <- Matrix::as.matrix(trend)
-    season <- Matrix::as.matrix(season)
+    trend <- draw_vals_rw2_con_by(sd = sd,
+                                  sd_init = 0,
+                                  sd_slope = sd_slope,
+                                  i_along = i_along,
+                                  dim = dim,
+                                  levels_effect = labels,
+                                  df = df)
+    season <- draw_vals_seasvary_con_by(n_seas = n_seas,
+                                        sd_init = sd_init_seas,
+                                        sd_innov = sd_innov_seas,
+                                        i_along = i_along,
+                                        dim = dim,
+                                        levels_effect = labels)
+  }
+  else {
+    matrix_along_by_effect <- make_matrix_along_by_effect(prior = prior,
+                                                          dimnames_term = dimnames_term,
+                                                          var_time = var_time,
+                                                          var_age = var_age)
+    trend <- draw_vals_rw2(sd = sd,
+                           sd_init = 0,
+                           sd_slope = sd_slope,
+                           matrix_along_by = matrix_along_by_effect,
+                           levels_effect = labels,
+                           df = df)
+    season <- draw_vals_seasvary(n_seas = n_seas,
+                                 sd_init = sd_init_seas,
+                                 sd_innov = sd_innov_seas,
+                                 matrix_along_by = matrix_along_by_effect)
   }
   list(trend = trend,
        season = season)
@@ -3700,26 +3740,36 @@ forecast_term.bage_prior_rw2randomseasfix <- function(prior,
   rw2_est <- get_from_comp_trend(components = components, term = term)
   seas_est <- get_from_comp_season(components = components, term = term)
   sd <- get_from_comp_sd(components = components, term = term)
-  rw2_forecast <- forecast_rw2(rw2_est = rw2_est,
-                               sd = sd,
-                               matrix_along_by_est = matrix_along_by_est,
-                               matrix_along_by_forecast = matrix_along_by_forecast,
-                               df = df_innov(prior))
-  seas_forecast <- forecast_seasfix(n_seas = n_seas,
-                                    seas_est = seas_est,
-                                    matrix_along_by_est = matrix_along_by_est,
-                                    matrix_along_by_forecast = matrix_along_by_forecast)
+  df <- df_innov(prior)
   if (con == "by") {
-    rw2_forecast <- con_by_fitted(prior = prior,
-                                    fitted = rw2_forecast,
-                                    dimnames_term = dimnames_forecast,
-                                    var_time = var_time,
-                                    var_age = var_age)
-    seas_forecast <- con_by_fitted(prior = prior,
-                                     fitted = seas_forecast,
-                                     dimnames_term = dimnames_forecast,
-                                     var_time = var_time,
-                                     var_age = var_age)
+    rw2_forecast <- forecast_rw2_con_by(prior = prior,
+                                        rw2_est = rw2_est,
+                                        sd = sd,
+                                        matrix_along_by_est = matrix_along_by_est,
+                                        matrix_along_by_forecast = matrix_along_by_forecast,
+                                        dimnames_term = dimnames_forecast,
+                                        var_time = var_time,
+                                        var_age = var_age,
+                                        df = df)
+    seas_forecast <- forecast_seasfix_con_by(prior = prior,
+                                             n_seas = n_seas,
+                                             seas_est = seas_est,
+                                             matrix_along_by_est = matrix_along_by_est,
+                                             matrix_along_by_forecast = matrix_along_by_forecast,
+                                             dimnames_term = dimnames_forecast,
+                                             var_time = var_time,
+                                             var_age = var_age)
+  }
+  else {
+    rw2_forecast <- forecast_rw2(rw2_est = rw2_est,
+                                 sd = sd,
+                                 matrix_along_by_est = matrix_along_by_est,
+                                 matrix_along_by_forecast = matrix_along_by_forecast,
+                                 df = df)
+    seas_forecast <- forecast_seasfix(n_seas = n_seas,
+                                      seas_est = seas_est,
+                                      matrix_along_by_est = matrix_along_by_est,
+                                      matrix_along_by_forecast = matrix_along_by_forecast)
   }
   effect_forecast <- rw2_forecast + seas_forecast
   n_level <- length(effect_forecast)
@@ -3755,27 +3805,38 @@ forecast_term.bage_prior_rw2randomseasvary <- function(prior,
   seas_est <- get_from_comp_season(components = components, term = term)
   sd_seas <- get_from_comp_sd_seas(components = components, term = term)
   sd <- get_from_comp_sd(components = components, term = term)
-  rw2_forecast <- forecast_rw2(rw2_est = rw2_est,
-                               sd = sd,
-                               matrix_along_by_est = matrix_along_by_est,
-                               matrix_along_by_forecast = matrix_along_by_forecast,
-                               df = df_innov(prior))
-  seas_forecast <- forecast_seasvary(n_seas = n_seas,
-                                     seas_est = seas_est,
-                                     sd = sd_seas,
-                                     matrix_along_by_est = matrix_along_by_est,
-                                     matrix_along_by_forecast = matrix_along_by_forecast)
+  df <- df_innov(prior)
   if (con == "by") {
-    rw2_forecast <- con_by_fitted(prior = prior,
-                                    fitted = rw2_forecast,
-                                    dimnames_term = dimnames_forecast,
-                                    var_time = var_time,
-                                    var_age = var_age)
-    seas_forecast <- con_by_fitted(prior = prior,
-                                     fitted = seas_forecast,
-                                     dimnames_term = dimnames_forecast,
-                                     var_time = var_time,
-                                     var_age = var_age)
+    rw2_forecast <- forecast_rw2_con_by(prior = prior,
+                                        rw2_est = rw2_est,
+                                        sd = sd,
+                                        matrix_along_by_est = matrix_along_by_est,
+                                        matrix_along_by_forecast = matrix_along_by_forecast,
+                                        dimnames_term = dimnames_forecast,
+                                        var_time = var_time,
+                                        var_age = var_age,
+                                        df = df)
+    seas_forecast <- forecast_seasvary_con_by(prior = prior,
+                                              n_seas = n_seas,
+                                              seas_est = seas_est,
+                                              sd = sd_seas,
+                                              matrix_along_by_est = matrix_along_by_est,
+                                              matrix_along_by_forecast = matrix_along_by_forecast,
+                                              dimnames_term = dimnames_forecast,
+                                              var_time = var_time,
+                                              var_age = var_age)
+  }
+  else {
+    rw2_forecast <- forecast_rw2(rw2_est = rw2_est,
+                                 sd = sd,
+                                 matrix_along_by_est = matrix_along_by_est,
+                                 matrix_along_by_forecast = matrix_along_by_forecast,
+                                 df = df)
+    seas_forecast <- forecast_seasvary(n_seas = n_seas,
+                                       seas_est = seas_est,
+                                       sd = sd_seas,
+                                       matrix_along_by_est = matrix_along_by_est,
+                                       matrix_along_by_forecast = matrix_along_by_forecast)
   }
   effect_forecast <- rw2_forecast + seas_forecast
   n_level <- length(effect_forecast)
@@ -3875,26 +3936,36 @@ forecast_term.bage_prior_rw2zeroseasfix <- function(prior,
   rw2_est <- get_from_comp_trend(components = components, term = term)
   seas_est <- get_from_comp_season(components = components, term = term)
   sd <- get_from_comp_sd(components = components, term = term)
-  rw2_forecast <- forecast_rw2(rw2_est = rw2_est,
-                               sd = sd,
-                               matrix_along_by_est = matrix_along_by_est,
-                               matrix_along_by_forecast = matrix_along_by_forecast,
-                               df = df_innov(prior))
-  seas_forecast <- forecast_seasfix(n_seas = n_seas,
-                                    seas_est = seas_est,
-                                    matrix_along_by_est = matrix_along_by_est,
-                                    matrix_along_by_forecast = matrix_along_by_forecast)
+  df <- df_innov(prior)
   if (con == "by") {
-    rw2_forecast <- con_by_fitted(prior = prior,
-                                    fitted = rw2_forecast,
-                                    dimnames_term = dimnames_forecast,
-                                    var_time = var_time,
-                                    var_age = var_age)
-    seas_forecast <- con_by_fitted(prior = prior,
-                                     fitted = seas_forecast,
-                                     dimnames_term = dimnames_forecast,
-                                     var_time = var_time,
-                                     var_age = var_age)
+    rw2_forecast <- forecast_rw2_con_by(prior = prior,
+                                        rw2_est = rw2_est,
+                                        sd = sd,
+                                        matrix_along_by_est = matrix_along_by_est,
+                                        matrix_along_by_forecast = matrix_along_by_forecast,
+                                        dimnames_term = dimnames_forecast,
+                                        var_time = var_time,
+                                        var_age = var_age,
+                                        df = df)
+    seas_forecast <- forecast_seasfix_con_by(prior = prior,
+                                             n_seas = n_seas,
+                                             seas_est = seas_est,
+                                             matrix_along_by_est = matrix_along_by_est,
+                                             matrix_along_by_forecast = matrix_along_by_forecast,
+                                             dimnames_term = dimnames_forecast,
+                                             var_time = var_time,
+                                             var_age = var_age)
+  }
+  else {
+    rw2_forecast <- forecast_rw2(rw2_est = rw2_est,
+                                 sd = sd,
+                                 matrix_along_by_est = matrix_along_by_est,
+                                 matrix_along_by_forecast = matrix_along_by_forecast,
+                                 df = df)
+    seas_forecast <- forecast_seasfix(n_seas = n_seas,
+                                      seas_est = seas_est,
+                                      matrix_along_by_est = matrix_along_by_est,
+                                      matrix_along_by_forecast = matrix_along_by_forecast)
   }
   effect_forecast <- rw2_forecast + seas_forecast
   n_level <- length(effect_forecast)
@@ -3930,27 +4001,38 @@ forecast_term.bage_prior_rw2zeroseasvary <- function(prior,
   seas_est <- get_from_comp_season(components = components, term = term)
   sd_seas <- get_from_comp_sd_seas(components = components, term = term)
   sd <- get_from_comp_sd(components = components, term = term)
-  rw2_forecast <- forecast_rw2(rw2_est = rw2_est,
-                               sd = sd,
-                               matrix_along_by_est = matrix_along_by_est,
-                               matrix_along_by_forecast = matrix_along_by_forecast,
-                               df = df_innov(prior))
-  seas_forecast <- forecast_seasvary(n_seas = n_seas,
-                                     seas_est = seas_est,
-                                     sd = sd_seas,
-                                     matrix_along_by_est = matrix_along_by_est,
-                                     matrix_along_by_forecast = matrix_along_by_forecast)
+  df <- df_innov(prior)
   if (con == "by") {
-    rw2_forecast <- con_by_fitted(prior = prior,
-                                    fitted = rw2_forecast,
-                                    dimnames_term = dimnames_forecast,
-                                    var_time = var_time,
-                                    var_age = var_age)
-    seas_forecast <- con_by_fitted(prior = prior,
-                                     fitted = seas_forecast,
-                                     dimnames_term = dimnames_forecast,
-                                     var_time = var_time,
-                                     var_age = var_age)
+    rw2_forecast <- forecast_rw2_con_by(prior = prior,
+                                        rw2_est = rw2_est,
+                                        sd = sd,
+                                        matrix_along_by_est = matrix_along_by_est,
+                                        matrix_along_by_forecast = matrix_along_by_forecast,
+                                        dimnames_term = dimnames_forecast,
+                                        var_time = var_time,
+                                        var_age = var_age,
+                                        df = df)
+    seas_forecast <- forecast_seasvary_con_by(prior = prior,
+                                              n_seas = n_seas,
+                                              seas_est = seas_est,
+                                              sd = sd_seas,
+                                              matrix_along_by_est = matrix_along_by_est,
+                                              matrix_along_by_forecast = matrix_along_by_forecast,
+                                              dimnames_term = dimnames_forecast,
+                                              var_time = var_time,
+                                              var_age = var_age)
+  }
+  else {
+    rw2_forecast <- forecast_rw2(rw2_est = rw2_est,
+                                 sd = sd,
+                                 matrix_along_by_est = matrix_along_by_est,
+                                 matrix_along_by_forecast = matrix_along_by_forecast,
+                                 df = df)
+    seas_forecast <- forecast_seasvary(n_seas = n_seas,
+                                       seas_est = seas_est,
+                                       sd = sd_seas,
+                                       matrix_along_by_est = matrix_along_by_est,
+                                       matrix_along_by_forecast = matrix_along_by_forecast)
   }
   effect_forecast <- rw2_forecast + seas_forecast
   n_level <- length(effect_forecast)
@@ -4766,6 +4848,62 @@ generate_prior_helper.bage_prior_rw2zeroar <- function(x,
                                                        n_along,
                                                        n_by,
                                                        n_draw) {
+  generate_prior_helper.bage_prior_rwrandom(x = x,
+                                            n_element = n_element,
+                                            n_along = n_along,
+                                            n_by = n_by,
+                                            n_draw = n_draw)
+}
+
+## HAS_TESTS
+#' @export
+generate_prior_helper.bage_prior_rw2randomseasfix <- function(x,
+                                                              n_element,
+                                                              n_along,
+                                                              n_by,
+                                                              n_draw) {
+  generate_prior_helper.bage_prior_rwrandom(x = x,
+                                            n_element = n_element,
+                                            n_along = n_along,
+                                            n_by = n_by,
+                                            n_draw = n_draw)
+}
+
+## HAS_TESTS
+#' @export
+generate_prior_helper.bage_prior_rw2randomseasvary <- function(x,
+                                                               n_element,
+                                                               n_along,
+                                                               n_by,
+                                                               n_draw) {
+  generate_prior_helper.bage_prior_rwrandom(x = x,
+                                            n_element = n_element,
+                                            n_along = n_along,
+                                            n_by = n_by,
+                                            n_draw = n_draw)
+}
+
+## HAS_TESTS
+#' @export
+generate_prior_helper.bage_prior_rw2zeroseasfix <- function(x,
+                                                            n_element,
+                                                            n_along,
+                                                            n_by,
+                                                            n_draw) {
+  generate_prior_helper.bage_prior_rwrandom(x = x,
+                                            n_element = n_element,
+                                            n_along = n_along,
+                                            n_by = n_by,
+                                            n_draw = n_draw)
+}
+
+## HAS_TESTS
+#' @export
+generate_prior_helper.bage_prior_rw2zeroseasvary <- function(x,
+                                                             n_element,
+                                                             n_along,
+                                                             n_by,
+                                                             n_draw) {
   generate_prior_helper.bage_prior_rwrandom(x = x,
                                             n_element = n_element,
                                             n_along = n_along,
@@ -5609,7 +5747,7 @@ generate.bage_prior_rw2randomseasfix <- function(x,
                             n_sim = n_draw)
   value <- alpha + seas
   if (con == "by") {
-    m <- make_matrix_con_by(i_along = 1L, dim = c(n_along, n_by))
+    m <- make_matrix_unconstr_constr_along(dim_after = c(n_along, n_by))
     value <- m %*% value
   }
   value <- as.double(value)
@@ -5652,7 +5790,7 @@ generate.bage_prior_rw2randomseasvary <- function(x,
                              matrix_along_by = matrix_along_by)
   value <- alpha + seas
   if (con == "by") {
-    m <- make_matrix_con_by(i_along = 1L, dim = c(n_along, n_by))
+    m <- make_matrix_unconstr_constr_along(dim_after = c(n_along, n_by))
     value <- m %*% value
   }
   value <- as.double(value)
@@ -5769,7 +5907,7 @@ generate.bage_prior_rw2zeroseasfix <- function(x,
                             n_sim = n_draw)
   value <- alpha + seas
   if (con == "by") {
-    m <- make_matrix_con_by(i_along = 1L, dim = c(n_along, n_by))
+    m <- make_matrix_unconstr_constr_along(dim_after = c(n_along, n_by))
     value <- m %*% value
   }
   value <- as.double(value)
@@ -5811,7 +5949,7 @@ generate.bage_prior_rw2zeroseasvary <- function(x,
                              matrix_along_by = matrix_along_by)
   value <- alpha + seas
   if (con == "by") {
-    m <- make_matrix_con_by(i_along = 1L, dim = c(n_along, n_by))
+    m <- make_matrix_unconstr_constr_along(dim_after = c(n_along, n_by))
     value <- m %*% value
   }
   value <- as.double(value)

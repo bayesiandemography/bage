@@ -4044,6 +4044,64 @@ test_that("'draw_vals_hyperrand' works with bage_prior_rw2zeroseasvary - con is 
   expect_equal(rowSums(matrix(ans$season[,10], nr = 3)), rep(0, 3))
 })
 
+test_that("'draw_vals_hyperrand' with RW2_Seas con by and finite df maps the reduced series", {
+  priors <- list(RW2_Seas(n_seas = 4, s_seas = 0, sd_seas = 0.4, con = "by", df = 3),
+                 RW2_Seas(n_seas = 4, s_seas = 0.3, sd_seas = 0.4, con = "by", df = 3),
+                 RW2_Seas(n_seas = 4, s_seas = 0, sd_seas = 0.4, sd = 0, con = "by", df = 3),
+                 RW2_Seas(n_seas = 4, s_seas = 0.3, sd_seas = 0.4, sd = 0, con = "by", df = 3))
+  dimnames_term <- list(time = 1:8, region = c("a", "b"))
+  var_time <- "time"
+  var_age <- "age"
+  n_sim <- 5
+  n_along <- 8
+  n_by <- 2
+  matrix_along_by <- matrix(seq_len(n_along) - 1L, ncol = 1)
+  levels_free <- seq_len(n_along)
+  m <- make_matrix_unconstr_constr_along(c(n_along, n_by))
+  labels <- dimnames_to_levels(dimnames_term)
+  for (prior in priors) {
+    vary <- inherits(prior, "bage_prior_rw2randomseasvary") ||
+      inherits(prior, "bage_prior_rw2zeroseasvary")
+    zero <- inherits(prior, "bage_prior_rw2zeroseasfix") ||
+      inherits(prior, "bage_prior_rw2zeroseasvary")
+    sd_init <- if (zero) 0 else prior$specific$sd
+    sd_slope <- prior$specific$sd_slope
+    set.seed(0)
+    vals_hyper <- draw_vals_hyper(prior = prior, n_sim = n_sim)
+    set.seed(1)
+    ans <- draw_vals_hyperrand(prior = prior,
+                               vals_hyper = vals_hyper,
+                               dimnames_term = dimnames_term,
+                               var_age = var_age,
+                               var_time = var_time,
+                               n_sim = n_sim)
+    sd <- vals_hyper[[nm_sd_innov(prior)]]
+    set.seed(1)
+    trend <- draw_vals_rw2(sd = sd,
+                           sd_init = sd_init,
+                           sd_slope = sd_slope,
+                           matrix_along_by = matrix_along_by,
+                           levels_effect = levels_free,
+                           df = 3)
+    if (vary)
+      season <- draw_vals_seasvary(n_seas = 4,
+                                   sd_init = prior$specific$sd_seas,
+                                   sd_innov = vals_hyper$sd_seas,
+                                   matrix_along_by = matrix_along_by)
+    else
+      season <- draw_vals_seasfix(n_seas = 4,
+                                  sd_init = prior$specific$sd_seas,
+                                  matrix_along_by = matrix_along_by,
+                                  n_sim = n_sim)
+    trend <- Matrix::as.matrix(m %*% trend)
+    season <- Matrix::as.matrix(m %*% season)
+    dimnames(trend) <- list(labels, NULL)
+    dimnames(season) <- list(labels, NULL)
+    expect_equal(ans$trend, trend, info = class(prior)[[1L]])
+    expect_equal(ans$season, season, info = class(prior)[[1L]])
+  }
+})
+
 test_that("'draw_vals_hyperrand' works with bage_prior_svd_lin", {
   set.seed(0)
   prior <- SVD_Lin(HMD, n_comp = 3)
@@ -7211,6 +7269,126 @@ test_that("'forecast_term' works with bage_prior_rw2zeroseasvary - con is 'by'",
   expect_equal(ans$.fitted[29], -ans$.fitted[35])
 })
 
+test_that("'forecast_term' with RW2_Seas con by and finite df continues the reduced series", {
+  priors <- list(RW2_Seas(n_seas = 2, s_seas = 0, con = "by", df = 3),
+                 RW2_Seas(n_seas = 2, s_seas = 1, con = "by", df = 3),
+                 RW2_Seas(n_seas = 2, s_seas = 0, sd = 0, con = "by", df = 3),
+                 RW2_Seas(n_seas = 2, s_seas = 1, sd = 0, con = "by", df = 3))
+  dimnames_term <- list(year = 2001:2005, sex = c("f", "m"))
+  var_time <- "year"
+  var_age <- "age"
+  var_sexgender <- "sex"
+  labels_forecast <- as.character(2006:2008)
+  n_draw <- 4
+  n_along_est <- 5
+  n_along_forecast <- 3
+  n_by <- 2
+  n_seas <- 2
+  levels_est <- dimnames_to_levels(dimnames_term)
+  dimnames_forecast <- replace(dimnames_term, var_time, list(labels_forecast))
+  for (prior in priors) {
+    vary <- inherits(prior, "bage_prior_rw2randomseasvary") ||
+      inherits(prior, "bage_prior_rw2zeroseasvary")
+    if (vary)
+      hyper <- tibble::tibble(term = "year:sex",
+                              component = "hyper",
+                              level = c("sd_seas", "scale"),
+                              .fitted = rvec::runif_rvec(n = 2, n_draw = n_draw))
+    else
+      hyper <- tibble::tibble(term = "year:sex",
+                              component = "hyper",
+                              level = "scale",
+                              .fitted = rvec::runif_rvec(n = 1, n_draw = n_draw))
+    components <- vctrs::vec_rbind(hyper,
+                                   tibble::tibble(term = "year:sex",
+                                                  component = "trend",
+                                                  level = levels_est,
+                                                  .fitted = rvec::rnorm_rvec(n = length(levels_est),
+                                                                              n_draw = n_draw)),
+                                   tibble::tibble(term = "year:sex",
+                                                  component = "season",
+                                                  level = levels_est,
+                                                  .fitted = rvec::rnorm_rvec(n = length(levels_est),
+                                                                              n_draw = n_draw)))
+    matrix_along_by_est <- make_matrix_along_by_effect(prior = prior,
+                                                       dimnames_term = dimnames_term,
+                                                       var_time = var_time,
+                                                       var_age = var_age)
+    matrix_along_by_forecast <- make_matrix_along_by_effect(prior = prior,
+                                                            dimnames_term = dimnames_forecast,
+                                                            var_time = var_time,
+                                                            var_age = var_age)
+    set.seed(1)
+    ans <- forecast_term(prior = prior,
+                         dimnames_term = dimnames_term,
+                         var_time = var_time,
+                         var_age = var_age,
+                         var_sexgender = var_sexgender,
+                         components = components,
+                         labels_forecast = labels_forecast)
+    rw_est <- get_from_comp_trend(components = components, term = "year:sex")
+    seas_est <- get_from_comp_season(components = components, term = "year:sex")
+    sd <- get_from_comp_sd(components = components, term = "year:sex")
+    Z <- make_matrix_unconstr_constr(n_by)
+    n_free <- ncol(Z)
+    matrix_est_free <- matrix(seq_len(n_along_est * n_free) - 1L,
+                              nrow = n_along_est,
+                              ncol = n_free)
+    matrix_forecast_free <- matrix(seq_len(n_along_forecast * n_free) - 1L,
+                                   nrow = n_along_forecast,
+                                   ncol = n_free)
+    i_last <- matrix_along_by_est[n_along_est, ] + 1L
+    i_second_last <- matrix_along_by_est[n_along_est - 1L, ] + 1L
+    alpha_last <- t(Z) %*% rw_est[i_last]
+    alpha_second_last <- t(Z) %*% rw_est[i_second_last]
+    rw_est_free <- rep(alpha_last[[1L]], times = n_along_est * n_free)
+    i_last_free <- matrix_est_free[n_along_est, ] + 1L
+    i_second_last_free <- matrix_est_free[n_along_est - 1L, ] + 1L
+    rw_est_free[i_second_last_free] <- alpha_second_last
+    rw_est_free[i_last_free] <- alpha_last
+    s_tail <- seq.int(to = n_along_est, length.out = n_seas)
+    seas_est_free <- rep(seas_est[[1L]], times = n_along_est * n_free)
+    for (i_tail in s_tail) {
+      i_beta <- matrix_along_by_est[i_tail, ] + 1L
+      alpha <- t(Z) %*% seas_est[i_beta]
+      i_alpha <- matrix_est_free[i_tail, ] + 1L
+      seas_est_free[i_alpha] <- alpha
+    }
+    set.seed(1)
+    rw_free <- forecast_rw2(rw2_est = rw_est_free,
+                            sd = sd,
+                            matrix_along_by_est = matrix_est_free,
+                            matrix_along_by_forecast = matrix_forecast_free,
+                            df = 3)
+    if (vary) {
+      sd_seas <- get_from_comp_sd_seas(components = components, term = "year:sex")
+      seas_free <- forecast_seasvary(n_seas = n_seas,
+                                     seas_est = seas_est_free,
+                                     sd = sd_seas,
+                                     matrix_along_by_est = matrix_est_free,
+                                     matrix_along_by_forecast = matrix_forecast_free)
+    }
+    else
+      seas_free <- forecast_seasfix(n_seas = n_seas,
+                                    seas_est = seas_est_free,
+                                    matrix_along_by_est = matrix_est_free,
+                                    matrix_along_by_forecast = matrix_forecast_free)
+    m <- make_matrix_unconstr_constr_along(c(n_along_forecast, n_by))
+    rw_forecast <- m %*% rw_free
+    seas_forecast <- m %*% seas_free
+    n_level <- n_along_forecast * n_by
+    expect_equal(ans$.fitted[seq_len(n_level)],
+                 rw_forecast + seas_forecast,
+                 info = class(prior)[[1L]])
+    expect_equal(ans$.fitted[seq_len(n_level) + n_level],
+                 rw_forecast,
+                 info = class(prior)[[1L]])
+    expect_equal(ans$.fitted[seq_len(n_level) + 2L * n_level],
+                 seas_forecast,
+                 info = class(prior)[[1L]])
+  }
+})
+
 
 test_that("'forecast_term' works with bage_prior_svd_ar - con is 'none'", {
   set.seed(0)
@@ -9335,22 +9513,24 @@ test_that("'generate' works with bage_prior_rw2randomseasfix, n_by = 2, con = 'b
   ans_obtained <- generate(x, n_along = n_along, n_by = n_by, n_draw = n_draw)
   set.seed(0)
   sd <- draw_vals_sd(x, n_sim = n_draw)
-  matrix_along_by <- matrix(seq_len(n_along * n_by) - 1L, nr = n_along)
+  n_by_free <- n_by - 1L
+  matrix_along_by <- matrix(seq_len(n_along * n_by_free) - 1L,
+                            nrow = n_along,
+                            ncol = n_by_free)
+  levels_effect <- seq_len(n_along * n_by_free)
   sd_init <- x$specific$sd
   sd_slope <- x$specific$sd_slope
   alpha <- draw_vals_rw2(sd = sd,
                          sd_init = sd_init,
                          sd_slope = sd_slope,
                          matrix_along_by = matrix_along_by,
-                         levels_effect = seq_len(n_along * n_by),
+                         levels_effect = levels_effect,
                          df = Inf)
   seas <- draw_vals_seasfix(n_seas = 3, sd_init = 0.2, matrix_along_by = matrix_along_by,
                             n_sim = n_draw)
   value <- alpha + seas
-  value <- array(value, c(n_along, n_by, n_draw))
-  means <- apply(value, c(1, 3), mean)
-  value[,1,] <- value[,1,] - means
-  value[,2,] <- value[,2,] - means
+  m <- make_matrix_unconstr_constr_along(dim_after = c(n_along, n_by))
+  value <- as.double(m %*% value)
   draw <- rep(seq_len(n_draw), each = n_along * n_by)
   draw <- paste("Draw", draw)
   draw <- factor(draw, levels = unique(draw))
@@ -9439,24 +9619,26 @@ test_that("'generate' works with bage_prior_rw2randomseasvary, n_by = 2, con = '
   set.seed(0)
   sd <- draw_vals_sd(x, n_sim = n_draw)
   sd_seas <- draw_vals_sd_seas(x, n_sim = n_draw)
-  matrix_along_by <- matrix(seq_len(n_along * n_by) - 1L, nr = n_along)
+  n_by_free <- n_by - 1L
+  matrix_along_by <- matrix(seq_len(n_along * n_by_free) - 1L,
+                            nrow = n_along,
+                            ncol = n_by_free)
+  levels_effect <- seq_len(n_along * n_by_free)
   sd_init <- x$specific$sd
   sd_slope <- x$specific$sd_slope
   alpha <- draw_vals_rw2(sd = sd,
                          sd_init = sd_init,
                          sd_slope = sd_slope,
                          matrix_along_by = matrix_along_by,
-                         levels_effect = seq_len(n_along * n_by),
+                         levels_effect = levels_effect,
                          df = Inf)
   seas <- draw_vals_seasvary(n_seas = 3,
                              sd_innov = sd_seas,
                              sd_init = 0.2,
                              matrix_along_by = matrix_along_by)
   value <- alpha + seas
-  value <- array(value, c(n_along, n_by, n_draw))
-  means <- apply(value, c(1, 3), mean)
-  value[,1,] <- value[,1,] - means
-  value[,2,] <- value[,2,] - means
+  m <- make_matrix_unconstr_constr_along(dim_after = c(n_along, n_by))
+  value <- as.double(m %*% value)
   draw <- rep(seq_len(n_draw), each = n_along * n_by)
   draw <- paste("Draw", draw)
   draw <- factor(draw, levels = unique(draw))
@@ -9679,21 +9861,23 @@ test_that("'generate' works with bage_prior_rw2zeroseasfix, n_by = 2, con = 'by'
   ans_obtained <- generate(x, n_along = n_along, n_by = n_by, n_draw = n_draw)
   set.seed(0)
   sd <- draw_vals_sd(x, n_sim = n_draw)
-  matrix_along_by <- matrix(seq_len(n_along * n_by) - 1L, nr = n_along)
+  n_by_free <- n_by - 1L
+  matrix_along_by <- matrix(seq_len(n_along * n_by_free) - 1L,
+                            nrow = n_along,
+                            ncol = n_by_free)
+  levels_effect <- seq_len(n_along * n_by_free)
   sd_slope <- x$specific$sd_slope
   alpha <- draw_vals_rw2(sd = sd,
                          sd_init = 0,
                          sd_slope = sd_slope,
                          matrix_along_by = matrix_along_by,
-                         levels_effect = seq_len(n_along * n_by),
+                         levels_effect = levels_effect,
                          df = Inf)
   seas <- draw_vals_seasfix(n_seas = 3, sd_init = 0.2, matrix_along_by = matrix_along_by,
                             n_sim = n_draw)
   value <- alpha + seas
-  value <- array(value, c(n_along, n_by, n_draw))
-  means <- apply(value, c(1, 3), mean)
-  value[,1,] <- value[,1,] - means
-  value[,2,] <- value[,2,] - means
+  m <- make_matrix_unconstr_constr_along(dim_after = c(n_along, n_by))
+  value <- as.double(m %*% value)
   draw <- rep(seq_len(n_draw), each = n_along * n_by)
   draw <- paste("Draw", draw)
   draw <- factor(draw, levels = unique(draw))
@@ -9780,23 +9964,25 @@ test_that("'generate' works with bage_prior_rw2zeroseasvary, n_by = 2, con = 'by
   set.seed(0)
   sd <- draw_vals_sd(x, n_sim = n_draw)
   sd_seas <- draw_vals_sd_seas(x, n_sim = n_draw)
-  matrix_along_by <- matrix(seq_len(n_along * n_by) - 1L, nr = n_along)
+  n_by_free <- n_by - 1L
+  matrix_along_by <- matrix(seq_len(n_along * n_by_free) - 1L,
+                            nrow = n_along,
+                            ncol = n_by_free)
+  levels_effect <- seq_len(n_along * n_by_free)
   sd_slope <- x$specific$sd_slope
   alpha <- draw_vals_rw2(sd = sd,
                          sd_init = 0,
                          sd_slope = sd_slope,
                          matrix_along_by = matrix_along_by,
-                         levels_effect = seq_len(n_along * n_by),
+                         levels_effect = levels_effect,
                          df = Inf)
   seas <- draw_vals_seasvary(n_seas = 3,
                              sd_innov = sd_seas,
                              sd_init = 0.2,
                              matrix_along_by = matrix_along_by)
   value <- alpha + seas
-  value <- array(value, c(n_along, n_by, n_draw))
-  means <- apply(value, c(1, 3), mean)
-  value[,1,] <- value[,1,] - means
-  value[,2,] <- value[,2,] - means
+  m <- make_matrix_unconstr_constr_along(dim_after = c(n_along, n_by))
+  value <- as.double(m %*% value)
   draw <- rep(seq_len(n_draw), each = n_along * n_by)
   draw <- paste("Draw", draw)
   draw <- factor(draw, levels = unique(draw))
@@ -9805,6 +9991,52 @@ test_that("'generate' works with bage_prior_rw2zeroseasvary, n_by = 2, con = 'by
                          along = rep(seq_len(n_along), times = n_by * n_draw),
                          value = as.double(value))
   expect_equal(ans_obtained, ans_expected)
+})
+
+test_that("'generate' with RW2_Seas con by and finite df maps the reduced series", {
+  specs <- list(list(prior = RW2_Seas(n_seas = 3, s_seas = 0, sd_seas = 0.2, con = "by", df = 3),
+                     sd_init = 1),
+                list(prior = RW2_Seas(n_seas = 3, s_seas = 0.3, sd_seas = 0.2, con = "by", df = 3),
+                     sd_init = 1),
+                list(prior = RW2_Seas(n_seas = 3, s_seas = 0, sd_seas = 0.2, sd = 0, con = "by", df = 3),
+                     sd_init = 0),
+                list(prior = RW2_Seas(n_seas = 3, s_seas = 0.3, sd_seas = 0.2, sd = 0, con = "by", df = 3),
+                     sd_init = 0))
+  n_along <- 8
+  n_by <- 2
+  n_draw <- 4
+  matrix_along_by <- matrix(seq_len(n_along) - 1L, ncol = 1)
+  levels_effect <- seq_len(n_along)
+  m <- make_matrix_unconstr_constr_along(dim_after = c(n_along, n_by))
+  for (spec in specs) {
+    x <- spec$prior
+    vary <- inherits(x, "bage_prior_rw2randomseasvary") ||
+      inherits(x, "bage_prior_rw2zeroseasvary")
+    sd_slope <- x$specific$sd_slope
+    set.seed(0)
+    ans <- generate(x, n_along = n_along, n_by = n_by, n_draw = n_draw)
+    set.seed(0)
+    sd <- draw_vals_sd(x, n_sim = n_draw)
+    if (vary)
+      sd_seas <- draw_vals_sd_seas(x, n_sim = n_draw)
+    alpha <- draw_vals_rw2(sd = sd,
+                           sd_init = spec$sd_init,
+                           sd_slope = sd_slope,
+                           matrix_along_by = matrix_along_by,
+                           levels_effect = levels_effect,
+                           df = 3)
+    if (vary)
+      seas <- draw_vals_seasvary(n_seas = 3,
+                                 sd_innov = sd_seas,
+                                 sd_init = 0.2,
+                                 matrix_along_by = matrix_along_by)
+    else
+      seas <- draw_vals_seasfix(n_seas = 3,
+                                sd_init = 0.2,
+                                matrix_along_by = matrix_along_by,
+                                n_sim = n_draw)
+    expect_equal(ans$value, as.double(m %*% (alpha + seas)), info = class(x)[[1L]])
+  }
 })
 
 test_that("'generate' works with bage_prior_spline", {
