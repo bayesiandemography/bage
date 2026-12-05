@@ -140,7 +140,7 @@ where
 
 ### 'Along' and 'by' dimensions
 
-Each $\pmb{\beta}^{(m)}$, $m > 0$, can be a main effect, involving a single dimension, or an interaction, involving two dimensions. Some priors, when applied to an interaction, treat one dimension, referred to as the 'along' dimension, differently from the remaining dimensions, referred to as 'by' dimensions. A random walk prior (Section \@ref(sec:pr-rw)), for instance, consists of an independent random walk along the 'along' dimension, within each combination of the 'by' dimensions.
+Each $\pmb{\beta}^{(m)}$, $m > 0$, can be a main effect, involving a single dimension, or an interaction, involving two or more dimensions. Some priors, when applied to an interaction, treat one dimension, referred to as the 'along' dimension, differently from the remaining dimensions, referred to as 'by' dimensions. A random walk prior (Section \@ref(sec:pr-rw)), for instance, consists of an independent random walk along the 'along' dimension, within each combination of the 'by' dimensions.
 
 We use $v = 1, \cdots, V_m$ to denote position within the 'along' dimension, and $u = 1, \cdots, U_m$ to denote position within a classification formed by the 'by' dimensions. When there are no sum-to-zero constraints (see below), $U_m = \prod_k d_k$ where $d_k$ is the number of elements in the $k$th 'by' variable. When there are sum-to-zero constraints, $U_m = \prod_k (d_k - 1)$.
 
