@@ -699,7 +699,7 @@ RW2_Infant(s = 1,
 \begin{align}
   \beta_{u,v}^{(m)} & = \alpha_{u,v}^{(m)} + \epsilon_{u,v}^{(m)} \\
   \alpha_{u,1}^{(m)} & \sim \text{N}\left(0, (A_0^{(m)})^2\right) \\
-  \alpha_{u,2}^{(m)} & \sim \text{N}\left(\alpha_{u,1}, (A_{\eta}^{(m)})^2\right) \\
+  \alpha_{u,2}^{(m)} & \sim \text{N}\left(\alpha_{u,1}^{(m)}, (A_{\eta}^{(m)})^2\right) \\
   \alpha_{u,v}^{(m)} & \sim \text{N}\left(2 \alpha_{u,v-1}^{(m)} - \alpha_{u,v-2}^{(m)}, \tau_m^2\right), \quad v = 3, \cdots, V_m \\
   \tau_m & \sim \text{N}^+\left(0, (A_{\tau}^{(m)})^2\right) \\
   \epsilon_{u,v}^{(m)} & \sim \text{N}\left(\phi_1^{(m)} \epsilon_{u,v-1}^{(m)} + \cdots + \phi_{K_m}^{(m)} \epsilon_{u,v-{K_m}}^{(m)},  \omega_m^2\right), \quad v = K_m + 1, \cdots, V_m
@@ -752,7 +752,7 @@ RW2_AR(s_rw = 1,
 - `s_ar` is $A_{\tilde{\tau}}^{(m)}$
 - `shape1` is $S_1^{(m)}$
 - `shape2` is $S_2^{(m)}$
-- `along` is used to indentify 'along' and 'by' variables
+- `along` is used to identify 'along' and 'by' variables
 - if `con` is `"by"`, sum-to-zero constraints are applied
 - `df` is $\nu_m$. The default, `NULL`, gives normal innovations (Section \@ref(sec:t-innov)).
 

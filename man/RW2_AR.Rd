@@ -31,8 +31,8 @@ steeper slopes. Default is 1.}
 \item{n_coef}{Number of lagged terms in the
 model, ie the order of the model. Default is \code{2}.}
 
-\item{s_ar}{Scale for the innovations in the
-AR process. Default is \code{1}.}
+\item{s_ar}{Scale for the prior for the marginal standard deviation
+of the AR process. Default is \code{1}.}
 
 \item{shape1, shape2}{Parameters for beta-distribution prior
 for partial autocorrelations. Defaults are \code{5} and \code{5}.}
@@ -125,9 +125,9 @@ The \eqn{\tau} parameter in the random walk has prior
 
 Internally, \code{RW2_AR()} derives a value for \eqn{\omega} that
 gives \eqn{\epsilon_j} or \eqn{\epsilon_{u,v}} a marginal
-variance of \eqn{\nu^2}. Parameter \eqn{\nu}
+variance of \eqn{\tilde{\tau}^2}. Parameter \eqn{\tilde{\tau}}
 has a half-normal prior
-\deqn{\nu \sim \text{N}^+(0, \mathtt{s\_ar}^2).}
+\deqn{\tilde{\tau} \sim \text{N}^+(0, \mathtt{s\_ar}^2).}
 
 The AR coefficients \eqn{\phi_1, \cdots, \phi_{\mathtt{n\_coef}}}
 are derived from partial autocorrelations

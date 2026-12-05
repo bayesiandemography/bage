@@ -1615,9 +1615,9 @@ RW2 <- function(s = 1,
 #'
 #' Internally, `RW2_AR()` derives a value for \eqn{\omega} that
 #' gives \eqn{\epsilon_j} or \eqn{\epsilon_{u,v}} a marginal
-#' variance of \eqn{\nu^2}. Parameter \eqn{\nu}
+#' variance of \eqn{\tilde{\tau}^2}. Parameter \eqn{\tilde{\tau}}
 #' has a half-normal prior
-#' \deqn{\nu \sim \text{N}^+(0, \mathtt{s\_ar}^2).}
+#' \deqn{\tilde{\tau} \sim \text{N}^+(0, \mathtt{s\_ar}^2).}
 #'
 #' The AR coefficients \eqn{\phi_1, \cdots, \phi_{\mathtt{n\_coef}}}
 #' are derived from partial autocorrelations
@@ -1648,8 +1648,8 @@ RW2 <- function(s = 1,
 #' @param sd_slope Standard deviation in the prior for
 #' the initial slope of the RW2 process. Larger values imply
 #' steeper slopes. Default is 1.
-#' @param s_ar Scale for the innovations in the
-#' AR process. Default is `1`.
+#' @param s_ar Scale for the prior for the marginal standard deviation
+#' of the AR process. Default is `1`.
 #'
 #' @returns An object of class `"bage_prior_rw2randomar"`
 #' or `"bage_prior_rw2zeroar"`.
