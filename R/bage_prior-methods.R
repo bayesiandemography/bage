@@ -433,18 +433,20 @@ draw_vals_effect.bage_prior_ar <- function(prior,
                           var_time = var_time,
                           var_age = var_age)
   dim <- lengths(dimnames_term)
-  matrix_along_by_effect <- make_matrix_along_by_inner(i_along = i_along,
-                                                       dim = dim)
   levels_effect <- dimnames_to_levels(dimnames_term)
-  ans <- draw_vals_ar(coef = coef,
-                      sd = sd,
-                      matrix_along_by = matrix_along_by_effect,
-                      levels_effect = levels_effect)
-  if (con == "by") {
-    m <- make_matrix_con_by(i_along = i_along,
-                              dim = dim)
-    ans <- m %*% ans
-    ans <- Matrix::as.matrix(ans)
+  if (con == "by")
+    ans <- draw_vals_ar_con_by(coef = coef,
+                               sd = sd,
+                               i_along = i_along,
+                               dim = dim,
+                               levels_effect = levels_effect)
+  else {
+    matrix_along_by_effect <- make_matrix_along_by_inner(i_along = i_along,
+                                                         dim = dim)
+    ans <- draw_vals_ar(coef = coef,
+                        sd = sd,
+                        matrix_along_by = matrix_along_by_effect,
+                        levels_effect = levels_effect)
   }
   ans
 }
@@ -2930,17 +2932,22 @@ forecast_term.bage_prior_ar <- function(prior,
   ar_est <- get_from_comp_effect(components = components, term = term)
   coef <- get_from_comp_coef(components = components, term = term)
   sd <- get_from_comp_sd(components = components, term = term)
-  .fitted <- forecast_ar(ar_est = ar_est,
-                         coef = coef,
-                         sd = sd,
-                         matrix_along_by_est = matrix_along_by_est,
-                         matrix_along_by_forecast = matrix_along_by_forecast)
   if (con == "by")
-    .fitted <- con_by_fitted(prior = prior,
-                             fitted = .fitted,
-                             dimnames_term = dimnames_forecast,
-                             var_time = var_time,
-                             var_age = var_age)
+    .fitted <- forecast_ar_con_by(prior = prior,
+                                  ar_est = ar_est,
+                                  coef = coef,
+                                  sd = sd,
+                                  matrix_along_by_est = matrix_along_by_est,
+                                  matrix_along_by_forecast = matrix_along_by_forecast,
+                                  dimnames_term = dimnames_forecast,
+                                  var_time = var_time,
+                                  var_age = var_age)
+  else
+    .fitted <- forecast_ar(ar_est = ar_est,
+                           coef = coef,
+                           sd = sd,
+                           matrix_along_by_est = matrix_along_by_est,
+                           matrix_along_by_forecast = matrix_along_by_forecast)
   tibble::tibble(term = term,
                  component = "effect",
                  level = levels_forecast,
@@ -4476,6 +4483,20 @@ generate_prior_helper.bage_prior <- function(x, n_element, n_along, n_by, n_draw
 
 ## HAS_TESTS
 #' @export
+generate_prior_helper.bage_prior_ar <- function(x,
+                                                n_element,
+                                                n_along,
+                                                n_by,
+                                                n_draw) {
+  generate_prior_helper.bage_prior_rwrandom(x = x,
+                                            n_element = n_element,
+                                            n_along = n_along,
+                                            n_by = n_by,
+                                            n_draw = n_draw)
+}
+
+## HAS_TESTS
+#' @export
 generate_prior_helper.bage_prior_rwrandom <- function(x,
                                                       n_element,
                                                       n_along,
@@ -4663,7 +4684,7 @@ generate.bage_prior_ar <- function(x,
                              n_draw = n_draw)
   ans <- l$ans
   matrix_along_by <- l$matrix_along_by
-  levels_effect <- l$levels_efect
+  levels_effect <- l$levels_effect
   coef <- draw_vals_coef(prior = x, n_sim = n_draw)
   sd <- draw_vals_sd(prior = x, n_sim = n_draw)
   value <- draw_vals_ar(coef = coef,
@@ -4671,7 +4692,7 @@ generate.bage_prior_ar <- function(x,
                         matrix_along_by = matrix_along_by,
                         levels_effect = levels_effect)
   if (con == "by") {
-    m <- make_matrix_con_by(i_along = 1L, dim = c(n_along, n_by))
+    m <- make_matrix_unconstr_constr_along(dim_after = c(n_along, n_by))
     value <- m %*% value
   }
   ans$value <- as.double(value)

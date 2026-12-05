@@ -51,6 +51,82 @@ forecast_ar <- function(ar_est,
 
 
 ## HAS_TESTS
+#' Forecast an AR Process in the Reduced Space
+#'
+#' Used when `con` is `"by"`. The stored effect is the
+#' full constrained series. Forecasting continues the
+#' free autoregressions, using the last `n_coef` free
+#' states, and maps each future step back with the same
+#' basis used in estimation.
+#'
+#' @param prior Object of class 'bage_prior'
+#' @param ar_est Historical estimates. An rvec.
+#' @param coef AR coefficients. An rvec.
+#' @param sd Marginal standard deviation. An rvec of length 1.
+#' @param matrix_along_by_est Matrix mapping along and by
+#' dimensions to position in estimates.
+#' @param matrix_along_by_forecast Matrix mapping along and by
+#' dimensions to position in forecasts.
+#' @param dimnames_term Dimnames for the forecast term.
+#' @param var_time Name of time variable, or NULL.
+#' @param var_age Name of age variable, or NULL.
+#'
+#' @returns An rvec
+#'
+#' @noRd
+forecast_ar_con_by <- function(prior,
+                               ar_est,
+                               coef,
+                               sd,
+                               matrix_along_by_est,
+                               matrix_along_by_forecast,
+                               dimnames_term,
+                               var_time,
+                               var_age) {
+  n_coef <- length(coef)
+  n_along_est <- nrow(matrix_along_by_est)
+  n_along_forecast <- nrow(matrix_along_by_forecast)
+  s_tail <- seq(to = n_along_est, length.out = n_coef)
+  i_along <- make_i_along(prior = prior,
+                          dimnames_term = dimnames_term,
+                          var_time = var_time,
+                          var_age = var_age)
+  dim <- lengths(dimnames_term)
+  dim_by <- dim[-i_along]
+  Z <- make_matrix_unconstr_constr(dim_by)
+  n_free <- ncol(Z)
+  matrix_along_by_est_free <- matrix(seq_len(n_along_est * n_free) - 1L,
+                                     nrow = n_along_est,
+                                     ncol = n_free)
+  matrix_along_by_forecast_free <- matrix(seq_len(n_along_forecast * n_free) - 1L,
+                                          nrow = n_along_forecast,
+                                          ncol = n_free)
+  beta_last <- ar_est[matrix_along_by_est[n_along_est, ] + 1L]
+  alpha_last <- t(Z) %*% beta_last
+  ar_est_free <- rep(alpha_last[[1L]], times = n_along_est * n_free)
+  for (j in seq_len(n_coef)) {
+    i_time <- s_tail[[j]]
+    beta <- ar_est[matrix_along_by_est[i_time, ] + 1L]
+    alpha <- t(Z) %*% beta
+    i_free <- matrix_along_by_est_free[i_time, ] + 1L
+    ar_est_free[i_free] <- alpha
+  }
+  alpha_forecast <- forecast_ar(ar_est = ar_est_free,
+                                coef = coef,
+                                sd = sd,
+                                matrix_along_by_est = matrix_along_by_est_free,
+                                matrix_along_by_forecast = matrix_along_by_forecast_free)
+  s <- seq_along(dim)
+  dim_along_first <- dim[c(i_along, s[-i_along])]
+  m_z <- make_matrix_unconstr_constr_along(dim_along_first)
+  m_from <- make_matrix_perm_along_from_front(i_along = i_along,
+                                              dim_after = dim)
+  m <- m_from %*% m_z
+  m %*% alpha_forecast
+}
+
+
+## HAS_TESTS
 #' Calculate Ratio of Innovation SD to Marginal SD
 #' for a Stationary AR Process
 #'

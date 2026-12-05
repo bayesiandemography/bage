@@ -171,6 +171,52 @@ draw_vals_ar <- function(coef,
 
 
 ## HAS_TESTS
+#' Generate AR Values in the Reduced Space
+#'
+#' Used when `con` is `"by"`. Draws free stationary
+#' autoregressions and maps them to the constrained
+#' series with the same basis used in estimation.
+#'
+#' @param coef Matrix of AR coefficients, one column per draw.
+#' @param sd Marginal standard deviations, one per draw.
+#' @param i_along Index of the along dimension.
+#' @param dim Lengths of the term dimensions.
+#' @param levels_effect Names of elements of the full effect.
+#'
+#' @returns A matrix
+#'
+#' @noRd
+draw_vals_ar_con_by <- function(coef,
+                                sd,
+                                i_along,
+                                dim,
+                                levels_effect) {
+  n_along <- dim[[i_along]]
+  dim_by <- dim[-i_along]
+  Z <- make_matrix_unconstr_constr(dim_by)
+  n_free <- ncol(Z)
+  matrix_along_by_free <- matrix(seq_len(n_along * n_free) - 1L,
+                                 nrow = n_along,
+                                 ncol = n_free)
+  levels_free <- seq_len(n_along * n_free)
+  ans <- draw_vals_ar(coef = coef,
+                      sd = sd,
+                      matrix_along_by = matrix_along_by_free,
+                      levels_effect = levels_free)
+  s <- seq_along(dim)
+  dim_along_first <- dim[c(i_along, s[-i_along])]
+  m_z <- make_matrix_unconstr_constr_along(dim_along_first)
+  m_from <- make_matrix_perm_along_from_front(i_along = i_along,
+                                              dim_after = dim)
+  m <- m_from %*% m_z
+  ans <- m %*% ans
+  ans <- Matrix::as.matrix(ans)
+  dimnames(ans) <- list(levels_effect, NULL)
+  ans
+}
+
+
+## HAS_TESTS
 #' Generate Values for Multiple Stationary AR-k Series of Length 'n'
 #'
 #' Draws exactly from the stationary distribution,
