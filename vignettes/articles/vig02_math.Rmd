@@ -308,12 +308,16 @@ Second-order random walk
 
 \begin{align}
   \beta_{u,1}^{(m)} & \sim \text{N}\left(0, (A_0^{(m)})^2\right) \\
-  \beta_{u,2}^{(m)} & \sim \text{N}\left(\beta_{u,1}, (A_{\eta}^{(m)})^2\right) \\
+  \beta_{u,2}^{(m)} & \sim \text{N}\left(\beta_{u,1}^{(m)}, (A_{\eta}^{(m)})^2\right) \\
   \beta_{u,v}^{(m)} & \sim \text{N}\left(2 \beta_{u,v-1}^{(m)} - \beta_{u,v-2}^{(m)}, \tau_m^2\right), \quad v = 3, \cdots, V_m \\
   \tau_m & \sim \text{N}^+\left(0, (A_{\tau}^{(m)})^2\right)
 \end{align}
 
+where $V_m \ge 3$.
+
 $A_0^{(m)}$ can be 0, implying that $\beta_{u,1}^{(m)}$ is fixed at 0.
+
+$A_{\eta}^{(m)}$ cannot be 0.
 
 If `df` is supplied, the normal distributions for $\beta_{u,v}^{(m)}$, $v \ge 3$, are replaced by t distributions with $\nu_m$ degrees of freedom, in the model and in forecasts (Section \@ref(sec:t-innov)).
 
