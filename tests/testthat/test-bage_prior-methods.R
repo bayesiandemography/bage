@@ -949,6 +949,41 @@ test_that("'draw_vals_effect' works with bage_prior_rwrandom - n_by = 4, con is 
   expect_equal(as.numeric(apply(a, c(1, 3), mean)), rep(0, 100))
 })
 
+test_that("'draw_vals_effect' with RW con by and finite df maps the reduced walks", {
+  prior <- RW(con = "by", df = 3)
+  n_sim <- 4
+  vals_hyper <- draw_vals_hyper(prior = prior,
+                                n_sim = n_sim)
+  dimnames_term <- list(time = 1:6, reg = 1:2)
+  var_time <- "time"
+  var_age <- "age"
+  var_sexgender <- "sex"
+  set.seed(1)
+  ans <- draw_vals_effect(prior = prior,
+                          vals_hyper = vals_hyper,
+                          vals_hyperrand = list(),
+                          vals_spline = NULL,
+                          vals_svd = NULL,
+                          dimnames_term = dimnames_term,
+                          var_time = var_time,
+                          var_age = var_age,
+                          var_sexgender = var_sexgender,
+                          n_sim = n_sim)
+  sd <- vals_hyper[[nm_sd_innov(prior)]]
+  n_along <- 6
+  matrix_along_by <- matrix(seq_len(n_along) - 1L, nrow = n_along, ncol = 1)
+  set.seed(1)
+  value <- draw_vals_rw(sd = sd,
+                        sd_init = 1,
+                        matrix_along_by = matrix_along_by,
+                        levels_effect = seq_len(n_along),
+                        df = 3)
+  m <- make_matrix_unconstr_constr_along(c(n_along, 2))
+  expected <- Matrix::as.matrix(m %*% value)
+  dimnames(expected) <- list(dimnames_to_levels(dimnames_term), NULL)
+  expect_equal(ans, expected)
+})
+
 test_that("'draw_vals_effect' works with bage_prior_rwrandomseasfix - con is 'none'", {
   prior <- RW_Seas(n_seas = 2, s_seas = 0, s = 0.01)
   n_sim <- 10
@@ -1148,6 +1183,41 @@ test_that("'draw_vals_effect' works with bage_prior_rwzero - n_by = 4, con is 'b
   expect_identical(dim(ans), c(40L, 10L))
   a <- array(ans, dim = c(10, 4, 10))
   expect_equal(as.numeric(apply(a, c(1, 3), mean)), rep(0, 100))
+})
+
+test_that("'draw_vals_effect' with RW(sd = 0) con by starts reduced walks at zero", {
+  prior <- RW(sd = 0, con = "by", df = 3)
+  n_sim <- 4
+  vals_hyper <- draw_vals_hyper(prior = prior,
+                                n_sim = n_sim)
+  dimnames_term <- list(time = 1:6, reg = 1:2)
+  var_time <- "time"
+  var_age <- "age"
+  var_sexgender <- "sex"
+  set.seed(1)
+  ans <- draw_vals_effect(prior = prior,
+                          vals_hyper = vals_hyper,
+                          vals_hyperrand = list(),
+                          vals_spline = NULL,
+                          vals_svd = NULL,
+                          dimnames_term = dimnames_term,
+                          var_time = var_time,
+                          var_age = var_age,
+                          var_sexgender = var_sexgender,
+                          n_sim = n_sim)
+  sd <- vals_hyper[[nm_sd_innov(prior)]]
+  n_along <- 6
+  matrix_along_by <- matrix(seq_len(n_along) - 1L, nrow = n_along, ncol = 1)
+  set.seed(1)
+  value <- draw_vals_rw(sd = sd,
+                        sd_init = 0,
+                        matrix_along_by = matrix_along_by,
+                        levels_effect = seq_len(n_along),
+                        df = 3)
+  m <- make_matrix_unconstr_constr_along(c(n_along, 2))
+  expected <- Matrix::as.matrix(m %*% value)
+  dimnames(expected) <- list(dimnames_to_levels(dimnames_term), NULL)
+  expect_equal(ans, expected)
 })
 
 test_that("'draw_vals_effect' works with bage_prior_rwzeroseasfix - con is 'none'", {

@@ -759,26 +759,30 @@ draw_vals_effect.bage_prior_rwrandom <- function(prior,
   sd_init <- prior$specific$sd
   con <- prior$specific$con
   sd <- vals_hyper[[nm_sd_innov(prior)]]
+  df <- df_innov(prior)
   i_along <- make_i_along(prior = prior,
                           dimnames_term = dimnames_term,
                           var_time = var_time,
                           var_age = var_age)
   dim <- lengths(dimnames_term)
-  matrix_along_by_effect <- make_matrix_along_by_inner(i_along = i_along,
-                                                       dim = dim)
   levels_effect <- dimnames_to_levels(dimnames_term)
-  ans <- draw_vals_rw(sd = sd,
-                      sd_init = sd_init,
-                      matrix_along_by = matrix_along_by_effect,
-                      levels_effect = levels_effect,
-                      df = df_innov(prior))
-  if (con == "by") {
-    m <- make_matrix_con_by(i_along = i_along,
-                              dim = dim)
-    ans <- m %*% ans
-    ans <- Matrix::as.matrix(ans)
+  if (con == "by")
+    ans <- draw_vals_rw_con_by(sd = sd,
+                               sd_init = sd_init,
+                               i_along = i_along,
+                               dim = dim,
+                               levels_effect = levels_effect,
+                               df = df)
+  else {
+    matrix_along_by_effect <- make_matrix_along_by_inner(i_along = i_along,
+                                                         dim = dim)
+    ans <- draw_vals_rw(sd = sd,
+                        sd_init = sd_init,
+                        matrix_along_by = matrix_along_by_effect,
+                        levels_effect = levels_effect,
+                        df = df)
   }
-  ans  
+  ans
 }
 
 ## HAS_TESTS
@@ -830,26 +834,30 @@ draw_vals_effect.bage_prior_rwzero <- function(prior,
                                                n_sim) {
   con <- prior$specific$con
   sd <- vals_hyper[[nm_sd_innov(prior)]]
+  df <- df_innov(prior)
   i_along <- make_i_along(prior = prior,
                           dimnames_term = dimnames_term,
                           var_time = var_time,
                           var_age = var_age)
   dim <- lengths(dimnames_term)
-  matrix_along_by_effect <- make_matrix_along_by_inner(i_along = i_along,
-                                                       dim = dim)
   levels_effect <- dimnames_to_levels(dimnames_term)
-  ans <- draw_vals_rw(sd = sd,
-                      sd_init = 0,
-                      matrix_along_by = matrix_along_by_effect,
-                      levels_effect = levels_effect,
-                      df = df_innov(prior))
-  if (con == "by") {
-    m <- make_matrix_con_by(i_along = i_along,
-                              dim = dim)
-    ans <- m %*% ans
-    ans <- Matrix::as.matrix(ans)
+  if (con == "by")
+    ans <- draw_vals_rw_con_by(sd = sd,
+                               sd_init = 0,
+                               i_along = i_along,
+                               dim = dim,
+                               levels_effect = levels_effect,
+                               df = df)
+  else {
+    matrix_along_by_effect <- make_matrix_along_by_inner(i_along = i_along,
+                                                         dim = dim)
+    ans <- draw_vals_rw(sd = sd,
+                        sd_init = 0,
+                        matrix_along_by = matrix_along_by_effect,
+                        levels_effect = levels_effect,
+                        df = df)
   }
-  ans  
+  ans
 }
 
 ## HAS_TESTS
