@@ -1800,11 +1800,12 @@ RW2_AR <- function(s_rw = 1,
 #' The \eqn{\tau} parameter in the random walk has prior 
 #' \deqn{\tau \sim \text{N}^+(0, \mathtt{s\_rw}^2)}
 #'
-#' Internally, `RW2_AR()` derives a value for \eqn{\omega} that
-#' gives \eqn{\epsilon_j} or \eqn{\epsilon_{u,v}} a marginal
-#' variance of \eqn{\nu^2}. Parameter \eqn{\nu}
+#' Internally, `RW2_AR1()` derives a value for \eqn{\omega} that
+#' gives every element of \eqn{\epsilon} a marginal
+#' variance of \eqn{\tilde{\tau}^2}. Parameter \eqn{\tilde{\tau}}
 #' has a half-normal prior
-#' \deqn{\nu \sim \text{N}^+(0, \mathtt{s\_ar}^2).}
+#' \deqn{\tilde{\tau} \sim \text{N}^+(0, \mathtt{s\_ar}^2),}
+#' where `s_ar` is provided by the user.
 #'
 #' Coefficient \eqn{\phi} is constrained
 #' to lie between `min` and `max`.
@@ -1829,8 +1830,8 @@ RW2_AR <- function(s_rw = 1,
 #' @param sd_slope Standard deviation in the prior for
 #' the initial slope of RW2 process. Larger values imply
 #' steeper slopes. Default is 1.
-#' @param s_ar Scale for the innovations in the
-#' AR1 process. Default is `1`.
+#' @param s_ar Scale for the prior for the marginal standard deviation
+#' of the AR process. Default is `1`.
 #' @param shape1,shape2 Parameters for beta-distribution prior
 #' for the AR coefficient. Defaults are `5` and `5`.
 #' @param min,max Minimum and maximum values

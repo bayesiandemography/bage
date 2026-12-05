@@ -30,8 +30,8 @@ in RW2 process. Default is \code{1}. Can be \code{0}.}
 the initial slope of RW2 process. Larger values imply
 steeper slopes. Default is 1.}
 
-\item{s_ar}{Scale for the innovations in the
-AR1 process. Default is \code{1}.}
+\item{s_ar}{Scale for the prior for the marginal standard deviation
+of the AR process. Default is \code{1}.}
 
 \item{shape1, shape2}{Parameters for beta-distribution prior
 for the AR coefficient. Defaults are \code{5} and \code{5}.}
@@ -128,11 +128,12 @@ where
 The \eqn{\tau} parameter in the random walk has prior
 \deqn{\tau \sim \text{N}^+(0, \mathtt{s\_rw}^2)}
 
-Internally, \code{RW2_AR()} derives a value for \eqn{\omega} that
-gives \eqn{\epsilon_j} or \eqn{\epsilon_{u,v}} a marginal
-variance of \eqn{\nu^2}. Parameter \eqn{\nu}
+Internally, \code{RW2_AR1()} derives a value for \eqn{\omega} that
+gives every element of \eqn{\epsilon} a marginal
+variance of \eqn{\tilde{\tau}^2}. Parameter \eqn{\tilde{\tau}}
 has a half-normal prior
-\deqn{\nu \sim \text{N}^+(0, \mathtt{s\_ar}^2).}
+\deqn{\tilde{\tau} \sim \text{N}^+(0, \mathtt{s\_ar}^2),}
+where \code{s_ar} is provided by the user.
 
 Coefficient \eqn{\phi} is constrained
 to lie between \code{min} and \code{max}.
