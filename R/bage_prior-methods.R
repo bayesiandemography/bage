@@ -6106,7 +6106,7 @@ is_prior_ok_for_term.bage_prior_rwrandom <- function(prior,
                                                      var_time,
                                                      var_age,
                                                      var_sexgender) {
-  min_length_along <- 3L
+  min_length_along <- 2L
   is_prior_ok_for_term_along(prior = prior,
                              min_length_along = min_length_along,
                              dimnames_term = dimnames_term,
@@ -6156,7 +6156,7 @@ is_prior_ok_for_term.bage_prior_rwzero <- function(prior,
                                                var_time,
                                                var_age,
                                                var_sexgender) {
-  min_length_along <- 3L
+  min_length_along <- 2L
   is_prior_ok_for_term_along(prior = prior,
                              min_length_along = min_length_along,
                              dimnames_term = dimnames_term,

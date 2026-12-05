@@ -262,6 +262,8 @@ Random walk
   \tau_m & \sim \text{N}^+\left(0, (A_{\tau}^{(m)})^2\right)
 \end{align}
 
+where $V_m \ge 2$.
+
 $A_0^{(m)}$ can be 0, implying that $\beta_{u,1}^{(m)}$ is fixed at 0.
 
 If `df` is supplied, the normal distributions for $\beta_{u,v}^{(m)}$, $v \ge 2$, are replaced by t distributions with $\nu_m$ degrees of freedom, in the model and in forecasts (Section \@ref(sec:t-innov)).

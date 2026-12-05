@@ -9141,6 +9141,17 @@ test_that("'is_prior_ok_for_term' works with bage_prior_rwrandom - n_by = 1", {
                                      var_time = "time",
                                      var_age = "age",
                                      var_sexgender = "sex"))
+    expect_true(is_prior_ok_for_term(prior = RW(),
+                                     dimnames_term = list(time = 2001:2002),
+                                     var_time = "time",
+                                     var_age = "age",
+                                     var_sexgender = "sex"))
+    expect_error(is_prior_ok_for_term(prior = RW(),
+                                      dimnames_term = list(time = 2001),
+                                      var_time = "time",
+                                      var_age = "age",
+                                      var_sexgender = "sex"),
+                 "`RW\\(\\)` prior cannot be used for `time` term.")
 })
 
 test_that("'is_prior_ok_for_term' throws correct error with bage_prior_rwrandom - n_by = 3", {
@@ -9174,6 +9185,17 @@ test_that("'is_prior_ok_for_term' works with bage_prior_rwzero - n_by = 1", {
                                      var_time = "time",
                                      var_age = "age",
                                      var_sexgender = "sex"))
+    expect_true(is_prior_ok_for_term(prior = RW(sd = 0),
+                                     dimnames_term = list(time = 2001:2002),
+                                     var_time = "time",
+                                     var_age = "age",
+                                     var_sexgender = "sex"))
+    expect_error(is_prior_ok_for_term(prior = RW(sd = 0),
+                                      dimnames_term = list(time = 2001),
+                                      var_time = "time",
+                                      var_age = "age",
+                                      var_sexgender = "sex"),
+                 "`RW\\(sd=0\\)` prior cannot be used for `time` term.")
 })
 
 test_that("'is_prior_ok_for_term' throws correct error with bage_prior_rwzero - n_by = 3", {
