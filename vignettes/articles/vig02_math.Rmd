@@ -915,6 +915,8 @@ Second-order random walk, with seasonal effect
   \omega_m & \sim \text{N}^+\left(0, (A_{\omega}^{(m)})^2\right)
 \end{align}
 
+where $V_m \ge \max(S_m, 3)$.
+
 $A_0^{(m)}$ can be 0, implying that $\alpha_{u,1}^{(m)}$ is fixed at 0.
 
 $A_{\omega}^{(m)}$ can be set to zero, implying that seasonal effects are fixed over time.

@@ -72,6 +72,9 @@ If \code{RW2_Seas()} is used with an interaction,
 a separate series is constructed within each
 combination of the 'by' variables.
 
+The 'along' dimension must have length at least
+the larger of \code{n_seas} and 3.
+
 Argument \code{s} controls the size of innovations in the random walk.
 Smaller values for \code{s} tend to produce smoother series.
 

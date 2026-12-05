@@ -2042,6 +2042,9 @@ RW2_Infant <- function(s = 1,
 #' a separate series is constructed within each
 #' combination of the 'by' variables.
 #'
+#' The 'along' dimension must have length at least
+#' the larger of `n_seas` and 3.
+#'
 #' Argument `s` controls the size of innovations in the random walk.
 #' Smaller values for `s` tend to produce smoother series.
 #'
