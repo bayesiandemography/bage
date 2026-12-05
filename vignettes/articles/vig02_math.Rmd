@@ -1173,7 +1173,7 @@ Elements of $\pmb{\beta}^{(m)}$ are treated as known with certainty.
 
 ### Forecasting
 
-Main effects with a known prior cannot be forecasted.
+Terms with `Known()` priors cannot be forecasted.
 
 
 ### Code

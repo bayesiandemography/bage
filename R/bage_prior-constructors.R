@@ -602,7 +602,7 @@ DRW2 <- function(s = 1,
 #' Known(c(0.1, 2, -0.11))
 #' @export
 Known <- function(values) {
-  check_numeric(x = values, nm_x = values)
+  check_numeric(x = values, nm_x = "values")
   values <- as.double(values)
   new_bage_prior_known(values = values)
 }

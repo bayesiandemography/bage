@@ -151,6 +151,17 @@ test_that("'Known' works with valid inputs", {
                      new_bage_prior_known(values = as.double(1:3)))
 })
 
+test_that("'Known' throws correct error with invalid inputs", {
+  expect_error(Known("a"),
+               "`values` is non-numeric.")
+  expect_error(Known(numeric()),
+               "`values` has length 0.")
+  expect_error(Known(c(1, NA)),
+               "`values` has NA.")
+  expect_error(Known(c(1, Inf)),
+               "`values` has non-finite value.")
+})
+
 test_that("'Lin' works with valid inputs", {
   expect_identical(Lin(),
                    new_bage_prior_lin(scale = 1,
