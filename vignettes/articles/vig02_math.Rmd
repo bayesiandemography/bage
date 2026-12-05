@@ -121,14 +121,15 @@ Mean $\mu_i$ and standard deviation $\xi$ are on a scale defined by standardized
 
 Let $\pmb{\mu} = (\mu_1, \cdots, \mu_n)^{\top}$. Our model for $\pmb{\mu}$ is
 \begin{equation}
-  \pmb{\mu} = \sum_{m=0}^{M} \pmb{X}^{(m)} \pmb{\beta}^{(m)} + \pmb{Z} \pmb{\zeta} (\#eq:means)
+  g(\pmb{\mu}) = \sum_{m=0}^{M} \pmb{X}^{(m)} \pmb{\beta}^{(m)} + \pmb{Z} \pmb{\zeta} (\#eq:means)
 \end{equation}
 where
 
+- $g$ is $\log$ for a Poisson likelihood, $\text{logit}$ for a Binomial likelihood, and the identity function for a Normal likelihood;
 - $\beta^{(0)}$ is an intercept;
 - $\pmb{\beta}^{(m)}$, $m=1,\cdots,M$ is a vector with $J_m$ elements describing a main effect or interaction formed from the dimensions of data $\pmb{y}$;
 - $\pmb{X}^{(m)}$ is an $n \times J_m$ matrix of 1s and 0s, the $i$th row of which picks out the element of $\pmb{\beta}^{(m)}$ that is used with cell $i$;
-- $\pmb{Z}$ is a $n \times P$ matrix of covariates; and
+- $\pmb{Z}$ is an $n \times P$ matrix of covariates; and
 - $\pmb{\zeta}$ is a coefficient vector with $P$ elements.
 
 
