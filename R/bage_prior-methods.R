@@ -2117,35 +2117,39 @@ draw_vals_hyperrand.bage_prior_rw2randomar <- function(prior,
   sd_init <- prior$specific$sd
   sd_slope <- prior$specific$sd_slope
   sd_rw <- vals_hyper[[nm_sd_innov_rw(prior)]]
-  matrix_along_by_effect <- make_matrix_along_by_effect(prior = prior,
-                                                        dimnames_term = dimnames_term,
-                                                        var_time = var_time,
-                                                        var_age = var_age)
+  df <- df_innov(prior)
   levels_effect <- dimnames_to_levels(dimnames_term)
-  trend <- draw_vals_rw2(sd = sd_rw,
-                         sd_init = sd_init,
-                         sd_slope = sd_slope,
-                         matrix_along_by = matrix_along_by_effect,
-                         levels_effect = levels_effect,
-                         df = df_innov(prior))
-  error <- draw_vals_hyperrand_ar(prior = prior,
-                                  vals_hyper = vals_hyper,
-                                  dimnames_term = dimnames_term,
-                                  var_age = var_age,
-                                  var_time = var_time)
   if (con == "by") {
     i_along <- make_i_along(prior = prior,
                             dimnames_term = dimnames_term,
                             var_time = var_time,
                             var_age = var_age)
     dim <- lengths(dimnames_term)
-    m <- make_matrix_con_by(i_along = i_along,
-                            dim = dim)
-    trend <- m %*% trend
-    error <- m %*% error
-    trend <- Matrix::as.matrix(trend)
-    error <- Matrix::as.matrix(error)
+    trend <- draw_vals_rw2_con_by(sd = sd_rw,
+                                  sd_init = sd_init,
+                                  sd_slope = sd_slope,
+                                  i_along = i_along,
+                                  dim = dim,
+                                  levels_effect = levels_effect,
+                                  df = df)
   }
+  else {
+    matrix_along_by_effect <- make_matrix_along_by_effect(prior = prior,
+                                                          dimnames_term = dimnames_term,
+                                                          var_time = var_time,
+                                                          var_age = var_age)
+    trend <- draw_vals_rw2(sd = sd_rw,
+                           sd_init = sd_init,
+                           sd_slope = sd_slope,
+                           matrix_along_by = matrix_along_by_effect,
+                           levels_effect = levels_effect,
+                           df = df)
+  }
+  error <- draw_vals_hyperrand_ar(prior = prior,
+                                  vals_hyper = vals_hyper,
+                                  dimnames_term = dimnames_term,
+                                  var_age = var_age,
+                                  var_time = var_time)
   list(trend = trend,
        error = error)
 }
@@ -2257,35 +2261,40 @@ draw_vals_hyperrand.bage_prior_rw2zeroar <- function(prior,
   con <- prior$specific$con
   sd_slope <- prior$specific$sd_slope
   sd_rw <- vals_hyper[[nm_sd_innov_rw(prior)]]
-  matrix_along_by_effect <- make_matrix_along_by_effect(prior = prior,
-                                                        dimnames_term = dimnames_term,
-                                                        var_time = var_time,
-                                                        var_age = var_age)
+  df <- df_innov(prior)
+  sd_init <- 0
   levels_effect <- dimnames_to_levels(dimnames_term)
-  trend <- draw_vals_rw2(sd = sd_rw,
-                         sd_init = 0,
-                         sd_slope = sd_slope,
-                         matrix_along_by = matrix_along_by_effect,
-                         levels_effect = levels_effect,
-                         df = df_innov(prior))
-  error <- draw_vals_hyperrand_ar(prior = prior,
-                                  vals_hyper = vals_hyper,
-                                  dimnames_term = dimnames_term,
-                                  var_age = var_age,
-                                  var_time = var_time)
   if (con == "by") {
     i_along <- make_i_along(prior = prior,
                             dimnames_term = dimnames_term,
                             var_time = var_time,
                             var_age = var_age)
     dim <- lengths(dimnames_term)
-    m <- make_matrix_con_by(i_along = i_along,
-                            dim = dim)
-    trend <- m %*% trend
-    error <- m %*% error
-    trend <- Matrix::as.matrix(trend)
-    error <- Matrix::as.matrix(error)
+    trend <- draw_vals_rw2_con_by(sd = sd_rw,
+                                  sd_init = sd_init,
+                                  sd_slope = sd_slope,
+                                  i_along = i_along,
+                                  dim = dim,
+                                  levels_effect = levels_effect,
+                                  df = df)
   }
+  else {
+    matrix_along_by_effect <- make_matrix_along_by_effect(prior = prior,
+                                                          dimnames_term = dimnames_term,
+                                                          var_time = var_time,
+                                                          var_age = var_age)
+    trend <- draw_vals_rw2(sd = sd_rw,
+                           sd_init = sd_init,
+                           sd_slope = sd_slope,
+                           matrix_along_by = matrix_along_by_effect,
+                           levels_effect = levels_effect,
+                           df = df)
+  }
+  error <- draw_vals_hyperrand_ar(prior = prior,
+                                  vals_hyper = vals_hyper,
+                                  dimnames_term = dimnames_term,
+                                  var_age = var_age,
+                                  var_time = var_time)
   list(trend = trend,
        error = error)
 }
@@ -4606,6 +4615,34 @@ generate_prior_helper.bage_prior_rw2zero <- function(x,
 
 ## HAS_TESTS
 #' @export
+generate_prior_helper.bage_prior_rw2randomar <- function(x,
+                                                         n_element,
+                                                         n_along,
+                                                         n_by,
+                                                         n_draw) {
+  generate_prior_helper.bage_prior_rwrandom(x = x,
+                                            n_element = n_element,
+                                            n_along = n_along,
+                                            n_by = n_by,
+                                            n_draw = n_draw)
+}
+
+## HAS_TESTS
+#' @export
+generate_prior_helper.bage_prior_rw2zeroar <- function(x,
+                                                       n_element,
+                                                       n_along,
+                                                       n_by,
+                                                       n_draw) {
+  generate_prior_helper.bage_prior_rwrandom(x = x,
+                                            n_element = n_element,
+                                            n_along = n_along,
+                                            n_by = n_by,
+                                            n_draw = n_draw)
+}
+
+## HAS_TESTS
+#' @export
 generate_prior_helper.bage_prior_drwrandom <- function(x,
                                                        n_element,
                                                        n_along,
@@ -5396,7 +5433,7 @@ generate.bage_prior_rw2randomar <- function(x,
                      levels_effect = levels_effect)
   value <- rw + ar
   if (con == "by") {
-    m <- make_matrix_con_by(i_along = 1L, dim = c(n_along, n_by))
+    m <- make_matrix_unconstr_constr_along(dim_after = c(n_along, n_by))
     value <- m %*% value
   }
   value <- as.double(value)
@@ -5559,7 +5596,7 @@ generate.bage_prior_rw2zeroar <- function(x,
                      levels_effect = levels_effect)
   value <- rw + ar
   if (con == "by") {
-    m <- make_matrix_con_by(i_along = 1L, dim = c(n_along, n_by))
+    m <- make_matrix_unconstr_constr_along(dim_after = c(n_along, n_by))
     value <- m %*% value
   }
   value <- as.double(value)

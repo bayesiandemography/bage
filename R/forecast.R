@@ -1064,27 +1064,38 @@ forecast_rw2_ar <- function(prior,
   sd_rw <- get_from_comp_sd_rw(components = components, term = term)
   coef <- get_from_comp_coef(components = components, term = term)
   sd_ar <- get_from_comp_sd_ar(components = components, term = term)
-  .fitted_rw <- forecast_rw2(rw2_est = rw2_est,
-                             sd = sd_rw,
-                             matrix_along_by_est = matrix_est,
-                             matrix_along_by_forecast = matrix_forecast,
-                             df = df_innov(prior))
-  .fitted_ar <- forecast_ar(ar_est = ar_est,
-                            coef = coef,
-                            sd = sd_ar,
-                            matrix_along_by_est = matrix_est,
-                            matrix_along_by_forecast = matrix_forecast)
+  df <- df_innov(prior)
   if (con == "by") {
-    .fitted_rw <- con_by_fitted(prior = prior,
-                                fitted = .fitted_rw,
-                                dimnames_term = dimnames_forecast,
-                                var_time = var_time,
-                                var_age = var_age)
-    .fitted_ar <- con_by_fitted(prior = prior,
-                                fitted = .fitted_ar,
-                                dimnames_term = dimnames_forecast,
-                                var_time = var_time,
-                                var_age = var_age)
+    .fitted_rw <- forecast_rw2_con_by(prior = prior,
+                                      rw2_est = rw2_est,
+                                      sd = sd_rw,
+                                      matrix_along_by_est = matrix_est,
+                                      matrix_along_by_forecast = matrix_forecast,
+                                      dimnames_term = dimnames_forecast,
+                                      var_time = var_time,
+                                      var_age = var_age,
+                                      df = df)
+    .fitted_ar <- forecast_ar_con_by(prior = prior,
+                                     ar_est = ar_est,
+                                     coef = coef,
+                                     sd = sd_ar,
+                                     matrix_along_by_est = matrix_est,
+                                     matrix_along_by_forecast = matrix_forecast,
+                                     dimnames_term = dimnames_forecast,
+                                     var_time = var_time,
+                                     var_age = var_age)
+  }
+  else {
+    .fitted_rw <- forecast_rw2(rw2_est = rw2_est,
+                               sd = sd_rw,
+                               matrix_along_by_est = matrix_est,
+                               matrix_along_by_forecast = matrix_forecast,
+                               df = df)
+    .fitted_ar <- forecast_ar(ar_est = ar_est,
+                              coef = coef,
+                              sd = sd_ar,
+                              matrix_along_by_est = matrix_est,
+                              matrix_along_by_forecast = matrix_forecast)
   }
   .fitted_effect <- .fitted_rw + .fitted_ar
   n_level <- length(.fitted_effect)

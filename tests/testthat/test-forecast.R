@@ -1243,6 +1243,128 @@ test_that("'forecast_rw2_ar' works with bage_prior_rw2randomar - n_by = 2, con i
   expect_equal(ans$.fitted[3], -ans$.fitted[9])  
 })
 
+test_that("'forecast_rw2_ar' with finite df continues the reduced walk and AR", {
+  prior <- RW2_AR(con = "by", df = 3)
+  dimnames_term <- list(year = 2001:2005,
+                        reg = 1:2)
+  var_time <- "year"
+  var_age <- "age"
+  labels_forecast <- as.character(2006:2011)
+  components <- vctrs::vec_rbind(tibble::tibble(term = "year:reg",
+                                                component = "hyper",
+                                                level = c("scale_rw", "coef1", "coef2", "sd_ar"),
+                                                .fitted = rvec::runif_rvec(n = 4, n_draw = 10)),
+                                 tibble::tibble(term = "year:reg",
+                                                component = rep(c("trend", "error"), each = 10),
+                                                level = rep(paste(2001:2005,
+                                                                  rep(1:2, each = 5),
+                                                                  sep = "."), times = 2),
+                                                .fitted = rvec::rnorm_rvec(n = 20, n_draw = 10)))
+  set.seed(1)
+  ans <- forecast_rw2_ar(prior = prior,
+                         dimnames_term = dimnames_term,
+                         var_time = var_time,
+                         var_age = var_age,
+                         components = components,
+                         labels_forecast = labels_forecast)
+  set.seed(1)
+  dimnames_forecast <- replace(dimnames_term, var_time, list(labels_forecast))
+  matrix_est <- make_matrix_along_by_effect(prior = prior,
+                                            dimnames_term = dimnames_term,
+                                            var_time = var_time,
+                                            var_age = var_age)
+  matrix_forecast <- make_matrix_along_by_effect(prior = prior,
+                                                 dimnames_term = dimnames_forecast,
+                                                 var_time = var_time,
+                                                 var_age = var_age)
+  term <- "year:reg"
+  rw2_est <- get_from_comp_trend(components = components, term = term)
+  ar_est <- get_from_comp_error(components = components, term = term)
+  sd_rw <- get_from_comp_sd_rw(components = components, term = term)
+  coef <- get_from_comp_coef(components = components, term = term)
+  sd_ar <- get_from_comp_sd_ar(components = components, term = term)
+  rw <- forecast_rw2_con_by(prior = prior,
+                            rw2_est = rw2_est,
+                            sd = sd_rw,
+                            matrix_along_by_est = matrix_est,
+                            matrix_along_by_forecast = matrix_forecast,
+                            dimnames_term = dimnames_forecast,
+                            var_time = var_time,
+                            var_age = var_age,
+                            df = 3)
+  ar <- forecast_ar_con_by(prior = prior,
+                           ar_est = ar_est,
+                           coef = coef,
+                           sd = sd_ar,
+                           matrix_along_by_est = matrix_est,
+                           matrix_along_by_forecast = matrix_forecast,
+                           dimnames_term = dimnames_forecast,
+                           var_time = var_time,
+                           var_age = var_age)
+  expect_equal(ans$.fitted, vctrs::vec_c(rw + ar, rw, ar))
+})
+
+test_that("'forecast_rw2_ar' with sd 0 and finite df continues the reduced walk and AR", {
+  prior <- RW2_AR(sd = 0, con = "by", df = 3)
+  dimnames_term <- list(year = 2001:2005,
+                        reg = 1:2)
+  var_time <- "year"
+  var_age <- "age"
+  labels_forecast <- as.character(2006:2011)
+  components <- vctrs::vec_rbind(tibble::tibble(term = "year:reg",
+                                                component = "hyper",
+                                                level = c("scale_rw", "coef1", "coef2", "sd_ar"),
+                                                .fitted = rvec::runif_rvec(n = 4, n_draw = 10)),
+                                 tibble::tibble(term = "year:reg",
+                                                component = rep(c("trend", "error"), each = 10),
+                                                level = rep(paste(2001:2005,
+                                                                  rep(1:2, each = 5),
+                                                                  sep = "."), times = 2),
+                                                .fitted = rvec::rnorm_rvec(n = 20, n_draw = 10)))
+  set.seed(1)
+  ans <- forecast_rw2_ar(prior = prior,
+                         dimnames_term = dimnames_term,
+                         var_time = var_time,
+                         var_age = var_age,
+                         components = components,
+                         labels_forecast = labels_forecast)
+  set.seed(1)
+  dimnames_forecast <- replace(dimnames_term, var_time, list(labels_forecast))
+  matrix_est <- make_matrix_along_by_effect(prior = prior,
+                                            dimnames_term = dimnames_term,
+                                            var_time = var_time,
+                                            var_age = var_age)
+  matrix_forecast <- make_matrix_along_by_effect(prior = prior,
+                                                 dimnames_term = dimnames_forecast,
+                                                 var_time = var_time,
+                                                 var_age = var_age)
+  term <- "year:reg"
+  rw2_est <- get_from_comp_trend(components = components, term = term)
+  ar_est <- get_from_comp_error(components = components, term = term)
+  sd_rw <- get_from_comp_sd_rw(components = components, term = term)
+  coef <- get_from_comp_coef(components = components, term = term)
+  sd_ar <- get_from_comp_sd_ar(components = components, term = term)
+  rw <- forecast_rw2_con_by(prior = prior,
+                            rw2_est = rw2_est,
+                            sd = sd_rw,
+                            matrix_along_by_est = matrix_est,
+                            matrix_along_by_forecast = matrix_forecast,
+                            dimnames_term = dimnames_forecast,
+                            var_time = var_time,
+                            var_age = var_age,
+                            df = 3)
+  ar <- forecast_ar_con_by(prior = prior,
+                           ar_est = ar_est,
+                           coef = coef,
+                           sd = sd_ar,
+                           matrix_along_by_est = matrix_est,
+                           matrix_along_by_forecast = matrix_forecast,
+                           dimnames_term = dimnames_forecast,
+                           var_time = var_time,
+                           var_age = var_age)
+  expect_equal(ans$.fitted, vctrs::vec_c(rw + ar, rw, ar))
+})
+
 
 
 ## 'forecast_rw2_svd' ----------------------------------------------------------

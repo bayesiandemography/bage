@@ -3691,6 +3691,55 @@ test_that("'draw_vals_hyperrand' works with bage_prior_rw2randomar - con = 'by'"
   expect_equal(rowSums(matrix(ans$trend[,1], nr = 10)), rep(0, 10))
 })
 
+test_that("'draw_vals_hyperrand' with RW2_AR con by and finite df maps the reduced series", {
+  prior <- RW2_AR(con = "by", df = 3)
+  n_sim <- 10
+  set.seed(0)
+  vals_hyper <- draw_vals_hyper(prior = prior,
+                                n_sim = n_sim)
+  dimnames_term <- list(time = 1:10, region = 1:4)
+  var_time <- "time"
+  var_age <- "age"
+  set.seed(1)
+  ans <- draw_vals_hyperrand(prior = prior,
+                             vals_hyper = vals_hyper,
+                             dimnames_term = dimnames_term,
+                             var_age = var_age,
+                             var_time = var_time,
+                             n_sim = n_sim)
+  set.seed(1)
+  n_along <- 10
+  n_by <- 4
+  n_free <- n_by - 1L
+  matrix_free <- matrix(seq_len(n_along * n_free) - 1L,
+                        nrow = n_along,
+                        ncol = n_free)
+  levels_free <- seq_len(n_along * n_free)
+  sd_rw <- vals_hyper$scale_rw
+  sd_init <- prior$specific$sd
+  sd_slope <- prior$specific$sd_slope
+  trend <- draw_vals_rw2(sd = sd_rw,
+                         sd_init = sd_init,
+                         sd_slope = sd_slope,
+                         matrix_along_by = matrix_free,
+                         levels_effect = levels_free,
+                         df = 3)
+  coef <- vals_hyper$coef
+  sd_ar <- vals_hyper$sd_ar
+  error <- draw_vals_ar(coef = coef,
+                        sd = sd_ar,
+                        matrix_along_by = matrix_free,
+                        levels_effect = levels_free)
+  m <- make_matrix_unconstr_constr_along(c(n_along, n_by))
+  trend <- Matrix::as.matrix(m %*% trend)
+  error <- Matrix::as.matrix(m %*% error)
+  levels_effect <- dimnames_to_levels(dimnames_term)
+  dimnames(trend) <- list(levels_effect, NULL)
+  dimnames(error) <- list(levels_effect, NULL)
+  expect_equal(ans$trend, trend)
+  expect_equal(ans$error, error)
+})
+
 test_that("'draw_vals_hyperrand' works with bage_prior_rw2randomseasfix - con is 'none'", {
   set.seed(0)
   prior <- RW2_Seas(n_seas = 2, s_seas = 0, s = 0.01)
@@ -3808,6 +3857,55 @@ test_that("'draw_vals_hyperrand' works with bage_prior_rw2zeroar - con = 'by'", 
   expect_identical(names(ans), c("trend", "error"))
   expect_identical(nrow(ans$error), 40L)
   expect_equal(rowSums(matrix(ans$trend[,1], nr = 10)), rep(0, 10))
+})
+
+test_that("'draw_vals_hyperrand' with RW2_AR sd 0 con by and finite df maps the reduced series", {
+  prior <- RW2_AR(con = "by", sd = 0, df = 3)
+  n_sim <- 10
+  set.seed(0)
+  vals_hyper <- draw_vals_hyper(prior = prior,
+                                n_sim = n_sim)
+  dimnames_term <- list(time = 1:10, region = 1:4)
+  var_time <- "time"
+  var_age <- "age"
+  set.seed(1)
+  ans <- draw_vals_hyperrand(prior = prior,
+                             vals_hyper = vals_hyper,
+                             dimnames_term = dimnames_term,
+                             var_age = var_age,
+                             var_time = var_time,
+                             n_sim = n_sim)
+  set.seed(1)
+  n_along <- 10
+  n_by <- 4
+  n_free <- n_by - 1L
+  matrix_free <- matrix(seq_len(n_along * n_free) - 1L,
+                        nrow = n_along,
+                        ncol = n_free)
+  levels_free <- seq_len(n_along * n_free)
+  sd_rw <- vals_hyper$scale_rw
+  sd_init <- 0
+  sd_slope <- prior$specific$sd_slope
+  trend <- draw_vals_rw2(sd = sd_rw,
+                         sd_init = sd_init,
+                         sd_slope = sd_slope,
+                         matrix_along_by = matrix_free,
+                         levels_effect = levels_free,
+                         df = 3)
+  coef <- vals_hyper$coef
+  sd_ar <- vals_hyper$sd_ar
+  error <- draw_vals_ar(coef = coef,
+                        sd = sd_ar,
+                        matrix_along_by = matrix_free,
+                        levels_effect = levels_free)
+  m <- make_matrix_unconstr_constr_along(c(n_along, n_by))
+  trend <- Matrix::as.matrix(m %*% trend)
+  error <- Matrix::as.matrix(m %*% error)
+  levels_effect <- dimnames_to_levels(dimnames_term)
+  dimnames(trend) <- list(levels_effect, NULL)
+  dimnames(error) <- list(levels_effect, NULL)
+  expect_equal(ans$trend, trend)
+  expect_equal(ans$error, error)
 })
 
 test_that("'draw_vals_hyperrand' works with bage_prior_rw2zeroseasfix - con is 'none'", {
@@ -8835,6 +8933,47 @@ test_that("'generate' works with bage_prior_rw2randomar, n_by = 2, con = 'by'", 
   expect_true(all(abs(sum) < 0.00001))
 })
 
+test_that("'generate' with RW2_AR con by and finite df maps the reduced series", {
+  x <- RW2_AR(con = "by", df = 3)
+  set.seed(0)
+  n_along <- 10
+  n_by <- 2
+  n_draw <- 25
+  ans_obtained <- generate(x, n_along = n_along, n_by = n_by, n_draw = n_draw)
+  set.seed(0)
+  n_by_free <- n_by - 1L
+  matrix_along_by <- matrix(seq_len(n_along * n_by_free) - 1L,
+                            nrow = n_along,
+                            ncol = n_by_free)
+  levels_effect <- seq_len(n_along * n_by_free)
+  sd_rw <- draw_vals_sd_rw(prior = x, n_sim = n_draw)
+  sd_init <- x$specific$sd
+  sd_slope <- x$specific$sd_slope
+  rw <- draw_vals_rw2(sd = sd_rw,
+                      sd_init = sd_init,
+                      sd_slope = sd_slope,
+                      matrix_along_by = matrix_along_by,
+                      levels_effect = levels_effect,
+                      df = 3)
+  coef <- draw_vals_coef(prior = x, n_sim = n_draw)
+  sd_ar <- draw_vals_sd_ar(prior = x, n_sim = n_draw)
+  ar <- draw_vals_ar(coef = coef,
+                     sd = sd_ar,
+                     matrix_along_by = matrix_along_by,
+                     levels_effect = levels_effect)
+  value <- rw + ar
+  m <- make_matrix_unconstr_constr_along(dim_after = c(n_along, n_by))
+  value <- as.double(m %*% value)
+  draw <- rep(seq_len(n_draw), each = n_along * n_by)
+  draw <- paste("Draw", draw)
+  draw <- factor(draw, levels = unique(draw))
+  ans_expected <- tibble(draw = draw,
+                         by = factor(rep(rep(paste("By", 1:2), each = n_along), times = n_draw)),
+                         along = rep(seq_len(n_along), times = n_by * n_draw),
+                         value = value)
+  expect_equal(ans_obtained, ans_expected)
+})
+
 test_that("'generate' works with bage_prior_rw2random, n_by = 2, con = 'by'", {
   x <- RW2(con = "by")
   set.seed(0)
@@ -9172,6 +9311,47 @@ test_that("'generate' works with bage_prior_rw2zeroar, n_by = 2, con = 'by'", {
   ans <- xtabs(value ~ draw + by + along, ans)
   sum <- ans[,1,] + ans[,2,]
   expect_true(all(abs(sum) < 0.00001))
+})
+
+test_that("'generate' with RW2_AR sd 0 con by and finite df maps the reduced series", {
+  x <- RW2_AR(sd = 0, con = "by", df = 3)
+  set.seed(0)
+  n_along <- 10
+  n_by <- 2
+  n_draw <- 25
+  ans_obtained <- generate(x, n_along = n_along, n_by = n_by, n_draw = n_draw)
+  set.seed(0)
+  n_by_free <- n_by - 1L
+  matrix_along_by <- matrix(seq_len(n_along * n_by_free) - 1L,
+                            nrow = n_along,
+                            ncol = n_by_free)
+  levels_effect <- seq_len(n_along * n_by_free)
+  sd_rw <- draw_vals_sd_rw(prior = x, n_sim = n_draw)
+  sd_init <- 0
+  sd_slope <- x$specific$sd_slope
+  rw <- draw_vals_rw2(sd = sd_rw,
+                      sd_init = sd_init,
+                      sd_slope = sd_slope,
+                      matrix_along_by = matrix_along_by,
+                      levels_effect = levels_effect,
+                      df = 3)
+  coef <- draw_vals_coef(prior = x, n_sim = n_draw)
+  sd_ar <- draw_vals_sd_ar(prior = x, n_sim = n_draw)
+  ar <- draw_vals_ar(coef = coef,
+                     sd = sd_ar,
+                     matrix_along_by = matrix_along_by,
+                     levels_effect = levels_effect)
+  value <- rw + ar
+  m <- make_matrix_unconstr_constr_along(dim_after = c(n_along, n_by))
+  value <- as.double(m %*% value)
+  draw <- rep(seq_len(n_draw), each = n_along * n_by)
+  draw <- paste("Draw", draw)
+  draw <- factor(draw, levels = unique(draw))
+  ans_expected <- tibble(draw = draw,
+                         by = factor(rep(rep(paste("By", 1:2), each = n_along), times = n_draw)),
+                         along = rep(seq_len(n_along), times = n_by * n_draw),
+                         value = value)
+  expect_equal(ans_obtained, ans_expected)
 })
 
 test_that("'generate' works with bage_prior_rw2zero, n_by = 2, con = 'by'", {

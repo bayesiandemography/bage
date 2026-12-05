@@ -782,24 +782,28 @@ draw_vals_hyperrand_ar <- function(prior,
   con <- prior$specific$con
   coef <- vals_hyper$coef
   sd_ar <- vals_hyper$sd_ar
-  matrix_along_by <- make_matrix_along_by_effect(prior = prior,
-                                                 dimnames_term = dimnames_term,
-                                                 var_time = var_time,
-                                                 var_age = var_age)
   levels_effect <- dimnames_to_levels(dimnames_term)
-  ans <- draw_vals_ar(coef = coef,
-                      sd = sd_ar,
-                      matrix_along_by = matrix_along_by,
-                      levels_effect = levels_effect)
   if (con == "by") {
     i_along <- make_i_along(prior = prior,
                             dimnames_term = dimnames_term,
                             var_time = var_time,
                             var_age = var_age)
     dim <- lengths(dimnames_term)
-    m <- make_matrix_con_by(i_along = i_along,
-                            dim = dim)
-    ans <- m %*% ans
+    ans <- draw_vals_ar_con_by(coef = coef,
+                               sd = sd_ar,
+                               i_along = i_along,
+                               dim = dim,
+                               levels_effect = levels_effect)
+  }
+  else {
+    matrix_along_by <- make_matrix_along_by_effect(prior = prior,
+                                                   dimnames_term = dimnames_term,
+                                                   var_time = var_time,
+                                                   var_age = var_age)
+    ans <- draw_vals_ar(coef = coef,
+                        sd = sd_ar,
+                        matrix_along_by = matrix_along_by,
+                        levels_effect = levels_effect)
   }
   ans
 }
