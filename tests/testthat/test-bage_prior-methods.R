@@ -6694,6 +6694,47 @@ test_that("'forecast_term' works with bage_prior_svd_rw2zero - con is 'by'", {
 })
 
 
+## 'generate_prior_helper' ----------------------------------------------------
+
+test_that("'generate_prior_helper' works with valid inputs, not along-by", {
+  x <- N()
+  ans_obtained <- generate_prior_helper(x = x, n_element = 5, n_draw = 2)
+  draw <- factor(rep(c("Draw 1", "Draw 2"), each = 5))
+  ans_expected <- list(ans = tibble::tibble(draw = draw,
+                                            element = rep(1:5, times = 2)),
+                       matrix_along_by = matrix(0:4, nc = 1, dimnames = list(seq_len(5), NULL)),
+                       levels_effect = 1:5)
+  expect_identical(ans_obtained, ans_expected)
+})
+
+test_that("'generate_prior_helper' works with valid inputs, along-by, n_by = 1", {
+  x <- AR()
+  ans_obtained <- generate_prior_helper(x = x, n_along = 5, n_by = 1, n_draw = 2)
+  draw <- factor(rep(c("Draw 1", "Draw 2"), each = 5))
+  by <- factor(rep("By 1", 10))
+  levels_effect <- paste(1, 1:5, sep = ".")
+  ans_expected <- list(ans = tibble::tibble(draw = draw,
+                                            by = by,
+                                            along = rep(1:5, times = 2)),
+                       matrix_along_by = matrix(0:4, nc = 1, dimnames = list(seq_len(5), 1L)),
+                       levels_effect = levels_effect)
+  expect_identical(ans_obtained, ans_expected)
+})
+
+test_that("'generate_prior_helper' works with valid inputs, along-by, n_by = 2", {
+  x <- AR()
+  ans_obtained <- generate_prior_helper(x = x, n_along = 5, n_by = 2, n_draw = 2)
+  draw <- factor(rep(c("Draw 1", "Draw 2"), each = 10))
+  by <- factor(rep(rep(paste("By", 1:2), each = 5), times = 2))
+  ans_expected <- list(ans = tibble::tibble(draw = draw,
+                                            by = by,
+                                            along = rep(1:5, times = 4)),
+                       matrix_along_by = matrix(0:9, nc = 2, dimnames = list(1:5, 1:2)),
+                       levels_effect = paste(rep(1:2, each = 5), 1:5, sep = "."))
+  expect_identical(ans_obtained, ans_expected)
+})
+
+
 ## 'generate' -----------------------------------------------------------------
 
 test_that("'generate' works with bage_prior_ar, n_by = 1", {
@@ -7412,17 +7453,16 @@ test_that("'generate' works with bage_prior_rwrandom, n_by = 2, con = 'by'", {
   ans_obtained <- generate(x, n_along = n_along, n_by = n_by, n_draw = n_draw)
   set.seed(0)
   sd <- draw_vals_sd(x, n_sim = n_draw)
+  n_by_free <- n_by - 1L
   value <- draw_vals_rw(sd = sd,
                         sd_init = 1,
-                        matrix_along_by = matrix(seq_len(n_along * n_by) - 1L, nc = 2),
-                        levels_effect = seq_len(n_along * n_by),
+                        matrix_along_by = matrix(seq_len(n_along * n_by_free) - 1L,
+                                                 nrow = n_along,
+                                                 ncol = n_by_free),
+                        levels_effect = seq_len(n_along * n_by_free),
                         df = Inf)
-  value <- as.numeric(value)
-  value <- array(value, c(n_along, n_by, n_draw))
-  means <- apply(value, c(1, 3), mean)
-  value[,1,] <- value[,1,] - means
-  value[,2,] <- value[,2,] - means
-  value <- as.numeric(value)
+  m <- make_matrix_unconstr_constr_along(dim_after = c(n_along, n_by))
+  value <- as.double(m %*% value)
   draw <- rep(seq_len(n_draw), each = n_along * n_by)
   draw <- paste("Draw", draw)
   draw <- factor(draw, levels = unique(draw))
@@ -7434,6 +7474,24 @@ test_that("'generate' works with bage_prior_rwrandom, n_by = 2, con = 'by'", {
                          along = rep(seq_len(n_along), times = n_by * n_draw),
                          value = value)
   expect_equal(ans_obtained, ans_expected)
+})
+
+test_that("'generate' with RW con by and finite df maps one reduced walk", {
+  x <- RW(con = "by", df = 3)
+  set.seed(0)
+  n_along <- 8
+  n_by <- 2
+  n_draw <- 4
+  ans_obtained <- generate(x, n_along = n_along, n_by = n_by, n_draw = n_draw)
+  set.seed(0)
+  sd <- draw_vals_sd(x, n_sim = n_draw)
+  value <- draw_vals_rw(sd = sd,
+                        sd_init = 1,
+                        matrix_along_by = matrix(seq_len(n_along) - 1L, ncol = 1),
+                        levels_effect = seq_len(n_along),
+                        df = 3)
+  m <- make_matrix_unconstr_constr_along(dim_after = c(n_along, n_by))
+  expect_equal(ans_obtained$value, as.double(m %*% value))
 })
 
 test_that("'generate' works with bage_prior_rwrandomseasfix", {
@@ -7680,16 +7738,16 @@ test_that("'generate' works with bage_prior_rwzero, n_by = 2, con = 'by'", {
   ans_obtained <- generate(x, n_along = n_along, n_by = n_by, n_draw = n_draw)
   set.seed(0)
   sd <- draw_vals_sd(x, n_sim = n_draw)
+  n_by_free <- n_by - 1L
   value <- draw_vals_rw(sd = sd,
                         sd_init = 0,
-                        matrix_along_by = matrix(seq_len(n_along * n_by) - 1L, nc = n_by),
-                        levels_effect = seq_len(n_along * n_by),
+                        matrix_along_by = matrix(seq_len(n_along * n_by_free) - 1L,
+                                                 nrow = n_along,
+                                                 ncol = n_by_free),
+                        levels_effect = seq_len(n_along * n_by_free),
                         df = Inf)
-  value <- array(value, c(n_along, n_by, n_draw))
-  means <- apply(value, c(1, 3), mean)
-  value[,1,] <- value[,1,] - means
-  value[,2,] <- value[,2,] - means
-  value <- as.numeric(value)
+  m <- make_matrix_unconstr_constr_along(dim_after = c(n_along, n_by))
+  value <- as.double(m %*% value)
   draw <- rep(seq_len(n_draw), each = n_along * n_by)
   draw <- paste("Draw", draw)
   draw <- factor(draw, levels = unique(draw))

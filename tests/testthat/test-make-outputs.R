@@ -180,47 +180,6 @@ test_that("'draw_vals_components_fitted' works - has covariates, datamod", {
 })
 
 
-## 'generate_prior_helper' ----------------------------------------------------
-
-test_that("'generate_prior_helper' works with valid inputs, not along-by", {
-  x <- N()
-  ans_obtained <- generate_prior_helper(x = x, n_element = 5, n_draw = 2)
-  draw <- factor(rep(c("Draw 1", "Draw 2"), each = 5))
-  ans_expected <- list(ans = tibble::tibble(draw = draw,
-                                            element = rep(1:5, times = 2)),
-                       matrix_along_by = matrix(0:4, nc = 1, dimnames = list(seq_len(5), NULL)),
-                       levels_effect = 1:5)
-  expect_identical(ans_obtained, ans_expected)
-})
-
-test_that("'generate_prior_helper' works with valid inputs, along-by, n_by = 1", {
-  x <- AR()
-  ans_obtained <- generate_prior_helper(x = x, n_along = 5, n_by = 1, n_draw = 2)
-  draw <- factor(rep(c("Draw 1", "Draw 2"), each = 5))
-  by <- factor(rep("By 1", 10))
-  levels_effect <- paste(1, 1:5, sep = ".")
-  ans_expected <- list(ans = tibble::tibble(draw = draw,
-                                            by = by,
-                                            along = rep(1:5, times = 2)),
-                       matrix_along_by = matrix(0:4, nc = 1, dimnames = list(seq_len(5), 1L)),
-                       levels_effect = levels_effect)
-  expect_identical(ans_obtained, ans_expected)
-})
-
-test_that("'generate_prior_helper' works with valid inputs, along-by, n_by = 2", {
-  x <- AR()
-  ans_obtained <- generate_prior_helper(x = x, n_along = 5, n_by = 2, n_draw = 2)
-  draw <- factor(rep(c("Draw 1", "Draw 2"), each = 10))
-  by <- factor(rep(rep(paste("By", 1:2), each = 5), times = 2))
-  ans_expected <- list(ans = tibble::tibble(draw = draw,
-                                            by = by,
-                                            along = rep(1:5, times = 4)),
-                       matrix_along_by = matrix(0:9, nc = 2, dimnames = list(1:5, 1:2)),
-                       levels_effect = paste(rep(1:2, each = 5), 1:5, sep = "."))
-  expect_identical(ans_obtained, ans_expected)
-})
-
-
 ## 'generate_prior_svd_helper' ------------------------------------------------
 
 test_that("'generate_prior_svd_helper' works with valid inputs - n_element", {

@@ -172,56 +172,6 @@ draw_vals_components_fitted <- function(mod) {
 
 
 ## HAS_TESTS
-#' Helper Function for 'generate' Methods for 'bage_prior'
-#'
-#' @param x Object of class 'bage_prior'
-#' @param n_element Total number of elements
-#' @param n_along Number of elements of 'along' variable
-#' @param n_by Number of combinations of 'by' variables
-#' @param n_draw Number of draws
-#'
-#' @returns A named list
-#'
-#' @noRd
-generate_prior_helper <- function(x, n_element, n_along, n_by, n_draw) {
-  uses_along_by <- missing(n_element)
-  if (uses_along_by) {
-    check_n(n = n_along, nm_n = "n_along")
-    check_n(n = n_by, nm_n = "n_by")
-  }
-  else
-    check_n(n = n_element, nm_n = "n_element")
-  check_n(n = n_draw, nm_n = "n_draw")
-  if (uses_along_by) {
-    ans <- vctrs::vec_expand_grid(draw = paste("Draw", seq_len(n_draw)),
-                                  by = paste("By", seq_len(n_by)),
-                                  along = seq_len(n_along))
-    ans$draw <- factor(ans$draw, levels = unique(ans$draw))
-    ans$by <- factor(ans$by, levels = unique(ans$by))
-    matrix_along_by <- matrix(seq_len(n_along * n_by) - 1L,
-                              nrow = n_along,
-                              ncol = n_by,
-                              dimnames = list(seq_len(n_along), seq_len(n_by)))
-    levels_effect <- paste(rep(seq_len(n_by), each = n_along), seq_len(n_along), sep = ".")
-  }
-  else {
-    ans <- vctrs::vec_expand_grid(draw = paste("Draw", seq_len(n_draw)),
-                                  element = seq_len(n_element))
-    ans$draw <- factor(ans$draw, levels = unique(ans$draw))
-    matrix_along_by <- matrix(seq_len(n_element) - 1L,
-                              nrow = n_element,
-                              ncol = 1L,
-                              dimnames = list(seq_len(n_element), NULL))
-    levels_effect <- seq_len(n_element)
-  }
-  ans <- tibble::tibble(ans)
-  list(ans = ans,
-       matrix_along_by = matrix_along_by,
-       levels_effect = levels_effect)
-}
-
-
-## HAS_TESTS
 #' Helper Function for 'generate' Methods for 'bage_prior' that
 #' Uses SVD
 #'

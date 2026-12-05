@@ -4353,6 +4353,102 @@ forecast_term.bage_prior_svd_rw2zero <- function(prior,
 }
 
 
+## 'generate_prior_helper' ----------------------------------------------------
+
+## HAS_TESTS
+#' Helper Function for 'generate' Methods for 'bage_prior'
+#'
+#' @param x Object of class 'bage_prior'
+#' @param n_element Total number of elements
+#' @param n_along Number of elements of 'along' variable
+#' @param n_by Number of combinations of 'by' variables
+#' @param n_draw Number of draws
+#'
+#' @returns A named list
+#'
+#' @noRd
+generate_prior_helper <- function(x, n_element, n_along, n_by, n_draw) {
+  UseMethod("generate_prior_helper")
+}
+
+## HAS_TESTS
+#' @export
+generate_prior_helper.bage_prior <- function(x, n_element, n_along, n_by, n_draw) {
+  uses_along_by <- missing(n_element)
+  if (uses_along_by) {
+    check_n(n = n_along, nm_n = "n_along")
+    check_n(n = n_by, nm_n = "n_by")
+  }
+  else
+    check_n(n = n_element, nm_n = "n_element")
+  check_n(n = n_draw, nm_n = "n_draw")
+  if (uses_along_by) {
+    ans <- vctrs::vec_expand_grid(draw = paste("Draw", seq_len(n_draw)),
+                                  by = paste("By", seq_len(n_by)),
+                                  along = seq_len(n_along))
+    ans$draw <- factor(ans$draw, levels = unique(ans$draw))
+    ans$by <- factor(ans$by, levels = unique(ans$by))
+    matrix_along_by <- matrix(seq_len(n_along * n_by) - 1L,
+                              nrow = n_along,
+                              ncol = n_by,
+                              dimnames = list(seq_len(n_along), seq_len(n_by)))
+    levels_effect <- paste(rep(seq_len(n_by), each = n_along), seq_len(n_along), sep = ".")
+  }
+  else {
+    ans <- vctrs::vec_expand_grid(draw = paste("Draw", seq_len(n_draw)),
+                                  element = seq_len(n_element))
+    ans$draw <- factor(ans$draw, levels = unique(ans$draw))
+    matrix_along_by <- matrix(seq_len(n_element) - 1L,
+                              nrow = n_element,
+                              ncol = 1L,
+                              dimnames = list(seq_len(n_element), NULL))
+    levels_effect <- seq_len(n_element)
+  }
+  ans <- tibble::tibble(ans)
+  list(ans = ans,
+       matrix_along_by = matrix_along_by,
+       levels_effect = levels_effect)
+}
+
+## HAS_TESTS
+#' @export
+generate_prior_helper.bage_prior_rwrandom <- function(x,
+                                                      n_element,
+                                                      n_along,
+                                                      n_by,
+                                                      n_draw) {
+  ans <- generate_prior_helper.bage_prior(x = x,
+                                          n_element = n_element,
+                                          n_along = n_along,
+                                          n_by = n_by,
+                                          n_draw = n_draw)
+  if (identical(x$specific$con, "by")) {
+    n_by_free <- n_by - 1L
+    ans$matrix_along_by <- matrix(seq_len(n_along * n_by_free) - 1L,
+                                  nrow = n_along,
+                                  ncol = n_by_free,
+                                  dimnames = list(seq_len(n_along),
+                                                  seq_len(n_by_free)))
+    ans$levels_effect <- seq_len(n_along * n_by_free)
+  }
+  ans
+}
+
+## HAS_TESTS
+#' @export
+generate_prior_helper.bage_prior_rwzero <- function(x,
+                                                    n_element,
+                                                    n_along,
+                                                    n_by,
+                                                    n_draw) {
+  generate_prior_helper.bage_prior_rwrandom(x = x,
+                                            n_element = n_element,
+                                            n_along = n_along,
+                                            n_by = n_by,
+                                            n_draw = n_draw)
+}
+
+
 ## 'generate' -----------------------------------------------------------------
 
 #' @importFrom generics generate
@@ -4768,14 +4864,15 @@ generate.bage_prior_rwrandom <- function(x,
   ans <- l$ans
   matrix_along_by <- l$matrix_along_by
   levels_effect <- l$levels_effect
+  df <- df_innov(x)
   sd_innov <- draw_vals_sd(prior = x, n_sim = n_draw)
   value <- draw_vals_rw(sd = sd_innov,
                         sd_init = sd_init,
                         matrix_along_by = matrix_along_by,
                         levels_effect = levels_effect,
-                        df = df_innov(x))
+                        df = df)
   if (con == "by") {
-    m <- make_matrix_con_by(i_along = 1L, dim = c(n_along, n_by))
+    m <- make_matrix_unconstr_constr_along(dim_after = c(n_along, n_by))
     value <- m %*% value
   }
   value <- as.double(value)
@@ -4888,7 +4985,7 @@ generate.bage_prior_rwzero <- function(x,
                         levels_effect = levels_effect,
                         df = df_innov(x))
   if (con == "by") {
-    m <- make_matrix_con_by(i_along = 1L, dim = c(n_along, n_by))
+    m <- make_matrix_unconstr_constr_along(dim_after = c(n_along, n_by))
     value <- m %*% value
   }
   value <- as.double(value)
