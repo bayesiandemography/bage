@@ -848,13 +848,15 @@ Random walk with seasonal effect
   \lambda_{u,v}^{(m)} & \sim \text{N}\left(0, (A_{\lambda}^{(m)})^2\right), \quad v = 1, \cdots, S_m - 1 \\
   \lambda_{u,v}^{(m)} & = -\sum_{s=1}^{S_m-1} \lambda_{u,v-s}^{(m)}, \quad v = S_m,\; 2S_m,  \cdots \\
   \lambda_{u,v}^{(m)} & \sim \text{N}(\lambda_{u,v-S_m}^{(m)}, \omega_m^2), \quad \text{otherwise} \\
-  \tau_m & \sim \text{N}^+\left(0, A_{\tau}^{(m)2}\right) \\
-  \omega_m & \sim \text{N}^+\left(0, A_{\omega}^{(m)2}\right)
+  \tau_m & \sim \text{N}^+\left(0, (A_{\tau}^{(m)})^2\right) \\
+  \omega_m & \sim \text{N}^+\left(0, (A_{\omega}^{(m)})^2\right)
 \end{align}
+
+where $V_m \ge \max(S_m, 2)$.
 
 $A_0^{(m)}$ can be 0, implying that $\alpha_{u,1}^{(m)}$ is fixed at 0.
 
-$A_{\omega}^{(m)2}$ can be set to zero, implying that seasonal effects are fixed over time.
+$(A_{\omega}^{(m)})^2$ can be set to zero, implying that seasonal effects are fixed over time.
 
 When $U_m > 1$, constraints (Section \@ref(sec:constraints)) can be applied.
 

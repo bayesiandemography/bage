@@ -10412,7 +10412,7 @@ test_that("'is_prior_ok_for_term' throws correct error with bage_prior_rwrandom 
 
 test_that("'is_prior_ok_for_term' works with bage_prior_rwrandomseasfix", {
     expect_true(is_prior_ok_for_term(prior = RW_Seas(n_seas = 2, s_seas = 0),
-                                     dimnames_term = list(time = 2001:2003),
+                                     dimnames_term = list(time = 2001:2002),
                                      var_time = "time",
                                      var_age = "age",
                                      var_sexgender = "sex"))
@@ -10456,7 +10456,7 @@ test_that("'is_prior_ok_for_term' throws correct error with bage_prior_rwzero - 
 
 test_that("'is_prior_ok_for_term' works with bage_prior_rwzeroseasfix", {
     expect_true(is_prior_ok_for_term(prior = RW_Seas(n_seas = 2, s_seas = 0, sd = 0),
-                                     dimnames_term = list(time = 2001:2003),
+                                     dimnames_term = list(time = 2001:2002),
                                      var_time = "time",
                                      var_age = "age",
                                      var_sexgender = "sex"))
@@ -10468,6 +10468,43 @@ test_that("'is_prior_ok_for_term' works with bage_prior_rwzeroseasvary", {
                                      var_time = "time",
                                      var_age = "age",
                                      var_sexgender = "sex"))
+})
+
+test_that("'is_prior_ok_for_term' requires RW_Seas along length at least max of n_seas and 2", {
+  priors_short <- list(RW_Seas(n_seas = 2, s_seas = 0),
+                       RW_Seas(n_seas = 2, s_seas = 1),
+                       RW_Seas(n_seas = 2, s_seas = 0, sd = 0),
+                       RW_Seas(n_seas = 2, sd = 0, s_seas = 1))
+  for (prior in priors_short) {
+    expect_true(is_prior_ok_for_term(prior = prior,
+                                     dimnames_term = list(time = 2001:2002),
+                                     var_time = "time",
+                                     var_age = "age",
+                                     var_sexgender = "sex"))
+    expect_error(is_prior_ok_for_term(prior = prior,
+                                      dimnames_term = list(time = 2001),
+                                      var_time = "time",
+                                      var_age = "age",
+                                      var_sexgender = "sex"),
+                 "at least 2 elements")
+  }
+  priors_long <- list(RW_Seas(n_seas = 4, s_seas = 0),
+                      RW_Seas(n_seas = 4, s_seas = 1),
+                      RW_Seas(n_seas = 4, s_seas = 0, sd = 0),
+                      RW_Seas(n_seas = 4, sd = 0, s_seas = 1))
+  for (prior in priors_long) {
+    expect_true(is_prior_ok_for_term(prior = prior,
+                                     dimnames_term = list(time = 2001:2004),
+                                     var_time = "time",
+                                     var_age = "age",
+                                     var_sexgender = "sex"))
+    expect_error(is_prior_ok_for_term(prior = prior,
+                                      dimnames_term = list(time = 2001:2003),
+                                      var_time = "time",
+                                      var_age = "age",
+                                      var_sexgender = "sex"),
+                 "at least 4 elements")
+  }
 })
 
 test_that("'is_prior_ok_for_term' works with bage_prior_rw2infant", {

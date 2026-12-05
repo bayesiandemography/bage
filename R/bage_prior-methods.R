@@ -6645,7 +6645,7 @@ is_prior_ok_for_term.bage_prior_rwrandomseasfix <- function(prior,
                                                             var_age,
                                                             var_sexgender) {
   n_seas <- prior$specific$n_seas
-  min_length_along <- max(n_seas, 3L)
+  min_length_along <- max(n_seas, 2L)
   is_prior_ok_for_term_along(prior = prior,
                              min_length_along = min_length_along,
                              dimnames_term = dimnames_term,
@@ -6662,7 +6662,7 @@ is_prior_ok_for_term.bage_prior_rwrandomseasvary <- function(prior,
                                                              var_age,
                                                              var_sexgender) {
   n_seas <- prior$specific$n_seas
-  min_length_along <- max(n_seas, 3L)
+  min_length_along <- max(n_seas, 2L)
   is_prior_ok_for_term_along(prior = prior,
                              min_length_along = min_length_along,
                              dimnames_term = dimnames_term,
@@ -6695,7 +6695,7 @@ is_prior_ok_for_term.bage_prior_rwzeroseasfix <- function(prior,
                                                             var_age,
                                                             var_sexgender) {
   n_seas <- prior$specific$n_seas
-  min_length_along <- max(n_seas, 3L)
+  min_length_along <- max(n_seas, 2L)
   is_prior_ok_for_term_along(prior = prior,
                              min_length_along = min_length_along,
                              dimnames_term = dimnames_term,
@@ -6712,7 +6712,7 @@ is_prior_ok_for_term.bage_prior_rwzeroseasvary <- function(prior,
                                                              var_age,
                                                              var_sexgender) {
   n_seas <- prior$specific$n_seas
-  min_length_along <- max(n_seas, 3L)
+  min_length_along <- max(n_seas, 2L)
   is_prior_ok_for_term_along(prior = prior,
                              min_length_along = min_length_along,
                              dimnames_term = dimnames_term,
