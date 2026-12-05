@@ -862,10 +862,10 @@ When $U_m > 1$, constraints (Section \@ref(sec:constraints)) can be applied.
 ### Forecasting
 
 \begin{align}
-  \alpha_{J_m+h}^{(m)} & \sim \text{N}(\alpha_{J_m+h-1}^{(m)}, \tau_m^2) \\
-  \lambda_{J_m+h}^{(m)} & = -\sum_{s=1}^{S_m-1} \lambda_{J_m+h-s}^{(m)}, \quad J_m + h = S_m,\; 2S_m, \cdots \\
-  \lambda_{J_m+h}^{(m)} & \sim \text{N}(\lambda_{J_m+h-S_m}^{(m)}, \omega_m^2), \quad \text{otherwise} \\
-  \beta_{J_m+h}^{(m)} & = \alpha_{J_m+h}^{(m)} + \lambda_{J_m+h}^{(m)}
+  \alpha_{u,V_m+h}^{(m)} & \sim \text{N}(\alpha_{u,V_m+h-1}^{(m)}, \tau_m^2) \\
+  \lambda_{u,V_m+h}^{(m)} & = -\sum_{s=1}^{S_m-1} \lambda_{u,V_m+h-s}^{(m)}, \quad V_m + h = S_m,\; 2S_m, \cdots \\
+  \lambda_{u,V_m+h}^{(m)} & \sim \text{N}(\lambda_{u,V_m+h-S_m}^{(m)}, \omega_m^2), \quad \text{otherwise} \\
+  \beta_{u,V_m+h}^{(m)} & = \alpha_{u,V_m+h}^{(m)} + \lambda_{u,V_m+h}^{(m)}
 \end{align}
 
 where $h = 1, \cdots, H$.
