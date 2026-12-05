@@ -18,14 +18,15 @@ DRW(
 }
 \arguments{
 \item{s}{Scale for the prior for the innovations.
-Default is \code{1}.}
+Default is \code{1}. Must be positive.}
 
 \item{sd}{Standard deviation
 of initial value. Default is \code{1}.
 Can be \code{0}.}
 
 \item{shape1, shape2}{Parameters for beta-distribution prior
-for damping coefficient. Defaults are \code{5} and \code{5}.}
+for damping coefficient. Defaults are \code{5} and \code{5}.
+Must be positive.}
 
 \item{min, max}{Minimum and maximum values
 for damping coefficient.
@@ -68,6 +69,7 @@ the amount of damping that occurs.
 
 Argument \code{s} controls the size of innovations.
 Smaller values for \code{s} tend to produce smoother series.
+\code{s} must be positive.
 
 Argument \code{sd} controls variance in
 initial values. Setting \code{sd} to \code{0} fixes initial

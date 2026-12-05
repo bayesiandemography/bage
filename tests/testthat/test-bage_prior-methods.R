@@ -9469,6 +9469,17 @@ test_that("'is_prior_ok_for_term' works with bage_prior_drwrandom", {
                                      var_time = "time",
                                      var_age = "age",
                                      var_sexgender = "sex"))
+    expect_true(is_prior_ok_for_term(prior = DRW(),
+                                     dimnames_term = list(time = 2001:2002),
+                                     var_time = "time",
+                                     var_age = "age",
+                                     var_sexgender = "sex"))
+    expect_error(is_prior_ok_for_term(prior = DRW(),
+                                      dimnames_term = list(time = 2001),
+                                      var_time = "time",
+                                      var_age = "age",
+                                      var_sexgender = "sex"),
+                 "`DRW\\(\\)` prior cannot be used for `time` term.")
 })
 
 test_that("'is_prior_ok_for_term' works with bage_prior_drwzero", {
@@ -9477,6 +9488,17 @@ test_that("'is_prior_ok_for_term' works with bage_prior_drwzero", {
                                      var_time = "time",
                                      var_age = "age",
                                      var_sexgender = "sex"))
+    expect_true(is_prior_ok_for_term(prior = DRW(sd = 0),
+                                     dimnames_term = list(time = 2001:2002),
+                                     var_time = "time",
+                                     var_age = "age",
+                                     var_sexgender = "sex"))
+    expect_error(is_prior_ok_for_term(prior = DRW(sd = 0),
+                                      dimnames_term = list(time = 2001),
+                                      var_time = "time",
+                                      var_age = "age",
+                                      var_sexgender = "sex"),
+                 "`DRW\\(sd=0\\)` prior cannot be used for `time` term.")
 })
 
 test_that("'is_prior_ok_for_term' works with bage_prior_drw2random", {

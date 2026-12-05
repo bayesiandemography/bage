@@ -359,7 +359,7 @@ RW2(s = 1,
 
 ### Model
 
-Damped Random walk
+Damped random walk
 
 \begin{align}
   \beta_{u,1}^{(m)} & \sim \text{N}\left(0, (A_0^{(m)})^2\right) \\
@@ -369,7 +369,11 @@ Damped Random walk
   \tau_m & \sim \text{N}^+\left(0, (A_{\tau}^{(m)})^2\right)
 \end{align}
 
+where $V_m \ge 2$.
+
 $A_0^{(m)}$ can be 0, implying that $\beta_{u,1}^{(m)}$ is fixed at 0.
+
+$A_{\tau}^{(m)}$ (`s`), `shape1`, and `shape2` must be positive.
 
 We require that $-1 \le a_{0m} < a_{1m} \le 1$.
 

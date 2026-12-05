@@ -286,6 +286,7 @@ AR1 <- function(s = 1,
 #'
 #' Argument `s` controls the size of innovations.
 #' Smaller values for `s` tend to produce smoother series.
+#' `s` must be positive.
 #'
 #' Argument `sd` controls variance in
 #' initial values. Setting `sd` to `0` fixes initial
@@ -336,11 +337,14 @@ AR1 <- function(s = 1,
 #' 
 #' @inheritParams AR
 #' @inheritParams RW
+#' @param s Scale for the prior for the innovations.
+#' Default is `1`. Must be positive.
 #' @param sd Standard deviation
 #' of initial value. Default is `1`.
 #' Can be `0`.
 #' @param shape1,shape2 Parameters for beta-distribution prior
 #' for damping coefficient. Defaults are `5` and `5`.
+#' Must be positive.
 #' @param min,max Minimum and maximum values
 #' for damping coefficient.
 #' Defaults are `0.8` and `0.98`.
