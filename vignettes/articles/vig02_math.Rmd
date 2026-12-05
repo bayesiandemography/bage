@@ -858,6 +858,8 @@ $A_0^{(m)}$ can be 0, implying that $\alpha_{u,1}^{(m)}$ is fixed at 0.
 
 $(A_{\omega}^{(m)})^2$ can be set to zero, implying that seasonal effects are fixed over time.
 
+$A_{\tau}^{(m)}$ (`s`), $A_{\lambda}^{(m)}$ (`sd_seas`), and `df` (if supplied) must all be positive.
+
 When $U_m > 1$, constraints (Section \@ref(sec:constraints)) can be applied.
 
 
@@ -892,7 +894,7 @@ RW_Seas(n_seas,
 - `sd_seas` is $A_{\lambda}^{(m)}$
 - `along` used to identify 'along' and 'by' dimensions
 - if `con` is `"by"`, sum-to-zero constraints are applied
-- `df` is $\nu_m$. The default, `NULL`, gives normal innovations (Section \@ref(sec:t-innov)).
+- `df` is $\nu_m$. The default, `NULL`, gives normal innovations. A non-`NULL` value gives t-distributed innovations to the random walk component (Section \@ref(sec:t-innov)).
 
 
 ## RW2_Seas() {#sec:rw2seas}
