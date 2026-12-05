@@ -435,6 +435,43 @@ test_that("'draw_vals_effect' works with bage_prior_drwrandom - n_by = 4, con is
   expect_equal(as.numeric(apply(a, c(1, 3), mean)), rep(0, 100))
 })
 
+test_that("'draw_vals_effect' with DRW con by and finite df maps the reduced walks", {
+  prior <- DRW(con = "by", df = 3)
+  n_sim <- 4
+  vals_hyper <- draw_vals_hyper(prior = prior,
+                                n_sim = n_sim)
+  dimnames_term <- list(time = 1:6, reg = 1:2)
+  var_time <- "time"
+  var_age <- "age"
+  var_sexgender <- "sex"
+  set.seed(1)
+  ans <- draw_vals_effect(prior = prior,
+                          vals_hyper = vals_hyper,
+                          vals_hyperrand = list(),
+                          vals_spline = NULL,
+                          vals_svd = NULL,
+                          dimnames_term = dimnames_term,
+                          var_time = var_time,
+                          var_age = var_age,
+                          var_sexgender = var_sexgender,
+                          n_sim = n_sim)
+  sd <- vals_hyper[[nm_sd_innov(prior)]]
+  coef <- vals_hyper[["coef"]]
+  n_along <- 6
+  matrix_along_by <- matrix(seq_len(n_along) - 1L, nrow = n_along, ncol = 1)
+  set.seed(1)
+  value <- draw_vals_drw(sd = sd,
+                         sd_init = prior$specific$sd,
+                         coef = coef,
+                         matrix_along_by = matrix_along_by,
+                         levels_effect = seq_len(n_along),
+                         df = 3)
+  m <- make_matrix_unconstr_constr_along(c(n_along, 2))
+  expected <- Matrix::as.matrix(m %*% value)
+  dimnames(expected) <- list(dimnames_to_levels(dimnames_term), NULL)
+  expect_equal(ans, expected)
+})
+
 test_that("'draw_vals_effect' works with bage_prior_drwzero", {
   prior <- DRW(sd = 0)
   n_sim <- 10
@@ -4387,6 +4424,49 @@ test_that("'forecast_term' uses t innovations with DRW and DRW2 priors with df",
   }
 })
 
+test_that("'forecast_term' with DRW con by and finite df continues one reduced walk", {
+  set.seed(0)
+  prior <- DRW(con = "by", df = 3)
+  dimnames_term <- list(year = 2001:2005,
+                        reg = 1:2)
+  var_time <- "year"
+  var_age <- "age"
+  var_sexgender <- "sex"
+  labels_forecast <- as.character(2006:2011)
+  components <- vctrs::vec_rbind(tibble::tibble(term = "year:reg",
+                                                component = "hyper",
+                                                level = c("sd", "coef"),
+                                                .fitted = rvec::runif_rvec(n = 2, n_draw = 10)),
+                                 tibble::tibble(term = "year:reg",
+                                                component = "effect",
+                                                level = paste(2001:2005,
+                                                              rep(1:2, each = 5),
+                                                              sep = "."),
+                                                .fitted = rvec::rnorm_rvec(n = 10, n_draw = 10)))
+  set.seed(1)
+  ans <- forecast_term(prior = prior,
+                       dimnames_term = dimnames_term,
+                       var_time = var_time,
+                       var_age = var_age,
+                       var_sexgender = var_sexgender,
+                       components = components,
+                       labels_forecast = labels_forecast)
+  Z <- make_matrix_unconstr_constr(2)
+  beta_last <- components$.fitted[c(7, 12)]
+  alpha_last <- t(Z) %*% beta_last
+  sd <- components$.fitted[1]
+  coef <- components$.fitted[2]
+  set.seed(1)
+  alpha_forecast <- rep(alpha_last, times = 6)
+  state <- alpha_last
+  for (j in seq_len(6)) {
+    state <- coef * state + draw_innov_rvec(n = 1L, sd = sd, df = 3)
+    alpha_forecast[j] <- state
+  }
+  m <- make_matrix_unconstr_constr_along(c(6, 2))
+  expect_equal(ans$.fitted, m %*% alpha_forecast)
+})
+
 test_that("'forecast_term' works with bage_prior_drwzero", {
   set.seed(0)
   prior <- DRW(sd = 0)
@@ -7136,17 +7216,17 @@ test_that("'generate' works with bage_prior_drwrandom, n_by = 2, con = 'by'", {
   set.seed(0)
   sd <- draw_vals_sd(x, n_sim = n_draw)
   coef <- draw_vals_coef_drw(x, n_sim = n_draw)
+  n_by_free <- n_by - 1L
   value <- draw_vals_drw(sd = sd,
                          sd_init = 1,
                          coef = coef,
-                         matrix_along_by = matrix(seq_len(2 * n_along) - 1L, nc = 2),
-                         levels_effect = seq_len(2 * n_along),
+                         matrix_along_by = matrix(seq_len(n_along * n_by_free) - 1L,
+                                                  nrow = n_along,
+                                                  ncol = n_by_free),
+                         levels_effect = seq_len(n_along * n_by_free),
                          df = Inf)
-  value <- array(value, c(n_along, n_by, n_draw))
-  means <- apply(value, c(1, 3), mean)
-  value[,1,] <- value[,1,] - means
-  value[,2,] <- value[,2,] - means
-  value <- as.numeric(value)
+  m <- make_matrix_unconstr_constr_along(dim_after = c(n_along, n_by))
+  value <- as.double(m %*% value)
   draw <- rep(seq_len(n_draw), each = n_along * n_by)
   draw <- paste("Draw", draw)
   draw <- factor(draw, levels = unique(draw))
@@ -7194,17 +7274,17 @@ test_that("'generate' works with bage_prior_drwzero, n_by = 2, con = 'by'", {
   set.seed(0)
   sd <- draw_vals_sd(x, n_sim = n_draw)
   coef <- draw_vals_coef_drw(x, n_sim = n_draw)
+  n_by_free <- n_by - 1L
   value <- draw_vals_drw(sd = sd,
                          sd_init = 0,
                          coef = coef,
-                         matrix_along_by = matrix(seq_len(2 * n_along) - 1L, nc = 2),
-                         levels_effect = seq_len(2 * n_along),
+                         matrix_along_by = matrix(seq_len(n_along * n_by_free) - 1L,
+                                                  nrow = n_along,
+                                                  ncol = n_by_free),
+                         levels_effect = seq_len(n_along * n_by_free),
                          df = Inf)
-  value <- array(value, c(n_along, n_by, n_draw))
-  means <- apply(value, c(1, 3), mean)
-  value[,1,] <- value[,1,] - means
-  value[,2,] <- value[,2,] - means
-  value <- as.numeric(value)
+  m <- make_matrix_unconstr_constr_along(dim_after = c(n_along, n_by))
+  value <- as.double(m %*% value)
   draw <- rep(seq_len(n_draw), each = n_along * n_by)
   draw <- paste("Draw", draw)
   draw <- factor(draw, levels = unique(draw))
@@ -7214,6 +7294,26 @@ test_that("'generate' works with bage_prior_drwzero, n_by = 2, con = 'by'", {
                          along = rep(seq_len(n_along), times = n_by * n_draw),
                          value = value)
   expect_equal(ans_obtained, ans_expected)
+})
+
+test_that("'generate' with DRW con by and finite df maps one reduced walk", {
+  x <- DRW(con = "by", df = 3)
+  set.seed(0)
+  n_along <- 8
+  n_by <- 2
+  n_draw <- 4
+  ans_obtained <- generate(x, n_along = n_along, n_by = n_by, n_draw = n_draw)
+  set.seed(0)
+  sd <- draw_vals_sd(x, n_sim = n_draw)
+  coef <- draw_vals_coef_drw(x, n_sim = n_draw)
+  value <- draw_vals_drw(sd = sd,
+                         sd_init = x$specific$sd,
+                         coef = coef,
+                         matrix_along_by = matrix(seq_len(n_along) - 1L, ncol = 1),
+                         levels_effect = seq_len(n_along),
+                         df = 3)
+  m <- make_matrix_unconstr_constr_along(dim_after = c(n_along, n_by))
+  expect_equal(ans_obtained$value, as.double(m %*% value))
 })
 
 test_that("'generate' works with bage_prior_drw2random", {
