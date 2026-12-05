@@ -38,7 +38,8 @@ for the AR coefficient. Defaults are \code{5} and \code{5}.}
 
 \item{min, max}{Minimum and maximum values
 for autocorrelation coefficient in AR1 process.
-Defaults are \code{0.8} and \code{0.98}.}
+Defaults are \code{0.8} and \code{0.98}.
+Must be strictly between \code{-1} and \code{1}.}
 
 \item{along}{Name of the variable to be used
 as the 'along' variable. Only used with

@@ -1601,6 +1601,19 @@ test_that("'RW2_AR' and 'RW2_AR1' work with valid inputs - df", {
   expect_error(RW2_AR1(df = NA_real_), "`df` is NA.")
 })
 
+test_that("'RW2_AR1' rejects bounds on the unit root", {
+  expect_error(RW2_AR1(min = -1, max = 0.9),
+               "`min` is less than or equal to -1.")
+  expect_error(RW2_AR1(min = 0, max = 1),
+               "`max` is greater than or equal to 1.")
+  expect_error(RW2_AR1(sd = 0, min = -1, max = 0.9),
+               "`min` is less than or equal to -1.")
+  expect_error(RW2_AR1(sd = 0, min = 0, max = 1),
+               "`max` is greater than or equal to 1.")
+  expect_s3_class(RW2_AR1(min = -0.5, max = 0.5), "bage_prior_rw2randomar")
+  expect_s3_class(RW2_AR1(sd = 0, min = -0.5, max = 0.5), "bage_prior_rw2zeroar")
+})
+
 test_that("'new_bage_prior_rw2randomar' works", {
   obj <- new_bage_prior_rw2randomar(scale_rw = 1,
                                     sd = 1,

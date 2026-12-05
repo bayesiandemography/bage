@@ -784,6 +784,8 @@ Special case or `RW2_AR()`, with extra options for autocorrelation coefficient.
 
 $A_0^{(m)}$ can be 0, implying that $\alpha_{u,1}^{(m)}$ is fixed at 0.
 
+We require that $-1 < a_{0,m} < a_{1,m} < 1$.
+
 When $U_m > 1$, constraints (Section \@ref(sec:constraints)) can be applied.
 
 

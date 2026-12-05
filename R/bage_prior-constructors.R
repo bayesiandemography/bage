@@ -1836,6 +1836,7 @@ RW2_AR <- function(s_rw = 1,
 #' @param min,max Minimum and maximum values
 #' for autocorrelation coefficient in AR1 process.
 #' Defaults are `0.8` and `0.98`.
+#' Must be strictly between `-1` and `1`.
 #'
 #' @returns An object of class `"bage_prior_rw2randomar"`
 #' or `"bage_prior_rw2zeroar"`.
@@ -1876,7 +1877,7 @@ RW2_AR1 <- function(s_rw = 1,
   check_scale(shape1, nm_x = "shape1", zero_ok = FALSE)
   check_scale(shape2, nm_x = "shape2", zero_ok = FALSE)
   check_df(df, nm_x = "df")
-  check_min_max_ar(min = min, max = max)
+  check_min_max_ar(min = min, max = max, open = TRUE)
   if (!is.null(df))
     df <- as.double(df)
   if (!is.null(along))
