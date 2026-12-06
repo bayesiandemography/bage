@@ -70,7 +70,6 @@ the amount of damping that occurs.
 
 Argument \code{s} controls the size of innovations.
 Smaller values for \code{s} tend to produce smoother series.
-\code{s} must be positive.
 
 Argument \code{sd} controls variance in
 initial values. Setting \code{sd} to \code{0} fixes initial

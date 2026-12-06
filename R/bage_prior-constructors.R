@@ -294,7 +294,6 @@ AR1 <- function(s = 1,
 #'
 #' Argument `s` controls the size of innovations.
 #' Smaller values for `s` tend to produce smoother series.
-#' `s` must be positive.
 #'
 #' Argument `sd` controls variance in
 #' initial values. Setting `sd` to `0` fixes initial
