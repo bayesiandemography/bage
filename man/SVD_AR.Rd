@@ -119,9 +119,11 @@ See below for details.}
 
 \item{n_coef}{Number of AR coefficients in \code{SVD_AR()}.}
 
-\item{s}{Scale for standard deviations terms.
-Default is \code{1}. Must be positive, except in \code{SVD_Lin()},
-where it can be \code{0}.}
+\item{s}{Scale for the standard deviation in the time series model.
+Smaller values concentrate the coefficients more tightly around
+the mean of that model. See the help for the corresponding
+time series prior. Default is \code{1}. Must be positive, except in
+\code{SVD_Lin()}, where it can be \code{0}.}
 
 \item{shape1, shape2}{Parameters for prior
 for partial autocorrelations in \code{SVD_AR()}, and for

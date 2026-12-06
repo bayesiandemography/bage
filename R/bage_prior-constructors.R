@@ -2643,9 +2643,11 @@ SVD <- function(ssvd,
 #'
 #' @inheritParams SVD
 #' @param n_coef Number of AR coefficients in `SVD_AR()`.
-#' @param s Scale for standard deviations terms.
-#' Default is `1`. Must be positive, except in `SVD_Lin()`,
-#' where it can be `0`.
+#' @param s Scale for the standard deviation in the time series model.
+#' Smaller values concentrate the coefficients more tightly around
+#' the mean of that model. See the help for the corresponding
+#' time series prior. Default is `1`. Must be positive, except in
+#' `SVD_Lin()`, where it can be `0`.
 #' @param sd Standard deviation
 #' of initial value for random walks. Default is `1`.
 #' Can be `0`.
