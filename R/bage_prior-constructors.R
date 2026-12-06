@@ -1155,28 +1155,18 @@ NFix <- function(sd = 1) {
 #'
 #' By default, innovations in the random walk
 #' are normally distributed. Supplying a value for `df`
-#' replaces this normal distribution with a t distribution:
+#' replaces the normal distribution with a t distribution:
 #' each term of the form \eqn{\text{N}(m, \tau^2)}
 #' in the model for innovations becomes
-#' \eqn{\text{t}_{\mathtt{df}}(m, \tau^2)}, a t distribution
-#' with `df` degrees of freedom, location \eqn{m},
-#' and scale \eqn{\tau}. Other parts of the
+#' \eqn{\text{t}_{\mathtt{df}}(m, \tau^2)}. Other parts of the
 #' model, such as initial values, are unaffected.
 #'
 #' With t-distributed innovations, most steps in the
 #' random walk are similar in size to steps with
 #' normal innovations, but occasional steps are much larger.
-#' The prior can then accommodate occasional jumps,
-#' such as those caused by wars, pandemics,
-#' or changes in definitions, without making the
-#' rest of the series less smooth.
-#' Smaller values of `df` give more extreme jumps.
-#' Values between 3 and 7 suit series with
-#' occasional jumps. Setting `df` to `1` gives
-#' a Cauchy distribution. Setting `df` to `Inf`
-#' gives the same model as the default.
-#' Setting `df` to 2 or less can make
-#' [fit()][fit.bage_mod] fail.
+#' Setting `df` to small values (especially
+#' values of 2 or less) can cause
+#' [fit()][fit.bage_mod] to fail.
 #'
 #' When `df` is supplied, \eqn{\tau} is a scale
 #' parameter, rather than a standard deviation, and
@@ -1186,10 +1176,6 @@ NFix <- function(sd = 1) {
 #' of the innovations is
 #' \eqn{\tau \sqrt{\mathtt{df} / (\mathtt{df} - 2)}}.
 #' Otherwise it is infinite.
-#'
-#' Forecasts also use t-distributed innovations,
-#' so they include occasional large jumps. These
-#' mainly affect the outer quantiles of forecasts.
 #'
 #' @inheritSection AR Constraints
 #' 
@@ -2584,97 +2570,70 @@ SVD <- function(ssvd,
 #'
 #'
 #' @section Mathematical details:
-#' 
-#' When the interaction being modelled only involves
-#' age and time, or age, sex/gender, and time
-#' 
-#' \deqn{\pmb{\beta}_t = \pmb{F} \pmb{\alpha}_t + \pmb{g},}
 #'
-#' and when it involves other variables besides age, sex/gender, and time,
+#' An age-profile or age-sex profile in period \eqn{t}
+#' is a linear function of the SVD
+#' coefficients. The precise relationship
+#' depends on whether the term contains a
+#' sex or gender variable, whether it contains any further variables,
+#' and on `indep`:
 #'
-#' \deqn{\pmb{\beta}_{u,t} = \pmb{F} \pmb{\alpha}_{u,t} + \pmb{g},}
+#' |  | `indep = TRUE` | `indep = FALSE` |
+#' | --- | --- | --- |
+#' | No sex or gender | \eqn{\pmb{\beta}_t = \pmb{F}\pmb{\alpha}_t + \pmb{g}} | \eqn{\pmb{\beta}_t = \pmb{F}\pmb{\alpha}_t + \pmb{g}} |
+#' | Sex or gender, no other variables | \eqn{\pmb{\beta}_{s,t} = \pmb{F}_s\pmb{\alpha}_{s,t} + \pmb{g}_s} | \eqn{\pmb{\beta}_t = \pmb{F}\pmb{\alpha}_t + \pmb{g}} |
+#' | Sex or gender, and other variables | \eqn{\pmb{\beta}_{u,s,t} = \pmb{F}_s\pmb{\alpha}_{u,s,t} + \pmb{g}_s} | \eqn{\pmb{\beta}_{u,t} = \pmb{F}\pmb{\alpha}_{u,t} + \pmb{g}} |
 #'
 #' where
-#' - \eqn{\pmb{\beta}} is an interaction involving age, time, possibly sex/gender,
-#'   and possibly other variables;
-#' - \eqn{\pmb{\beta}_t} is a subvector of \eqn{\pmb{\beta}} holding
-#'   values for period \eqn{t};
-#' - \eqn{\pmb{\beta}_{u,t}} is a subvector of \eqn{\pmb{\beta}_t} holding
-#'   values for the  \eqn{u}th combination of the non-age, non-time,
-#'   non-sex/gender variables for period \eqn{t};
-#' - \eqn{\pmb{F}} is a known matrix; and
-#' - \eqn{\pmb{g}} is a known vector.
-#' 
-#' \eqn{\pmb{F}} and \eqn{\pmb{g}} are constructed from
+#' - \eqn{\pmb{\beta}_t} is an age profile or age-sex/gender
+#'   profile in period \eqn{t};
+#' - \eqn{\pmb{\beta}_{s,t}} is the age profile for sex/gender
+#'   \eqn{s} in period \eqn{t};
+#' - \eqn{\pmb{\beta}_{u,t}} is a profile in period \eqn{t} for the
+#'   \eqn{u}th combination of variables other than age, sex/gender,
+#'   and time;
+#' - \eqn{\pmb{\beta}_{u,s,t}} is a profile for sex/gender \eqn{s},
+#'   and the \eqn{u}th combination of variables other than age, sex/gender,
+#'   and time.
+#'
+#' \eqn{\pmb{F}}, \eqn{\pmb{F}_s}, \eqn{\pmb{g}},
+#' and \eqn{\pmb{g}_s} are constructed from
 #' a large database of age-specific demographic estimates
-#' by applying the singular value decomposition, and then standardizing.
+#' by performing an SVD and standardizing.
+#' They have the following form:
 #'
-#' With `SVD_AR()`, the prior for the \eqn{k}th element
-#' of \eqn{\pmb{\alpha}_t} or \eqn{\pmb{\alpha}_{u,t}} is
+#' |  | `indep = TRUE` | `indep = FALSE` |
+#' | --- | --- | --- |
+#' | No sex or gender | \eqn{\pmb{F}} is \eqn{J \times n}; \eqn{\pmb{g}} has \eqn{J} elements | \eqn{\pmb{F}} is \eqn{J \times n}; \eqn{\pmb{g}} has \eqn{J} elements |
+#' | Sex or gender, no other variables | \eqn{\pmb{F}_s} is \eqn{(J/S) \times n}; \eqn{\pmb{g}_s} has \eqn{J/S} elements | \eqn{\pmb{F}} is \eqn{J \times n}; \eqn{\pmb{g}} has \eqn{J} elements |
+#' | Sex or gender, and other variables | \eqn{\pmb{F}_s} is \eqn{(V/S) \times n}; \eqn{\pmb{g}_s} has \eqn{V/S} elements | \eqn{\pmb{F}} is \eqn{V \times n}; \eqn{\pmb{g}} has \eqn{V} elements |
 #'
-#' \deqn{\alpha_{k,t} = \phi_1 \alpha_{k,t-1} + \cdots + \phi_n \alpha_{k,t-n} + \epsilon_{k,t}}
+#' - \eqn{J} is the number of elements of \eqn{\pmb{\beta}_t};
+#' - \eqn{V} is the number of elements of \eqn{\pmb{\beta}_{u,t}};
+#' - \eqn{S} is the number of sexes/genders; and
+#' - \eqn{n} is the number of components from the SVD.
 #'
-#' or
+#' Each coefficient vector obeys the recursion below. (Initial
+#' values are omitted.) When `indep` is `TRUE`, the same recursion
+#' applies to \eqn{\pmb{\alpha}_{s,t}} in place of \eqn{\pmb{\alpha}_t},
+#' and to \eqn{\pmb{\alpha}_{u,s,t}} in place of \eqn{\pmb{\alpha}_{u,t}}.
 #'
-#' \deqn{\alpha_{k,u,t} = \phi_1 \alpha_{k,u,t-1} + \cdots + \phi_n \alpha_{k,u,t-n} + \epsilon_{k,u,t};}
+#' | Prior | No other variables | Other variables |
+#' | --- | --- | --- |
+#' | `SVD_RW()` | \eqn{\pmb{\alpha}_t = \pmb{\alpha}_{t-1} + \pmb{\epsilon}_t} | \eqn{\pmb{\alpha}_{u,t} = \pmb{\alpha}_{u,t-1} + \pmb{\epsilon}_{u,t}} |
+#' | `SVD_RW2()` | \eqn{\pmb{\alpha}_t = 2\pmb{\alpha}_{t-1} - \pmb{\alpha}_{t-2} + \pmb{\epsilon}_t} | \eqn{\pmb{\alpha}_{u,t} = 2\pmb{\alpha}_{u,t-1} - \pmb{\alpha}_{u,t-2} + \pmb{\epsilon}_{u,t}} |
+#' | `SVD_AR()` | \eqn{\pmb{\alpha}_t = \phi_1\pmb{\alpha}_{t-1} + \cdots + \phi_n\pmb{\alpha}_{t-n} + \pmb{\epsilon}_t} | \eqn{\pmb{\alpha}_{u,t} = \phi_1\pmb{\alpha}_{u,t-1} + \cdots + \phi_n\pmb{\alpha}_{u,t-n} + \pmb{\epsilon}_{u,t}} |
+#' | `SVD_AR1()` | \eqn{\pmb{\alpha}_t = \phi\pmb{\alpha}_{t-1} + \pmb{\epsilon}_t} | \eqn{\pmb{\alpha}_{u,t} = \phi\pmb{\alpha}_{u,t-1} + \pmb{\epsilon}_{u,t}} |
+#' | `SVD_DRW()` | \eqn{\pmb{\alpha}_t = \phi\pmb{\alpha}_{t-1} + \pmb{\epsilon}_t} | \eqn{\pmb{\alpha}_{u,t} = \phi\pmb{\alpha}_{u,t-1} + \pmb{\epsilon}_{u,t}} |
+#' | `SVD_DRW2()` | \eqn{\pmb{\alpha}_t = \pmb{\alpha}_{t-1} + \phi(\pmb{\alpha}_{t-1} - \pmb{\alpha}_{t-2}) + \pmb{\epsilon}_t} | \eqn{\pmb{\alpha}_{u,t} = \pmb{\alpha}_{u,t-1} + \phi(\pmb{\alpha}_{u,t-1} - \pmb{\alpha}_{u,t-2}) + \pmb{\epsilon}_{u,t}} |
+#' | `SVD_Lin()` | \eqn{\pmb{\alpha}_t = (t - (T+1)/2)\pmb{\eta} + \pmb{\epsilon}_t} | \eqn{\pmb{\alpha}_{u,t} = (t - (T+1)/2)\pmb{\eta} + \pmb{\epsilon}_{u,t}} |
 #'
-#' with `SVD_AR1()`, it is
+#' \eqn{\pmb{\eta}} is the \eqn{n}-vector of slopes, with one element
+#' per component. The time dimension in `SVD_RW()` must have length
+#' at least 2.
 #'
-#' \deqn{\alpha_{k,t} = \phi \alpha_{k,t-1} + \epsilon_{k,t}}
-#'
-#' or
-#'
-#' \deqn{\alpha_{k,u,t} = \phi \alpha_{k,u,t-1} + \epsilon_{k,u,t};}
-#'
-#' with `SVD_Lin()`, it is
-#'
-#' \deqn{\alpha_{k,t} = (t - (T+1)/2) \eta + \epsilon_{k,t}}
-#' 
-#' or
-#'
-#' \deqn{\alpha_{k,u,t} = (t - (T+1)/2) \eta + \epsilon_{k,u,t};}
-#' 
-#' with `SVD_RW()`, it is
-#'
-#' \deqn{\alpha_{k,t} = \alpha_{k,t-1} + \epsilon_{k,t}}
-#'
-#' or
-#'
-#' \deqn{\alpha_{k,u,t} = \alpha_{k,u,t-1} + \epsilon_{k,u,t};}
-#'
-#' The time dimension must have length at least 2.
-#' 
-#' with `SVD_RW2()`, it is
-#'
-#' \deqn{\alpha_{k,t} = 2 \alpha_{k,t-1} - \alpha_{k,t-2} + \epsilon_{k,t}}
-#'
-#' or
-#'
-#' \deqn{\alpha_{k,u,t} = 2 \alpha_{k,u,t-1} - \alpha_{k,u,t-2} + \epsilon_{k,u,t};}
-#' 
-#' with `SVD_DRW()`, it is
-#'
-#' \deqn{\alpha_{k,t} = \phi \alpha_{k,t-1} + \epsilon_{k,t}}
-#'
-#' or
-#'
-#' \deqn{\alpha_{k,u,t} = \phi \alpha_{k,u,t-1} + \epsilon_{k,u,t};}
-#'
-#' and with `SVD_DRW2()`, it is
-#'
-#' \deqn{\alpha_{k,t} = \alpha_{k,t-1} + \phi (\alpha_{k,t-1} - \alpha_{k,t-2}) + \epsilon_{k,t}}
-#'
-#' or
-#'
-#' \deqn{\alpha_{k,u,t} = \alpha_{k,u,t-1} + \phi (\alpha_{k,u,t-1} - \alpha_{k,u,t-2}) + \epsilon_{k,u,t}.}
-#'
-#' `SVD_AR1()` and `SVD_DRW()` are almost but not quite identical.
-#' In `SVD_AR1()`, the variance of \eqn{\epsilon_t}
-#' is chosen so that \eqn{\alpha_t} has marginal variance \eqn{\tau^2},
-#' while in `SVD_DRW()`, \eqn{\epsilon_t} has variance \eqn{\tau^2}.
-#'
-#' For details on the time series models, see [AR()], [AR1()],
-#' [Lin()], [RW()], [RW2()], [DRW()], and [DRW2()].
+#' For details on the time series models, including the initial values,
+#' see [AR()], [AR1()], [Lin()], [RW()], [RW2()], [DRW()], and [DRW2()].
 #' 
 #' @inheritSection AR Constraints
 #'

@@ -1229,7 +1229,7 @@ where
 - `ssvd` is an object containing $\pmb{F}$ and $\pmb{g}$
 - `v` is the version of `ssvd` to use, with `NULL` giving the latest
 - `n_comp` is $K_m$
-- `indep` determines whether and independent or joint model will be used if the term being modelled contains a sex or gender variable.
+- `indep` determines whether an independent or joint model will be used if the term being modelled contains a sex or gender variable.
 - `s` is $A_{\tau}^{(m)}$
 - `sd` is $A_0^{(m)}$
 - `df` is $\nu_m$. The default, `NULL`, gives normal innovations (Section \@ref(sec:t-innov)).

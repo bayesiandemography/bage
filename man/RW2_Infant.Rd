@@ -86,28 +86,18 @@ Parameter \eqn{\tau} has a half-normal prior
 
 By default, innovations in the random walk
 are normally distributed. Supplying a value for \code{df}
-replaces this normal distribution with a t distribution:
+replaces the normal distribution with a t distribution:
 each term of the form \eqn{\text{N}(m, \tau^2)}
 in the model for innovations becomes
-\eqn{\text{t}_{\mathtt{df}}(m, \tau^2)}, a t distribution
-with \code{df} degrees of freedom, location \eqn{m},
-and scale \eqn{\tau}. Other parts of the
+\eqn{\text{t}_{\mathtt{df}}(m, \tau^2)}. Other parts of the
 model, such as initial values, are unaffected.
 
 With t-distributed innovations, most steps in the
 random walk are similar in size to steps with
 normal innovations, but occasional steps are much larger.
-The prior can then accommodate occasional jumps,
-such as those caused by wars, pandemics,
-or changes in definitions, without making the
-rest of the series less smooth.
-Smaller values of \code{df} give more extreme jumps.
-Values between 3 and 7 suit series with
-occasional jumps. Setting \code{df} to \code{1} gives
-a Cauchy distribution. Setting \code{df} to \code{Inf}
-gives the same model as the default.
-Setting \code{df} to 2 or less can make
-\link[=fit.bage_mod]{fit()} fail.
+Setting \code{df} to small values (especially
+values of 2 or less) can cause
+\link[=fit.bage_mod]{fit()} to fail.
 
 When \code{df} is supplied, \eqn{\tau} is a scale
 parameter, rather than a standard deviation, and
@@ -117,10 +107,6 @@ When \code{df} is greater than 2, the standard deviation
 of the innovations is
 \eqn{\tau \sqrt{\mathtt{df} / (\mathtt{df} - 2)}}.
 Otherwise it is infinite.
-
-Forecasts also use t-distributed innovations,
-so they include occasional large jumps. These
-mainly affect the outer quantiles of forecasts.
 }
 
 \section{Constraints}{
