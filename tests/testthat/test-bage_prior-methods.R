@@ -10695,6 +10695,335 @@ test_that("'generate' works with bage_prior_svd_rw2zero - no sex, n_by = 2, con 
   expect_setequal(names(ans_obtained), c("draw", "by", "along", "sex", "age", "value"))
 })
 
+draw_alpha_svd_dynamic <- function(x, n_draw) {
+  cls <- class(x)[[1L]]
+  if (cls == "bage_prior_svd_ar") {
+    function(matrix_along_by) {
+      coef <- draw_vals_coef(prior = x, n_sim = n_draw)
+      sd <- draw_vals_sd(prior = x, n_sim = n_draw)
+      n_level_svd <- length(matrix_along_by)
+      levels_effect_svd <- seq_len(n_level_svd)
+      draw_vals_ar(coef = coef,
+                   sd = sd,
+                   matrix_along_by = matrix_along_by,
+                   levels_effect = levels_effect_svd)
+    }
+  }
+  else if (cls == "bage_prior_svd_drwrandom") {
+    sd_init <- x$specific$sd
+    function(matrix_along_by) {
+      sd_innov <- draw_vals_sd(prior = x, n_sim = n_draw)
+      coef <- draw_vals_coef_drw(prior = x, n_sim = n_draw)
+      df <- df_innov(x)
+      n_level_svd <- length(matrix_along_by)
+      levels_effect_svd <- seq_len(n_level_svd)
+      draw_vals_drw(sd = sd_innov,
+                    sd_init = sd_init,
+                    coef = coef,
+                    matrix_along_by = matrix_along_by,
+                    levels_effect = levels_effect_svd,
+                    df = df)
+    }
+  }
+  else if (cls == "bage_prior_svd_drwzero") {
+    function(matrix_along_by) {
+      sd_innov <- draw_vals_sd(prior = x, n_sim = n_draw)
+      coef <- draw_vals_coef_drw(prior = x, n_sim = n_draw)
+      df <- df_innov(x)
+      n_level_svd <- length(matrix_along_by)
+      levels_effect_svd <- seq_len(n_level_svd)
+      draw_vals_drw(sd = sd_innov,
+                    sd_init = 0,
+                    coef = coef,
+                    matrix_along_by = matrix_along_by,
+                    levels_effect = levels_effect_svd,
+                    df = df)
+    }
+  }
+  else if (cls == "bage_prior_svd_drw2random") {
+    sd_init <- x$specific$sd
+    sd_slope <- x$specific$sd_slope
+    function(matrix_along_by) {
+      sd_innov <- draw_vals_sd(prior = x, n_sim = n_draw)
+      coef <- draw_vals_coef_drw(prior = x, n_sim = n_draw)
+      df <- df_innov(x)
+      n_level_svd <- length(matrix_along_by)
+      levels_effect_svd <- seq_len(n_level_svd)
+      draw_vals_drw2(sd = sd_innov,
+                     sd_init = sd_init,
+                     sd_slope = sd_slope,
+                     coef = coef,
+                     matrix_along_by = matrix_along_by,
+                     levels_effect = levels_effect_svd,
+                     df = df)
+    }
+  }
+  else if (cls == "bage_prior_svd_drw2zero") {
+    sd_slope <- x$specific$sd_slope
+    function(matrix_along_by) {
+      sd_innov <- draw_vals_sd(prior = x, n_sim = n_draw)
+      coef <- draw_vals_coef_drw(prior = x, n_sim = n_draw)
+      df <- df_innov(x)
+      n_level_svd <- length(matrix_along_by)
+      levels_effect_svd <- seq_len(n_level_svd)
+      draw_vals_drw2(sd = sd_innov,
+                     sd_init = 0,
+                     sd_slope = sd_slope,
+                     coef = coef,
+                     matrix_along_by = matrix_along_by,
+                     levels_effect = levels_effect_svd,
+                     df = df)
+    }
+  }
+  else if (cls == "bage_prior_svd_lin") {
+    mean_slope <- x$specific$mean_slope
+    sd_slope <- x$specific$sd_slope
+    function(matrix_along_by) {
+      slope <- draw_vals_slope(mean_slope = mean_slope,
+                               sd_slope = sd_slope,
+                               matrix_along_by = matrix_along_by,
+                               n_sim = n_draw)
+      sd <- draw_vals_sd(prior = x, n_sim = n_draw)
+      n_level_svd <- length(matrix_along_by)
+      levels_effect_svd <- seq_len(n_level_svd)
+      draw_vals_lin(slope = slope,
+                    sd = sd,
+                    matrix_along_by = matrix_along_by,
+                    labels = levels_effect_svd)
+    }
+  }
+  else if (cls == "bage_prior_svd_linex") {
+    mean_slope <- x$specific$mean_slope
+    sd_slope <- x$specific$sd_slope
+    function(matrix_along_by) {
+      slope <- draw_vals_slope(mean_slope = mean_slope,
+                               sd_slope = sd_slope,
+                               matrix_along_by = matrix_along_by,
+                               n_sim = n_draw)
+      n_level_svd <- length(matrix_along_by)
+      levels_effect_svd <- seq_len(n_level_svd)
+      draw_vals_lintrend(slope = slope,
+                         matrix_along_by = matrix_along_by,
+                         labels = levels_effect_svd)
+    }
+  }
+  else if (cls == "bage_prior_svd_rw2random") {
+    sd_init <- x$specific$sd
+    sd_slope <- x$specific$sd_slope
+    function(matrix_along_by) {
+      sd_innov <- draw_vals_sd(prior = x, n_sim = n_draw)
+      df <- df_innov(x)
+      n_level_svd <- length(matrix_along_by)
+      levels_effect_svd <- seq_len(n_level_svd)
+      draw_vals_rw2(sd = sd_innov,
+                    sd_init = sd_init,
+                    sd_slope = sd_slope,
+                    matrix_along_by = matrix_along_by,
+                    levels_effect = levels_effect_svd,
+                    df = df)
+    }
+  }
+  else if (cls == "bage_prior_svd_rw2zero") {
+    sd_slope <- x$specific$sd_slope
+    function(matrix_along_by) {
+      sd_innov <- draw_vals_sd(prior = x, n_sim = n_draw)
+      df <- df_innov(x)
+      n_level_svd <- length(matrix_along_by)
+      levels_effect_svd <- seq_len(n_level_svd)
+      draw_vals_rw2(sd = sd_innov,
+                    sd_init = 0,
+                    sd_slope = sd_slope,
+                    matrix_along_by = matrix_along_by,
+                    levels_effect = levels_effect_svd,
+                    df = df)
+    }
+  }
+  else
+    stop("No free-series draw for ", cls)
+}
+
+expect_svd_dynamic_con_by <- function(x, n_along, n_by, n_draw) {
+  draw_alpha <- draw_alpha_svd_dynamic(x = x, n_draw = n_draw)
+  set.seed(0)
+  ans_obtained <- generate(x,
+                           n_along = n_along,
+                           n_by = n_by,
+                           n_draw = n_draw)
+  set.seed(0)
+  l <- generate_prior_svd_helper(x = x,
+                                 n_along = n_along,
+                                 n_by = n_by,
+                                 n_draw = n_draw)
+  ans <- l$ans
+  levels_age <- unique(ans$age)
+  levels_age <- as.character(levels_age)
+  has_sex <- "sex" %in% names(ans)
+  if (has_sex) {
+    levels_sex <- unique(ans$sex)
+    levels_sex <- as.character(levels_sex)
+    dimnames_term <- list(age = levels_age,
+                          sex = levels_sex,
+                          time = seq_len(n_along),
+                          by = seq_len(n_by))
+    var_sexgender <- "sex"
+  }
+  else {
+    dimnames_term <- list(age = levels_age,
+                          time = seq_len(n_along),
+                          by = seq_len(n_by))
+    var_sexgender <- NULL
+  }
+  matrix_along_by <- make_matrix_along_by_effectfree_inner(prior = x,
+                                                           dimnames_term = dimnames_term,
+                                                           var_time = "time",
+                                                           var_age = "age",
+                                                           var_sexgender = var_sexgender,
+                                                           append_zero = FALSE)
+  alpha <- draw_alpha(matrix_along_by)
+  matrix <- make_matrix_effectfree_effect_inner(prior = x,
+                                                dimnames_term = dimnames_term,
+                                                var_time = "time",
+                                                var_age = "age",
+                                                var_sexgender = var_sexgender,
+                                                append_zero = FALSE,
+                                                con = "by")
+  offset <- make_offset_effectfree_effect_svd(prior = x,
+                                              dimnames_term = dimnames_term,
+                                              var_time = "time",
+                                              var_age = "age",
+                                              var_sexgender = var_sexgender)
+  value <- matrix %*% alpha + offset
+  ans$value <- as.double(value)
+  expect_equal(ans_obtained, ans)
+  sum_age <- tapply(ans_obtained$value,
+                    ans_obtained[c("draw", "along", "by")],
+                    sum)
+  expect_lt(max(abs(sum_age)), 1e-8)
+  sum_by <- tapply(ans_obtained$value,
+                   ans_obtained[c("draw", "along", "age")],
+                   sum)
+  expect_lt(max(abs(sum_by)), 1e-8)
+}
+
+test_that("'generate' with SVD_RW2 con by maps the free coefficient walks", {
+  expect_svd_dynamic_con_by(x = SVD_RW2(HFD, con = "by", n_comp = 2),
+                            n_along = 4,
+                            n_by = 2,
+                            n_draw = 3)
+})
+
+test_that("'generate' with SVD_RW2 con by maps the free coefficient walks, indep", {
+  expect_svd_dynamic_con_by(x = SVD_RW2(LFP, indep = TRUE, con = "by", n_comp = 2),
+                            n_along = 4,
+                            n_by = 3,
+                            n_draw = 2)
+})
+
+test_that("'generate' with SVD_RW2 con by maps the free coefficient walks, sd = 0", {
+  expect_svd_dynamic_con_by(x = SVD_RW2(HFD, sd = 0, con = "by", n_comp = 2),
+                            n_along = 4,
+                            n_by = 2,
+                            n_draw = 3)
+})
+
+test_that("'generate' with SVD_RW2 con by maps the free coefficient walks, finite df", {
+  expect_svd_dynamic_con_by(x = SVD_RW2(HFD, con = "by", n_comp = 2, df = 4),
+                            n_along = 4,
+                            n_by = 2,
+                            n_draw = 3)
+})
+
+test_that("'generate' with SVD_DRW con by maps the free coefficient walks", {
+  expect_svd_dynamic_con_by(x = SVD_DRW(HFD, con = "by", n_comp = 2),
+                            n_along = 4,
+                            n_by = 2,
+                            n_draw = 3)
+})
+
+test_that("'generate' with SVD_DRW con by maps the free coefficient walks, sd = 0", {
+  expect_svd_dynamic_con_by(x = SVD_DRW(HFD, sd = 0, con = "by", n_comp = 2),
+                            n_along = 4,
+                            n_by = 2,
+                            n_draw = 3)
+})
+
+test_that("'generate' with SVD_DRW con by maps the free coefficient walks, finite df", {
+  expect_svd_dynamic_con_by(x = SVD_DRW(HFD, con = "by", n_comp = 2, df = 4),
+                            n_along = 4,
+                            n_by = 2,
+                            n_draw = 3)
+})
+
+test_that("'generate' with SVD_DRW2 con by maps the free coefficient walks", {
+  expect_svd_dynamic_con_by(x = SVD_DRW2(HFD, con = "by", n_comp = 2),
+                            n_along = 4,
+                            n_by = 2,
+                            n_draw = 3)
+})
+
+test_that("'generate' with SVD_DRW2 con by maps the free coefficient walks, sd = 0", {
+  expect_svd_dynamic_con_by(x = SVD_DRW2(HFD, sd = 0, con = "by", n_comp = 2, df = 4),
+                            n_along = 4,
+                            n_by = 2,
+                            n_draw = 2)
+})
+
+test_that("'generate' with SVD_Lin con by maps the free coefficient series", {
+  expect_svd_dynamic_con_by(x = SVD_Lin(HFD, con = "by", n_comp = 2),
+                            n_along = 4,
+                            n_by = 2,
+                            n_draw = 3)
+})
+
+test_that("'generate' with SVD_Lin con by maps the free coefficient series, s = 0", {
+  expect_svd_dynamic_con_by(x = SVD_Lin(HFD, s = 0, con = "by", n_comp = 2),
+                            n_along = 4,
+                            n_by = 2,
+                            n_draw = 3)
+})
+
+test_that("'generate' with SVD_Lin con by maps the free coefficient series, indep", {
+  expect_svd_dynamic_con_by(x = SVD_Lin(LFP, indep = TRUE, con = "by", n_comp = 2),
+                            n_along = 4,
+                            n_by = 2,
+                            n_draw = 2)
+})
+
+test_that("'generate' with SVD_AR con by maps the free coefficient series", {
+  expect_svd_dynamic_con_by(x = SVD_AR(HFD, con = "by", n_comp = 2),
+                            n_along = 4,
+                            n_by = 2,
+                            n_draw = 3)
+})
+
+test_that("'generate' with SVD_AR1 con by maps the free coefficient series", {
+  expect_svd_dynamic_con_by(x = SVD_AR1(HFD, con = "by", n_comp = 2),
+                            n_along = 4,
+                            n_by = 2,
+                            n_draw = 3)
+})
+
+test_that("'generate' with SVD_AR con by maps the free coefficient series, indep", {
+  expect_svd_dynamic_con_by(x = SVD_AR(LFP, indep = TRUE, con = "by", n_comp = 2),
+                            n_along = 4,
+                            n_by = 2,
+                            n_draw = 2)
+})
+
+test_that("'generate' with dynamic SVD con by and n_by = 1 is zero", {
+  priors <- list(SVD_RW2(HFD, con = "by", n_comp = 2),
+                 SVD_DRW(HFD, con = "by", n_comp = 2),
+                 SVD_DRW2(HFD, con = "by", n_comp = 2),
+                 SVD_Lin(HFD, con = "by", n_comp = 2),
+                 SVD_Lin(HFD, s = 0, con = "by", n_comp = 2),
+                 SVD_AR(HFD, con = "by", n_comp = 2),
+                 SVD_AR1(HFD, con = "by", n_comp = 2))
+  for (x in priors) {
+    ans <- generate(x, n_along = 4, n_by = 1, n_draw = 2)
+    expect_equal(ans$value, rep(0, nrow(ans)))
+  }
+})
+
 
 ## 'has_hyperrandfree' --------------------------------------------------------
 
