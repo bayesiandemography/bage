@@ -89,7 +89,7 @@ When \code{SVD()} is used with an age main effect,
 
 where
 \itemize{
-\item \eqn{\pmb{\beta}} is a main effect or interaction involving age;
+\item \eqn{\pmb{\beta}} is an age main effect;
 \item \eqn{J} is the number of elements of \eqn{\pmb{\beta}};
 \item \eqn{n} is the number of components from the SVD;
 \item \eqn{\pmb{F}} is a known matrix with dimension \eqn{J \times n}; and
@@ -100,8 +100,9 @@ where
 a large database of age-specific demographic estimates
 by performing an SVD and standardizing.
 
-The elements of \eqn{\pmb{\alpha}} have prior
-\deqn{\alpha_k \sim \text{N}(0, 1), \quad k = 1, \cdots, K.}
+\eqn{\pmb{\alpha}} has prior
+\deqn{\pmb{\alpha} \sim \text{N}(\pmb{0}, I_n),}
+where \eqn{I_n} is an \eqn{n \times n} identity matrix.
 
 \strong{Case 2: Term involving age and non-sex, non-gender variable(s)}
 
@@ -113,12 +114,16 @@ does not involve sex or gender,
 where
 \itemize{
 \item \eqn{\pmb{\beta}_u} is a subvector of \eqn{\pmb{\beta}} holding
-values for the  \eqn{u}th combination of the non-age variables;
+values for the \eqn{u}th combination of the non-age variables;
 \item \eqn{V} is the number of elements of \eqn{\pmb{\beta}_u};
 \item \eqn{n} is the number of components from the SVD;
 \item \eqn{\pmb{F}} is a known matrix with dimension \eqn{V \times n}; and
 \item \eqn{\pmb{g}} is a known vector with \eqn{V} elements.
 }
+
+\eqn{\pmb{\alpha}_u} has prior
+\deqn{\pmb{\alpha}_u \sim \text{N}(\pmb{0}, I_n),}
+where \eqn{I_n} is an \eqn{n \times n} identity matrix.
 
 \strong{Case 3: Term involving age, sex/gender, and no other variables}
 
@@ -152,8 +157,10 @@ for all sexes/genders; and
 for all sexes/genders.
 }
 
-The elements of \eqn{\pmb{\alpha}_s} and \eqn{\pmb{\alpha}} have prior
-\deqn{\alpha_k \sim \text{N}(0, 1).}
+\eqn{\pmb{\alpha}_s} and \eqn{\pmb{\alpha}} have prior
+\deqn{\pmb{\alpha}_s \sim \text{N}(\pmb{0}, I_n)}
+\deqn{\pmb{\alpha} \sim \text{N}(\pmb{0}, I_n),}
+where \eqn{I_n} is an \eqn{n \times n} identity matrix.
 
 \strong{Case 4: Term involving age, sex/gender, and other variable(s)}
 
@@ -171,7 +178,8 @@ and when \code{indep} is \code{FALSE},
 
 where
 \itemize{
-\item \eqn{\pmb{\beta}} is an interaction involving sex/gender;
+\item \eqn{\pmb{\beta}} is an interaction involving age, sex/gender,
+and other variables;
 \item \eqn{\pmb{\beta}_{u,s}} is a subvector of \eqn{\pmb{\beta}},
 holding values for sex/gender \eqn{s} for the \eqn{u}th
 combination of the other variables;
@@ -187,6 +195,11 @@ for all sexes/genders; and
 \item \eqn{\pmb{g}} is a known vector with \eqn{V} elements, with values
 for all sexes/genders.
 }
+
+\eqn{\pmb{\alpha}_{u,s}} and \eqn{\pmb{\alpha}_u} have prior
+\deqn{\pmb{\alpha}_{u,s} \sim \text{N}(\pmb{0}, I_n)}
+\deqn{\pmb{\alpha}_u \sim \text{N}(\pmb{0}, I_n),}
+where \eqn{I_n} is an \eqn{n \times n} identity matrix.
 }
 
 \section{Scaled SVDs of demographic databases in bage}{
