@@ -1175,13 +1175,15 @@ Terms with an SVD prior cannot be forecasted.
 
 ```
 SVD(ssvd,
-    n_comp = NULL,
+    v = NULL,
+    n_comp = 3,
     indep = TRUE)
 ```
 where
 - `ssvd` is an object containing $\pmb{F}$ and $\pmb{g}$
-- `n_comp` is the number of components to be used (which defaults to `ceiling(n/2)`, where `n` is the number of components in `ssvd`
-- `indep` determines whether and independent or joint model will be used if the term being modelled contains a sex or gender variable.
+- `v` is the version of `ssvd` to use, with `NULL` giving the latest
+- `n_comp` is $K_m$. Defaults to 3.
+- `indep` determines whether an independent or joint model will be used if the term being modelled contains a sex or gender variable.
 
 
 ## SVD_RW() {#sec:pr-svd-rw}
