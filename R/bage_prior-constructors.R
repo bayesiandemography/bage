@@ -83,8 +83,7 @@
 #'   dimension, terms across each 'by' dimension are constrained
 #'   to sum to 0. When the term is the sum of two series, such as a
 #'   random walk and a seasonal effect, or a random walk and an AR
-#'   series, each series sums to zero as well. Dynamic SVD priors
-#'   are an exception.
+#'   series, each series sums to zero as well.
 #' 
 #' @param n_coef Number of lagged terms in the
 #' model, ie the order of the model. Default is `2`.

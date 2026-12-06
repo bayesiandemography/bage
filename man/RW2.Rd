@@ -146,8 +146,7 @@ Current options for \code{con} are:
 dimension, terms across each 'by' dimension are constrained
 to sum to 0. When the term is the sum of two series, such as a
 random walk and a seasonal effect, or a random walk and an AR
-series, each series sums to zero as well. Dynamic SVD priors
-are an exception.
+series, each series sums to zero as well.
 }
 }
 
