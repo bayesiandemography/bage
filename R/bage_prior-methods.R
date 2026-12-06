@@ -5988,24 +5988,27 @@ generate.bage_prior_spline <- function(x,
   ans <- l$ans
   sd <- draw_vals_sd(prior = x, n_sim = n_draw)
   n_comp <- get_n_comp_spline(prior = x, n_along = n_along)
-  matrix_along_by <- matrix(seq_len(n_comp * n_by) - 1L,
+  n_by_coef <- n_by
+  if (con == "by")
+    n_by_coef <- n_by - 1L
+  matrix_along_by <- matrix(seq_len(n_comp * n_by_coef) - 1L,
                             nrow = n_comp,
-                            ncol = n_by)
-  levels_spline <- seq_len(n_comp * n_by)
+                            ncol = n_by_coef)
+  levels_spline <- seq_len(n_comp * n_by_coef)
   rw2 <- draw_vals_rw2(sd = sd,
                        sd_init = sd_init,
                        sd_slope = sd_slope,
                        matrix_along_by = matrix_along_by,
                        levels_effect = levels_spline,
                        df = df_innov(x))
-  rw2 <- matrix(rw2, nrow = n_comp, ncol = n_by * n_draw)
-  m <- make_matrix_spline(n_along = n_along,
-                          n_comp = n_comp)
-  value <- m %*% rw2
+  rw2 <- matrix(rw2, nrow = n_comp, ncol = n_by_coef * n_draw)
+  m_spline <- make_matrix_spline(n_along = n_along,
+                                 n_comp = n_comp)
+  value <- m_spline %*% rw2
   if (con == "by") {
-    value <- matrix(value, nrow = n_along * n_by, ncol = n_draw)
-    m <- make_matrix_con_by(i_along = 1L, dim = c(n_along, n_by))
-    value <- m %*% value
+    value <- matrix(value, nrow = n_along * n_by_coef, ncol = n_draw)
+    m_z <- make_matrix_unconstr_constr_along(dim_after = c(n_along, n_by))
+    value <- m_z %*% value
   }
   value <- as.double(value)
   ans$value <- value

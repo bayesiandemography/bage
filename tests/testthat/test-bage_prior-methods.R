@@ -10231,14 +10231,14 @@ test_that("'generate' works with bage_prior_spline, n_by = 2, con = 'by'", {
   n_draw <- 25
   ans_obtained <- generate(x, n_along = n_along, n_by = n_by, n_draw = n_draw)
   set.seed(0)
-  rw2 <- generate(RW2(), n_along = n_comp, n_by = n_by, n_draw = n_draw)$value
+  n_by_free <- n_by - 1L
+  rw2 <- generate(RW2(), n_along = n_comp, n_by = n_by_free, n_draw = n_draw)$value
   rw2 <- matrix(rw2, nrow = n_comp)
-  m <- make_matrix_spline(n_along = n_along, n_comp = n_comp)
-  value <- m %*% rw2
-  value <- array(value, c(n_along, n_by, n_draw))
-  means <- apply(value, c(1, 3), mean)
-  value[,1,] <- value[,1,] - means
-  value[,2,] <- value[,2,] - means
+  m_spline <- make_matrix_spline(n_along = n_along, n_comp = n_comp)
+  value <- m_spline %*% rw2
+  value <- matrix(value, nrow = n_along * n_by_free, ncol = n_draw)
+  m_z <- make_matrix_unconstr_constr_along(dim_after = c(n_along, n_by))
+  value <- m_z %*% value
   draw <- rep(seq_len(n_draw), each = n_along * n_by)
   draw <- paste("Draw", draw)
   draw <- factor(draw, levels = unique(draw))
