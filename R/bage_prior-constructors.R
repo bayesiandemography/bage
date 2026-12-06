@@ -2580,7 +2580,8 @@ SVD <- function(ssvd,
 #'
 #' |  | `indep = TRUE` | `indep = FALSE` |
 #' | --- | --- | --- |
-#' | No sex or gender | \eqn{\pmb{\beta}_t = \pmb{F}\pmb{\alpha}_t + \pmb{g}} | \eqn{\pmb{\beta}_t = \pmb{F}\pmb{\alpha}_t + \pmb{g}} |
+#' | No sex or gender, no other variables | \eqn{\pmb{\beta}_t = \pmb{F}\pmb{\alpha}_t + \pmb{g}} | \eqn{\pmb{\beta}_t = \pmb{F}\pmb{\alpha}_t + \pmb{g}} |
+#' | No sex or gender, and other variables | \eqn{\pmb{\beta}_{u,t} = \pmb{F}\pmb{\alpha}_{u,t} + \pmb{g}} | \eqn{\pmb{\beta}_{u,t} = \pmb{F}\pmb{\alpha}_{u,t} + \pmb{g}} |
 #' | Sex or gender, no other variables | \eqn{\pmb{\beta}_{s,t} = \pmb{F}_s\pmb{\alpha}_{s,t} + \pmb{g}_s} | \eqn{\pmb{\beta}_t = \pmb{F}\pmb{\alpha}_t + \pmb{g}} |
 #' | Sex or gender, and other variables | \eqn{\pmb{\beta}_{u,s,t} = \pmb{F}_s\pmb{\alpha}_{u,s,t} + \pmb{g}_s} | \eqn{\pmb{\beta}_{u,t} = \pmb{F}\pmb{\alpha}_{u,t} + \pmb{g}} |
 #'
@@ -2604,7 +2605,8 @@ SVD <- function(ssvd,
 #'
 #' |  | `indep = TRUE` | `indep = FALSE` |
 #' | --- | --- | --- |
-#' | No sex or gender | \eqn{\pmb{F}} is \eqn{J \times n}; \eqn{\pmb{g}} has \eqn{J} elements | \eqn{\pmb{F}} is \eqn{J \times n}; \eqn{\pmb{g}} has \eqn{J} elements |
+#' | No sex or gender, no other variables | \eqn{\pmb{F}} is \eqn{J \times n}; \eqn{\pmb{g}} has \eqn{J} elements | \eqn{\pmb{F}} is \eqn{J \times n}; \eqn{\pmb{g}} has \eqn{J} elements |
+#' | No sex or gender, and other variables | \eqn{\pmb{F}} is \eqn{V \times n}; \eqn{\pmb{g}} has \eqn{V} elements | \eqn{\pmb{F}} is \eqn{V \times n}; \eqn{\pmb{g}} has \eqn{V} elements |
 #' | Sex or gender, no other variables | \eqn{\pmb{F}_s} is \eqn{(J/S) \times n}; \eqn{\pmb{g}_s} has \eqn{J/S} elements | \eqn{\pmb{F}} is \eqn{J \times n}; \eqn{\pmb{g}} has \eqn{J} elements |
 #' | Sex or gender, and other variables | \eqn{\pmb{F}_s} is \eqn{(V/S) \times n}; \eqn{\pmb{g}_s} has \eqn{V/S} elements | \eqn{\pmb{F}} is \eqn{V \times n}; \eqn{\pmb{g}} has \eqn{V} elements |
 #'

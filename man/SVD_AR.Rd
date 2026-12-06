@@ -193,7 +193,8 @@ depends on whether the term contains a
 sex or gender variable, whether it contains any further variables,
 and on \code{indep}:\tabular{lll}{
     \tab \code{indep = TRUE} \tab \code{indep = FALSE} \cr
-   No sex or gender \tab \eqn{\pmb{\beta}_t = \pmb{F}\pmb{\alpha}_t + \pmb{g}} \tab \eqn{\pmb{\beta}_t = \pmb{F}\pmb{\alpha}_t + \pmb{g}} \cr
+   No sex or gender, no other variables \tab \eqn{\pmb{\beta}_t = \pmb{F}\pmb{\alpha}_t + \pmb{g}} \tab \eqn{\pmb{\beta}_t = \pmb{F}\pmb{\alpha}_t + \pmb{g}} \cr
+   No sex or gender, and other variables \tab \eqn{\pmb{\beta}_{u,t} = \pmb{F}\pmb{\alpha}_{u,t} + \pmb{g}} \tab \eqn{\pmb{\beta}_{u,t} = \pmb{F}\pmb{\alpha}_{u,t} + \pmb{g}} \cr
    Sex or gender, no other variables \tab \eqn{\pmb{\beta}_{s,t} = \pmb{F}_s\pmb{\alpha}_{s,t} + \pmb{g}_s} \tab \eqn{\pmb{\beta}_t = \pmb{F}\pmb{\alpha}_t + \pmb{g}} \cr
    Sex or gender, and other variables \tab \eqn{\pmb{\beta}_{u,s,t} = \pmb{F}_s\pmb{\alpha}_{u,s,t} + \pmb{g}_s} \tab \eqn{\pmb{\beta}_{u,t} = \pmb{F}\pmb{\alpha}_{u,t} + \pmb{g}} \cr
 }
@@ -219,7 +220,8 @@ a large database of age-specific demographic estimates
 by performing an SVD and standardizing.
 They have the following form:\tabular{lll}{
     \tab \code{indep = TRUE} \tab \code{indep = FALSE} \cr
-   No sex or gender \tab \eqn{\pmb{F}} is \eqn{J \times n}; \eqn{\pmb{g}} has \eqn{J} elements \tab \eqn{\pmb{F}} is \eqn{J \times n}; \eqn{\pmb{g}} has \eqn{J} elements \cr
+   No sex or gender, no other variables \tab \eqn{\pmb{F}} is \eqn{J \times n}; \eqn{\pmb{g}} has \eqn{J} elements \tab \eqn{\pmb{F}} is \eqn{J \times n}; \eqn{\pmb{g}} has \eqn{J} elements \cr
+   No sex or gender, and other variables \tab \eqn{\pmb{F}} is \eqn{V \times n}; \eqn{\pmb{g}} has \eqn{V} elements \tab \eqn{\pmb{F}} is \eqn{V \times n}; \eqn{\pmb{g}} has \eqn{V} elements \cr
    Sex or gender, no other variables \tab \eqn{\pmb{F}_s} is \eqn{(J/S) \times n}; \eqn{\pmb{g}_s} has \eqn{J/S} elements \tab \eqn{\pmb{F}} is \eqn{J \times n}; \eqn{\pmb{g}} has \eqn{J} elements \cr
    Sex or gender, and other variables \tab \eqn{\pmb{F}_s} is \eqn{(V/S) \times n}; \eqn{\pmb{g}_s} has \eqn{V/S} elements \tab \eqn{\pmb{F}} is \eqn{V \times n}; \eqn{\pmb{g}} has \eqn{V} elements \cr
 }
