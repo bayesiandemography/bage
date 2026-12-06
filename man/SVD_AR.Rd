@@ -243,6 +243,8 @@ or
 
 \deqn{\alpha_{k,u,t} = \alpha_{k,u,t-1} + \epsilon_{k,u,t};}
 
+The time dimension must have length at least 2.
+
 with \code{SVD_RW2()}, it is
 
 \deqn{\alpha_{k,t} = 2 \alpha_{k,t-1} - \alpha_{k,t-2} + \epsilon_{k,t}}

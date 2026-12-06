@@ -6322,6 +6322,95 @@ generate.bage_prior_svd_linex <- function(x,
 
 
 ## HAS_TESTS
+#' Generate an SVD Random Walk
+#'
+#' With `con` equal to `"by"`, draw the free coefficient walks
+#' used in estimation and map them with the estimation matrix.
+#'
+#' @param x Object of class `"bage_prior_svd_rwrandom"`
+#' or `"bage_prior_svd_rwzero"`.
+#' @param n_along Number of elements of the time dimension.
+#' @param n_by Number of combinations of 'by' variables.
+#' @param n_draw Number of draws.
+#' @param sd_init Standard deviation of the initial coefficient.
+#'
+#' @returns A tibble.
+#'
+#' @noRd
+generate_svd_rw <- function(x, n_along, n_by, n_draw, sd_init) {
+  con <- x$specific$con
+  l <- generate_prior_svd_helper(x = x,
+                                 n_along = n_along,
+                                 n_by = n_by,
+                                 n_draw = n_draw)
+  ans <- l$ans
+  sd_innov <- draw_vals_sd(prior = x, n_sim = n_draw)
+  df <- df_innov(x)
+  if (con == "by") {
+    levels_age <- unique(ans$age)
+    levels_age <- as.character(levels_age)
+    has_sex <- "sex" %in% names(ans)
+    if (has_sex) {
+      levels_sex <- unique(ans$sex)
+      levels_sex <- as.character(levels_sex)
+      dimnames_term <- list(age = levels_age,
+                            sex = levels_sex,
+                            time = seq_len(n_along),
+                            by = seq_len(n_by))
+      var_sexgender <- "sex"
+    }
+    else {
+      dimnames_term <- list(age = levels_age,
+                            time = seq_len(n_along),
+                            by = seq_len(n_by))
+      var_sexgender <- NULL
+    }
+    matrix_along_by <- make_matrix_along_by_effectfree_inner(prior = x,
+                                                             dimnames_term = dimnames_term,
+                                                             var_time = "time",
+                                                             var_age = "age",
+                                                             var_sexgender = var_sexgender,
+                                                             append_zero = FALSE)
+    n_level_svd <- length(matrix_along_by)
+    levels_effect_svd <- seq_len(n_level_svd)
+    alpha <- draw_vals_rw(sd = sd_innov,
+                          sd_init = sd_init,
+                          matrix_along_by = matrix_along_by,
+                          levels_effect = levels_effect_svd,
+                          df = df)
+    matrix <- make_matrix_effectfree_effect_inner(prior = x,
+                                                  dimnames_term = dimnames_term,
+                                                  var_time = "time",
+                                                  var_age = "age",
+                                                  var_sexgender = var_sexgender,
+                                                  append_zero = FALSE,
+                                                  con = con)
+    offset <- make_offset_effectfree_effect_svd(prior = x,
+                                                dimnames_term = dimnames_term,
+                                                var_time = "time",
+                                                var_age = "age",
+                                                var_sexgender = var_sexgender)
+    value <- matrix %*% alpha + offset
+  }
+  else {
+    matrix <- l$matrix
+    offset <- l$offset
+    matrix_along_by <- l$matrix_along_by
+    n_level_svd <- length(matrix_along_by)
+    levels_effect_svd <- seq_len(n_level_svd)
+    alpha <- draw_vals_rw(sd = sd_innov,
+                          sd_init = sd_init,
+                          matrix_along_by = matrix_along_by,
+                          levels_effect = levels_effect_svd,
+                          df = df)
+    value <- matrix %*% alpha + offset
+  }
+  value <- as.double(value)
+  ans$value <- value
+  ans
+}
+
+## HAS_TESTS
 #' @rdname generate.bage_prior_ar
 #' @export
 generate.bage_prior_svd_rwrandom <- function(x,
@@ -6331,32 +6420,11 @@ generate.bage_prior_svd_rwrandom <- function(x,
                                              ...) {
   check_has_no_dots(...)
   sd_init <- x$specific$sd
-  con <- x$specific$con
-  l <- generate_prior_svd_helper(x = x,
-                                 n_along = n_along,
-                                 n_by = n_by,
-                                 n_draw = n_draw)
-  ans <- l$ans
-  matrix <- l$matrix
-  offset <- l$offset
-  matrix_along_by <- l$matrix_along_by
-  sd_innov <- draw_vals_sd(prior = x, n_sim = n_draw)
-  n_level_svd <- length(matrix_along_by)
-  levels_effect_svd <- seq_len(n_level_svd)
-  alpha <- draw_vals_rw(sd = sd_innov,
-                        sd_init = sd_init,
-                        matrix_along_by = matrix_along_by,
-                        levels_effect = levels_effect_svd,
-                        df = df_innov(x))
-  value <- matrix %*% alpha + offset
-  if (con == "by") {
-    n_level_agesex <- nrow(matrix)
-    n_agesex <- n_level_agesex %/% (n_by * n_along)
-    m <- make_matrix_con_by(i_along = 3L, dim = c(n_agesex, n_by, n_along))
-    value <- m %*% value
-  }
-  ans$value <- as.double(value)
-  ans
+  generate_svd_rw(x = x,
+                  n_along = n_along,
+                  n_by = n_by,
+                  n_draw = n_draw,
+                  sd_init = sd_init)
 }
 
 ## HAS_TESTS
@@ -6368,32 +6436,11 @@ generate.bage_prior_svd_rwzero <- function(x,
                                            n_draw = 25,
                                            ...) {
   check_has_no_dots(...)
-  con <- x$specific$con
-  l <- generate_prior_svd_helper(x = x,
-                                 n_along = n_along,
-                                 n_by = n_by,
-                                 n_draw = n_draw)
-  ans <- l$ans
-  matrix <- l$matrix
-  offset <- l$offset
-  matrix_along_by <- l$matrix_along_by
-  sd_innov <- draw_vals_sd(prior = x, n_sim = n_draw)
-  n_level_svd <- length(matrix_along_by)
-  levels_effect_svd <- seq_len(n_level_svd)
-  alpha <- draw_vals_rw(sd = sd_innov,
-                        sd_init = 0,
-                        matrix_along_by = matrix_along_by,
-                        levels_effect = levels_effect_svd,
-                        df = df_innov(x))
-  value <- matrix %*% alpha + offset
-  if (con == "by") {
-    n_level_agesex <- nrow(matrix)
-    n_agesex <- n_level_agesex %/% (n_by * n_along)
-    m <- make_matrix_con_by(i_along = 3L, dim = c(n_agesex, n_by, n_along))
-    value <- m %*% value
-  }
-  ans$value <- as.double(value)
-  ans
+  generate_svd_rw(x = x,
+                  n_along = n_along,
+                  n_by = n_by,
+                  n_draw = n_draw,
+                  sd_init = 0)
 }
 
 ## HAS_TESTS
@@ -7271,7 +7318,7 @@ is_prior_ok_for_term.bage_prior_svd_rwrandom <- function(prior,
   check_prior_time(prior = prior,
                    nm = nm,
                    var_time = var_time)
-  min_length_along <- 3L
+  min_length_along <- 2L
   is_prior_ok_for_term_along(prior = prior,
                              min_length_along = min_length_along,
                              dimnames_term = dimnames_term,
@@ -7299,7 +7346,7 @@ is_prior_ok_for_term.bage_prior_svd_rwzero <- function(prior,
   check_prior_time(prior = prior,
                    nm = nm,
                    var_time = var_time)
-  min_length_along <- 3L
+  min_length_along <- 2L
   is_prior_ok_for_term_along(prior = prior,
                              min_length_along = min_length_along,
                              dimnames_term = dimnames_term,

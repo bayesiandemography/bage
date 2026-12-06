@@ -2641,6 +2641,8 @@ SVD <- function(ssvd,
 #' or
 #'
 #' \deqn{\alpha_{k,u,t} = \alpha_{k,u,t-1} + \epsilon_{k,u,t};}
+#'
+#' The time dimension must have length at least 2.
 #' 
 #' with `SVD_RW2()`, it is
 #'

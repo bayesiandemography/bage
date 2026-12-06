@@ -10548,6 +10548,113 @@ test_that("'generate' works with bage_prior_svd_rwzero - no sex, n_by = 2, con =
   expect_setequal(names(ans_obtained), c("draw", "by", "along", "age", "value"))
 })
 
+expect_svd_rw_con_by <- function(x, n_along, n_by, n_draw, sd_init) {
+  set.seed(0)
+  ans_obtained <- generate(x,
+                           n_along = n_along,
+                           n_by = n_by,
+                           n_draw = n_draw)
+  set.seed(0)
+  l <- generate_prior_svd_helper(x = x,
+                                 n_along = n_along,
+                                 n_by = n_by,
+                                 n_draw = n_draw)
+  ans <- l$ans
+  levels_age <- unique(ans$age)
+  levels_age <- as.character(levels_age)
+  has_sex <- "sex" %in% names(ans)
+  if (has_sex) {
+    levels_sex <- unique(ans$sex)
+    levels_sex <- as.character(levels_sex)
+    dimnames_term <- list(age = levels_age,
+                          sex = levels_sex,
+                          time = seq_len(n_along),
+                          by = seq_len(n_by))
+    var_sexgender <- "sex"
+  }
+  else {
+    dimnames_term <- list(age = levels_age,
+                          time = seq_len(n_along),
+                          by = seq_len(n_by))
+    var_sexgender <- NULL
+  }
+  matrix_along_by <- make_matrix_along_by_effectfree_inner(prior = x,
+                                                           dimnames_term = dimnames_term,
+                                                           var_time = "time",
+                                                           var_age = "age",
+                                                           var_sexgender = var_sexgender,
+                                                           append_zero = FALSE)
+  sd_innov <- draw_vals_sd(prior = x, n_sim = n_draw)
+  n_level_svd <- length(matrix_along_by)
+  levels_effect_svd <- seq_len(n_level_svd)
+  alpha <- draw_vals_rw(sd = sd_innov,
+                        sd_init = sd_init,
+                        matrix_along_by = matrix_along_by,
+                        levels_effect = levels_effect_svd,
+                        df = df_innov(x))
+  matrix <- make_matrix_effectfree_effect_inner(prior = x,
+                                                dimnames_term = dimnames_term,
+                                                var_time = "time",
+                                                var_age = "age",
+                                                var_sexgender = var_sexgender,
+                                                append_zero = FALSE,
+                                                con = "by")
+  offset <- make_offset_effectfree_effect_svd(prior = x,
+                                              dimnames_term = dimnames_term,
+                                              var_time = "time",
+                                              var_age = "age",
+                                              var_sexgender = var_sexgender)
+  value <- matrix %*% alpha + offset
+  ans$value <- as.double(value)
+  expect_equal(ans_obtained, ans)
+  sum_age <- tapply(ans_obtained$value,
+                    ans_obtained[c("draw", "along", "by")],
+                    sum)
+  expect_lt(max(abs(sum_age)), 1e-8)
+  sum_by <- tapply(ans_obtained$value,
+                   ans_obtained[c("draw", "along", "age")],
+                   sum)
+  expect_lt(max(abs(sum_by)), 1e-8)
+}
+
+test_that("'generate' with SVD_RW con by maps the free coefficient walks", {
+  expect_svd_rw_con_by(x = SVD_RW(HFD, con = "by", n_comp = 2),
+                       n_along = 4,
+                       n_by = 2,
+                       n_draw = 3,
+                       sd_init = 1)
+})
+
+test_that("'generate' with SVD_RW con by maps the free coefficient walks, indep", {
+  expect_svd_rw_con_by(x = SVD_RW(LFP, indep = TRUE, con = "by", n_comp = 2),
+                       n_along = 4,
+                       n_by = 3,
+                       n_draw = 2,
+                       sd_init = 1)
+})
+
+test_that("'generate' with SVD_RW con by maps the free coefficient walks, sd = 0", {
+  expect_svd_rw_con_by(x = SVD_RW(HFD, sd = 0, con = "by", n_comp = 2),
+                       n_along = 4,
+                       n_by = 2,
+                       n_draw = 3,
+                       sd_init = 0)
+})
+
+test_that("'generate' with SVD_RW con by maps the free coefficient walks, finite df", {
+  expect_svd_rw_con_by(x = SVD_RW(HFD, con = "by", n_comp = 2, df = 4),
+                       n_along = 4,
+                       n_by = 2,
+                       n_draw = 3,
+                       sd_init = 1)
+})
+
+test_that("'generate' with SVD_RW con by and n_by = 1 is zero", {
+  x <- SVD_RW(HFD, con = "by", n_comp = 2)
+  ans <- generate(x, n_along = 4, n_by = 1, n_draw = 2)
+  expect_equal(ans$value, rep(0, nrow(ans)))
+})
+
 test_that("'generate' works with bage_prior_svd_rw2random - no sex, n_by = 2", {
   x <- SVD_RW2(HFD)
   set.seed(0)
@@ -11125,6 +11232,27 @@ test_that("'is_prior_ok_for_term' works with bage_prior_svd_rwzero, correct inpu
                                    var_time = "year",
                                    var_age = "age",
                                    var_sexgender = "sex"))
+})
+
+test_that("'is_prior_ok_for_term' requires SVD_RW time length at least 2", {
+  priors <- list(SVD_RW(HMD), SVD_RW(HMD, sd = 0))
+  for (prior in priors) {
+    expect_true(is_prior_ok_for_term(prior = prior,
+                                     dimnames_term = list(age = c(0:59, "60+"),
+                                                          sex = 1:2,
+                                                          year = 2001:2002),
+                                     var_time = "year",
+                                     var_age = "age",
+                                     var_sexgender = "sex"))
+    expect_error(is_prior_ok_for_term(prior = prior,
+                                      dimnames_term = list(age = c(0:59, "60+"),
+                                                           sex = 1:2,
+                                                           year = 2001),
+                                      var_time = "year",
+                                      var_age = "age",
+                                      var_sexgender = "sex"),
+                 "at least 2 elements")
+  }
 })
 
 test_that("'is_prior_ok_for_term' works with bage_prior_svd_rw2random, correct inputs", {

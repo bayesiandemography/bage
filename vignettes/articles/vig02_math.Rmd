@@ -159,7 +159,7 @@ If, however, stronger identification is required, it can be achieved by imposing
 
 The `"by"` option can only be used if $\pmb{\beta}^{(m)}$ has an 'along' dimension. If `con` is `"by"`, then within each element $v$ of the 'along' dimension, the sum of the $\beta_j^{(m)}$ across each 'by' dimension is zero. For instance, if $\pmb{\beta}^{(m)}$ is an interaction between time, region, and sex, with time as the 'along' variable, then within each combination of time and region, the values for females and males sum to zero, and within each combination of time and sex, the values for regions sum to zero.
 
-Except in the case of dynamic SVD-based priors (eg Sections \@ref(sec:pr-svd-rw)), `"by"` constraints are implemented internally by drawing values within an unrestricted lower-dimensional space, and then transforming to the restricted higher-dimensional space. For instance, a random walk prior for a time-region interaction with $R$ regions consists of $R-1$ unrestricted random walks along time, which are converted into $R$ random walks that sum to zero across region. Matrices for transforming between the unrestricted and restricted spaces are constructed using the QR decomposition, as described in Section 1.8.1 of @wood2017generalized. With dynamic SVD-based priors, we draw values for the SVD coefficients with no constraints, convert these to unconstrained values for $\pmb{\beta}^{(m)}$, and then subtract means.
+`"by"` constraints are implemented internally by drawing values within an unrestricted lower-dimensional space, and then transforming to the restricted higher-dimensional space. For instance, a random walk prior for a time-region interaction with $R$ regions consists of $R-1$ unrestricted random walks along time, which are converted into $R$ random walks that sum to zero across region. Matrices for transforming between the unrestricted and restricted spaces are constructed using the QR decomposition, as described in Section 1.8.1 of @wood2017generalized. Dynamic SVD-based priors (eg Sections \@ref(sec:pr-svd-rw)) use the same transformation, applied to the SVD coefficients. A time-region interaction with $R$ regions and $K_m$ components consists of $K_m(R-1)$ unrestricted coefficient series along time, which are converted into age profiles for $R$ regions that sum to zero across region and across age.
 
 With this transformation, when the term is the sum of two series, such as a random walk and a seasonal effect, or a random walk and an AR series, each series sums to zero as well.
 
@@ -1198,6 +1198,8 @@ The `SVD_RW()` prior is identical to the `SVD()` prior except that the coefficie
   \alpha_{u,k,t}^{(m)} & \sim \text{N}(\alpha_{u,k,t-1}^{(m)}, \tau_m^2), \quad t = 2, \cdots, T \\
   \tau_m & \sim \text{N}^+\left(0, (A_{\tau}^{(m)})^2\right)
 \end{align}
+
+where $T \ge 2$.
 
 
 ### Forecasting
