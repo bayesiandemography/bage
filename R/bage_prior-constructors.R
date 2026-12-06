@@ -2500,14 +2500,14 @@ Sp <- function(n_comp = NULL,
 #' [Human Mortality Database](https://www.mortality.org).
 #' - \code{\link{HFD}} Fertility rates from the
 #' [Human Fertility Database](https://www.humanfertility.org).
-#' - \code{\link{LFP}} Labor forcce participation
+#' - \code{\link{LFP}} Labor force participation
 #' rates from the [OECD](https://data-explorer.oecd.org).
 #'
 #' @param ssvd Object of class `"bage_ssvd"`
 #' holding a scaled SVD. See below for scaled SVDs
 #' of databases currently available in \pkg{bage}.
 #' @param v Version of scaled SVD components
-#' to use. If no value is suppled, the most
+#' to use. If no value is supplied, the most
 #' recent version is used.
 #' @param n_comp Number of components from scaled SVD
 #' to use in modelling. The default is `3`.
@@ -2520,7 +2520,7 @@ Sp <- function(n_comp = NULL,
 #'
 #' @seealso
 #' - [SVD_AR()], [SVD_AR1()], [SVD_RW()], [SVD_RW2()] SVD priors for
-#'   for time-varying age profiles;
+#'   time-varying age profiles;
 #' - [RW()] Smoothing via random walk
 #' - [RW2()] Smoothing via second-order random walk
 #' - [Sp()] Smoothing via splines
@@ -2533,7 +2533,7 @@ Sp <- function(n_comp = NULL,
 #'
 #' @references
 #' - For details of the construction of
-#'   scaled SVDS see the
+#'   scaled SVDs see the
 #'   [Mathematical Details](https://bayesiandemography.github.io/bage/articles/vig02_math.html)
 #'   vignette
 #'
@@ -2730,7 +2730,7 @@ SVD <- function(ssvd,
 #'
 #' @references
 #' - For details of the construction of
-#'   scaled SVDS see the
+#'   scaled SVDs see the
 #'   [Mathematical Details](https://bayesiandemography.github.io/bage/articles/vig02_math.html)
 #'   article
 #'

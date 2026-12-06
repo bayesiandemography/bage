@@ -12,7 +12,7 @@ holding a scaled SVD. See below for scaled SVDs
 of databases currently available in \pkg{bage}.}
 
 \item{v}{Version of scaled SVD components
-to use. If no value is suppled, the most
+to use. If no value is supplied, the most
 recent version is used.}
 
 \item{n_comp}{Number of components from scaled SVD
@@ -209,7 +209,7 @@ where \eqn{I_n} is an \eqn{n \times n} identity matrix.
 \href{https://www.mortality.org}{Human Mortality Database}.
 \item \code{\link{HFD}} Fertility rates from the
 \href{https://www.humanfertility.org}{Human Fertility Database}.
-\item \code{\link{LFP}} Labor forcce participation
+\item \code{\link{LFP}} Labor force participation
 rates from the \href{https://data-explorer.oecd.org}{OECD}.
 }
 }
@@ -221,7 +221,7 @@ SVD(HMD, n_comp = 2)
 \references{
 \itemize{
 \item For details of the construction of
-scaled SVDS see the
+scaled SVDs see the
 \href{https://bayesiandemography.github.io/bage/articles/vig02_math.html}{Mathematical Details}
 vignette
 }
@@ -229,7 +229,7 @@ vignette
 \seealso{
 \itemize{
 \item \code{\link[=SVD_AR]{SVD_AR()}}, \code{\link[=SVD_AR1]{SVD_AR1()}}, \code{\link[=SVD_RW]{SVD_RW()}}, \code{\link[=SVD_RW2]{SVD_RW2()}} SVD priors for
-for time-varying age profiles;
+time-varying age profiles;
 \item \code{\link[=RW]{RW()}} Smoothing via random walk
 \item \code{\link[=RW2]{RW2()}} Smoothing via second-order random walk
 \item \code{\link[=Sp]{Sp()}} Smoothing via splines

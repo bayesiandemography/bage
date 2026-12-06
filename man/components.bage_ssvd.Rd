@@ -17,7 +17,7 @@
 \item{object}{An object of class \code{"bage_ssvd"}.}
 
 \item{v}{Version of scaled SVD components
-to use. If no value is suppled, the most
+to use. If no value is supplied, the most
 recent version is used.}
 
 \item{n_comp}{The number of components.
@@ -53,7 +53,7 @@ summary of a demographic database.
 \href{https://www.mortality.org}{Human Mortality Database}.
 \item \code{\link{HFD}} Fertility rates from the
 \href{https://www.humanfertility.org}{Human Fertility Database}.
-\item \code{\link{LFP}} Labor forcce participation
+\item \code{\link{LFP}} Labor force participation
 rates from the \href{https://data-explorer.oecd.org}{OECD}.
 }
 }

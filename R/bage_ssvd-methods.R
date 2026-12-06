@@ -9,7 +9,7 @@
 #'
 #' @param object An object of class `"bage_ssvd"`.
 #' @param v Version of scaled SVD components
-#' to use. If no value is suppled, the most
+#' to use. If no value is supplied, the most
 #' recent version is used.
 #' @param n_comp The number of components.
 #' The default is half the total number of

@@ -106,7 +106,7 @@ holding a scaled SVD. See below for scaled SVDs
 of databases currently available in \pkg{bage}.}
 
 \item{v}{Version of scaled SVD components
-to use. If no value is suppled, the most
+to use. If no value is supplied, the most
 recent version is used.}
 
 \item{n_comp}{Number of components from scaled SVD
@@ -309,7 +309,7 @@ are an exception.
 \href{https://www.mortality.org}{Human Mortality Database}.
 \item \code{\link{HFD}} Fertility rates from the
 \href{https://www.humanfertility.org}{Human Fertility Database}.
-\item \code{\link{LFP}} Labor forcce participation
+\item \code{\link{LFP}} Labor force participation
 rates from the \href{https://data-explorer.oecd.org}{OECD}.
 }
 }
@@ -367,7 +367,7 @@ SVD_Lin(HMD, s = 0)
 \references{
 \itemize{
 \item For details of the construction of
-scaled SVDS see the
+scaled SVDs see the
 \href{https://bayesiandemography.github.io/bage/articles/vig02_math.html}{Mathematical Details}
 article
 }
