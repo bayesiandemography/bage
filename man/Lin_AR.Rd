@@ -60,6 +60,9 @@ The order of the autoregressive errors is
 controlled by the \code{n_coef} argument. The
 default is 2.
 
+The 'along' dimension must have length at least
+\code{n_coef + 1}.
+
 Argument \code{s} controls the amount of variation.
 Smaller values for \code{s} tend to shrink the series towards zero.
 
