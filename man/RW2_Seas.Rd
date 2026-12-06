@@ -65,7 +65,7 @@ seasonal effects as a model for
 a main effect, or use multiple second-order random walks,
 each with their own seasonal effects,
 as a model for an interaction.
-Typically used with temrs that involve time.
+Typically used with terms that involve time.
 }
 \details{
 If \code{RW2_Seas()} is used with an interaction,

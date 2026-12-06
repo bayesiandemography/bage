@@ -2036,7 +2036,7 @@ RW2_Infant <- function(s = 1,
 #' a main effect, or use multiple second-order random walks,
 #' each with their own seasonal effects,
 #' as a model for an interaction.
-#' Typically used with temrs that involve time.
+#' Typically used with terms that involve time.
 #'
 #' If `RW2_Seas()` is used with an interaction,
 #' a separate series is constructed within each
