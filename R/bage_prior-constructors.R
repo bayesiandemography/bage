@@ -893,6 +893,8 @@ Lin_AR <- function(n_coef = 2,
 #' the 'along' variable, within each combination
 #' of the 'by' variables.
 #'
+#' The 'along' dimension must have length at least 2.
+#'
 #' Arguments `min` and `max` can be used to specify
 #' the permissible range for autocorrelation.
 #' 
@@ -910,7 +912,7 @@ Lin_AR <- function(n_coef = 2,
 #' \deqn{\beta_j = \alpha_j + \epsilon_j}
 #' \deqn{\alpha_j = (j - (J+1)/2) \eta}
 #' \deqn{\epsilon_j = \phi \epsilon_{j-1} + \varepsilon_j}
-#' \deqn{\varepsilon \sim \text{N}(0, \omega^2),}
+#' \deqn{\varepsilon_j \sim \text{N}(0, \omega^2),}
 #'
 #' and when it is used with an interaction,
 #'

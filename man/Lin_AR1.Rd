@@ -58,6 +58,8 @@ separate lines are constructed along
 the 'along' variable, within each combination
 of the 'by' variables.
 
+The 'along' dimension must have length at least 2.
+
 Arguments \code{min} and \code{max} can be used to specify
 the permissible range for autocorrelation.
 
@@ -76,7 +78,7 @@ When \code{Lin_AR1()} is being used with a main effect,
 \deqn{\beta_j = \alpha_j + \epsilon_j}
 \deqn{\alpha_j = (j - (J+1)/2) \eta}
 \deqn{\epsilon_j = \phi \epsilon_{j-1} + \varepsilon_j}
-\deqn{\varepsilon \sim \text{N}(0, \omega^2),}
+\deqn{\varepsilon_j \sim \text{N}(0, \omega^2),}
 
 and when it is used with an interaction,
 

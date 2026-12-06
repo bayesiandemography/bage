@@ -1042,14 +1042,16 @@ Lin_AR(n_coef = 2,
   \eta_u^{(m)} & \sim \text{N}\left(B_{\eta}^{(m)}, (A_{\eta}^{(m)})^2\right)\\
   \epsilon_{u,1}^{(m)} & \sim \text{N}\left(0, \tau_m^2 \right) \\
   \epsilon_{u,v}^{(m)} & \sim \text{N}\left(\phi_m \epsilon_{u,v-1}^{(m)},  (1 - \phi_m^2) \tau_m^2 \right), \quad v = 2, \cdots, V_m \\
-  \phi_m & = a_{0,m} + (a_{1,m} - a_{0,m}) \phi_m^{\prime} \\
+  \phi_m & = a_{0m} + (a_{1m} - a_{0m}) \phi_m^{\prime} \\
   \phi_m^{\prime} & \sim \text{Beta}(S_1^{(m)}, S_2^{(m)}) \\
-  \tau_m & \sim \text{N}^+\left(0, A_{\tau}^{(m)2}\right).
+  \tau_m & \sim \text{N}^+\left(0, (A_{\tau}^{(m)})^2\right).
 \end{align}
+
+where $V_m \ge 2$.
 
 Note that $\sum_{v=1}^{V_m} \alpha_{u,v}^{(m)} = 0$.
 
-We require that $-1 < a_{0,m} < a_{1,m} < 1$.
+We require that $-1 < a_{0m} < a_{1m} < 1$.
 
 When $U_m > 1$, constraints (Section \@ref(sec:constraints)) can be applied.
 
