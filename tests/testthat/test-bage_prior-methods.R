@@ -15789,9 +15789,9 @@ test_that("'str_call_prior' works with bage_prior_linar - AR1 format", {
                      "Lin_AR1(sd_slope=0.5,along=\"age\")")
     expect_identical(str_call_prior(Lin_AR1(sd=2L,s = 0.95)), "Lin_AR1(s=0.95,sd_slope=2)")
     expect_identical(str_call_prior(Lin_AR1(sd = 0.1, mean_slope = 0.2,
-                                            con = "by", max=1,s = 0.95, min = 0.5,
+                                            con = "by", max=0.9,s = 0.95, min = 0.5,
                                             shape1 = 1, shape2 = 0.1)),
-                     "Lin_AR1(s=0.95,shape1=1,shape2=0.1,min=0.5,max=1,mean_slope=0.2,sd_slope=0.1,con=\"by\")")
+                     "Lin_AR1(s=0.95,shape1=1,shape2=0.1,min=0.5,max=0.9,mean_slope=0.2,sd_slope=0.1,con=\"by\")")
 })
 
 test_that("'str_call_prior' works with bage_prior_linex", {
@@ -16076,7 +16076,7 @@ test_that("'str_nm_prior' works with bage_prior_linar - AR", {
 })
 
 test_that("'str_nm_prior' works with bage_prior_linar - AR1", {
-   expect_identical(str_nm_prior(Lin_AR1(max = 1)), "Lin_AR1()")
+   expect_identical(str_nm_prior(Lin_AR1(max = 0.9)), "Lin_AR1()")
    expect_identical(str_nm_prior(Lin_AR1(sd = 3, s = 0.3)), "Lin_AR1()")
 })
 

@@ -755,7 +755,7 @@ Lin_AR1() |>
 ```{r}
 set.seed(0)
 
-Lin_AR1(min = -1, max = 1) |>
+Lin_AR1(min = -0.9, max = 0.9) |>
   generate(n_draw = 8) |>
   plot_cor_one()
 ```

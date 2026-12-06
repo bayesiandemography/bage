@@ -26,7 +26,8 @@ Must be positive.}
 
 \item{min, max}{Minimum and maximum values
 for autocorrelation coefficient in the AR process.
-Defaults are \code{0.8} and \code{0.98}.}
+Defaults are \code{0.8} and \code{0.98}.
+Must be strictly between \code{-1} and \code{1}.}
 
 \item{mean_slope}{Mean in prior for slope
 of line. Default is 0.}
@@ -60,8 +61,8 @@ of the 'by' variables.
 Arguments \code{min} and \code{max} can be used to specify
 the permissible range for autocorrelation.
 
-Argument \code{s} controls the size of the innovations.
-Smaller values tend to give smoother estimates.
+Argument \code{s} controls the amount of variation.
+Smaller values for \code{s} tend to shrink the series towards zero.
 
 Argument \code{sd_slope} controls the slopes of
 the lines. Larger values can give more steeply

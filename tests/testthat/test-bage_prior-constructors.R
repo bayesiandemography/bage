@@ -244,6 +244,14 @@ test_that("'Lin_AR' works with valid inputs", {
                                         nm = "Lin_AR"))
 })
 
+test_that("'Lin_AR1' rejects bounds on the unit root", {
+  expect_error(Lin_AR1(min = -1, max = 0.9),
+               "`min` is less than or equal to -1.")
+  expect_error(Lin_AR1(min = 0, max = 1),
+               "`max` is greater than or equal to 1.")
+  expect_s3_class(Lin_AR1(min = -0.5, max = 0.5), "bage_prior_linar")
+})
+
 test_that("'Lin_AR1' works with valid inputs", {
   expect_identical(Lin_AR1(),
                    new_bage_prior_linar(n_coef = 1L,

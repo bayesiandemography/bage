@@ -1049,6 +1049,8 @@ Lin_AR(n_coef = 2,
 
 Note that $\sum_{v=1}^{V_m} \alpha_{u,v}^{(m)} = 0$.
 
+We require that $-1 < a_{0,m} < a_{1,m} < 1$.
+
 When $U_m > 1$, constraints (Section \@ref(sec:constraints)) can be applied.
 
 

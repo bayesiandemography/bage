@@ -896,8 +896,8 @@ Lin_AR <- function(n_coef = 2,
 #' Arguments `min` and `max` can be used to specify
 #' the permissible range for autocorrelation.
 #' 
-#' Argument `s` controls the size of the innovations.
-#' Smaller values tend to give smoother estimates.
+#' Argument `s` controls the amount of variation.
+#' Smaller values for `s` tend to shrink the series towards zero.
 #'
 #' Argument `sd_slope` controls the slopes of
 #' the lines. Larger values can give more steeply
@@ -953,6 +953,7 @@ Lin_AR <- function(n_coef = 2,
 #' @param min,max Minimum and maximum values
 #' for autocorrelation coefficient in the AR process.
 #' Defaults are `0.8` and `0.98`.
+#' Must be strictly between `-1` and `1`.
 #'
 #' @returns An object of class `"bage_prior_linar"`.
 #'
@@ -983,7 +984,7 @@ Lin_AR1 <- function(s = 1,
                     sd_slope = 1,
                     along = NULL,
                     con = c("none", "by")) {
-  check_min_max_ar(min = min, max = max)
+  check_min_max_ar(min = min, max = max, open = TRUE)
   check_scale(s, nm_x = "s", zero_ok = FALSE)
   check_scale(shape1, nm_x = "shape1", zero_ok = FALSE)
   check_scale(shape2, nm_x = "shape2", zero_ok = FALSE)
