@@ -1232,7 +1232,7 @@ where
 - `indep` determines whether an independent or joint model will be used if the term being modelled contains a sex or gender variable.
 - `s` is $A_{\tau}^{(m)}$
 - `sd` is $A_0^{(m)}$
-- `df` is $\nu_m$. The default, `NULL`, gives normal innovations (Section \@ref(sec:t-innov)).
+- `df` is $\nu_m$. The default, `NULL`, gives normal innovations. If `df` is supplied, the normal distributions for $\alpha_{u,k,t}^{(m)}$, $t \ge 2$, are replaced by t distributions with $\nu_m$ degrees of freedom, in the model and in forecasts (Section \@ref(sec:t-innov)).
 
 
 ## SVD_RW2(), SVD_DRW(), SVD_DRW2(), SVD_Lin(), SVD_AR(), SVD_AR1() {#sec:pr-svd-oth}
