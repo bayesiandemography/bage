@@ -2375,9 +2375,9 @@ Sp <- function(n_comp = NULL,
 #'
 #' Option 1 is more flexible. Option 2 is
 #' more robust to sampling or measurement errors.
-#' Option 1 is obtained by setting the `joint`
-#' argument  to `FALSE`. Option 1
-#' is obtained by setting the `indep` argument to `TRUE`.
+#' Option 1 is obtained by setting the `indep`
+#' argument to `TRUE`. Option 2
+#' is obtained by setting the `indep` argument to `FALSE`.
 #' The default is `TRUE`.
 #' 
 #' @section Mathematical details:

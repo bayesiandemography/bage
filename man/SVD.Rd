@@ -72,9 +72,9 @@ entries for each sex/gender.
 
 Option 1 is more flexible. Option 2 is
 more robust to sampling or measurement errors.
-Option 1 is obtained by setting the \code{joint}
-argument  to \code{FALSE}. Option 1
-is obtained by setting the \code{indep} argument to \code{TRUE}.
+Option 1 is obtained by setting the \code{indep}
+argument to \code{TRUE}. Option 2
+is obtained by setting the \code{indep} argument to \code{FALSE}.
 The default is \code{TRUE}.
 }
 
