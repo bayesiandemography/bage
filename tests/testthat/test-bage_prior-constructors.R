@@ -976,6 +976,28 @@ test_that("'SVD_DRW' and 'SVD_DRW2' work with valid inputs - df", {
   expect_error(SVD_DRW2(HMD, df = 1:2), "`df` has length 2.")
 })
 
+test_that("'SVD_AR1', 'SVD_DRW', and 'SVD_DRW2' reject bounds on the unit root", {
+  expect_error(SVD_AR1(HMD, min = -1, max = 0.9),
+               "`min` is less than or equal to -1.")
+  expect_error(SVD_AR1(HMD, min = 0, max = 1),
+               "`max` is greater than or equal to 1.")
+  expect_error(SVD_DRW(HMD, min = -1, max = 0.9),
+               "`min` is less than or equal to -1.")
+  expect_error(SVD_DRW(HMD, min = 0, max = 1),
+               "`max` is greater than or equal to 1.")
+  expect_error(SVD_DRW(HMD, sd = 0, min = -1, max = 0.9),
+               "`min` is less than or equal to -1.")
+  expect_error(SVD_DRW2(HMD, min = -1, max = 0.9),
+               "`min` is less than or equal to -1.")
+  expect_error(SVD_DRW2(HMD, sd = 0, min = 0, max = 1),
+               "`max` is greater than or equal to 1.")
+  expect_s3_class(SVD_AR1(HMD, min = -0.5, max = 0.5), "bage_prior_svd_ar")
+  expect_s3_class(SVD_DRW(HMD, min = -0.5, max = 0.5), "bage_prior_svd_drwrandom")
+  expect_s3_class(SVD_DRW(HMD, sd = 0, min = -0.5, max = 0.5), "bage_prior_svd_drwzero")
+  expect_s3_class(SVD_DRW2(HMD, min = -0.5, max = 0.5), "bage_prior_svd_drw2random")
+  expect_s3_class(SVD_DRW2(HMD, sd = 0, min = -0.5, max = 0.5), "bage_prior_svd_drw2zero")
+})
+
 test_that("'SVD_Lin' works with valid inputs - s > 0", {
   expect_identical(SVD_Lin(HMD),
                    new_bage_prior_svd_lin(HMD,

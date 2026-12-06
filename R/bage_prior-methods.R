@@ -7081,7 +7081,7 @@ is_prior_ok_for_term.bage_prior_svd_drwrandom <- function(prior,
   check_prior_time(prior = prior,
                    nm = nm,
                    var_time = var_time)
-  min_length_along <- 3L
+  min_length_along <- 2L
   is_prior_ok_for_term_along(prior = prior,
                              min_length_along = min_length_along,
                              dimnames_term = dimnames_term,
@@ -7109,7 +7109,7 @@ is_prior_ok_for_term.bage_prior_svd_drwzero <- function(prior,
   check_prior_time(prior = prior,
                    nm = nm,
                    var_time = var_time)
-  min_length_along <- 3L
+  min_length_along <- 2L
   is_prior_ok_for_term_along(prior = prior,
                              min_length_along = min_length_along,
                              dimnames_term = dimnames_term,
@@ -7137,7 +7137,7 @@ is_prior_ok_for_term.bage_prior_svd_drw2random <- function(prior,
   check_prior_time(prior = prior,
                    nm = nm,
                    var_time = var_time)
-  min_length_along <- 4L
+  min_length_along <- 3L
   is_prior_ok_for_term_along(prior = prior,
                              min_length_along = min_length_along,
                              dimnames_term = dimnames_term,
@@ -7164,7 +7164,7 @@ is_prior_ok_for_term.bage_prior_svd_drw2zero <- function(prior,
   check_prior_time(prior = prior,
                    nm = nm,
                    var_time = var_time)
-  min_length_along <- 4L
+  min_length_along <- 3L
   is_prior_ok_for_term_along(prior = prior,
                              min_length_along = min_length_along,
                              dimnames_term = dimnames_term,
@@ -7301,7 +7301,7 @@ is_prior_ok_for_term.bage_prior_svd_rw2random <- function(prior,
   check_prior_time(prior = prior,
                    nm = nm,
                    var_time = var_time)
-  min_length_along <- 4L
+  min_length_along <- 3L
   is_prior_ok_for_term_along(prior = prior,
                              min_length_along = min_length_along,
                              dimnames_term = dimnames_term,
@@ -7328,7 +7328,7 @@ is_prior_ok_for_term.bage_prior_svd_rw2zero <- function(prior,
   check_prior_time(prior = prior,
                    nm = nm,
                    var_time = var_time)
-  min_length_along <- 4L
+  min_length_along <- 3L
   is_prior_ok_for_term_along(prior = prior,
                              min_length_along = min_length_along,
                              dimnames_term = dimnames_term,

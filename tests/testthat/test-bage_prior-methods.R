@@ -274,9 +274,9 @@ test_that("'const' works with SVD_DRW and SVD_DRW2 priors", {
   expect_identical(const(SVD_DRW2(HMD, sd = 0.5, df = 2)),
                    c(scale = 1, df = 2, sd = 0.5, sd_slope = 1,
                      shape1 = 5, shape2 = 5, min = 0.8, max = 0.98))
-  expect_identical(const(SVD_DRW2(HMD, sd = 0, max = 1)),
+  expect_identical(const(SVD_DRW2(HMD, sd = 0, max = 0.99)),
                    c(scale = 1, df = Inf, sd_slope = 1,
-                     shape1 = 5, shape2 = 5, min = 0.8, max = 1))
+                     shape1 = 5, shape2 = 5, min = 0.8, max = 0.99))
 })
 
 test_that("'const' works with RW priors created by old versions of bage", {
@@ -11561,6 +11561,44 @@ test_that("'is_prior_ok_for_term' works with bage_prior_svd_rwzero, correct inpu
                                    var_time = "year",
                                    var_age = "age",
                                    var_sexgender = "sex"))
+})
+
+test_that("'is_prior_ok_for_term' requires the dynamic SVD time lengths", {
+  ages <- c(0:59, "60+")
+  expect_ok <- function(prior, years) {
+    expect_true(is_prior_ok_for_term(prior = prior,
+                                     dimnames_term = list(age = ages,
+                                                          sex = 1:2,
+                                                          year = years),
+                                     var_time = "year",
+                                     var_age = "age",
+                                     var_sexgender = "sex"))
+  }
+  expect_short <- function(prior, years, msg) {
+    expect_error(is_prior_ok_for_term(prior = prior,
+                                      dimnames_term = list(age = ages,
+                                                           sex = 1:2,
+                                                           year = years),
+                                      var_time = "year",
+                                      var_age = "age",
+                                      var_sexgender = "sex"),
+                 msg)
+  }
+  for (prior in list(SVD_RW2(HMD), SVD_RW2(HMD, sd = 0),
+                     SVD_DRW2(HMD), SVD_DRW2(HMD, sd = 0))) {
+    expect_ok(prior, 2001:2003)
+    expect_short(prior, 2001:2002, "at least 3 elements")
+  }
+  for (prior in list(SVD_DRW(HMD), SVD_DRW(HMD, sd = 0),
+                     SVD_Lin(HMD), SVD_Lin(HMD, s = 0),
+                     SVD_AR1(HMD))) {
+    expect_ok(prior, 2001:2002)
+    expect_short(prior, 2001, "at least 2 elements")
+  }
+  expect_ok(SVD_AR(HMD), 2001:2003)
+  expect_short(SVD_AR(HMD), 2001:2002, "at least 3 elements")
+  expect_ok(SVD_AR(HMD, n_coef = 4), 2001:2005)
+  expect_short(SVD_AR(HMD, n_coef = 4), 2001:2004, "at least 5 elements")
 })
 
 test_that("'is_prior_ok_for_term' requires SVD_RW time length at least 2", {

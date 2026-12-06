@@ -1239,6 +1239,13 @@ where
 
 The `SVD_RW2()`, `SVD_DRW()`, `SVD_DRW2()`, `SVD_Lin()`, `SVD_AR()` and `SVD_AR1()` priors have the same structure as the `SVD_RW()` prior, but with `RW2()`, `DRW()`, `DRW2()`, `Lin()`, `AR()`, and `AR1()` priors for the along dimension taking the place of the `RW()` prior. `SVD_RW2()`, `SVD_DRW()`, and `SVD_DRW2()` also have a `df` argument (Section \@ref(sec:t-innov)).
 
+The time dimension must have length at least
+
+- 3 for `SVD_RW2()` and `SVD_DRW2()`
+- 2 for `SVD_DRW()` and `SVD_Lin()`
+- `n_coef + 1` for `SVD_AR()`
+- 2 for `SVD_AR1()`.
+
 ## Known {#sec:pr-known}
 
 ### Model
