@@ -49,6 +49,8 @@ If \code{Sp()} is used with an interaction,
 separate splines are used for the 'along' variable within
 each combination of the
 'by' variables.
+
+The 'along' dimension must have length at least 4.
 }
 \section{Mathematical details}{
 
@@ -57,18 +59,26 @@ When \code{Sp()} is used with a main effect,
 
 \deqn{\pmb{\beta} = \pmb{X} \pmb{\alpha}}
 
-and when it is used with an interaction,
+where
+\itemize{
+\item \eqn{\pmb{\beta}} is the main effect;
+\item \eqn{J} is the number of elements of \eqn{\pmb{\beta}};
+\item \eqn{\pmb{X}} is a \eqn{J \times n} matrix of
+spline basis functions; and
+\item \eqn{n} is \code{n_comp}.
+}
 
-\deqn{\pmb{\beta}_u = \pmb{X} \pmb{\alpha}_u}
+When \code{Sp()} is used with an interaction,
+
+\deqn{\pmb{\beta}_u = \pmb{X} \pmb{\alpha}_u, \quad u = 1, \cdots, U}
 
 where
 \itemize{
-\item \eqn{\pmb{\beta}} is the main effect or interaction, with \eqn{J} elements;
 \item \eqn{\pmb{\beta}_u} is a subvector of \eqn{\pmb{\beta}} holding
-values for the  \eqn{u}th combination of the 'by' variables;
-\item \eqn{J} is the number of elements of \eqn{\pmb{\beta}};
-\item \eqn{U} is the number of elements of \eqn{\pmb{\beta}_u};
-\item \eqn{X} is a \eqn{J \times n} or \eqn{V \times n} matrix of
+values for the \eqn{u}th combination of the 'by' variables;
+\item \eqn{V} is the number of elements of \eqn{\pmb{\beta}_u};
+\item \eqn{U} is the number of combinations of the 'by' variables;
+\item \eqn{\pmb{X}} is a \eqn{V \times n} matrix of
 spline basis functions; and
 \item \eqn{n} is \code{n_comp}.
 }

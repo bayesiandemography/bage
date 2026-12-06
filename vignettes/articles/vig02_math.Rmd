@@ -1103,8 +1103,9 @@ Penalised spline (P-spline)
 \end{equation}
 where $\pmb{\beta}_u^{(m)}$ is the subvector of $\pmb{\beta}^{(m)}$ composed of elements from the $u$th combination of the 'by' variables, $\pmb{B}^{(m)}$ is a $V_m \times K_m$ matrix of B-splines, and $\pmb{\alpha}_u^{(m)}$ has a second-order random walk prior (Section \@ref(sec:pr-rw2)).
 
-
 $\pmb{B}^{(m)} = (\pmb{b}_1^{(m)}(\pmb{v}), \cdots, \pmb{b}_{K_m}^{(m)}(\pmb{v}))$, with $\pmb{v} = (1, \cdots, V_m)^{\top}$. The B-splines are centered, so that $\pmb{1}^{\top} \pmb{b}_k^{(m)}(\pmb{v}) = 0$, $k = 1, \cdots, K_m$.
+
+where $V_m \ge 4$.
 
 
 ### Forecasting
@@ -1115,13 +1116,20 @@ Terms with a `Sp()` prior cannot be forecasted.
 ### Code
 
 ```
-Sp(n = NULL,
-   s = 1)
+Sp(n_comp = NULL,
+   s = 1,
+   sd = 1,
+   sd_slope = 1,
+   along = NULL,
+   con = c("none", "by"))
 ```
 
-- `n` is $K_m$. Defaults to $\max(0.7 J_m, 4)$.
+- `n_comp` is $K_m$. Defaults to $\max(\lceil 0.7 V_m \rceil, 4)$.
 - `s` is the $A_{\tau}^{(m)}$ from the second-order random walk prior. Defaults to 1.
+- `sd` is the $A_0^{(m)}$ from the second-order random walk prior. Defaults to 1.
+- `sd_slope` is the $A_{\eta}^{(m)}$ from the second-order random walk prior. Defaults to 1.
 - `along` is used to identify 'along' and 'by' variables
+- if `con` is `"by"`, sum-to-zero constraints are applied.
 
 
 ## SVD() {#sec:pr-svd}

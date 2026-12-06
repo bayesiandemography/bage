@@ -2236,23 +2236,31 @@ RW2_Seas <- function(n_seas,
 #' each combination of the
 #' 'by' variables.
 #'
+#' The 'along' dimension must have length at least 4.
+#'
 #' @section Mathematical details:
 #'
 #' When `Sp()` is used with a main effect,
 #'
 #' \deqn{\pmb{\beta} = \pmb{X} \pmb{\alpha}}
 #'
-#' and when it is used with an interaction,
+#' where
+#' - \eqn{\pmb{\beta}} is the main effect;
+#' - \eqn{J} is the number of elements of \eqn{\pmb{\beta}};
+#' - \eqn{\pmb{X}} is a \eqn{J \times n} matrix of
+#'   spline basis functions; and
+#' - \eqn{n} is `n_comp`.
 #'
-#' \deqn{\pmb{\beta}_u = \pmb{X} \pmb{\alpha}_u}
+#' When `Sp()` is used with an interaction,
+#'
+#' \deqn{\pmb{\beta}_u = \pmb{X} \pmb{\alpha}_u, \quad u = 1, \cdots, U}
 #'
 #' where
-#' - \eqn{\pmb{\beta}} is the main effect or interaction, with \eqn{J} elements;
 #' - \eqn{\pmb{\beta}_u} is a subvector of \eqn{\pmb{\beta}} holding
-#'   values for the  \eqn{u}th combination of the 'by' variables;
-#' - \eqn{J} is the number of elements of \eqn{\pmb{\beta}};
-#' - \eqn{U} is the number of elements of \eqn{\pmb{\beta}_u};
-#' - \eqn{X} is a \eqn{J \times n} or \eqn{V \times n} matrix of
+#'   values for the \eqn{u}th combination of the 'by' variables;
+#' - \eqn{V} is the number of elements of \eqn{\pmb{\beta}_u};
+#' - \eqn{U} is the number of combinations of the 'by' variables;
+#' - \eqn{\pmb{X}} is a \eqn{V \times n} matrix of
 #'   spline basis functions; and
 #' - \eqn{n} is `n_comp`.
 #'
