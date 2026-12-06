@@ -3492,6 +3492,69 @@ test_that("'draw_vals_hyperrand' works with bage_prior_linar - con = 'by'", {
   expect_equal(rowSums(matrix(ans$error[,10], nr = 3)), rep(0, 3))
 })
 
+test_that("'draw_vals_hyperrand' with Lin_AR con by maps the reduced series", {
+  priors <- list(Lin_AR(con = "by", mean_slope = 1),
+                 Lin_AR1(con = "by", mean_slope = 1))
+  dimnames_term <- list(region = 1:3, time = 1:6)
+  var_time <- "time"
+  var_age <- "age"
+  n_sim <- 10
+  n_along <- 6
+  dim <- c(3L, 6L)
+  i_along <- 2L
+  for (prior in priors) {
+    set.seed(0)
+    vals_hyper <- draw_vals_hyper(prior = prior, n_sim = n_sim)
+    set.seed(1)
+    ans <- draw_vals_hyperrand(prior = prior,
+                               vals_hyper = vals_hyper,
+                               dimnames_term = dimnames_term,
+                               var_age = var_age,
+                               var_time = var_time,
+                               n_sim = n_sim)
+    set.seed(1)
+    dim_by <- dim[-i_along]
+    Z <- make_matrix_unconstr_constr(dim_by)
+    n_free <- ncol(Z)
+    matrix_free <- matrix(seq_len(n_along * n_free) - 1L,
+                          nrow = n_along,
+                          ncol = n_free)
+    levels_free <- seq_len(n_along * n_free)
+    mean_slope <- prior$specific$mean_slope
+    sd_slope <- prior$specific$sd_slope
+    slope <- draw_vals_slope(mean_slope = mean_slope,
+                             sd_slope = sd_slope,
+                             matrix_along_by = matrix_free,
+                             n_sim = n_sim)
+    trend <- draw_vals_lintrend(slope = slope,
+                                matrix_along_by = matrix_free,
+                                labels = levels_free)
+    error <- draw_vals_ar(coef = vals_hyper$coef,
+                          sd = vals_hyper$sd,
+                          matrix_along_by = matrix_free,
+                          levels_effect = levels_free)
+    s <- seq_along(dim)
+    dim_along_first <- dim[c(i_along, s[-i_along])]
+    m_z <- make_matrix_unconstr_constr_along(dim_along_first)
+    m_from <- make_matrix_perm_along_from_front(i_along = i_along,
+                                                dim_after = dim)
+    m <- m_from %*% m_z
+    trend <- Matrix::as.matrix(m %*% trend)
+    error <- Matrix::as.matrix(m %*% error)
+    levels_effect <- dimnames_to_levels(dimnames_term)
+    dimnames(trend) <- list(levels_effect, NULL)
+    dimnames(error) <- list(levels_effect, NULL)
+    expect_equal(ans$trend, trend, info = prior$specific$nm)
+    expect_equal(ans$error, error, info = prior$specific$nm)
+    matrix_along_by_effect <- make_matrix_along_by_inner(i_along = i_along,
+                                                         dim = dim)
+    i_1 <- matrix_along_by_effect[1L, 1L] + 1L
+    i_2 <- matrix_along_by_effect[2L, 1L] + 1L
+    expect_equal(ans$slope[1, ], ans$trend[i_2, ] - ans$trend[i_1, ],
+                 info = prior$specific$nm)
+  }
+})
+
 test_that("'draw_vals_hyperrand' works with bage_prior_rwrandomseasfix - con is 'none'", {
   set.seed(0)
   prior <- RW_Seas(n_seas = 2, s_seas = 0, s = 0.01)
@@ -5291,33 +5354,100 @@ test_that("'forecast_term' works with bage_prior_linar - n_by = 1", {
 })
 
 test_that("'forecast_term' works with bage_prior_linar - con is 'by'", {
-  set.seed(0)
-  prior <- Lin_AR1(con = 'by')
-  dimnames_term <- list(year = 2001:2005,
-                        reg = 1:2)
+  priors <- list(Lin_AR(con = "by"),
+                 Lin_AR1(con = "by"))
+  dimnames_term <- list(year = 2001:2005, reg = 1:2)
   var_time <- "year"
   var_age <- "age"
   var_sexgender <- "sex"
-  components <- vctrs::vec_rbind(tibble::tibble(term = "year:reg",
-                                                component = "hyper",
-                                                level = c("slope", "slope", "sd", "coef"),
-                                                .fitted = rvec::runif_rvec(n = 4, n_draw = 10)),
-                                 tibble::tibble(term = "year:reg",
-                                                component = "effect",
-                                                level = paste(2001:2005,
-                                                              rep(1:2, each = 5),
-                                                              sep = "."),
-                                                .fitted = rvec::rnorm_rvec(n = 10, n_draw = 10)))
   labels_forecast <- 2006:2011
-  set.seed(1)
-  ans <- forecast_term(prior = prior,
-                       dimnames_term = dimnames_term,
-                       var_time = var_time,
-                       var_age = var_age,
-                       var_sexgender = var_sexgender,
-                       components = components,
-                       labels_forecast = labels_forecast)
-  expect_equal(ans$.fitted[4], -ans$.fitted[10])
+  dimnames_forecast <- replace(dimnames_term, var_time, list(labels_forecast))
+  n_draw <- 10
+  n_along_est <- 5
+  n_along_forecast <- 6
+  n_by <- 2
+  levels_est <- paste(2001:2005, rep(1:2, each = 5), sep = ".")
+  for (prior in priors) {
+    n_coef <- prior$specific$n_coef
+    coef_level <- if (n_coef == 1L) "coef" else paste0("coef", seq_len(n_coef))
+    hyper_level <- c("slope", "slope", "sd", coef_level)
+    hyper_fitted <- vctrs::vec_c(rvec::runif_rvec(n = 3, n_draw = n_draw),
+                                 rvec_ar_coef(n_coef = n_coef, n_draw = n_draw))
+    components <- vctrs::vec_rbind(tibble::tibble(term = "year:reg",
+                                                  component = "hyper",
+                                                  level = hyper_level,
+                                                  .fitted = hyper_fitted),
+                                   tibble::tibble(term = "year:reg",
+                                                  component = "effect",
+                                                  level = levels_est,
+                                                  .fitted = rvec::rnorm_rvec(n = length(levels_est),
+                                                                              n_draw = n_draw)))
+    set.seed(1)
+    ans <- forecast_term(prior = prior,
+                         dimnames_term = dimnames_term,
+                         var_time = var_time,
+                         var_age = var_age,
+                         var_sexgender = var_sexgender,
+                         components = components,
+                         labels_forecast = labels_forecast)
+    set.seed(1)
+    term <- "year:reg"
+    slope <- get_from_comp_slope(components = components, term = term)
+    coef <- get_from_comp_coef(components = components, term = term)
+    sd <- get_from_comp_sd(components = components, term = term)
+    effect_est <- get_from_comp_effect(components = components, term = term)
+    matrix_est <- make_matrix_along_by_effect(prior = prior,
+                                              dimnames_term = dimnames_term,
+                                              var_time = var_time,
+                                              var_age = var_age)
+    matrix_forecast <- make_matrix_along_by_effect(prior = prior,
+                                                   dimnames_term = dimnames_forecast,
+                                                   var_time = var_time,
+                                                   var_age = var_age)
+    trend_est <- make_lin_trend(slope = slope,
+                                matrix_along_by = matrix_est)
+    trend_forecast <- forecast_lin_trend(slope = slope,
+                                         matrix_along_by_est = matrix_est,
+                                         matrix_along_by_forecast = matrix_forecast)
+    error_est <- effect_est - trend_est
+    Z <- make_matrix_unconstr_constr(n_by)
+    n_free <- ncol(Z)
+    matrix_est_free <- matrix(seq_len(n_along_est * n_free) - 1L,
+                              nrow = n_along_est,
+                              ncol = n_free)
+    matrix_forecast_free <- matrix(seq_len(n_along_forecast * n_free) - 1L,
+                                   nrow = n_along_forecast,
+                                   ncol = n_free)
+    s_tail <- seq(to = n_along_est, length.out = n_coef)
+    beta_last <- error_est[matrix_est[n_along_est, ] + 1L]
+    alpha_last <- t(Z) %*% beta_last
+    error_free <- rep(alpha_last[[1L]], times = n_along_est * n_free)
+    for (j in seq_len(n_coef)) {
+      i_time <- s_tail[[j]]
+      beta <- error_est[matrix_est[i_time, ] + 1L]
+      alpha <- t(Z) %*% beta
+      i_free <- matrix_est_free[i_time, ] + 1L
+      error_free[i_free] <- alpha
+    }
+    error_forecast_free <- forecast_ar(ar_est = error_free,
+                                       coef = coef,
+                                       sd = sd,
+                                       matrix_along_by_est = matrix_est_free,
+                                       matrix_along_by_forecast = matrix_forecast_free)
+    m <- make_matrix_unconstr_constr_along(c(n_along_forecast, n_by))
+    error_forecast <- m %*% error_forecast_free
+    effect_forecast <- trend_forecast + error_forecast
+    n_level <- n_along_forecast * n_by
+    expect_equal(ans$.fitted[seq_len(n_level)],
+                 effect_forecast,
+                 info = prior$specific$nm)
+    expect_equal(ans$.fitted[seq_len(n_level) + n_level],
+                 trend_forecast,
+                 info = prior$specific$nm)
+    expect_equal(ans$.fitted[seq_len(n_level) + 2L * n_level],
+                 error_forecast,
+                 info = prior$specific$nm)
+  }
 })
 
 
@@ -8438,35 +8568,43 @@ test_that("'generate' works with bage_prior_linar, n_by = 2", {
 })
 
 test_that("'generate' works with bage_prior_linar, n_by = 2, con = 'by'", {
-  x <- Lin_AR(con = "by")
-  set.seed(0)
+  priors <- list(Lin_AR(con = "by", mean_slope = 0.5),
+                 Lin_AR1(con = "by", mean_slope = -0.4))
   n_along <- 10
   n_draw <- 25
   n_by <- 2L
-  ans_obtained <- generate(x, n_along = n_along, n_by = n_by, n_draw = n_draw)
-  set.seed(0)
-  slope <- rnorm(n = n_by * n_draw, mean = x$specific$mean_slope, sd = x$specific$sd_slope)
-  sd <- draw_vals_sd(x, n_sim = n_draw)
-  coef <- draw_vals_coef(x, n_sim = n_draw)
-  lin <- matrix(1:n_along - 0.5 * (n_along + 1), nrow = n_along, ncol = n_by * n_draw)
-  lin <- lin * rep(slope, each = n_along)
-  error <- draw_vals_ar_inner(n = n_along,
-                              coef = coef[,rep(seq_len(n_draw), each = 2)],
-                              sd = rep(sd, each = 2))
-  value <- lin + error
-  value <- array(value, c(n_along, n_by, n_draw))
-  means <- apply(value, c(1, 3), mean)
-  value[,1,] <- value[,1,] - means
-  value[,2,] <- value[,2,] - means
-  value <- as.numeric(value)
-  draw <- rep(seq_len(n_draw), each = n_along * n_by)
-  draw <- paste("Draw", draw)
-  draw <- factor(draw, levels = unique(draw))
-  ans_expected <- tibble(draw = draw,
-                         by = factor(rep(rep(paste("By", 1:2), each = n_along), times = n_draw)),
-                         along = rep(seq_len(n_along), times = n_by * n_draw),
-                         value = value)
-  expect_equal(ans_obtained, ans_expected)
+  n_by_free <- n_by - 1L
+  for (x in priors) {
+    set.seed(0)
+    ans_obtained <- generate(x, n_along = n_along, n_by = n_by, n_draw = n_draw)
+    set.seed(0)
+    slope <- rnorm(n = n_by_free * n_draw,
+                   mean = x$specific$mean_slope,
+                   sd = x$specific$sd_slope)
+    sd <- draw_vals_sd(x, n_sim = n_draw)
+    coef <- draw_vals_coef(x, n_sim = n_draw)
+    coef_rep <- coef[, rep(seq_len(n_draw), each = n_by_free), drop = FALSE]
+    lin <- matrix(1:n_along - 0.5 * (n_along + 1),
+                  nrow = n_along,
+                  ncol = n_by_free * n_draw)
+    lin <- lin * rep(slope, each = n_along)
+    error <- draw_vals_ar_inner(n = n_along,
+                                coef = coef_rep,
+                                sd = rep(sd, each = n_by_free))
+    value <- matrix(as.numeric(lin + error),
+                    nrow = n_along * n_by_free,
+                    ncol = n_draw)
+    m <- make_matrix_unconstr_constr_along(dim_after = c(n_along, n_by))
+    value <- as.double(m %*% value)
+    draw <- rep(seq_len(n_draw), each = n_along * n_by)
+    draw <- paste("Draw", draw)
+    draw <- factor(draw, levels = unique(draw))
+    ans_expected <- tibble(draw = draw,
+                           by = factor(rep(rep(paste("By", 1:2), each = n_along), times = n_draw)),
+                           along = rep(seq_len(n_along), times = n_by * n_draw),
+                           value = value)
+    expect_equal(ans_obtained, ans_expected, info = x$specific$nm)
+  }
 })
 
 test_that("'generate' works with bage_prior_linex", {
