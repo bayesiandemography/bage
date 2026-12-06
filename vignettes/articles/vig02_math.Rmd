@@ -1020,7 +1020,7 @@ Lin_AR(n_coef = 2,
 - `shape2` is $S_2^{(m)}$
 - `mean_slope` is $B_{\eta}^{(m)}$
 - `sd_slope` is $A_{\eta}^{(m)}$
-- `along` is used to indentify 'along' and 'by' variables
+- `along` is used to identify 'along' and 'by' variables
 - if `con` is `"by"`, sum-to-zero constraints are applied
 
 
@@ -1077,7 +1077,7 @@ Lin_AR1(s = 1,
 - `max` is $a_{1m}$
 - `mean_slope` is $B_{\eta}^{(m)}$
 - `sd_slope` is $A_{\eta}^{(m)}$
-- `along` is used to indentify 'along' and 'by' variables
+- `along` is used to identify 'along' and 'by' variables
 - if `con` is `"by"`, sum-to-zero constraints are applied
 
 
