@@ -17,8 +17,8 @@ Lin_AR1(
 )
 }
 \arguments{
-\item{s}{Scale for the innovations in the
-AR process. Default is \code{1}.}
+\item{s}{Scale for the prior for the marginal standard deviation
+of the AR process. Default is \code{1}.}
 
 \item{shape1, shape2}{Parameters for beta-distribution prior
 for the AR coefficient. Defaults are \code{5} and \code{5}.}

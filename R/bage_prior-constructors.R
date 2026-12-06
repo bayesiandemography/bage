@@ -751,8 +751,8 @@ Lin <- function(s = 1,
 #' controlled by the `n_coef` argument. The
 #' default is 2.
 #' 
-#' Argument `s` controls the size of the innovations.
-#' Smaller values tend to give smoother estimates.
+#' Argument `s` controls the amount of variation.
+#' Smaller values for `s` tend to shrink the series towards zero.
 #'
 #' Argument `sd_slope` controls the slopes of
 #' the lines. Larger values can give more steeply
@@ -815,8 +815,8 @@ Lin <- function(s = 1,
 #' @param sd_slope Standard deviation in the prior for
 #' the slope of the line. Larger values imply
 #' steeper slopes. Default is 1.
-#' @param s Scale for the innovations in the
-#' AR process. Default is `1`.
+#' @param s Scale for the prior for the marginal standard deviation
+#' of the AR process. Default is `1`.
 #' @param shape1,shape2 Parameters for
 #' beta-distribution prior
 #' for partial autocorrelations in the AR process.

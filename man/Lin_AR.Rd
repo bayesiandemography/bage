@@ -19,8 +19,8 @@ Lin_AR(
 \item{n_coef}{Number of lagged terms in the
 model, ie the order of the model. Default is \code{2}.}
 
-\item{s}{Scale for the innovations in the
-AR process. Default is \code{1}.}
+\item{s}{Scale for the prior for the marginal standard deviation
+of the AR process. Default is \code{1}.}
 
 \item{shape1, shape2}{Parameters for
 beta-distribution prior
@@ -60,8 +60,8 @@ The order of the autoregressive errors is
 controlled by the \code{n_coef} argument. The
 default is 2.
 
-Argument \code{s} controls the size of the innovations.
-Smaller values tend to give smoother estimates.
+Argument \code{s} controls the amount of variation.
+Smaller values for \code{s} tend to shrink the series towards zero.
 
 Argument \code{sd_slope} controls the slopes of
 the lines. Larger values can give more steeply
