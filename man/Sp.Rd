@@ -15,7 +15,7 @@ Sp(
 }
 \arguments{
 \item{n_comp}{Number of spline basis functions (components)
-to use.}
+to use. Must be at least 4.}
 
 \item{s}{Scale for the prior for the innovations.
 Default is \code{1}. Must be positive.}

@@ -1107,6 +1107,8 @@ $\pmb{B}^{(m)} = (\pmb{b}_1^{(m)}(\pmb{v}), \cdots, \pmb{b}_{K_m}^{(m)}(\pmb{v})
 
 where $V_m \ge 4$.
 
+$K_m$ (`n_comp`) must be at least 4.
+
 
 ### Forecasting
 

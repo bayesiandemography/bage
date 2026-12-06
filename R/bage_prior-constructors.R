@@ -2278,7 +2278,7 @@ RW2_Seas <- function(n_seas,
 #' for initial slope of random walk. Default is `1`.
 #' Must be positive.
 #' @param n_comp Number of spline basis functions (components)
-#' to use.
+#' to use. Must be at least 4.
 #'
 #' @returns An object of class `"bage_prior_spline"`.
 #'
