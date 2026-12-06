@@ -14,7 +14,7 @@ Default is \code{1}. Can be \code{0}.}
 of line. Default is 0.}
 
 \item{sd_slope}{Standard deviation in prior for slope
-of line. Default is 1.}
+of line. Default is 1. Must be positive.}
 
 \item{along}{Name of the variable to be used
 as the 'along' variable. Only used with

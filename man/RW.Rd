@@ -8,7 +8,7 @@ RW(s = 1, sd = 1, along = NULL, con = c("none", "by"), df = NULL)
 }
 \arguments{
 \item{s}{Scale for the prior for the innovations.
-Default is \code{1}.}
+Default is \code{1}. Must be positive.}
 
 \item{sd}{Standard deviation
 of initial value. Default is \code{1}.

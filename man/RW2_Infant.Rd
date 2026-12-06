@@ -8,10 +8,11 @@ RW2_Infant(s = 1, sd_slope = 1, con = c("none", "by"), df = NULL)
 }
 \arguments{
 \item{s}{Scale for the prior for the innovations.
-Default is \code{1}.}
+Default is \code{1}. Must be positive.}
 
 \item{sd_slope}{Standard deviation
-for initial slope of random walk. Default is \code{1}.}
+for initial slope of random walk. Default is \code{1}.
+Must be positive.}
 
 \item{con}{Constraints on parameters.
 Current choices are \code{"none"} and \code{"by"}.

@@ -19,16 +19,18 @@ DRW2(
 }
 \arguments{
 \item{s}{Scale for the prior for the innovations.
-Default is \code{1}.}
+Default is \code{1}. Must be positive.}
 
 \item{sd}{Standard deviation
 of initial value. Default is \code{1}. Can be \code{0}.}
 
 \item{sd_slope}{Standard deviation
-of initial slope. Default is \code{1}.}
+of initial slope. Default is \code{1}.
+Must be positive.}
 
 \item{shape1, shape2}{Parameters for beta-distribution prior
-for damping coefficient. Defaults are \code{5} and \code{5}.}
+for damping coefficient. Defaults are \code{5} and \code{5}.
+Must be positive.}
 
 \item{min, max}{Minimum and maximum values
 for damping coefficient.

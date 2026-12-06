@@ -15,13 +15,14 @@ RW2(
 }
 \arguments{
 \item{s}{Scale for the prior for the innovations.
-Default is \code{1}.}
+Default is \code{1}. Must be positive.}
 
 \item{sd}{Standard deviation
 of initial value. Default is \code{1}. Can be \code{0}.}
 
 \item{sd_slope}{Standard deviation
-of initial slope. Default is \code{1}.}
+of initial slope. Default is \code{1}.
+Must be positive.}
 
 \item{along}{Name of the variable to be used
 as the 'along' variable. Only used with

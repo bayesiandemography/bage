@@ -24,7 +24,7 @@ greater than 0, seasonal effects vary
 from year to year.}
 
 \item{s}{Scale for prior for innovations in
-random walk. Default is \code{1}.}
+random walk. Default is \code{1}. Must be positive.}
 
 \item{sd}{Standard deviation
 of initial value. Default is \code{1}.
@@ -32,7 +32,7 @@ Can be \code{0}.}
 
 \item{sd_seas}{Standard deviation for
 initial values of seasonal effects.
-Default is \code{1}.}
+Default is \code{1}. Must be positive.}
 
 \item{along}{Name of the variable to be used
 as the 'along' variable. Only used with

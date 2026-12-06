@@ -19,23 +19,24 @@ RW2_AR(
 }
 \arguments{
 \item{s_rw}{Scale for the innovations in the
-RW2 process. Default is \code{1}.}
+RW2 process. Default is \code{1}. Must be positive.}
 
 \item{sd}{Standard deviation for initial term
 in RW2 process. Default is \code{1}. Can be \code{0}.}
 
 \item{sd_slope}{Standard deviation in the prior for
 the initial slope of the RW2 process. Larger values imply
-steeper slopes. Default is 1.}
+steeper slopes. Default is 1. Must be positive.}
 
 \item{n_coef}{Number of lagged terms in the
 model, ie the order of the model. Default is \code{2}.}
 
 \item{s_ar}{Scale for the prior for the marginal standard deviation
-of the AR process. Default is \code{1}.}
+of the AR process. Default is \code{1}. Must be positive.}
 
 \item{shape1, shape2}{Parameters for beta-distribution prior
-for partial autocorrelations. Defaults are \code{5} and \code{5}.}
+for partial autocorrelations. Defaults are \code{5} and \code{5}.
+Must be positive.}
 
 \item{along}{Name of the variable to be used
 as the 'along' variable. Only used with

@@ -120,12 +120,13 @@ See below for details.}
 \item{n_coef}{Number of AR coefficients in \code{SVD_AR()}.}
 
 \item{s}{Scale for standard deviations terms.
-Default is \code{1}. Can be \code{0} in \code{SVD_Lin()}.}
+Default is \code{1}. Must be positive, except in \code{SVD_Lin()},
+where it can be \code{0}.}
 
 \item{shape1, shape2}{Parameters for prior
 for partial autocorrelations in \code{SVD_AR()}, and for
 coefficients in \code{SVD_AR1()}, \code{SVD_DRW()}, and \code{SVD_DRW2()}.
-Defaults are \code{5} and \code{5}.}
+Defaults are \code{5} and \code{5}. Must be positive.}
 
 \item{con}{Constraints on parameters.
 Current choices are \code{"none"} and \code{"by"}.
@@ -148,7 +149,7 @@ possibly \code{Inf}, innovations have a t distribution
 with \code{df} degrees of freedom. See below for details.}
 
 \item{sd_slope}{Standard deviation in prior
-for initial slope. Default is \code{1}.}
+for initial slope. Default is \code{1}. Must be positive.}
 
 \item{mean_slope}{Mean in prior for initial
 slope. Default is \code{0}.}

@@ -8,7 +8,7 @@ N(s = 1)
 }
 \arguments{
 \item{s}{Scale for the standard deviation.
-Default is \code{1}.}
+Default is \code{1}. Must be positive.}
 }
 \value{
 An object of class \code{"bage_prior_norm"}.

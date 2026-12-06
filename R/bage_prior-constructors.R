@@ -89,9 +89,10 @@
 #' @param n_coef Number of lagged terms in the
 #' model, ie the order of the model. Default is `2`.
 #' @param s Scale for the prior for the marginal standard deviation
-#' of the AR process. Default is `1`.
+#' of the AR process. Default is `1`. Must be positive.
 #' @param shape1,shape2 Parameters for beta-distribution prior
 #' for partial autocorrelations. Defaults are `5` and `5`.
+#' Must be positive.
 #' @param along Name of the variable to be used
 #' as the 'along' variable. Only used with
 #' interactions.
@@ -210,9 +211,10 @@ AR <- function(n_coef = 2,
 #' 
 #' @inheritParams AR
 #' @param s Scale for the prior for the marginal standard deviation
-#' of the AR process. Default is `1`.
+#' of the AR process. Default is `1`. Must be positive.
 #' @param shape1,shape2 Parameters for beta-distribution prior
 #' for the AR coefficient. Defaults are `5` and `5`.
+#' Must be positive.
 #' @param min,max Minimum and maximum values
 #' for autocorrelation coefficient.
 #' Defaults are `0.8` and `0.98`.
@@ -505,13 +507,15 @@ DRW <- function(s = 1,
 #' @inheritParams AR
 #' @inheritParams RW
 #' @param s Scale for the prior for the innovations.
-#' Default is `1`.
+#' Default is `1`. Must be positive.
 #' @param sd Standard deviation
 #' of initial value. Default is `1`. Can be `0`.
 #' @param sd_slope Standard deviation
 #' of initial slope. Default is `1`.
+#' Must be positive.
 #' @param shape1,shape2 Parameters for beta-distribution prior
 #' for damping coefficient. Defaults are `5` and `5`.
+#' Must be positive.
 #' @param min,max Minimum and maximum values
 #' for damping coefficient.
 #' Defaults are `0.8` and `0.98`.
@@ -687,7 +691,7 @@ Known <- function(values) {
 #' @param mean_slope Mean in prior for slope
 #' of line. Default is 0.
 #' @param sd_slope Standard deviation in prior for slope
-#' of line. Default is 1.
+#' of line. Default is 1. Must be positive.
 #'
 #' @returns An object of class `"bage_prior_lin"`.
 #'
@@ -814,13 +818,13 @@ Lin <- function(s = 1,
 #' of line. Default is 0.
 #' @param sd_slope Standard deviation in the prior for
 #' the slope of the line. Larger values imply
-#' steeper slopes. Default is 1.
+#' steeper slopes. Default is 1. Must be positive.
 #' @param s Scale for the prior for the marginal standard deviation
-#' of the AR process. Default is `1`.
+#' of the AR process. Default is `1`. Must be positive.
 #' @param shape1,shape2 Parameters for
 #' beta-distribution prior
 #' for partial autocorrelations in the AR process.
-#' Defaults are `5` and `5`.
+#' Defaults are `5` and `5`. Must be positive.
 #'
 #' @returns An object of class `"bage_prior_linar"`.
 #'
@@ -943,6 +947,7 @@ Lin_AR <- function(n_coef = 2,
 #' @inheritParams Lin_AR
 #' @param shape1,shape2 Parameters for beta-distribution prior
 #' for the AR coefficient. Defaults are `5` and `5`.
+#' Must be positive.
 #' @param min,max Minimum and maximum values
 #' for autocorrelation coefficient in the AR process.
 #' Defaults are `0.8` and `0.98`.
@@ -1030,7 +1035,7 @@ Lin_AR1 <- function(s = 1,
 #' where `s` is provided by the user.
 #'
 #' @param s Scale for the standard deviation.
-#' Default is `1`.
+#' Default is `1`. Must be positive.
 #' 
 #' @returns An object of class `"bage_prior_norm"`.
 #'
@@ -1073,6 +1078,7 @@ N <- function(s = 1) {
 #' and a value for `sd` is supplied by the user.
 #'
 #' @param sd Standard deviation. Default is `1`.
+#' Must be positive.
 #'
 #' @returns An object of class `"bage_prior_normfixed"`.
 #'
@@ -1184,7 +1190,7 @@ NFix <- function(sd = 1) {
 #' 
 #' @inheritParams AR
 #' @param s Scale for the prior for the innovations.
-#' Default is `1`.
+#' Default is `1`. Must be positive.
 #' @param sd Standard deviation
 #' of initial value. Default is `1`.
 #' Can be `0`.
@@ -1334,13 +1340,13 @@ RW <- function(s = 1,
 #' greater than 0, seasonal effects vary
 #' from year to year.
 #' @param s Scale for prior for innovations in
-#' random walk. Default is `1`.
+#' random walk. Default is `1`. Must be positive.
 #' @param sd Standard deviation
 #' of initial value. Default is `1`.
 #' Can be `0`.
 #' @param sd_seas Standard deviation for
 #' initial values of seasonal effects.
-#' Default is `1`.
+#' Default is `1`. Must be positive.
 #'
 #' @returns Object of class
 #' `"bage_prior_rwrandomseasvary"`,
@@ -1492,11 +1498,12 @@ RW_Seas <- function(n_seas,
 #' @inheritParams AR
 #' @inheritParams RW
 #' @param s Scale for the prior for the innovations.
-#' Default is `1`.
+#' Default is `1`. Must be positive.
 #' @param sd Standard deviation
 #' of initial value. Default is `1`. Can be `0`.
 #' @param sd_slope Standard deviation
 #' of initial slope. Default is `1`.
+#' Must be positive.
 #'
 #' @returns An object of class `"bage_prior_rw2random"`
 #' or `"bage_prior_rw2zero"`.
@@ -1651,14 +1658,14 @@ RW2 <- function(s = 1,
 #' @inheritParams AR
 #' @inheritParams RW
 #' @param s_rw Scale for the innovations in the
-#' RW2 process. Default is `1`.
+#' RW2 process. Default is `1`. Must be positive.
 #' @param sd Standard deviation for initial term
 #' in RW2 process. Default is `1`. Can be `0`.
 #' @param sd_slope Standard deviation in the prior for
 #' the initial slope of the RW2 process. Larger values imply
-#' steeper slopes. Default is 1.
+#' steeper slopes. Default is 1. Must be positive.
 #' @param s_ar Scale for the prior for the marginal standard deviation
-#' of the AR process. Default is `1`.
+#' of the AR process. Default is `1`. Must be positive.
 #'
 #' @returns An object of class `"bage_prior_rw2randomar"`
 #' or `"bage_prior_rw2zeroar"`.
@@ -1832,16 +1839,17 @@ RW2_AR <- function(s_rw = 1,
 #' @inheritParams AR
 #' @inheritParams RW
 #' @param s_rw Scale for the innovations in the
-#' RW2 process. Default is `1`.
+#' RW2 process. Default is `1`. Must be positive.
 #' @param sd Standard deviation for initial term
 #' in RW2 process. Default is `1`. Can be `0`.
 #' @param sd_slope Standard deviation in the prior for
 #' the initial slope of RW2 process. Larger values imply
-#' steeper slopes. Default is 1.
+#' steeper slopes. Default is 1. Must be positive.
 #' @param s_ar Scale for the prior for the marginal standard deviation
-#' of the AR process. Default is `1`.
+#' of the AR process. Default is `1`. Must be positive.
 #' @param shape1,shape2 Parameters for beta-distribution prior
 #' for the AR coefficient. Defaults are `5` and `5`.
+#' Must be positive.
 #' @param min,max Minimum and maximum values
 #' for autocorrelation coefficient in AR1 process.
 #' Defaults are `0.8` and `0.98`.
@@ -1989,6 +1997,7 @@ RW2_AR1 <- function(s_rw = 1,
 #' 
 #' @param sd_slope Standard deviation
 #' for initial slope of random walk. Default is `1`.
+#' Must be positive.
 #'
 #' @returns Object of class `"bage_prior_rw2infant"`.
 #'
@@ -2109,6 +2118,7 @@ RW2_Infant <- function(s = 1,
 #' 
 #' @param sd_slope Standard deviation
 #' for initial slope of random walk. Default is `1`.
+#' Must be positive.
 #'
 #' @returns Object of class
 #' `"bage_prior_rw2randomseasvary"`,
@@ -2248,11 +2258,12 @@ RW2_Seas <- function(n_seas,
 #' 
 #' @inheritParams AR
 #' @param s Scale for the prior for the innovations.
-#' Default is `1`.
+#' Default is `1`. Must be positive.
 #' @param sd Standard deviation in prior for first
-#' element of random walk.
+#' element of random walk. Must be positive.
 #' @param sd_slope Standard deviation in prior
 #' for initial slope of random walk. Default is `1`.
+#' Must be positive.
 #' @param n_comp Number of spline basis functions (components)
 #' to use.
 #'
@@ -2647,18 +2658,19 @@ SVD <- function(ssvd,
 #' @inheritParams SVD
 #' @param n_coef Number of AR coefficients in `SVD_AR()`.
 #' @param s Scale for standard deviations terms.
-#' Default is `1`. Can be `0` in `SVD_Lin()`.
+#' Default is `1`. Must be positive, except in `SVD_Lin()`,
+#' where it can be `0`.
 #' @param sd Standard deviation
 #' of initial value for random walks. Default is `1`.
 #' Can be `0`.
 #' @param mean_slope Mean in prior for initial
 #' slope. Default is `0`.
 #' @param sd_slope Standard deviation in prior
-#' for initial slope. Default is `1`.
+#' for initial slope. Default is `1`. Must be positive.
 #' @param shape1,shape2 Parameters for prior
 #' for partial autocorrelations in `SVD_AR()`, and for
 #' coefficients in `SVD_AR1()`, `SVD_DRW()`, and `SVD_DRW2()`.
-#' Defaults are `5` and `5`.
+#' Defaults are `5` and `5`. Must be positive.
 #' @param min,max Minimum and maximum values
 #' for autocorrelation coefficient in `SVD_AR1()`,
 #' `SVD_DRW()`, and `SVD_DRW2()`.

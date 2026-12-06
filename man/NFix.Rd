@@ -7,7 +7,8 @@
 NFix(sd = 1)
 }
 \arguments{
-\item{sd}{Standard deviation. Default is \code{1}.}
+\item{sd}{Standard deviation. Default is \code{1}.
+Must be positive.}
 }
 \value{
 An object of class \code{"bage_prior_normfixed"}.

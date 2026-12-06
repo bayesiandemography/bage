@@ -18,13 +18,14 @@ Sp(
 to use.}
 
 \item{s}{Scale for the prior for the innovations.
-Default is \code{1}.}
+Default is \code{1}. Must be positive.}
 
 \item{sd}{Standard deviation in prior for first
-element of random walk.}
+element of random walk. Must be positive.}
 
 \item{sd_slope}{Standard deviation in prior
-for initial slope of random walk. Default is \code{1}.}
+for initial slope of random walk. Default is \code{1}.
+Must be positive.}
 
 \item{along}{Name of the variable to be used
 as the 'along' variable. Only used with
