@@ -1127,9 +1127,21 @@ make_matrix_covariates <- function(formula, data, rows) {
   var_names <- all.vars(formula)
   is_in_formula <- names(data) %in% var_names
   is_numeric <- vapply(data, is.numeric, logical(1L))
-  standardize <- function(x) as.numeric(scale(x))
   is_standardize <- is_in_formula & is_numeric
+  nms_numeric <- intersect(var_names, names(data)[is_standardize])
+  for (nm in nms_numeric) {
+    s <- stats::sd(data[[nm]])
+    if (isTRUE(s == 0))
+      cli::cli_abort(c("{.arg formula} includes numeric variable with standard deviation 0.",
+                       i = "Variable: {.var {nm}}.",
+                       i = "Formula: {.code {deparse1(formula)}}."))
+  }
+  standardize <- function(x) as.numeric(scale(x))
   data[is_standardize] <- lapply(data[is_standardize], standardize)
+  is_ordered <- vapply(data, is.ordered, logical(1L))
+  is_convert <- is_in_formula & is_ordered
+  data[is_convert] <- lapply(data[is_convert],
+                             function(x) factor(x, levels = levels(x), ordered = FALSE))
   all_numeric <- all(is_numeric[is_in_formula])
   if (all_numeric) {
     formula <- stats::update(formula, ~ . - 1)

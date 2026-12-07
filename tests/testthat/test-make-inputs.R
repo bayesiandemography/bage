@@ -1391,6 +1391,41 @@ test_that("'make_matrix_covariates' works with valid inputs - not all numeric - 
   expect_identical(ans_obtained, ans_expected)
 })
 
+test_that("'make_matrix_covariates' rejects a numeric variable with standard deviation 0", {
+  data <- expand.grid(age = 0:1,
+                      region = c("a", "b"))
+  data$income <- 3
+  data$distance <- c(1, 2, 3, 4)
+  expect_error(make_matrix_covariates(formula = ~ income,
+                                      data = data,
+                                      rows = NULL),
+               "standard deviation 0\\.[[:space:]]+.*Variable: `income`")
+  expect_error(make_matrix_covariates(formula = ~ distance + income,
+                                      data = data,
+                                      rows = NULL),
+               "standard deviation 0\\.[[:space:]]+.*Variable: `income`")
+  expect_error(make_matrix_covariates(formula = ~ income * region,
+                                      data = data,
+                                      rows = NULL),
+               "standard deviation 0\\.[[:space:]]+.*Variable: `income`")
+})
+
+test_that("'make_matrix_covariates' treats ordered factors as unordered factors", {
+  data <- expand.grid(age = 0:1,
+                      region = c("a", "b"))
+  data$educ <- ordered(rep(c("low", "medium", "high", "low"), length.out = nrow(data)),
+                       levels = c("low", "medium", "high"))
+  ans_obtained <- make_matrix_covariates(formula = ~ educ,
+                                         data = data,
+                                         rows = NULL)
+  data$educ <- factor(data$educ, levels = c("low", "medium", "high"), ordered = FALSE)
+  ans_expected <- make_matrix_covariates(formula = ~ educ,
+                                         data = data,
+                                         rows = NULL)
+  expect_identical(ans_obtained, ans_expected)
+  expect_identical(colnames(ans_obtained), c("educmedium", "educhigh"))
+})
+
 
 ## 'make_offset' --------------------------------------------------------------
 

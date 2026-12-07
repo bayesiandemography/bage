@@ -1271,11 +1271,47 @@ Known(values)
 
 ## Model
 
-Matrix $\pmb{Z}$ is a standardized version of the original covariate data supplied by the user. We standardize every numeric variable to have mean 0 and standard deviation one. We then convert categorical variables to sets of indicator variables using R's 'treatment' contrast. If a variable in the original data is categorical with $C$ categories, then it is converted into $C-1$ indicator variables, with the first category as the omitted variable.
+Covariates enter the model for the mean through the term $\pmb{Z}\pmb{\zeta}$ in equation \@ref(eq:means). The matrix $\pmb{Z}$ has one row for each of the $n$ cells in the estimation data and $P$ columns. It is built from the one-sided formula passed to `set_covariates()`. That formula has no intercept column: the intercept is already the term $\beta^{(0)}$. Every variable in the formula is a column of the estimation data, and is observed in every cell. The formula does not include the outcome, the exposure or weights, or a variable that is already used in the model formula.
 
-The elements of $\pmb{\zeta}$ have prior
+$\pmb{Z}$ is constructed in two steps. First, every numeric variable in the formula is standardized, using all $n$ rows of the estimation data. Second, the formula is expanded into a model matrix. Categorical variables become indicator columns, and interactions are formed from these columns.
+
+### Numeric variables
+
+Let $x_1,\ldots,x_n$ be a numeric covariate. Its mean and standard deviation in the estimation data are
+
+\begin{align}
+\bar{x} &= \frac{1}{n}\sum_{i=1}^n x_i, \\
+s_x &= \sqrt{\frac{1}{n-1}\sum_{i=1}^n (x_i - \bar{x})^2}.
+\end{align}
+
+The standard deviation $s_x$ must be positive. The standardized values are
+
 \begin{equation}
-  \zeta_p \sim \text{N}(0, 1) 
+z_i = \frac{x_i - \bar{x}}{s_x}, \quad i = 1,\ldots,n.
+\end{equation}
+
+The standardized covariate has mean 0 and standard deviation 1 in the estimation data. The constants $\bar{x}$ and $s_x$ are calculated once, from the estimation data. If the formula transforms a numeric variable, as in `log(income)`, the transformation is applied to these standardized values.
+
+### Categorical variables
+
+A categorical covariate with $C$ levels contributes $C-1$ columns, using treatment contrasts. The first level is omitted. For each remaining level, the column contains 1 in cells where the covariate equals that level and 0 otherwise.
+
+The omitted level is determined as follows.
+
+- A factor, including an ordered factor, uses its existing levels, and the first of those levels is omitted.
+- A character variable is converted to a factor whose levels are the distinct values in alphabetical order, and the first of those levels is omitted.
+- A logical variable is treated as categorical, with `FALSE` before `TRUE`. Its single column equals 1 when the value is `TRUE`.
+
+### Interactions
+
+Interactions are formed after numeric variables have been standardized and categorical variables have been expanded into indicators. The interaction between a numeric covariate and a level of a categorical covariate is the product of the standardized value and the indicator for that level. That product is a column of $\pmb{Z}$ in its own right.
+
+### Coefficients
+
+The columns of $\pmb{Z}$ are the columns of this model matrix, in the order produced by the formula. The coefficients are independent,
+
+\begin{equation}
+\zeta_p \sim \text{N}(0, 1), \quad p = 1,\ldots,P.
 \end{equation}
 
 

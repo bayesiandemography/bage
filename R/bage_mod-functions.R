@@ -103,8 +103,10 @@ set_confidential_rr3 <- function(mod) {
 #' adding it to the model:
 #' - All numeric variables are standardized, using
 #'   `x <- scale(x)`.
-#' - Categorical variables are converted to sets of indicator
-#'   variables, using [treatment][stats::contr.treatment()] contrasts.
+#'   A numeric variable must have positive standard deviation.
+#' - Categorical variables, including ordered factors, are converted
+#'   to sets of indicator variables, using
+#'   [treatment][stats::contr.treatment()] contrasts.
 #'   For instance, variable `x` with categories
 #'   `"high"`, `"medium"`, and `"low"`,
 #'   is converted into two indicator variables, one called `xmedium` and one
