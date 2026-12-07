@@ -2399,6 +2399,7 @@ Type objective_function<Type>::operator() ()
   DATA_INTEGER(n_terms_consts);
   DATA_STRUCT(matrices_along_by_effectfree, LIST_M_t);
   DATA_SCALAR(mean_disp);
+  DATA_INTEGER(has_disp);
   DATA_SPARSE_MATRIX(matrix_covariates);
   DATA_INTEGER(i_datamod);
   DATA_VECTOR(datamod_consts);
@@ -2420,7 +2421,6 @@ Type objective_function<Type>::operator() ()
   vector<vector<Type> > hyper_split = split_rstyle(hyper, terms_hyper, n_terms_hyper);
   vector<vector<Type> > hyperrandfree_split = split_rstyle(hyperrandfree, terms_hyperrandfree, n_terms_hyperrandfree);
   vector<vector<Type> > consts_split = split_rstyle(consts, terms_consts, n_terms_consts);
-  const bool has_disp = mean_disp > 0;
   Type disp = has_disp ? exp(log_disp) : 0;
   const bool uses_covariates = matrix_covariates.cols() > 0;
   const bool has_datamod = i_datamod > 0;

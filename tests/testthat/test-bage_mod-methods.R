@@ -265,6 +265,8 @@ test_that("'can_aggregate' works with bage_mod_pois", {
                   data = data,
                   exposure = popn)
   expect_false(can_aggregate(mod))
+  mod_tiny <- set_disp(mod, mean = 1e-8)
+  expect_true(can_aggregate(mod_tiny))
   mod <- mod |>
     set_disp(mean = 0)
   expect_true(can_aggregate(mod))
@@ -3256,6 +3258,31 @@ test_that("'has_disp' works with valid inputs", {
     expect_true(has_disp(mod))
     mod <- set_disp(mod, mean = 0)
     expect_false(has_disp(mod))
+})
+
+test_that("'has_disp' uses one cutoff for Poisson and binomial models", {
+  data <- data.frame(deaths = c(1, 2),
+                     trials = c(10, 10),
+                     time = c(2001, 2002),
+                     income = c(1, 2),
+                     wt = c(1, 1))
+  mod_pois <- mod_pois(deaths ~ time,
+                       data = data,
+                       exposure = NULL)
+  mod_pois <- set_disp(mod_pois, mean = 1e-6)
+  expect_false(has_disp(mod_pois))
+  mod_pois <- set_disp(mod_pois, mean = 1e-5)
+  expect_true(has_disp(mod_pois))
+  mod_binom <- mod_binom(deaths ~ time,
+                         data = data,
+                         size = trials)
+  mod_binom <- set_disp(mod_binom, mean = 1e-8)
+  expect_false(has_disp(mod_binom))
+  mod_norm <- mod_norm(income ~ time,
+                       data = data,
+                       weights = wt)
+  mod_norm <- set_disp(mod_norm, mean = 1e-8)
+  expect_true(has_disp(mod_norm))
 })
 
 

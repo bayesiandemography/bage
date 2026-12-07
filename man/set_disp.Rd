@@ -19,12 +19,13 @@ Default is \code{1}.}
 A \code{bage_mod} object
 }
 \description{
-Specify the mean of prior for the dispersion
+Specify the mean of the prior for the dispersion
 parameter (in Poisson and binomial models) or the
 standard deviation parameter (in normal models.)
 }
 \details{
-The dispersion or mean parameter has an exponential
+The dispersion or standard deviation
+parameter has an exponential
 distribution with mean \eqn{\mu},
 
 \deqn{p(\xi) = \frac{1}{\mu}\exp\left(\frac{-\xi}{\mu}\right).}
@@ -34,7 +35,7 @@ By default \eqn{\mu} equals 1.
 In Poisson and binomial models,
 \code{mean} can be set to \code{0}, implying
 that the dispersion term is also \code{0}.
-In normal models, \code{mean} must be non-negative.
+In normal models, \code{mean} must be positive.
 
 If \code{set_disp()} is applied to
 a fitted model, \code{set_disp()} \link[=unfit]{unfits}

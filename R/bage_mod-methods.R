@@ -174,8 +174,7 @@ can_aggregate <- function(mod) {
 ## HAS_TESTS
 #' @export
 can_aggregate.bage_mod_pois <- function(mod) {
-  disp_fixed <- isTRUE(all.equal(mod$mean_disp, 0))
-  disp_fixed && !has_datamod(mod)
+  !has_disp(mod) && !has_datamod(mod)
 }
 
 ## HAS_TESTS
@@ -2276,7 +2275,12 @@ has_datamod_param.bage_mod <- function(mod) {
 
 #' Test whether a model includes a dispersion parameter
 #'
-#' @param x A model object.
+#' Poisson and binomial models treat a prior mean at or below
+#' `eps_disp()` as the model with dispersion fixed at 0.
+#' A normal model has a dispersion parameter for every
+#' positive prior mean.
+#'
+#' @param mod A model object.
 #'
 #' @returns `TRUE` or `FALSE`
 #'
@@ -2287,9 +2291,41 @@ has_disp <- function(mod) {
 
 ## HAS_TESTS
 #' @export
+has_disp.bage_mod_pois <- function(mod) {
+    mod$mean_disp > eps_disp()
+}
+
+## HAS_TESTS
+#' @export
+has_disp.bage_mod_binom <- function(mod) {
+    mod$mean_disp > eps_disp()
+}
+
+## HAS_TESTS
+#' @export
+has_disp.bage_mod_norm <- function(mod) {
+    mod$mean_disp > 0
+}
+
+## HAS_TESTS
+#' @export
 has_disp.bage_mod <- function(mod) {
-    mean_disp <- mod$mean_disp
-    mean_disp > 0L
+    mod$mean_disp > 0
+}
+
+
+## 'eps_disp' -----------------------------------------------------------------
+
+#' Cutoff for a Zero Dispersion Prior Mean
+#'
+#' Poisson and binomial prior means at or below this value
+#' select the model with dispersion fixed at 0.
+#'
+#' @returns A double
+#'
+#' @noRd
+eps_disp <- function() {
+    1e-6
 }
 
 
@@ -2931,7 +2967,6 @@ print.bage_mod <- function(x, ...) {
   has_covariates <- has_covariates(x)
   if (has_covariates)
     formula_covariates <- x$formula_covariates
-  mean_disp <- x$mean_disp
   has_datamod <- has_datamod(x)
   if (has_datamod)
     datamod <- x$datamod
@@ -3029,8 +3064,8 @@ print.bage_mod <- function(x, ...) {
   cat("\n")
   if (has_covariates)
     cat(sprintf(" covariates: %s\n\n", deparse1(formula_covariates)))
-  if (mean_disp > 0)
-    cat(sprintf(" disp: mean = %s\n\n", mean_disp))
+  if (has_disp(x))
+    cat(sprintf(" disp: mean = %s\n\n", x$mean_disp))
   print(settings, row.names = FALSE)
   if (is_fitted) {
     cat("\n")

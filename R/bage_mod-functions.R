@@ -1282,11 +1282,12 @@ set_datamod_outcome_rr3 <- function(mod) {
 ## HAS_TESTS
 #' Specify Prior for Dispersion or Standard Deviation
 #'
-#' Specify the mean of prior for the dispersion
+#' Specify the mean of the prior for the dispersion
 #' parameter (in Poisson and binomial models) or the
 #' standard deviation parameter (in normal models.)
 #'
-#' The dispersion or mean parameter has an exponential
+#' The dispersion or standard deviation
+#' parameter has an exponential
 #' distribution with mean \eqn{\mu},
 #'
 #' \deqn{p(\xi) = \frac{1}{\mu}\exp\left(\frac{-\xi}{\mu}\right).}
@@ -1296,7 +1297,7 @@ set_datamod_outcome_rr3 <- function(mod) {
 #' In Poisson and binomial models,
 #' `mean` can be set to `0`, implying
 #' that the dispersion term is also `0`.
-#' In normal models, `mean` must be non-negative.
+#' In normal models, `mean` must be positive.
 #'
 #' If `set_disp()` is applied to
 #' a fitted model, `set_disp()` [unfits][unfit()]

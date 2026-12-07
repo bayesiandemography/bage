@@ -292,6 +292,7 @@ make_fit_data <- function(mod, aggregate) {
   n_terms_const <- make_n_terms(terms_const)
   matrices_along_by_effectfree <- make_matrices_along_by_effectfree(mod)
   mean_disp <- mod$mean_disp
+  flag_has_disp <- as.integer(has_disp(mod))
   i_datamod <- make_fit_i_datamod(mod)
   datamod_consts <- make_fit_datamod_consts(mod)
   datamod_matrices <- make_fit_datamod_matrices(mod)
@@ -317,6 +318,7 @@ make_fit_data <- function(mod, aggregate) {
        n_terms_consts = n_terms_const,
        matrices_along_by_effectfree = matrices_along_by_effectfree,
        mean_disp = mean_disp,
+       has_disp = flag_has_disp,
        matrix_covariates = matrix_covariates,
        i_datamod = i_datamod,
        datamod_consts = datamod_consts,
@@ -419,7 +421,7 @@ make_fit_i_datamod <- function(mod) {
 #' Make 'map' argument to be passed to MakeADFun.
 #' Return value is non-NULL if
 #' (i) any priors are "bage_prior_known", or
-#' (ii) 'mean_disp' is 0, or
+#' (ii) the model has no dispersion parameter.
 #'
 #' @param mod Object of class "bage_mod"
 #'
@@ -427,13 +429,11 @@ make_fit_i_datamod <- function(mod) {
 #'
 #' @noRd
 make_fit_map <- function(mod) {
-  eps_disp <- 1e-6
   priors <- mod$priors
-  mean_disp <- mod$mean_disp
   ## determine whether any parameters fixed
   is_known <- vapply(priors, is_known, FALSE)
   is_effectfree_fixed <- any(is_known)
-  is_disp_fixed <- abs(mean_disp) < eps_disp
+  is_disp_fixed <- !has_disp(mod)
   ## return NULL if nothing fixed
   if (!is_effectfree_fixed && !is_disp_fixed)
     return(NULL)

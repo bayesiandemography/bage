@@ -850,6 +850,79 @@ test_that("'make_fit_map' works dispersion is 0", {
     expect_identical(ans_obtained, ans_expected)
 })
 
+test_that("'make_fit_map' fixes dispersion when the prior mean is below the cutoff", {
+    set.seed(0)
+    data <- expand.grid(time = 2000:2009,
+                        region = 1:2,
+                        SEX = c("F", "M"))
+    data$popn <- rpois(n = nrow(data), lambda = 100)
+    data$deaths <- rpois(n = nrow(data), lambda = 10)
+    formula <- deaths ~ time * SEX + region
+    mod <- mod_pois(formula = formula,
+                    data = data,
+                    exposure = popn)
+    mod <- set_disp(mod, mean = 1e-8)
+    ans_obtained <- make_fit_map(mod)
+    ans_expected <- list(log_disp = factor(NA))
+    expect_identical(ans_obtained, ans_expected)
+})
+
+test_that("'make_fit_map' keeps a small positive dispersion free in a normal model", {
+    data <- data.frame(income = c(1, 2),
+                       time = c(2000, 2001),
+                       wt = c(1, 1))
+    mod <- mod_norm(income ~ time,
+                    data = data,
+                    weights = wt)
+    mod <- set_disp(mod, mean = 1e-8)
+    ans_obtained <- make_fit_map(mod)
+    expect_null(ans_obtained)
+})
+
+test_that("'make_fit_data' passes the dispersion flag from has_disp", {
+    data <- data.frame(deaths = c(1, 2),
+                       time = c(2000, 2001),
+                       popn = c(10, 10))
+    mod <- mod_pois(deaths ~ time,
+                    data = data,
+                    exposure = popn)
+    ans <- make_fit_data(mod, aggregate = FALSE)
+    expect_identical(ans$has_disp, 1L)
+    mod <- set_disp(mod, mean = 1e-8)
+    ans <- make_fit_data(mod, aggregate = FALSE)
+    expect_identical(ans$has_disp, 0L)
+})
+
+test_that("a prior mean below the cutoff uses the no-dispersion likelihood", {
+    data <- data.frame(deaths = c(1, 2, 3),
+                       time = c(2000, 2001, 2002),
+                       popn = c(10, 10, 10))
+    mod <- mod_pois(deaths ~ time,
+                    data = data,
+                    exposure = popn)
+    mod0 <- set_disp(mod, mean = 0)
+    mod_tiny <- set_disp(mod, mean = 1e-8)
+    mod1 <- set_disp(mod, mean = 1)
+    obj0 <- TMB::MakeADFun(data = make_fit_data(mod0, aggregate = FALSE),
+                           parameters = make_fit_parameters(mod0),
+                           map = make_fit_map(mod0),
+                           DLL = "bage",
+                           silent = TRUE)
+    obj_tiny <- TMB::MakeADFun(data = make_fit_data(mod_tiny, aggregate = FALSE),
+                               parameters = make_fit_parameters(mod_tiny),
+                               map = make_fit_map(mod_tiny),
+                               DLL = "bage",
+                               silent = TRUE)
+    obj1 <- TMB::MakeADFun(data = make_fit_data(mod1, aggregate = FALSE),
+                           parameters = make_fit_parameters(mod1),
+                           map = make_fit_map(mod1),
+                           DLL = "bage",
+                           silent = TRUE)
+    par0 <- obj0$par
+    expect_equal(obj_tiny$fn(par0), obj0$fn(par0))
+    expect_false(isTRUE(all.equal(obj1$fn(obj1$par), obj0$fn(par0))))
+})
+
 test_that("'make_fit_map' works when effectfree has known values", {
     set.seed(0)
     data <- expand.grid(time = 0:3,
