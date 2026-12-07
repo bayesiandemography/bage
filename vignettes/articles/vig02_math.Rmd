@@ -1321,10 +1321,81 @@ Adding the future period does not change the standardized covariates or the coef
 
 The future period adds rows to $\pmb{Z}$. The unstandardized covariate values used to form those rows are obtained in one of two ways.
 
-- `newdata` supplies the values. Every value of a covariate, and every value of a classifying variable other than time, must already occur in the estimation data.
-- `labels` copies the values from the estimation data. Copying is possible only when, within each combination of the classifying variables other than time, the covariates take a single value. Copying is not possible when time is the only classifying variable.
+`newdata` is a data frame with one row for each future cell. It must include every classifying variable from the model formula and every variable from the covariate formula. For each of these variables except time, every value in `newdata` must already occur in that same variable in the estimation data. The comparison is made separately for each variable, so a future row may combine values that never occur together in the estimation data. The time values must be absent from the estimation data. The outcome, the exposure or weights, and any other column may contain values that do not occur in the estimation data. The covariate values may vary with time. These unstandardized values are used to form the future rows of $\pmb{Z}$.
+
+`labels` copies the values from the estimation data. Copying is possible only when, within each combination of the classifying variables other than time, the covariates take a single value. Copying is not possible when time is the only classifying variable.
 
 Only one of `newdata` and `labels` can be supplied. `newdata` allows time-varying covariates. Automatic generation through `labels` requires that the covariates be non-time-varying.
+
+The examples below use the model formula `deaths ~ age + sex + time` and the covariate formula `~ income`.
+
+### Accepted `newdata`
+
+The estimation data contain
+
+| age | sex | time | income |
+|----:|:---:|-----:|-------:|
+| 0   | F   | 2020 | 10     |
+| 0   | M   | 2020 | 12     |
+| 5   | F   | 2021 | 11     |
+| 5   | M   | 2021 | 12     |
+
+and `newdata` is
+
+| age | sex | time | income | deaths | exposure |
+|----:|:---:|-----:|-------:|-------:|---------:|
+| 0   | F   | 2022 | 10     | 4      | 100      |
+| 5   | M   | 2022 | 11     | 1000   | 50       |
+
+In the first row, age, sex, and income repeat a combination from the estimation data, at a new time. In the second row, age 5, sex M, and income 11 each occur in the estimation data, but not together: income 11 occurs only for age 5 and sex F. The outcome and exposure need not have occurred before.
+
+### Rejected `newdata`
+
+With the same estimation data, each of these is rejected:
+
+| age | sex | time | income | Reason |
+|----:|:---:|-----:|-------:|:-------|
+| 10  | F   | 2022 | 10     | The value 10 for `age` does not occur in the estimation data. |
+| 0   | F   | 2022 | 15     | The value 15 for `income` does not occur in the estimation data. |
+| 0   | F   | 2021 | 10     | The time 2021 occurs in the estimation data. |
+
+A `newdata` that omits `age` or `income` is also rejected.
+
+### Estimation data for which `labels` can be used
+
+Within each combination of age and sex, `income` takes one value:
+
+| age | sex | time | income |
+|----:|:---:|-----:|-------:|
+| 0   | F   | 2020 | 10     |
+| 0   | F   | 2021 | 10     |
+| 0   | M   | 2020 | 12     |
+| 0   | M   | 2021 | 12     |
+
+Supplying the label 2022 copies those rows:
+
+| age | sex | time | income |
+|----:|:---:|-----:|-------:|
+| 0   | F   | 2022 | 10     |
+| 0   | M   | 2022 | 12     |
+
+### Estimation data for which `labels` is rejected
+
+Here age 0 and sex F have incomes 10 and 11, so the future value of `income` cannot be copied:
+
+| age | sex | time | income |
+|----:|:---:|-----:|-------:|
+| 0   | F   | 2020 | 10     |
+| 0   | F   | 2021 | 11     |
+| 0   | M   | 2020 | 12     |
+| 0   | M   | 2021 | 12     |
+
+`labels` is also rejected when time is the only classifying variable, as in `deaths ~ time`, even if `income` is constant:
+
+| time | income |
+|-----:|-------:|
+| 2020 | 10     |
+| 2021 | 10     |
   
 
 ## Code
