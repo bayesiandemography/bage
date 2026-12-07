@@ -918,8 +918,8 @@ set_datamod_noise <- function(mod, sd) {
 #' implies that the reported value
 #' for the outcome is expected to
 #' overstate the true value by about 5%
-#' for females, and about 3% for females,
-#' with greater unceratinty for males than females.
+#' for females, and about 3% for males,
+#' with greater uncertainty for males than females.
 #'
 #' @section Mathematical details:
 #'
@@ -932,13 +932,13 @@ set_datamod_noise <- function(mod, sd) {
 #' where
 #' - \eqn{y_i^{\text{obs}}} is the observed outcome for cell \eqn{i};
 #' - \eqn{y_i^{\text{true}}} is the true outcome for cell \eqn{i};
-#' - \eqn{\epsilon_i} overcount in cell \eqn{i};
+#' - \eqn{\epsilon_i} is the overcount in cell \eqn{i};
 #' - \eqn{\gamma_i} is the rate for cell \eqn{i};
 #' - \eqn{w_i} is exposure for cell \eqn{i};
 #' - \eqn{\kappa_{g[i]}} is the overcoverage rate for cell \eqn{i};
 #' - \eqn{m_g} is the expected value for \eqn{\kappa_g}
 #'   (specified via `rate`); and
-#' - \eqn{d_g} is disperson for \eqn{\kappa_g} (specified via `rate`).
+#' - \eqn{d_g} is dispersion for \eqn{\kappa_g} (specified via `rate`).
 #'
 #' @inheritParams set_datamod_miscount
 #'
