@@ -1327,6 +1327,14 @@ The future period adds rows to $\pmb{Z}$. The unstandardized covariate values us
 
 Only one of `newdata` and `labels` can be supplied. `newdata` allows time-varying covariates. Automatic generation through `labels` requires that the covariates be non-time-varying.
 
+### Future cells
+
+A future cell combines one value of each classifying variable in the model formula. Apart from time, each value must occur in the estimation data. The time value is a new time. These cells form the largest future grid. Each term has a coefficient for every combination of the levels of its own variables, including a combination that does not occur as a row of the estimation data.
+
+`newdata` selects the future cells. The selection can be any set of cells from this grid. It can omit a combination that occurs in the estimation data, and it can include a combination that does not.
+
+`labels` builds the cells from the estimation data. Each future period contains the combinations of the classifying variables other than time that occur in the estimation data. A combination of those variables that does not occur in the estimation data is absent from the future grid.
+
 The examples below use the model formula `deaths ~ age + sex + time` and the covariate formula `~ income`.
 
 ### Accepted `newdata`
