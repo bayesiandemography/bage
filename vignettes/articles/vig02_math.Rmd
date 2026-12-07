@@ -1325,6 +1325,8 @@ The future period adds rows to $\pmb{Z}$. The unstandardized covariate values us
 
 `labels` copies the values from the estimation data. Copying is possible only when, within each combination of the classifying variables other than time, the covariates take a single value. Copying is not possible when time is the only classifying variable.
 
+Under either route, every value of a covariate in the future data already occurs in that same covariate in the estimation data. `newdata` checks each covariate separately, so the covariate values in one future row can form a combination that does not occur in the estimation data. `labels` copies an entire covariate row from the estimation data, so the combination of covariate values within a non-time cell is a historical combination as well.
+
 Only one of `newdata` and `labels` can be supplied. `newdata` allows time-varying covariates. Automatic generation through `labels` requires that the covariates be non-time-varying.
 
 ### Future cells
