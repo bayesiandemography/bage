@@ -1483,16 +1483,18 @@ set_disp(mean = 1)
 
 ## Overview
 
-Principles:
+A model can include one data model, applied either to the outcome or to the exposure. The same model can also include a confidentialization procedure. Random rounding to multiples of 3 (RR3), for example, can be combined with an undercount model. RR3 is available for Poisson and binomial models. The true outcome or the true exposure is integrated out of the likelihood, so that it does not appear as a parameter for each cell.
 
-- Can have data model for outcome, or for exposure, but not both
-- But *can* have data model and confidentialization (eg model of undercount, combined with RR3)
-- Models must scale well -- cannot use direct approach of treating true outcome, or true exposure, as parameter to be estimated directly
+When the data model is for the outcome, $y_i^{\text{true}}$ is the outcome from the system model and $y_i^{\text{obs}}$ is the outcome from the data model. When the data model is for the exposure, $w_i^{\text{true}}$ is the exposure in the system model and $w_i^{\text{obs}}$ is the exposure from the data model.
 
+With no confidentialization, the observed value is the corresponding value in the raw data (Section \@ref(sec:data-raw)). When the data model is for the outcome, the outcome column contains $y_i^{\text{obs}}$. When the data model is for the exposure, the exposure column contains $w_i^{\text{obs}}$.
 
-Notation:
+Confidentialization is applied to the outcome, after the system model and any data model for the outcome. The outcome in the raw data is then the confidentialized count $y_i^{\text{con}}$.
 
-- When modelling errors in outcome, distinguish between $y^{\text{true}}$ and $y^{\text{obs}}$. When modelling errors in exposure, distinguish between $w^{\text{true}}$ and $w^{\text{obs}}$. The observed values are the outcomes and exposures of the raw data (Section \@ref(sec:data-raw)). A model with a data model is not aggregated (Section \@ref(sec:data-proc)).
+- If the data model is for the outcome, the count that enters the confidentialization procedure is $y_i^{\text{obs}}$. In the notation of the confidentialization section, $y_i^{\text{un}} = y_i^{\text{obs}}$.
+- If the data model is for the exposure, the exposure in the raw data is $w_i^{\text{obs}}$. The system model supplies the outcome directly. The count that enters the confidentialization procedure is that outcome, and that outcome is $y_i^{\text{un}}$.
+
+The cells used in the likelihood are the filtered rows of Section \@ref(sec:data-proc). A model with a data model is not aggregated, so each such row is a cell. When confidentialization is included, the outcome in that cell is $y_i^{\text{con}}$.
 
 ```{r, echo = FALSE}
 library(tibble)
