@@ -1573,7 +1573,7 @@ models <- tibble(
     align_block(
       "y_i^{\\text{obs}} = y_i^{\\text{true}} + \\epsilon_i",
       "\\epsilon_i \\sim \\text{Poisson}(\\kappa_{g[i]} \\gamma_i w_i)",
-      "\\kappa_g \\sim \\text{Gamma}(a_g, b_g)"
+      "\\kappa_g \\sim \\text{Gamma}(1/d_g, 1/(m_g d_g))"
     ),
 
     # Poisson miscount
@@ -1691,21 +1691,20 @@ with possibility that $\xi \equiv 0$ so that
 \begin{align}
   y_i^{\text{obs}} & = y_i^{\text{true}} + \epsilon_i \\
   \epsilon_i & \sim \text{Poisson}(\kappa_{g[i]} \gamma_i w_i) (\#eq:datamod-v-i) \\
-  \kappa_g & \sim \text{Gamma}(a_g, b_g)
+  \kappa_g & \sim \text{Gamma}\left(\frac{1}{d_g}, \frac{1}{m_g d_g}\right)
 \end{align}
-where values for $a_g$, $b_g$ are supplied by the user.
-
+where $m_g$ is the mean and $d_g$ is the dispersion supplied by the user, with $m_g > 0$ and $d_g > 0$. The index $g$ labels the groups formed by the classifying variables in that prior. With no classifying variables, every cell belongs to one group.
 
 ### Combined model seen by TMB
 
 \begin{align}
   y_i^{\text{obs}} & \sim \begin{cases}
-    \text{NegBinom}\left(\xi^{-1}, [1 + \kappa_{g[i]}]\mu_i w_i \xi]^{-1}\right) & \xi > 0 \\
+    \text{NegBinom}\left(\xi^{-1}, [1 + (1 + \kappa_{g[i]}) \mu_i w_i \xi]^{-1}\right) & \xi > 0 \\
     \text{Poisson}([1 + \kappa_{g[i]}]\mu_i w_i) & \xi \equiv 0
   \end{cases} \\
   z_g & \sim \text{N}(0, 1) \\
   u_g & = F_{\text{N}(0,1)}(z_g) \\
-  \kappa_g & = F_{\text{Gamma}(a_g, b_g)}^{-1}(u_g)
+  \kappa_g & = F_{\text{Gamma}(1/d_g,\, 1/(m_g d_g))}^{-1}(u_g)
 \end{align}
 
 We use the normally-distributed latent variable $z_g$ and then transform to calculate the density for $\kappa_g$ because TMB is only able to safely integrate out normally-distributed latent variables.
@@ -2318,24 +2317,24 @@ which is the kernel for the distribution
 
 
 
-### Derivation of $y_i^{\text{true}} \mid y_i^{\text{obs}}, \kappa_{h[i]}, \mu_i, \xi, w_i$ in overcount-only model
+### Derivation of $y_i^{\text{true}} \mid y_i^{\text{obs}}, \kappa_{g[i]}, \mu_i, \xi, w_i$ in overcount-only model
 
 Derivation of formula from Section \@ref(sec:datamod-pois-over).
 
-Conditional on $\gamma_i, \kappa_{h[i]}, w_i$, the quantities $y_i^{\text{true}}$ and $v_i$ are independent Poisson variates,
+Conditional on $\gamma_i, \kappa_{g[i]}, w_i$, the quantities $y_i^{\text{true}}$ and $\epsilon_i$ are independent Poisson variates,
 \begin{align}
   y_i^{\text{true}} & \sim \text{Poisson}(\gamma_i w_i) \\
-  v_i & \sim \text{Poisson}(\kappa_{h[i]} \gamma_i w_i),
+  \epsilon_i & \sim \text{Poisson}(\kappa_{g[i]} \gamma_i w_i),
 \end{align}
-with $y_i^{\text{true}} + v_i = y_i^{\text{obs}}$, implying that,
+with $y_i^{\text{true}} + \epsilon_i = y_i^{\text{obs}}$, implying that,
 \begin{align}
-  p(y_i^{\text{true}} \mid y_i^{\text{obs}}, \gamma_i, \kappa_{h[i]}, w_i) & = \text{Binomial}\left(y_i^{\text{true}} \,\middle|\,  y_i^{\text{obs}}, \frac{ \gamma_i w_i}{\gamma_i w_i + \kappa_{h[i]} \gamma_i w_i}\right) \\
-  & = \text{Binomial}\left(y_i^{\text{true}} \,\middle|\,  y_i^{\text{obs}}, \frac{1}{1 + \kappa_{h[i]}} \right).
+  p(y_i^{\text{true}} \mid y_i^{\text{obs}}, \gamma_i, \kappa_{g[i]}, w_i) & = \text{Binomial}\left(y_i^{\text{true}} \,\middle|\,  y_i^{\text{obs}}, \frac{ \gamma_i w_i}{\gamma_i w_i + \kappa_{g[i]} \gamma_i w_i}\right) \\
+  & = \text{Binomial}\left(y_i^{\text{true}} \,\middle|\,  y_i^{\text{obs}}, \frac{1}{1 + \kappa_{g[i]}} \right).
 \end{align}
 The value of $y_i^{\text{true}}$ does not depend on $\gamma_i$, and hence does not depend on the determinants of $\gamma_i$, that is, on $\mu_i$ and $\xi$.
 We therefore have
 \begin{align}
-  p(y_i^{\text{true}} \mid y_i^{\text{obs}}, \mu_i, \xi, \kappa_{h[i]}, w_i) & = \text{Binomial}\left(y_i^{\text{true}} \,\middle|\, y_i^{\text{obs}}, \frac{1}{1 + \kappa_{h[i]}} \right).
+  p(y_i^{\text{true}} \mid y_i^{\text{obs}}, \mu_i, \xi, \kappa_{g[i]}, w_i) & = \text{Binomial}\left(y_i^{\text{true}} \,\middle|\, y_i^{\text{obs}}, \frac{1}{1 + \kappa_{g[i]}} \right).
 \end{align}
 
 
