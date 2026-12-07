@@ -1317,12 +1317,14 @@ The columns of $\pmb{Z}$ are the columns of this model matrix, in the order prod
 
 ## Forecasting
 
-A model with covariates can be used for forecasting provided that
+Adding the future period does not change the standardized covariates or the coefficient estimates from the original fit. The values $\bar{x}$ and $s_x$, the category levels, and $\pmb{\zeta}$ remain those calculated from the estimation data.
 
-- the coefficients (the $\zeta_p$) are non-time-varying,
-- future values for the covariates (the columns of $\pmb{Z}$) can be
-  inferred from the classifying variables (other than time),
-  or are supplied by the user.
+The future period adds rows to $\pmb{Z}$. The unstandardized covariate values used to form those rows are obtained in one of two ways.
+
+- `newdata` supplies the values. Every value of a covariate, and every value of a classifying variable other than time, must already occur in the estimation data.
+- `labels` copies the values from the estimation data. Copying is possible only when, within each combination of the classifying variables other than time, the covariates take a single value. Copying is not possible when time is the only classifying variable.
+
+Only one of `newdata` and `labels` can be supplied. `newdata` allows time-varying covariates. Automatic generation through `labels` requires that the covariates be non-time-varying.
   
 
 ## Code
