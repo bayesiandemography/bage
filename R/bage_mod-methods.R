@@ -1453,6 +1453,14 @@ generics::forecast
 #'   are time-varying, then future values for these
 #'   covariates are supplied via the `newdata` argument.
 #'
+#' Future rows of \eqn{\pmb{Z}} use the standardization
+#' from the estimation data. A numeric covariate is transformed
+#' with the estimation mean and standard deviation.
+#' A categorical covariate, including an ordered factor,
+#' keeps the estimation treatment coding: the same levels,
+#' the same omitted level, and the same columns. A level
+#' that does not appear in a future row has zeros in its column.
+#'
 #' @section Forecasting with data models:
 #'
 #' Models that contain [data models][datamods] can be used

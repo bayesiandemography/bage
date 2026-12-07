@@ -2447,6 +2447,48 @@ test_that("'make_linpred_from_components' works with valid inputs - with covaria
   expect_equal(ans_obtained, ans_expected)
 })
 
+test_that("'make_linpred_from_components' uses estimation standardization for future covariate rows", {
+  set.seed(0)
+  data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
+  data$popn <- rpois(n = nrow(data), lambda = 100)
+  data$deaths <- rpois(n = nrow(data), lambda = 10)
+  data$income <- rnorm(n = nrow(data))
+  formula <- deaths ~ age + sex
+  mod <- mod_pois(formula = formula,
+                  data = data,
+                  exposure = popn)
+  mod <- set_covariates(mod, ~ income)
+  mod <- set_n_draw(mod, n_draw = 10L)
+  comp <- components(mod, quiet = TRUE)
+  linpred_est <- make_linpred_from_components(mod = mod,
+                                              components = comp,
+                                              data = data,
+                                              dimnames_terms = mod$dimnames_terms,
+                                              rows = NULL)
+  data_future <- data[c(1L, 5L), ]
+  linpred_future <- make_linpred_from_components(mod = mod,
+                                                 components = comp,
+                                                 data = data_future,
+                                                 dimnames_terms = mod$dimnames_terms,
+                                                 rows = NULL)
+  expect_equal(linpred_future, linpred_est[c(1L, 5L)])
+  data_constant <- data_future
+  data_constant$income <- data$income[[1L]]
+  linpred_constant <- make_linpred_from_components(mod = mod,
+                                                   components = comp,
+                                                   data = data_constant,
+                                                   dimnames_terms = mod$dimnames_terms,
+                                                   rows = NULL)
+  income_scaled <- scale(data$income)
+  center <- attr(income_scaled, "scaled:center")
+  sc <- attr(income_scaled, "scaled:scale")
+  z_est <- as.numeric((data$income[c(1L, 5L)] - center) / sc)
+  z_constant <- as.numeric((data_constant$income - center) / sc)
+  coef <- comp$.fitted[comp$term == "covariates" & comp$component == "coef"]
+  effects <- linpred_future - coef * z_est
+  expect_equal(linpred_constant, effects + coef * z_constant)
+})
+
 
 ## 'make_linpred_from_stored_draws' -------------------------------------------
 

@@ -44,6 +44,13 @@
 
 ## Bug fixes
 
+* `forecast()` now builds future covariate rows with the mean,
+  standard deviation, and treatment coding from the estimation data.
+  Previously it recalculated these from the future rows alone, so a
+  numeric covariate used the future mean and standard deviation, a
+  covariate that was constant over the future period was rejected,
+  and a categorical level absent from the future rows could change
+  the coding. Forecasts with covariates change.
 * `AR1()` now requires `-1 < min < max < 1`. Previously `min` and
   `max` could equal `-1` and `1`. The Mathematical Details vignette
   already required the strict inequality, which keeps the

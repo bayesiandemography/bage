@@ -1847,9 +1847,11 @@ make_linpred_from_components <- function(mod, components, data, dimnames_terms, 
       key_covariates <- paste("covariates", "coef", covariates_nms)
       indices_covariates <- match(key_covariates, key_comp)
       coef_covariates <- fitted[indices_covariates]
+      data_est <- mod$data
       matrix_covariates <- make_matrix_covariates(formula = formula_covariates,
                                                   data = data,
-                                                  rows = rows)
+                                                  rows = rows,
+                                                  data_est = data_est)
       coef_draws <- vctrs::field(coef_covariates, "data")
       for (start in seq.int(from = 1L, to = n_draw, by = draw_chunk)) {
         end <- min(start + draw_chunk - 1L, n_draw)

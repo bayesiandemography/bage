@@ -1327,6 +1327,8 @@ The future period adds rows to $\pmb{Z}$. The unstandardized covariate values us
 
 Under either route, every value of a covariate in the future data already occurs in that same covariate in the estimation data. `newdata` checks each covariate separately, so the covariate values in one future row can form a combination that does not occur in the estimation data. `labels` copies an entire covariate row from the estimation data, so the combination of covariate values within a non-time cell is a historical combination as well.
 
+The future rows of $\pmb{Z}$ are formed from these unstandardized values by repeating the estimation standardization. A numeric covariate $x$ is transformed to $(x - \bar{x})/s_x$, using the estimation values of $\bar{x}$ and $s_x$. A transformation in the covariate formula, such as `log(income)`, is applied to this standardized value. A categorical covariate uses the treatment coding from the estimation data, with the same levels, the same omitted level, and the same columns. A level that is absent from a future row has zeros in its column. An ordered factor keeps the unordered treatment coding from the estimation data. An interaction is the product of these columns, and the product is not standardized again.
+
 Only one of `newdata` and `labels` can be supplied. `newdata` allows time-varying covariates. Automatic generation through `labels` requires that the covariates be non-time-varying.
 
 ### Future cells

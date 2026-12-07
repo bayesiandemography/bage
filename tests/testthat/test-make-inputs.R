@@ -1426,6 +1426,72 @@ test_that("'make_matrix_covariates' treats ordered factors as unordered factors"
   expect_identical(colnames(ans_obtained), c("educmedium", "educhigh"))
 })
 
+test_that("'make_matrix_covariates' with data_est equal to data matches the default", {
+  data <- expand.grid(age = 0:1,
+                      region = c("b", "a"),
+                      KEEP.OUT.ATTRS = FALSE)
+  data$income <- c(1, 3, 2, 4)
+  data$reg <- c("b", "a", "c", "a")
+  data$educ <- ordered(c("low", "high", "medium", "low"),
+                       levels = c("low", "medium", "high"))
+  data$is_covid <- c(FALSE, TRUE, FALSE, TRUE)
+  data$region <- factor(data$region, levels = c("b", "a"))
+  formulas <- list(~ income,
+                   ~ reg,
+                   ~ educ,
+                   ~ is_covid,
+                   ~ region,
+                   ~ income * reg)
+  for (formula in formulas) {
+    ans_default <- make_matrix_covariates(formula = formula,
+                                          data = data,
+                                          rows = NULL)
+    ans_est <- make_matrix_covariates(formula = formula,
+                                      data = data,
+                                      rows = NULL,
+                                      data_est = data)
+    expect_equal(ans_est, ans_default)
+  }
+})
+
+test_that("'make_matrix_covariates' standardizes future rows with estimation constants", {
+  data_est <- data.frame(income = c(1, 2, 3, 4),
+                         reg = c("a", "b", "a", "c"),
+                         educ = ordered(c("low", "high", "medium", "low"),
+                                        levels = c("low", "medium", "high")),
+                         stringsAsFactors = FALSE)
+  data_future <- data.frame(income = c(4, 4),
+                            reg = c("b", "b"),
+                            educ = c("high", "low"),
+                            stringsAsFactors = FALSE)
+  formula <- ~ income + reg + educ
+  ans_obtained <- make_matrix_covariates(formula = formula,
+                                         data = data_future,
+                                         rows = NULL,
+                                         data_est = data_est)
+  ans_est <- make_matrix_covariates(formula = formula,
+                                    data = data_est,
+                                    rows = NULL)
+  income_scaled <- scale(data_est$income)
+  center <- attr(income_scaled, "scaled:center")
+  sc <- attr(income_scaled, "scaled:scale")
+  z_income <- as.numeric((data_future$income - center) / sc)
+  expect_identical(colnames(ans_obtained), colnames(ans_est))
+  expect_equal(as.numeric(ans_obtained[, "income"]), z_income)
+  expect_equal(as.numeric(ans_obtained[, "regb"]), c(1, 1))
+  expect_equal(as.numeric(ans_obtained[, "regc"]), c(0, 0))
+  expect_equal(as.numeric(ans_obtained[, "educmedium"]), c(0, 0))
+  expect_equal(as.numeric(ans_obtained[, "educhigh"]), c(1, 0))
+  z_hist <- make_matrix_covariates(formula = ~ income,
+                                   data = data_est,
+                                   rows = NULL)
+  z_future <- make_matrix_covariates(formula = ~ income,
+                                     data = data.frame(income = 4),
+                                     rows = NULL,
+                                     data_est = data_est)
+  expect_equal(as.numeric(z_future), as.numeric(z_hist)[[4L]])
+})
+
 
 ## 'make_offset' --------------------------------------------------------------
 

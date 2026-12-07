@@ -1108,40 +1108,104 @@ make_matrices_effectfree_effect <- function(mod) {
 
 
 ## HAS_TESTS
-#' Make Matrix with Covariates
+#' Put Future Covariate Columns on the Estimation Scale
 #'
-#' Numeric variables are scaled, and treatment contrasts
-#' are applied to categorical variables. There
-#' is no intercept.
+#' Numeric columns use the mean and standard deviation of
+#' 'data_est'. Categorical columns use the treatment coding
+#' of 'data_est', including levels that do not appear in 'data'.
 #'
 #' @param formula One-sided formula describing covariates
-#' @param data Data frame
-#' @param rows Indices of 'data' to include, or NULL.
+#' @param data Data frame to be standardized
+#' @param data_est Data frame that defines the standardization
 #'
-#' @returns A model matrix (excluding attributes)
+#' @returns A modified copy of 'data'
 #'
 #' @noRd
-make_matrix_covariates <- function(formula, data, rows) {
-  term_formula <- stats::terms(formula)
-  has_intercept <- attr(term_formula, "intercept")
+align_covariates_to_estimation <- function(formula, data, data_est) {
   var_names <- all.vars(formula)
-  is_in_formula <- names(data) %in% var_names
-  is_numeric <- vapply(data, is.numeric, logical(1L))
-  is_standardize <- is_in_formula & is_numeric
-  nms_numeric <- intersect(var_names, names(data)[is_standardize])
+  is_in_formula <- names(data_est) %in% var_names
+  is_numeric <- vapply(data_est, is.numeric, logical(1L))
+  nms_numeric <- intersect(var_names, names(data_est)[is_in_formula & is_numeric])
   for (nm in nms_numeric) {
-    s <- stats::sd(data[[nm]])
+    x_est <- data_est[[nm]]
+    s <- stats::sd(x_est)
     if (isTRUE(s == 0))
       cli::cli_abort(c("{.arg formula} includes numeric variable with standard deviation 0.",
                        i = "Variable: {.var {nm}}.",
                        i = "Formula: {.code {deparse1(formula)}}."))
+    x_scaled <- scale(x_est)
+    center <- attr(x_scaled, "scaled:center")
+    sc <- attr(x_scaled, "scaled:scale")
+    data[[nm]] <- as.numeric((data[[nm]] - center) / sc)
   }
-  standardize <- function(x) as.numeric(scale(x))
-  data[is_standardize] <- lapply(data[is_standardize], standardize)
-  is_ordered <- vapply(data, is.ordered, logical(1L))
-  is_convert <- is_in_formula & is_ordered
-  data[is_convert] <- lapply(data[is_convert],
-                             function(x) factor(x, levels = levels(x), ordered = FALSE))
+  nms_other <- setdiff(intersect(var_names, names(data_est)), nms_numeric)
+  for (nm in nms_other) {
+    x_est <- data_est[[nm]]
+    if (is.ordered(x_est)) {
+      data[[nm]] <- factor(data[[nm]], levels = levels(x_est), ordered = FALSE)
+    } else if (is.factor(x_est)) {
+      x <- factor(data[[nm]], levels = levels(x_est), ordered = FALSE)
+      if (nlevels(x_est) >= 2L) {
+        ctr <- stats::contrasts(x_est)
+        stats::contrasts(x) <- ctr
+      }
+      data[[nm]] <- x
+    } else if (is.character(x_est) || is.logical(x_est)) {
+      lv <- levels(factor(x_est))
+      data[[nm]] <- factor(data[[nm]], levels = lv, ordered = FALSE)
+    }
+  }
+  data
+}
+
+
+## HAS_TESTS
+#' Make Matrix with Covariates
+#'
+#' Numeric variables are scaled, and treatment contrasts
+#' are applied to categorical variables. There
+#' is no intercept. When 'data_est' is supplied, the
+#' scaling and contrasts are taken from 'data_est'
+#' and applied to 'data'.
+#'
+#' @param formula One-sided formula describing covariates
+#' @param data Data frame
+#' @param rows Indices of 'data' to include, or NULL.
+#' @param data_est Data frame defining the standardization,
+#' or NULL to standardize 'data' itself.
+#'
+#' @returns A model matrix (excluding attributes)
+#'
+#' @noRd
+make_matrix_covariates <- function(formula, data, rows, data_est = NULL) {
+  term_formula <- stats::terms(formula)
+  has_intercept <- attr(term_formula, "intercept")
+  var_names <- all.vars(formula)
+  if (is.null(data_est)) {
+    is_in_formula <- names(data) %in% var_names
+    is_numeric <- vapply(data, is.numeric, logical(1L))
+    is_standardize <- is_in_formula & is_numeric
+    nms_numeric <- intersect(var_names, names(data)[is_standardize])
+    for (nm in nms_numeric) {
+      s <- stats::sd(data[[nm]])
+      if (isTRUE(s == 0))
+        cli::cli_abort(c("{.arg formula} includes numeric variable with standard deviation 0.",
+                         i = "Variable: {.var {nm}}.",
+                         i = "Formula: {.code {deparse1(formula)}}."))
+    }
+    standardize <- function(x) as.numeric(scale(x))
+    data[is_standardize] <- lapply(data[is_standardize], standardize)
+    is_ordered <- vapply(data, is.ordered, logical(1L))
+    is_convert <- is_in_formula & is_ordered
+    data[is_convert] <- lapply(data[is_convert],
+                               function(x) factor(x, levels = levels(x), ordered = FALSE))
+  } else {
+    data <- align_covariates_to_estimation(formula = formula,
+                                           data = data,
+                                           data_est = data_est)
+    is_in_formula <- names(data) %in% var_names
+    is_numeric <- vapply(data, is.numeric, logical(1L))
+  }
   all_numeric <- all(is_numeric[is_in_formula])
   if (all_numeric) {
     formula <- stats::update(formula, ~ . - 1)
