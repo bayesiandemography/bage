@@ -1456,11 +1456,19 @@ set_covariates(mod, formula)
 
 ## Model
 
-Use exponential distribution, parameterised using mean,
+The model has a single dispersion parameter $\xi$. When $\mu_{\xi} > 0$, this parameter has an exponential distribution parameterised by its mean,
 \begin{equation}
-  \xi \sim \text{Exp}(\mu_{\xi})
+  \xi \sim \text{Exp}(\mu_{\xi}),
 \end{equation}
+with density
+\begin{equation}
+  p(\xi) = \frac{1}{\mu_{\xi}}\exp\left(\frac{-\xi}{\mu_{\xi}}\right).
+\end{equation}
+The default value is $\mu_{\xi} = 1$.
 
+In a Poisson or binomial model, $\mu_{\xi}$ can be set to 0. The exponential density is then omitted and $\xi$ is fixed at 0, which gives the Poisson likelihood of Section \@ref(sec:pois) or the binomial likelihood of Section \@ref(sec:binom).
+
+In a normal model, $\xi$ is the standard deviation on the standardized scale of Section \@ref(sec:norm), and $\mu_{\xi}$ must be positive.
 
 ## Code
 
@@ -1468,7 +1476,7 @@ Use exponential distribution, parameterised using mean,
 set_disp(mean = 1)
 ```
 
-- `mean` is $\mu_{\xi}$
+- `mean` is $\mu_{\xi}$. For a Poisson or binomial model it can be 0, which fixes $\xi$ at 0. For a normal model it must be positive.
 
 
 # Data models
