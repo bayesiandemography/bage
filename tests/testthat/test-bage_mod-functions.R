@@ -117,6 +117,20 @@ test_that("'set_covariates' issues message with existing covariates", {
                 "Model already has covariates\\. Deleting these\\.")
 })
 
+test_that("'set_covariates' takes category levels from cells in the likelihood", {
+  data <- data.frame(age = c(0, 1, 1),
+                     sex = c("F", "F", "M"),
+                     time = c(2000, 2000, 2001),
+                     popn = c(10, 10, 10),
+                     deaths = c(NA, 1, 2),
+                     reg = c("b", "a", "c"))
+  mod <- mod_pois(deaths ~ age + sex + time,
+                  data = data,
+                  exposure = popn)
+  mod <- set_covariates(mod, ~ reg)
+  expect_identical(mod$covariates_nms, "regc")
+})
+
 
 ## 'set_datamod_exposure' -----------------------------------------------------
 

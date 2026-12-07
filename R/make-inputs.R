@@ -352,7 +352,7 @@ get_is_in_lik_covariates <- function(mod) {
   data <- mod$data
   if (has_covariates(mod)) {
     formula <- mod$formula_covariates
-    vars <- rownames(attr(stats::terms(formula), "factors"))
+    vars <- all.vars(formula)
     data_vars <- data[vars]
     stats::complete.cases(data_vars)
   }
@@ -554,6 +554,59 @@ make_data_df <- function(mod) {
     ans[[nm_offset_data]] <- mod$offset
   ans <- ans[is_in_lik, , drop = FALSE]
   ans <- tibble::tibble(ans)
+  ans
+}
+
+
+## HAS_TESTS
+#' Filtered Data, Aggregated When the Model Aggregates
+#'
+#' The default for `aggregate` is `can_aggregate(mod)`, which is
+#' the choice made by the standard `fit()` method. The returned
+#' frame is the one used to standardize covariates.
+#'
+#' @param mod Object of class 'bage_mod'
+#' @param aggregate Logical. Whether to aggregate cells.
+#'
+#' @returns A data frame
+#'
+#' @noRd
+make_data_processed <- function(mod, aggregate = can_aggregate(mod)) {
+  data_df <- make_data_df(mod)
+  if (!aggregate)
+    return(data_df)
+  aggregate_data_df(data_df, mod)
+}
+
+
+## HAS_TESTS
+#' Aggregate a Filtered Data Frame
+#'
+#' Grouping variables are the classifying variables in the model
+#' formula and the variables in the covariate formula. The
+#' returned frame is the one used for covariate standardization.
+#'
+#' @param data_df Filtered data from `make_data_df()`
+#' @param mod Object of class 'bage_mod'
+#'
+#' @returns A data frame
+#'
+#' @noRd
+aggregate_data_df <- function(data_df, mod) {
+  vars <- all.vars(mod$formula[-2L])
+  if (has_covariates(mod)) {
+    vars_covariates <- all.vars(mod$formula_covariates)
+    vars <- union(vars, vars_covariates)
+  }
+  fun_ag_offset <- get_fun_ag_offset(mod)
+  if (user_specified_offset(mod)) {
+    nm_offset_data <- get_nm_offset_data(mod)
+    ans <- stats::aggregate(data_df[nm_offset_data], data_df[vars], fun_ag_offset)
+  }
+  else {
+    ones <- rep.int(1, times = nrow(data_df))
+    ans <- stats::aggregate(ones, data_df[vars], fun_ag_offset)
+  }
   ans
 }
 
@@ -1349,25 +1402,18 @@ make_outcome_offset_matrices <- function(mod, aggregate) {
     formula_covariates <- mod$formula_covariates
   if (aggregate) {
     fun_ag_outcome <- get_fun_ag_outcome(mod)
-    fun_ag_offset <- get_fun_ag_offset(mod)
-    formula <- mod$formula
-    vars <- all.vars(formula[-2L])
+    vars <- all.vars(mod$formula[-2L])
     if (has_covariates) {
       vars_covariates <- all.vars(formula_covariates)
       vars <- union(vars, vars_covariates)
     }
     outcome_df <- stats::aggregate(data_df[nm_outcome_data], data_df[vars], fun_ag_outcome)
     outcome <- outcome_df[[nm_outcome_data]]
-    if (user_specified_offset) {
-      offset_df <- stats::aggregate(data_df[nm_offset_data], data_df[vars], fun_ag_offset)
-      offset <- offset_df[[nm_offset_data]]
-    }
-    else {
-      ones <- rep.int(1, times = nrow(data_df))
-      offset_df <- stats::aggregate(ones, data_df[vars], fun_ag_offset)
-      offset <- offset_df[[length(offset_df)]]
-    }
-    data_df <- offset_df
+    data_df <- aggregate_data_df(data_df, mod)
+    if (user_specified_offset)
+      offset <- data_df[[nm_offset_data]]
+    else
+      offset <- data_df[[length(data_df)]]
   }
   else {
     outcome <- data_df[[nm_outcome_data]]

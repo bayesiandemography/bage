@@ -100,7 +100,11 @@ set_confidential_rr3 <- function(mod) {
 #' [mod_pois()], [mod_binom()], or [mod_norm()].
 #'
 #' `set_covariates()` processes the covariate data before
-#' adding it to the model:
+#' adding it to the model. The mean, standard deviation, and
+#' category levels are calculated from the cells that enter the
+#' likelihood. Rows with missing values are removed. Where the
+#' model aggregates duplicate cells, the calculations use the
+#' aggregated cells.
 #' - All numeric variables are standardized, using
 #'   `x <- scale(x)`.
 #'   A numeric variable must have positive standard deviation.
@@ -151,10 +155,11 @@ set_confidential_rr3 <- function(mod) {
 set_covariates <- function(mod, formula) {
   check_bage_mod(x = mod, nm_x = "mod")
   check_covariates_formula(formula = formula, mod = mod)
-  data <- mod$data
-  formula_mod <- mod$formula
+  mod_processed <- mod
+  mod_processed$formula_covariates <- formula
+  data_processed <- make_data_processed(mod_processed)
   matrix_covariates <- make_matrix_covariates(formula = formula,
-                                              data = data,
+                                              data = data_processed,
                                               rows = NULL)
   covariates_nms <- colnames(matrix_covariates)
   if (has_covariates(mod))

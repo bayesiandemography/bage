@@ -1847,7 +1847,7 @@ make_linpred_from_components <- function(mod, components, data, dimnames_terms, 
       key_covariates <- paste("covariates", "coef", covariates_nms)
       indices_covariates <- match(key_covariates, key_comp)
       coef_covariates <- fitted[indices_covariates]
-      data_est <- mod$data
+      data_est <- make_data_processed(mod)
       matrix_covariates <- make_matrix_covariates(formula = formula_covariates,
                                                   data = data,
                                                   rows = rows,
@@ -1912,13 +1912,15 @@ make_linpred_from_stored_draws <- function(mod, point, rows) {
 make_linpred_from_stored_draws_covariates <- function(mod, point, rows) {
   formula_covariates <- mod$formula_covariates
   data <- mod$data
+  data_est <- make_data_processed(mod)
   if (point)
     coef_covariates <- mod$point_coef_covariates
   else
     coef_covariates <- mod$draws_coef_covariates
   matrix_covariates <- make_matrix_covariates(formula = formula_covariates,
                                               data = data,
-                                              rows = rows)
+                                              rows = rows,
+                                              data_est = data_est)
   ans <- matrix_covariates %*% coef_covariates
   if (point)
     ans <- as.double(ans)

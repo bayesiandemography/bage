@@ -112,13 +112,15 @@ are time-varying, then future values for these
 covariates are supplied via the \code{newdata} argument.
 }
 
-Future rows of \eqn{\pmb{Z}} use the standardization
-from the estimation data. A numeric covariate is transformed
-with the estimation mean and standard deviation.
-A categorical covariate, including an ordered factor,
-keeps the estimation treatment coding: the same levels,
-the same omitted level, and the same columns. A level
-that does not appear in a future row has zeros in its column.
+Future rows of \eqn{\pmb{Z}} use the standardization from the
+cells that enter the likelihood. Rows with missing values are
+removed, and, where the model aggregates, duplicate cells are
+combined. A numeric covariate is transformed with the mean and
+standard deviation from those cells. A categorical covariate,
+including an ordered factor, keeps the treatment coding from
+those cells: the same levels, the same omitted level, and the
+same columns. A level that does not appear in a future row has
+zeros in its column.
 }
 
 \section{Forecasting with data models}{

@@ -2489,6 +2489,34 @@ test_that("'make_linpred_from_components' uses estimation standardization for fu
   expect_equal(linpred_constant, effects + coef * z_constant)
 })
 
+test_that("'make_linpred_from_components' standardizes using cells in the likelihood", {
+  data <- data.frame(age = c(0, 1, 1),
+                     sex = c("F", "F", "M"),
+                     time = c(2000, 2000, 2001),
+                     popn = c(10, 10, 10),
+                     deaths = c(NA, 1, 2),
+                     income = c(100, 0, 10))
+  mod <- mod_pois(deaths ~ age + sex + time,
+                  data = data,
+                  exposure = popn)
+  mod <- set_covariates(mod, ~ income)
+  mod <- set_n_draw(mod, n_draw = 5L)
+  comp <- components(mod, quiet = TRUE)
+  data_future <- data[c(2L, 2L), ]
+  data_future$income <- c(0, 10)
+  linpred <- make_linpred_from_components(mod = mod,
+                                          components = comp,
+                                          data = data_future,
+                                          dimnames_terms = mod$dimnames_terms,
+                                          rows = NULL)
+  coef <- comp$.fitted[comp$term == "covariates" & comp$component == "coef"]
+  z_diff <- (linpred[2L] - linpred[1L]) / coef
+  sc <- stats::sd(c(0, 10))
+  n_draw <- rvec::n_draw(linpred)
+  expected <- rvec::rvec_dbl(matrix(10 / sc, nrow = 1L, ncol = n_draw))
+  expect_equal(z_diff, expected)
+})
+
 
 ## 'make_linpred_from_stored_draws' -------------------------------------------
 
@@ -2663,6 +2691,50 @@ test_that("'make_linpred_from_stored_draws_covariates' works with valid inputs -
                                                             rows = 1:80)
   ans_expected <- (scale(data$income) %*% mod$point_coef_covariates)[1:80]
   expect_equal(ans_obtained, ans_expected)
+})
+
+test_that("'make_linpred_from_stored_draws_covariates' standardizes using cells in the likelihood", {
+  data <- data.frame(age = c(0, 1, 1),
+                     sex = c("F", "F", "M"),
+                     time = c(2000, 2000, 2001),
+                     popn = c(10, 10, 10),
+                     deaths = c(NA, 1, 2),
+                     income = c(100, 0, 10))
+  mod <- mod_pois(deaths ~ age + sex + time,
+                  data = data,
+                  exposure = popn)
+  mod <- set_covariates(mod, ~ income)
+  mod$point_coef_covariates <- c(income = 2)
+  ans <- make_linpred_from_stored_draws_covariates(mod,
+                                                   point = TRUE,
+                                                   rows = NULL)
+  kept <- data$income[-1L]
+  center <- mean(kept)
+  sc <- stats::sd(kept)
+  expected <- 2 * (data$income - center) / sc
+  expect_equal(ans, expected)
+})
+
+test_that("'make_linpred_from_stored_draws_covariates' standardizes using aggregated cells", {
+  data <- data.frame(age = c(0, 0, 1, 1),
+                     sex = c("F", "F", "M", "M"),
+                     time = c(2000, 2000, 2001, 2001),
+                     popn = c(10, 20, 10, 20),
+                     deaths = c(1, 1, 1, 1),
+                     income = c(0, 0, 10, 10))
+  mod <- mod_pois(deaths ~ age + sex + time,
+                  data = data,
+                  exposure = popn)
+  mod <- set_disp(mod, mean = 0)
+  mod <- set_covariates(mod, ~ income)
+  mod$point_coef_covariates <- c(income = 2)
+  ans <- make_linpred_from_stored_draws_covariates(mod,
+                                                   point = TRUE,
+                                                   rows = NULL)
+  center <- mean(c(0, 10))
+  sc <- stats::sd(c(0, 10))
+  expected <- 2 * (data$income - center) / sc
+  expect_equal(ans, expected)
 })
 
 

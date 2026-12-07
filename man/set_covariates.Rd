@@ -39,7 +39,11 @@ dataset supplied in the original call to
 \code{\link[=mod_pois]{mod_pois()}}, \code{\link[=mod_binom]{mod_binom()}}, or \code{\link[=mod_norm]{mod_norm()}}.
 
 \code{set_covariates()} processes the covariate data before
-adding it to the model:
+adding it to the model. The mean, standard deviation, and
+category levels are calculated from the cells that enter the
+likelihood. Rows with missing values are removed. Where the
+model aggregates duplicate cells, the calculations use the
+aggregated cells.
 \itemize{
 \item All numeric variables are standardized, using
 \code{x <- scale(x)}.
