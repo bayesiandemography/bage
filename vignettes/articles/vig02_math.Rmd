@@ -31,16 +31,48 @@ Specification document - a mathematical description of models used by bage.
 
 # Input data {#sec:data}
 
-- outcome variable: events, numbers of people, or some sort of measure on a continuous variable such as income or expenditure
-- exposure/size/weights
-- disagg by one or more variables. Almost always includes age, sex/gender, and time. May include other variables eg region, ethnicity, education.
-- not all combinations of variables present; may be some missing values
+## Raw data {#sec:data-raw}
+
+The user supplies one row per observation. Each row contains an outcome: a count of events, a count of people, or a measure on a continuous variable such as income or expenditure. A Poisson model also has an exposure, a binomial model a number of trials, and a normal model a weight. If none of these is supplied, every row receives weight 1.
+
+Each row is classified by one or more variables. The classifying variables almost always include age, sex or gender, and time, and may include further variables such as region, ethnicity, or education. Not every combination of these variables needs to be present, and some values may be missing. Section \@ref(sec:data-proc) describes how the rows are reduced to the cells used in the likelihood.
+
+## Processed data {#sec:data-proc}
+
+The likelihood is evaluated on a processed version of the raw data. Processing first removes rows, and in some models it then aggregates the rows that remain. The cells that result are the cells $i = 1, \cdots, n$ used in the rest of this document.
+
+A row is removed when any of the following holds.
+
+- The outcome is missing.
+- The exposure, size, or weight is missing or is not positive. When none is supplied, every row has weight 1, and this condition removes no rows.
+- A classifying variable in the model formula is missing.
+- A variable in the covariate formula is missing.
+
+Aggregation is then applied to a Poisson model with dispersion set to 0 and no data model, and to a normal model with no data model. A binomial model is not aggregated, and a model that includes a data model is not aggregated.
+
+Rows are aggregated when they have the same value of every classifying variable in the model formula and every variable in the covariate formula. Those variables are unchanged by the aggregation. Within a group of $D$ such rows, the outcome and the exposure, size, or weight are combined as follows.
+
+In a Poisson model with a supplied exposure,
+
+\begin{align}
+  y^{\text{new}} &= \sum_{i=1}^D y_i^{\text{old}}, \\
+  w^{\text{new}} &= \sum_{i=1}^D w_i^{\text{old}}.
+\end{align}
+
+In a Poisson model with no supplied exposure, the outcome is summed in the same way and the exposure of the aggregated cell is 1.
+
+In a normal model,
+
+\begin{align}
+  y^{\text{new}} &= \frac{1}{D}\sum_{i=1}^D y_i^{\text{old}}, \\
+  w^{\text{new}} &= \frac{D^2}{\sum_{i=1}^D (w_i^{\text{old}})^{-1}}.
+\end{align}
 
 # Models 
 
 ## Poisson likelihood {#sec:pois}
 
-Let $y_i$ be a count of events in cell $i = 1, \cdots, n$ and let $w_i$ be the corresponding exposure measure, with the possibility that $w_i \equiv 1$. The likelihood under the Poisson model is then
+Let $y_i$ be a count of events in cell $i = 1, \cdots, n$ and let $w_i$ be the corresponding exposure, with the possibility that $w_i \equiv 1$. The cells, outcomes, and exposures are those of the processed data (Section \@ref(sec:data-proc)), formed from the raw data (Section \@ref(sec:data-raw)). The likelihood under the Poisson model is then
 \begin{align}
   y_i & \sim \text{Poisson}(\gamma_i w_i) (\#eq:lik-pois-1) \\
   \gamma_i & \sim \text{Gamma}\left(\xi^{-1}, (\mu_i \xi)^{-1}\right),  (\#eq:lik-pois-2)
@@ -71,7 +103,7 @@ This is the format we use internally for estimation. When values for $\gamma_i$ 
 
 ## Binomial likelihood {#sec:binom}
 
-The likelihood under the binomial model is
+Here $y_i$ is the number of successes and $w_i$ is the number of trials, for the processed cells of Section \@ref(sec:data-proc). The likelihood under the binomial model is
 \begin{align}
   y_i  & \sim \text{Binomial}(w_i, \gamma_i) (\#eq:lik-binom-1) \\
   \gamma_i & \sim \text{Beta}\left(\xi^{-1} \mu_i, \xi^{-1}(1 - \mu_i)\right). (\#eq:lik-binom-2)
@@ -101,7 +133,7 @@ which is what we use internally. Values for $\gamma_i$ can be generated using
 
 ## Normal likelihood {#sec:norm}
 
-The normal model is 
+Here $y_i$ is the outcome and $w_i$ is the weight, for the $n$ processed cells of Section \@ref(sec:data-proc). The normal model is 
 \begin{align}
   y_i & \sim \text{N}(\gamma_i, w_i^{-1} \sigma^2) \\
   \gamma_i & = \bar{y} + s \mu_i \\
@@ -119,7 +151,7 @@ Mean $\mu_i$ and standard deviation $\xi$ are on a scale defined by standardized
 
 # Model for prior means {#sec:means}
 
-Let $\pmb{\mu} = (\mu_1, \cdots, \mu_n)^{\top}$. Our model for $\pmb{\mu}$ is
+Let $\pmb{\mu} = (\mu_1, \cdots, \mu_n)^{\top}$, where $n$ is the number of processed cells (Section \@ref(sec:data-proc)). Our model for $\pmb{\mu}$ is
 \begin{equation}
   g(\pmb{\mu}) = \sum_{m=0}^{M} \pmb{X}^{(m)} \pmb{\beta}^{(m)} + \pmb{Z} \pmb{\zeta} (\#eq:means)
 \end{equation}
@@ -1271,9 +1303,9 @@ Known(values)
 
 ## Model
 
-Covariates enter the model for the mean through the term $\pmb{Z}\pmb{\zeta}$ in equation \@ref(eq:means). The matrix $\pmb{Z}$ has one row for each of the $n$ cells in the estimation data and $P$ columns. It is built from the one-sided formula passed to `set_covariates()`. That formula has no intercept column: the intercept is already the term $\beta^{(0)}$. Every variable in the formula is a column of the estimation data, and is observed in every cell. The formula does not include the outcome, the exposure or weights, or a variable that is already used in the model formula.
+Covariates enter the model for the mean through the term $\pmb{Z}\pmb{\zeta}$ in equation \@ref(eq:means). The matrix $\pmb{Z}$ has one row for each of the $n$ processed cells (Section \@ref(sec:data-proc)) and $P$ columns. It is built from the one-sided formula passed to `set_covariates()`. That formula has no intercept column: the intercept is already the term $\beta^{(0)}$. Every variable in the formula is a column of the raw data (Section \@ref(sec:data-raw)), and is observed in every processed cell. The formula does not include the outcome, the exposure or weights, or a variable that is already used in the model formula.
 
-$\pmb{Z}$ is constructed in two steps. First, every numeric variable in the formula is standardized, using all $n$ rows of the estimation data. Second, the formula is expanded into a model matrix. Categorical variables become indicator columns, and interactions are formed from these columns.
+$\pmb{Z}$ is constructed in two steps. First, every numeric variable in the formula is standardized, using all $n$ processed cells (Section \@ref(sec:data-proc)). Second, the formula is expanded into a model matrix. Categorical variables become indicator columns, and interactions are formed from these columns.
 
 ### Numeric variables
 
@@ -1452,7 +1484,7 @@ Principles:
 
 Notation:
 
-- When modelling errors in outcome, distinguish between $y^{\text{true}}$ and $y^{\text{obs}}$. When modelling errors in exposure, distinguish between $w^{\text{true}}$ and $w^{\text{obs}}$.
+- When modelling errors in outcome, distinguish between $y^{\text{true}}$ and $y^{\text{obs}}$. When modelling errors in exposure, distinguish between $w^{\text{true}}$ and $w^{\text{obs}}$. The observed values are the outcomes and exposures of the raw data (Section \@ref(sec:data-raw)). A model with a data model is not aggregated (Section \@ref(sec:data-proc)).
 
 ```{r, echo = FALSE}
 library(tibble)
@@ -1967,7 +1999,7 @@ where $p_{\text{con}|\text{un}}(\cdot)$ and $p_{\text{un}}(\cdot)$ are defined a
 
 ## Filtering {#sec:filter-ag}
 
-The data that we supply to TMB is a a filtered version of the data that the user provides through the `data` argument. We remove any rows where (i) the offset is 0 or NA, or (ii) the outcome variable is NA.
+The data passed to TMB are the processed data of Section \@ref(sec:data-proc).
 
 
 ## Inner-Outer Approximation
@@ -1982,7 +2014,7 @@ Select variables to be used in inner model. By default, these are the age, sex, 
 
 In Poisson and binomial models we set dispersion $\xi$ to 0.
 
-We aggregate the data using the classification formed by the inner variables. We identify any rows in the data where there are duplicated combinations of the inner variables. For instance, if the inner variables are `age` and `sex`, and we have two rows where `age` is `"20-24"` and sex is `"Female"`, then these rows would count as duplicated combinations. We aggregate offset and outcome variables across these duplicates. Let $D$ be the number of times a particular combination is duplicated. 
+We aggregate the data using the classification formed by the inner variables. For a Poisson or normal model, the outcome and the exposure or weight are combined as in Section \@ref(sec:data-proc); the formulas are repeated here for this grouping. A binomial model, which is not aggregated in that section, is aggregated in this step. We identify any rows in the data where there are duplicated combinations of the inner variables. For instance, if the inner variables are `age` and `sex`, and we have two rows where `age` is `"20-24"` and sex is `"Female"`, then these rows would count as duplicated combinations. We aggregate offset and outcome variables across these duplicates. Let $D$ be the number of times a particular combination is duplicated. 
 
 With Poisson models, the aggregation formula for outcomes is
 \begin{equation}
@@ -2076,7 +2108,7 @@ Output from the Normal model receives special treatment. As described in section
 
 # Simulation
 
-To generate one set of simulated values, we start with values for exposure, trials, or weights,  $\pmb{w}$, and possibly covariates $\pmb{Z}$, then go through the following steps:
+To generate one set of simulated values, we start with values for exposure, trials, or weights, $\pmb{w}$ (Section \@ref(sec:data-raw)), and possibly covariates $\pmb{Z}$, then go through the following steps:
 
 1. Draw values for any parameters in the priors for the $\pmb{\beta}^{(m)}$, $m = 1, \cdots, M$.
 1. Conditional on the values drawn in Step 1, draw values the $\pmb{\beta}^{(m)}$, $m = 0, \cdots, M$.
@@ -2151,9 +2183,9 @@ TODO - UPDATE THIS
 
 | Quantity | Definition                                          |
 |:---------|:----------------------------------------------------|
-| $i$      | Index for cell, $i = 1, \cdots, n$.
-| $y_i$    | Value for outcome variable.              |
-| $w_i$    | Exposure, number of trials, or weight. |
+| $i$      | Index for a processed cell, $i = 1, \cdots, n$ (Section \@ref(sec:data-proc)).
+| $y_i$    | Outcome in cell $i$ (Section \@ref(sec:data-raw)).              |
+| $w_i$    | Exposure, number of trials, or weight (Section \@ref(sec:data-raw)). |
 | $\gamma_i$ | Super-population rate, probability, or mean. |
 | $\mu_i$ | Cell-specific mean. |
 | $\xi$   | Dispersion parameter. |
