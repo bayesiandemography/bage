@@ -2010,7 +2010,7 @@ where $p_{\text{con}|\text{un}}(\cdot)$ and $p_{\text{un}}(\cdot)$ are defined a
 
 ## Filtering {#sec:filter-ag}
 
-The data passed to TMB are the processed data of Section \@ref(sec:data-proc).
+TMB receives one row for each processed cell of Section \@ref(sec:data-proc). In a Poisson or binomial model, the outcome and the exposure or size are the values for that cell. In a normal model, the outcome and weight are the standardized values $(y_i - \bar{y})/s$ and $w_i/\bar{w}$ defined in Section \@ref(sec:norm). Covariate columns are the standardized columns of Section \@ref(sec:pr-cov).
 
 
 ## Inner-Outer Approximation
