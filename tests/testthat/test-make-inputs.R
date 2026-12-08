@@ -727,12 +727,12 @@ test_that("'make_norm_scale' uses filtered rows when the model has a data model"
   expect_equal(scale$offset_mean, 1)
 })
 
-test_that("'make_data_processed' aggregates duplicate cells when dispersion is 0", {
+test_that("'make_data_processed' aggregates duplicate cells when dispersion is 0 and there is no confidentialization", {
   data <- data.frame(age = c(0, 0, 1, 1),
                      sex = c("F", "F", "M", "M"),
                      time = c(2000, 2000, 2001, 2001),
                      popn = c(10, 20, 10, 20),
-                     deaths = c(1, 1, 1, 1),
+                     deaths = c(3, 3, 3, 3),
                      income = c(0, 0, 10, 10))
   mod <- mod_pois(deaths ~ age + sex + time,
                   data = data,
@@ -744,6 +744,9 @@ test_that("'make_data_processed' aggregates duplicate cells when dispersion is 0
   ans <- make_data_processed(mod)
   expect_identical(nrow(ans), 2L)
   expect_identical(sort(ans$income), c(0, 10))
+  mod <- set_confidential_rr3(mod)
+  ans_rr3 <- make_data_processed(mod)
+  expect_identical(nrow(ans_rr3), 4L)
 })
 
 

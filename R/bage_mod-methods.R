@@ -174,7 +174,7 @@ can_aggregate <- function(mod) {
 ## HAS_TESTS
 #' @export
 can_aggregate.bage_mod_pois <- function(mod) {
-  !has_disp(mod) && !has_datamod(mod)
+  !has_disp(mod) && !has_datamod(mod) && !has_confidential(mod)
 }
 
 ## HAS_TESTS
@@ -186,7 +186,7 @@ can_aggregate.bage_mod_binom <- function(mod) {
 ## HAS_TESTS
 #' @export
 can_aggregate.bage_mod_norm <- function(mod) {
-  !has_datamod(mod)
+  !has_datamod(mod) && !has_confidential(mod)
 }
 
 

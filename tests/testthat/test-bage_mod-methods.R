@@ -273,6 +273,13 @@ test_that("'can_aggregate' works with bage_mod_pois", {
   mod <- mod |>
     set_datamod_noise(sd = 1)
   expect_false(can_aggregate(mod))
+  data$deaths <- 3L
+  mod <- mod_pois(formula = formula,
+                  data = data,
+                  exposure = popn) |>
+    set_disp(mean = 0) |>
+    set_confidential_rr3()
+  expect_false(can_aggregate(mod))
 })
 
 test_that("'can_aggregate' works with bage_mod_binom", {
@@ -297,6 +304,9 @@ test_that("'can_aggregate' works with bage_mod_norm", {
                   data = data,
                   weights = wt)
   expect_true(can_aggregate(mod))
+  mod_conf <- mod
+  mod_conf$confidential <- new_bage_confidential_rr3()
+  expect_false(can_aggregate(mod_conf))
   mod <- mod |>
     set_datamod_noise(sd = 1)
   expect_false(can_aggregate(mod))
