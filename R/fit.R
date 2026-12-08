@@ -329,7 +329,10 @@ make_fit_data <- function(mod, aggregate) {
 ## HAS_TESTS
 #' Make Vector Holding Constants for Data Model
 #'
-#' Return vector of length 0 if no data model
+#' Return vector of length 0 if no data model.
+#' For a normal model with a noise data model, divide
+#' the measurement-error standard deviations by the
+#' outcome standard deviation from the processed cells.
 #'
 #' @param mod Object of class 'bage_mod'
 #'
@@ -338,13 +341,18 @@ make_fit_data <- function(mod, aggregate) {
 #' @noRd
 make_fit_datamod_consts <- function(mod) {
   has_datamod <- has_datamod(mod)
-  if (has_datamod) {
-    datamod <- mod$datamod
-    ans <- make_datamod_consts(datamod)
+  if (!has_datamod)
+    return(double())
+  datamod <- mod$datamod
+  is_norm_noise <- inherits(mod, "bage_mod_norm") &&
+    inherits(datamod, "bage_datamod_noise")
+  if (is_norm_noise) {
+    sd <- datamod$sd_sd
+    scale <- make_norm_scale(mod)
+    outcome_sd <- scale$outcome_sd
+    return(sd / outcome_sd)
   }
-  else
-    ans <- double()
-  ans
+  make_datamod_consts(datamod)
 }
 
 

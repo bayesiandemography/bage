@@ -2061,7 +2061,7 @@ test_that("'make_datamod_consts' works with bage_datamod_noise - has outcome_sd"
                                     sd_arg = sd_arg,
                                     outcome_sd = 2)
   ans_obtained <- make_datamod_consts(datamod)
-  ans_expected <- sd_sd / 2
+  ans_expected <- sd_sd
   expect_equal(ans_obtained, ans_expected)
 })
 

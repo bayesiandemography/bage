@@ -725,6 +725,19 @@ test_that("'make_fit_datamod_consts' works with valid inputs", {
                    c(0.5, 0.2))
 })
 
+test_that("'make_fit_datamod_consts' scales normal noise by the estimation sd", {
+  data <- data.frame(age = c(1, 1, 2),
+                     income = c(0, 2, 4),
+                     wt = c(1, 1, 1))
+  mod <- mod_norm(income ~ age,
+                  data = data,
+                  weights = wt)
+  mod <- set_datamod_noise(mod, sd = 3)
+  consts <- make_fit_datamod_consts(mod)
+  outcome_sd <- stats::sd(c(0, 2, 4))
+  expect_equal(consts, 3 / outcome_sd)
+})
+
 
 ## 'make_fit_datamod_matrices' ------------------------------------------------
 

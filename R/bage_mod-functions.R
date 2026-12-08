@@ -836,7 +836,7 @@ set_datamod_noise <- function(mod, sd) {
     outcome_sd <- NULL
   }
   else if (nm_distn == "norm")
-    outcome_sd <- mod$outcome_sd
+    outcome_sd <- NA_real_
   else
     cli::cli_abort("Internal error: {.val {nm_distn}} is not a valid valud for {.arg distn}.") # nocov
   ## process 'sd'

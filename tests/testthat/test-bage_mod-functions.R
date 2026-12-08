@@ -315,7 +315,8 @@ test_that("'set_datamod_noise' works with 2 by variables", {
   expect_s3_class(mod$datamod, "bage_datamod_noise")
   expect_equal(mod$datamod$sd_sd, rep(0.6, times = 6))
   expect_identical(mod$datamod$nms_by, c("age", "sex"))
-  expect_identical(mod$datamod$outcome_sd, mod$outcome_sd)
+  expect_true(is.na(mod$datamod$outcome_sd))
+  expect_false(is.null(mod$datamod$outcome_sd))
   expect_message(set_datamod_noise(mod,
                                    sd = sd),
                  paste("Replacing existing \"noise\" data model",

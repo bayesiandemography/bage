@@ -690,6 +690,43 @@ test_that("'make_data_processed' drops rows that are absent from the likelihood"
   expect_identical(ans$income, c(0, 10))
 })
 
+test_that("'make_norm_scale' uses the aggregated processed cells", {
+  data <- data.frame(age = c(1, 1, 2, 2),
+                     income = c(0, 2, 100, 50),
+                     x = c(1, 1, 3, NA),
+                     wt = c(1, 1, 1, 5))
+  mod <- mod_norm(income ~ age,
+                  data = data,
+                  weights = wt)
+  mod <- set_covariates(mod, ~ x)
+  scale <- make_norm_scale(mod)
+  expect_equal(scale$outcome_mean, mean(c(1, 100)))
+  expect_equal(scale$outcome_sd, stats::sd(c(1, 100)))
+  expect_equal(scale$offset_mean, mean(c(2, 1)))
+  expect_identical(mod$outcome, c(0, 2, 100, 50))
+  matrices <- make_outcome_offset_matrices(mod, aggregate = TRUE)
+  outcome_std <- (c(1, 100) - scale$outcome_mean) / scale$outcome_sd
+  offset_std <- c(2, 1) / scale$offset_mean
+  expect_equal(matrices$outcome, outcome_std)
+  expect_equal(matrices$offset, offset_std)
+})
+
+test_that("'make_norm_scale' uses filtered rows when the model has a data model", {
+  data <- data.frame(age = c(1, 1, 2, 2),
+                     income = c(0, 2, 100, 50),
+                     x = c(1, 1, 3, NA),
+                     wt = c(1, 1, 1, 5))
+  mod <- mod_norm(income ~ age,
+                  data = data,
+                  weights = wt)
+  mod <- set_covariates(mod, ~ x)
+  mod <- set_datamod_noise(mod, sd = 1)
+  scale <- make_norm_scale(mod)
+  expect_equal(scale$outcome_mean, mean(c(0, 2, 100)))
+  expect_equal(scale$outcome_sd, stats::sd(c(0, 2, 100)))
+  expect_equal(scale$offset_mean, 1)
+})
+
 test_that("'make_data_processed' aggregates duplicate cells when dispersion is 0", {
   data <- data.frame(age = c(0, 0, 1, 1),
                      sex = c("F", "F", "M", "M"),

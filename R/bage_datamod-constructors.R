@@ -105,8 +105,11 @@ new_bage_datamod_miscount <- function(prob_mean,
 #' passed by the user (converted to a
 #' data frame if original a number.)
 #' @param nms_by Names of by variables for sd
-#' @param outcome_sd Standard deviation of
-#' the original, unscaled outcome
+#' @param outcome_sd NULL when the system model is
+#' Poisson. NA when the system model is normal.
+#' The numeric standard deviation of the outcome
+#' is calculated from the estimation data at fit
+#' time, and is not stored here.
 #' 
 #' @returns Object of class 'bage_datamod_noise'
 #'

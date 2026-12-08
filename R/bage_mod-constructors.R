@@ -434,8 +434,6 @@ mod_norm <- function(formula, data, weights = NULL) {
   args <- mod_helper(formula = formula,
                      data = data,
                      n_draw = 1000L)
-  outcome <- args$outcome
-  is_outcome_in_data <- !is.null(outcome)
   ## process 'weights'
   nm_weights <- deparse1(substitute(weights))
   if (identical(nm_weights, "NULL"))
@@ -463,35 +461,16 @@ mod_norm <- function(formula, data, weights = NULL) {
     nm_offset_data <- NULL
     offset <- make_offset_ones(data)
   }
-  offset_mean <- mean(offset, na.rm = TRUE)
-  offset <- offset / offset_mean
-  ## process outcome
-  if (is_outcome_in_data) {
-    n_obs <- sum(!is.na(outcome))
-    if (n_obs == 0L)
-      outcome_mean <- 0
-    else
-      outcome_mean <- mean(outcome, na.rm = TRUE)
-    if (n_obs <= 1L)
-      outcome_sd <- 1
-    else
-      outcome_sd <- stats::sd(outcome, na.rm = TRUE)
-    if (isTRUE(outcome_sd == 0))
-      outcome_sd <- 1
-    outcome <- (outcome - outcome_mean) / outcome_sd
-    args[["outcome"]] <- outcome
-  }
-  else {
-    outcome_mean <- 0
-    outcome_sd <- 1
-  }
-  ## create object and return
+  ## Outcome and weights stay on the original scale.
+  ## y-bar, s, and w-bar are calculated from the
+  ## processed cells when they are needed.
+  ## 'scale_from_estimation' distinguishes these models
+  ## from objects created by earlier versions, which
+  ## standardized the outcome in this constructor.
   ans <- c(args,
            list(offset = offset,
                 nm_offset_data = nm_offset_data,
-                offset_mean = offset_mean,
-                outcome_mean = outcome_mean,
-                outcome_sd = outcome_sd))
+                scale_from_estimation = TRUE))
   class(ans) <- c("bage_mod_norm", "bage_mod")
   ans
 }

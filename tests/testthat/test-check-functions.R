@@ -1231,6 +1231,15 @@ test_that("'check_offset_not_in_formula' returns correct error with invalid inpu
 
 ## 'check_old_version' --------------------------------------------------------
 
+test_that("'check_old_version' rejects a normal model from an earlier version", {
+  data <- data.frame(age = 1:2, income = c(1, 2))
+  mod <- mod_norm(income ~ age, data = data)
+  expect_true(check_old_version(mod, nm_x = "object"))
+  mod[["scale_from_estimation"]] <- NULL
+  expect_error(check_old_version(mod, nm_x = "object"),
+               "`object` appears to have been created with an old version of bage.")
+})
+
 test_that("'check_old_version' returns TRUE with valid version model", {
   set.seed(0)
   data <- expand.grid(age = 0:9, sex = c("F", "M"), time = 2001:2005)

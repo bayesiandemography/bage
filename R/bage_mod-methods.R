@@ -507,8 +507,9 @@ dispersion.bage_mod <- function(object,
       set.seed(seed_restore)
     }
     if (is_norm && original_scale) {
-      outcome_sd <- object$outcome_sd
-      offset_mean <- object$offset_mean
+      scale <- make_norm_scale(object)
+      outcome_sd <- scale$outcome_sd
+      offset_mean <- scale$offset_mean
       ans <- sqrt(offset_mean) * outcome_sd * ans
     }
   }
@@ -909,10 +910,9 @@ draw_vals_augment_fitted.bage_mod_norm <- function(mod, rows, quiet) {
   disp <- get_disp(mod)
   has_datamod_outcome <- has_datamod(mod)
   fun_orig_scale_linpred <- get_fun_orig_scale_linpred(mod)
-  fun_orig_scale_offset <- get_fun_orig_scale_offset(mod)
   fun_orig_scale_disp <- get_fun_orig_scale_disp(mod)
-  outcome_orig_scale <- fun_orig_scale_linpred(outcome)
-  offset_orig_scale <- fun_orig_scale_offset(offset)
+  outcome_orig_scale <- outcome
+  offset_orig_scale <- offset
   expected_orig_scale <- fun_orig_scale_linpred(linpred)
   disp_orig_scale <- fun_orig_scale_disp(disp)
   ## create return object
@@ -1116,7 +1116,6 @@ draw_vals_augment_unfitted.bage_mod_norm <- function(mod, rows, quiet) {
   n_draw <- mod$n_draw
   nm_distn <- nm_distn(mod)
   fun_orig_scale_linpred <- get_fun_orig_scale_linpred(mod)
-  fun_orig_scale_offset <- get_fun_orig_scale_offset(mod)
   fun_orig_scale_disp <- get_fun_orig_scale_disp(mod)
   nm_outcome_data <- get_nm_outcome_data(mod)
   is_outcome_in_data <- is_outcome_in_data(mod)
@@ -1143,7 +1142,7 @@ draw_vals_augment_unfitted.bage_mod_norm <- function(mod, rows, quiet) {
   ## and 'offset' on original scale
   is_disp <- components$component == "disp"
   disp <- components$.fitted[is_disp]
-  offset_orig_scale <- fun_orig_scale_offset(offset)
+  offset_orig_scale <- offset
   fitted_orig_scale <- fun_orig_scale_linpred(linpred)
   disp_orig_scale <- fun_orig_scale_disp(disp)
   ## obtain values for true outcome
@@ -2013,7 +2012,8 @@ get_fun_inv_transform.bage_mod_norm <- function(mod) identity
 #' (ie standard deviation in Normal model).
 #' The scaling consists of multiplying by the
 #' square root of the mean of the weights, and
-#' the standard deviation of the original outcome.
+#' the standard deviation of the outcome,
+#' both calculated from the processed cells.
 #' Applied only to the normal model.
 #'
 #' @param mod Object of class "bage_mod"
@@ -2028,8 +2028,9 @@ get_fun_orig_scale_disp <- function(mod) {
 ## HAS_TESTS
 #' @export
 get_fun_orig_scale_disp.bage_mod_norm <- function(mod) {
-    mean <- mod$offset_mean
-    sd <- mod$outcome_sd
+    scale <- make_norm_scale(mod)
+    mean <- scale$offset_mean
+    sd <- scale$outcome_sd
     function(x) sqrt(mean) * sd * x
 }
 
@@ -2041,8 +2042,8 @@ get_fun_orig_scale_disp.bage_mod_norm <- function(mod) {
 #'
 #' Get function to scale and shift linear predictor.
 #' The scaling consists of multiplying by the sd
-#' of the original outcome, and then adding the
-#' mean. Applied only to the normal model.
+#' of the outcome in the processed cells, and then
+#' adding the mean. Applied only to the normal model.
 #'
 #' @param mod Object of class "bage_mod"
 #'
@@ -2056,8 +2057,9 @@ get_fun_orig_scale_linpred <- function(mod) {
 ## HAS_TESTS
 #' @export
 get_fun_orig_scale_linpred.bage_mod_norm <- function(mod) {
-    mean <- mod$outcome_mean
-    sd <- mod$outcome_sd
+    scale <- make_norm_scale(mod)
+    mean <- scale$outcome_mean
+    sd <- scale$outcome_sd
     function(x) x * sd + mean
 }
 
@@ -2069,7 +2071,7 @@ get_fun_orig_scale_linpred.bage_mod_norm <- function(mod) {
 #'
 #' Get function to scale offset.
 #' The scaling consists of multiplying by the mean
-#' of the original offset.
+#' of the weights in the processed cells.
 #'
 #' @param mod Object of class "bage_mod"
 #'
@@ -2083,7 +2085,8 @@ get_fun_orig_scale_offset <- function(mod) {
 ## HAS_TESTS
 #' @export
 get_fun_orig_scale_offset.bage_mod_norm <- function(mod) {
-    mean <- mod$offset_mean
+    scale <- make_norm_scale(mod)
+    mean <- scale$offset_mean
     function(x) x * mean
 }
 
@@ -2657,6 +2660,7 @@ make_mod_disp.bage_mod_binom <- function(mod) {
 ## HAS_TESTS
 #' @export
 make_mod_disp.bage_mod_norm <- function(mod) {
+  scale <- make_norm_scale(mod)
   nrow_max <- 10000L
   n_term <- length(mod$dimnames_terms)
   use_term <- rep(c(TRUE, FALSE), times = c(1L, n_term - 1L))
@@ -2674,7 +2678,10 @@ make_mod_disp.bage_mod_norm <- function(mod) {
   linpred <- make_linpred_from_stored_draws(mod = mod,
                                             point = TRUE,
                                             rows = rows)
-  ans$outcome <- ans$outcome - linpred
+  outcome <- scale_norm_outcome(outcome = ans$outcome, scale = scale)
+  ans$outcome <- outcome - linpred
+  ans$offset <- scale_norm_offset(offset = ans$offset, scale = scale)
+  ans[["stored_scale"]] <- scale
   ans$nm_offset_data <- "offset_inner_outer"
   ans
 }
@@ -2707,8 +2714,12 @@ make_mod_inner.bage_mod <- function(mod, use_term) {
 ## HAS_TESTS
 #' @export
 make_mod_inner.bage_mod_norm <- function(mod, use_term) {
+  scale <- make_norm_scale(mod)
   ans <- reduce_model_terms(mod = mod, use_term = use_term)
   ans <- remove_covariates(ans)
+  ans$outcome <- scale_norm_outcome(outcome = ans$outcome, scale = scale)
+  ans$offset <- scale_norm_offset(offset = ans$offset, scale = scale)
+  ans[["stored_scale"]] <- scale
   ans
 }
 
@@ -2756,12 +2767,16 @@ make_mod_outer.bage_mod_binom <- function(mod, mod_inner, use_term) {
 ## HAS_TESTS
 #' @export
 make_mod_outer.bage_mod_norm <- function(mod, mod_inner, use_term) {
+  scale <- make_norm_scale(mod)
   linpred_inner <- make_linpred_from_stored_draws(mod = mod_inner,
                                                   point = TRUE,
                                                   rows = NULL)
   use_term <- !use_term
   ans <- reduce_model_terms(mod = mod, use_term = use_term)
-  ans$outcome <- ans$outcome - linpred_inner
+  outcome <- scale_norm_outcome(outcome = ans$outcome, scale = scale)
+  ans$outcome <- outcome - linpred_inner
+  ans$offset <- scale_norm_offset(offset = ans$offset, scale = scale)
+  ans[["stored_scale"]] <- scale
   ans
 }
 
@@ -3384,17 +3399,15 @@ replicate_data.bage_mod_norm <- function(x, condition_on = NULL, n = 19) {
   datamod <- x$datamod
   nm_outcome_data <- get_nm_outcome_data(x)
   has_datamod <- has_datamod(x)
-  fun_orig_scale_linpred <- get_fun_orig_scale_linpred(x)
   fun_orig_scale_disp <- get_fun_orig_scale_disp(x)
-  fun_orig_scale_offset <- get_fun_orig_scale_offset(x)
   x <- set_n_draw(x, n_draw = n)
   disp <- get_disp(x)
   augment <- augment(x, quiet = TRUE)
   n_obs <- nrow(data)
   fitted <- augment$.fitted
-  outcome_orig_scale <- fun_orig_scale_linpred(outcome)
+  outcome_orig_scale <- outcome
   disp_orig_scale <- fun_orig_scale_disp(disp)
-  offset_orig_scale <- fun_orig_scale_offset(offset)
+  offset_orig_scale <- offset
   sd <- disp_orig_scale / sqrt(offset_orig_scale)
   y_rep <- rvec::rnorm_rvec(n = n_obs, mean = fitted, sd = sd)
   if (has_datamod) {

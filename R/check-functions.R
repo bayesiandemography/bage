@@ -1070,7 +1070,7 @@ check_old_version <- function(x, nm_x) {
   is_formula_offset <- !is.null(nm_offset_data) && startsWith(nm_offset_data, "~")
   is_old_version <- (!("draws_hyperrandfree" %in% nms)
     || ("seed_stored_draws" %in% nms)
-    || (is_norm && !("offset_mean" %in% nms))
+    || (is_norm && !isTRUE(x[["scale_from_estimation"]]))
     || is_formula_offset)
   if (is_old_version) {
     cli::cli_abort(c("{.arg {nm_x}} appears to have been created with an old version of {.pkg bage}.",

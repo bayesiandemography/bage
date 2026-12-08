@@ -3246,11 +3246,12 @@ test_that("'rescale_components' works", {
   ans_obtained <- rescale_components(components = components,
                                      mod = mod)
   ans_expected <- components
-  ans_expected$.fitted[[1]] <- ans_expected$.fitted[[1]] * sd(data$income) + mean(data$income)
+  scale <- make_norm_scale(mod)
+  ans_expected$.fitted[[1]] <- ans_expected$.fitted[[1]] * scale$outcome_sd + scale$outcome_mean
   ans_expected$.fitted[ans_expected$component == "disp"] <- (ans_expected$.fitted[ans_expected$component == "disp"]
-    * sqrt(mod$offset_mean) * mod$outcome_sd)
+    * sqrt(scale$offset_mean) * scale$outcome_sd)
   is_not_hyp_int_disp <- ans_expected$component != "hyper" & ans_expected$level != "(Intercept)" & ans_expected$level != "disp"
-  ans_expected$.fitted[is_not_hyp_int_disp] <- ans_expected$.fitted[is_not_hyp_int_disp] * sd(data$income)
+  ans_expected$.fitted[is_not_hyp_int_disp] <- ans_expected$.fitted[is_not_hyp_int_disp] * scale$outcome_sd
   expect_equal(ans_obtained, ans_expected)
 })
 

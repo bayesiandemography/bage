@@ -1295,8 +1295,9 @@ test_that("'draw_vals_augment_unfitted' works with 'bage_mod_norm', rows NULL", 
                                          data = mod$data,
                                          dimnames_term = mod$dimnames_terms,
                                          rows = NULL)
-  fitted <- fitted * mod$outcome_sd + mod$outcome_mean
-  disp <- disp * mod$outcome_sd * sqrt(mod$offset_mean)
+  scale <- make_norm_scale(mod)
+  fitted <- fitted * scale$outcome_sd + scale$outcome_mean
+  disp <- disp * scale$outcome_sd * sqrt(scale$offset_mean)
   outcome <- draw_outcome_true(nm_distn = "norm",
                                fitted = fitted,
                                disp = disp,
@@ -1331,8 +1332,9 @@ test_that("'draw_vals_augment_unfitted' works with 'bage_mod_norm', rows non-NUL
                                          data = mod$data,
                                          dimnames_term = mod$dimnames_terms,
                                          rows = NULL)
-  fitted <- fitted * mod$outcome_sd + mod$outcome_mean
-  disp <- disp * mod$outcome_sd * sqrt(mod$offset_mean)
+  scale <- make_norm_scale(mod)
+  fitted <- fitted * scale$outcome_sd + scale$outcome_mean
+  disp <- disp * scale$outcome_sd * sqrt(scale$offset_mean)
   outcome <- draw_outcome_true(nm_distn = "norm",
                                fitted = fitted,
                                disp = disp,
@@ -1368,8 +1370,9 @@ test_that("'draw_vals_augment_unfitted' works with 'bage_mod_norm' - no outcome,
                                          data = mod$data,
                                          dimnames_term = mod$dimnames_terms,
                                          rows = NULL)
-  fitted <- fitted * mod$outcome_sd + mod$outcome_mean
-  disp <- disp * mod$outcome_sd * sqrt(mod$offset_mean)
+  scale <- make_norm_scale(mod)
+  fitted <- fitted * scale$outcome_sd + scale$outcome_mean
+  disp <- disp * scale$outcome_sd * sqrt(scale$offset_mean)
   outcome <- draw_outcome_true(nm_distn = "norm",
                                fitted = fitted,
                                disp = disp,
@@ -3052,9 +3055,11 @@ test_that("'get_fun_orig_scale_disp' works with valid inputs", {
 ## 'get_fun_orig_scale_linpred' -----------------------------------------------
 
 test_that("'get_fun_orig_scale_linpred' works with valid inputs", {
-  expect_equal(get_fun_orig_scale_linpred(
-    structure(list(outcome_mean = 3, outcome_sd = 2),
-              class = c("bage_mod_norm", "bage_mod")))(1), 5)
+  mod <- structure(list(stored_scale = list(outcome_mean = 3,
+                                            outcome_sd = 2,
+                                            offset_mean = 4)),
+                   class = c("bage_mod_norm", "bage_mod"))
+  expect_equal(get_fun_orig_scale_linpred(mod)(1), 5)
 })
 
 
@@ -3838,7 +3843,9 @@ test_that("'make_mod_disp' works with norm", {
   mod_disp <- make_mod_disp(mod)
   expect_setequal(names(mod_disp$priors), "(Intercept)")
   mu <- make_linpred_from_stored_draws(mod, point = TRUE, rows = NULL)
-  expect_equal(mod_disp$outcome, mod$outcome - mu)
+  scale <- make_norm_scale(mod)
+  outcome <- scale_norm_outcome(outcome = mod$outcome, scale = scale)
+  expect_equal(mod_disp$outcome, outcome - mu)
   expect_true(mod_disp$mean_disp > 0)
   expect_identical(length(mod_disp$dimnames_terms), 1L)
   expect_identical(mod_disp$nm_offset_data, "offset_inner_outer")
@@ -3895,6 +3902,12 @@ test_that("'make_mod_inner' works with norm", {
   use_term <- make_use_term(mod, vars_inner = c("age", "sex"))
   ans_obtained <- make_mod_inner(mod, use_term = use_term)
   ans_expected <- reduce_model_terms(mod, use_term = use_term)
+  scale <- make_norm_scale(mod)
+  ans_expected$outcome <- scale_norm_outcome(outcome = ans_expected$outcome,
+                                             scale = scale)
+  ans_expected$offset <- scale_norm_offset(offset = ans_expected$offset,
+                                           scale = scale)
+  ans_expected[["stored_scale"]] <- scale
   expect_identical(ans_obtained, ans_expected)
 })
 
@@ -3984,7 +3997,9 @@ test_that("'make_mod_outer' works with norm", {
   mu <- make_linpred_from_stored_draws(mod_inner,
                                        point = TRUE,
                                        rows = NULL)
-  expect_equal(mod_outer$outcome, mod$outcome - mu)
+  scale <- make_norm_scale(mod)
+  outcome <- scale_norm_outcome(outcome = mod$outcome, scale = scale)
+  expect_equal(mod_outer$outcome, outcome - mu)
   expect_true(mod_outer$mean_disp > 0)
 })
 

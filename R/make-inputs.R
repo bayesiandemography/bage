@@ -1381,33 +1381,35 @@ make_outcome <- function(formula, data) {
 
 
 ## HAS_TESTS
-#' Make 'outcome', 'offset', 'matrices_effect_outcome', and
-#' 'matrix_covariates' Components
-#' of 'data' Argument in 'fit_default'
+#' Outcome and Offset for the Estimation Cells
+#'
+#' Filter, and aggregate when `aggregate` is TRUE.
+#' Values are on the scale stored in the model.
+#' For a normal model created with the current
+#' constructor, that scale is the original scale.
 #'
 #' @param mod Object of class 'bage_mod'
 #' @param aggregate Logical. Whether to aggregate cells.
 #'
-#' @returns A named list
+#' @returns A named list with `outcome`, `offset`, and `data_df`.
 #'
 #' @noRd
-make_outcome_offset_matrices <- function(mod, aggregate) {
-  dimnames_terms <- mod$dimnames_terms
+make_outcome_offset_est <- function(mod, aggregate) {
   nm_outcome_data <- get_nm_outcome_data(mod)
   nm_offset_data <- get_nm_offset_data(mod)
   user_specified_offset <- user_specified_offset(mod)
-  data_df <- make_data_df(mod)
   has_covariates <- has_covariates(mod)
-  if (has_covariates)
-    formula_covariates <- mod$formula_covariates
+  data_df <- make_data_df(mod)
   if (aggregate) {
     fun_ag_outcome <- get_fun_ag_outcome(mod)
     vars <- all.vars(mod$formula[-2L])
     if (has_covariates) {
-      vars_covariates <- all.vars(formula_covariates)
+      vars_covariates <- all.vars(mod$formula_covariates)
       vars <- union(vars, vars_covariates)
     }
-    outcome_df <- stats::aggregate(data_df[nm_outcome_data], data_df[vars], fun_ag_outcome)
+    outcome_df <- stats::aggregate(data_df[nm_outcome_data],
+                                   data_df[vars],
+                                   fun_ag_outcome)
     outcome <- outcome_df[[nm_outcome_data]]
     data_df <- aggregate_data_df(data_df, mod)
     if (user_specified_offset)
@@ -1421,6 +1423,156 @@ make_outcome_offset_matrices <- function(mod, aggregate) {
       offset <- data_df[[nm_offset_data]]
     else
       offset <- rep.int(1, times = nrow(data_df))
+  }
+  list(outcome = outcome,
+       offset = offset,
+       data_df = data_df)
+}
+
+
+## HAS_TESTS
+#' Mean, Standard Deviation, and Mean Weight for a Normal Model
+#'
+#' Calculated from the processed cells, unless the model
+#' carries a scale calculated earlier. Derived models in
+#' the inner-outer fit carry the scale of the model that
+#' was supplied to `fit()`, because their outcome has
+#' already been standardized.
+#'
+#' With no observed outcome, the outcome mean is 0 and the
+#' outcome standard deviation is 1. A single observation,
+#' or a standard deviation of 0, also uses a standard
+#' deviation of 1. With no processed cells, the mean weight
+#' is the mean of the weights that pass the other filters.
+#'
+#' @param mod Object of class 'bage_mod_norm'
+#'
+#' @returns A named list with `outcome_mean`, `outcome_sd`,
+#' and `offset_mean`.
+#'
+#' @noRd
+make_norm_scale <- function(mod) {
+  stored <- mod[["stored_scale"]]
+  if (!is.null(stored))
+    return(stored)
+  if (!is_outcome_in_data(mod)) {
+    offset <- mod$offset
+    offset <- offset[is.finite(offset) & (offset > 0)]
+    return(norm_scale_from_vectors(outcome = double(), offset = offset))
+  }
+  is_in_lik <- get_is_in_lik(mod)
+  if (!any(is_in_lik)) {
+    is_in_offset <- (get_is_in_lik_covariates(mod) &
+                       get_is_in_lik_effects(mod) &
+                       get_is_in_lik_offset(mod))
+    offset <- mod$offset[is_in_offset]
+    return(norm_scale_from_vectors(outcome = double(), offset = offset))
+  }
+  aggregate <- can_aggregate(mod)
+  est <- make_outcome_offset_est(mod = mod, aggregate = aggregate)
+  norm_scale_from_vectors(outcome = est$outcome, offset = est$offset)
+}
+
+
+#' Calculate Normal-Model Constants from Outcome and Weight Vectors
+#'
+#' @param outcome Outcome for the estimation cells. Numeric.
+#' @param offset Weights for the estimation cells. Numeric.
+#'
+#' @returns A named list with `outcome_mean`, `outcome_sd`,
+#' and `offset_mean`.
+#'
+#' @noRd
+norm_scale_from_vectors <- function(outcome, offset) {
+  n_obs <- length(outcome)
+  if (n_obs == 0L) {
+    outcome_mean <- 0
+    outcome_sd <- 1
+  }
+  else if (n_obs == 1L) {
+    outcome_mean <- mean(outcome)
+    outcome_sd <- 1
+  }
+  else {
+    outcome_mean <- mean(outcome)
+    outcome_sd <- stats::sd(outcome)
+    if (!is.finite(outcome_sd) || outcome_sd == 0)
+      outcome_sd <- 1
+  }
+  n_offset <- length(offset)
+  if (n_offset == 0L)
+    offset_mean <- 1
+  else
+    offset_mean <- mean(offset)
+  if (!is.finite(offset_mean) || offset_mean == 0)
+    offset_mean <- 1
+  list(outcome_mean = outcome_mean,
+       outcome_sd = outcome_sd,
+       offset_mean = offset_mean)
+}
+
+
+#' Standardize a Normal Outcome
+#'
+#' @param outcome Numeric vector, or NULL
+#' @param scale List returned by `make_norm_scale()`
+#'
+#' @returns Numeric vector, or NULL
+#'
+#' @noRd
+scale_norm_outcome <- function(outcome, scale) {
+  if (is.null(outcome))
+    return(NULL)
+  outcome_mean <- scale$outcome_mean
+  outcome_sd <- scale$outcome_sd
+  (outcome - outcome_mean) / outcome_sd
+}
+
+
+#' Scale Normal-Model Weights
+#'
+#' @param offset Numeric vector
+#' @param scale List returned by `make_norm_scale()`
+#'
+#' @returns Numeric vector
+#'
+#' @noRd
+scale_norm_offset <- function(offset, scale) {
+  offset_mean <- scale$offset_mean
+  offset / offset_mean
+}
+
+
+## HAS_TESTS
+#' Make 'outcome', 'offset', 'matrices_effect_outcome', and
+#' 'matrix_covariates' Components
+#' of 'data' Argument in 'fit_default'
+#'
+#' For a normal model whose outcome is still on the
+#' original scale, the outcome and offset sent to TMB
+#' are standardized here, using the processed cells.
+#'
+#' @param mod Object of class 'bage_mod'
+#' @param aggregate Logical. Whether to aggregate cells.
+#'
+#' @returns A named list
+#'
+#' @noRd
+make_outcome_offset_matrices <- function(mod, aggregate) {
+  dimnames_terms <- mod$dimnames_terms
+  has_covariates <- has_covariates(mod)
+  if (has_covariates)
+    formula_covariates <- mod$formula_covariates
+  est <- make_outcome_offset_est(mod = mod, aggregate = aggregate)
+  outcome <- est$outcome
+  offset <- est$offset
+  data_df <- est$data_df
+  is_norm <- inherits(mod, "bage_mod_norm")
+  needs_scale <- is_norm && is.null(mod[["stored_scale"]])
+  if (needs_scale) {
+    scale <- norm_scale_from_vectors(outcome = outcome, offset = offset)
+    outcome <- scale_norm_outcome(outcome = outcome, scale = scale)
+    offset <- scale_norm_offset(offset = offset, scale = scale)
   }
   matrices_effect_outcome <- make_matrices_effect_outcome(data = data_df,
                                                           dimnames_terms = dimnames_terms)

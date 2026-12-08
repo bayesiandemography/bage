@@ -2181,9 +2181,10 @@ rescale_components <- function(components, mod) {
   is_norm <- inherits(mod, "bage_mod_norm")
   if (!is_norm)
     cli::cli_abort("Internal error: {.arg mod} has class {.cls {class(mod)}}.")
-  outcome_mean <- mod$outcome_mean
-  outcome_sd <- mod$outcome_sd
-  offset_mean <- mod$offset_mean
+  scale <- make_norm_scale(mod)
+  outcome_mean <- scale$outcome_mean
+  outcome_sd <- scale$outcome_sd
+  offset_mean <- scale$offset_mean
   is_intercept <- components$term == "(Intercept)"
   is_disp <- components$term == "disp"
   is_rescale <- (components$component %in% comp_rescale) & !is_intercept & !is_disp

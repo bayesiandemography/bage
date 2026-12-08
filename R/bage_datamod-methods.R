@@ -1199,12 +1199,7 @@ make_datamod_consts.bage_datamod_miscount <- function(datamod) {
 ## HAS_TESTS
 #' @export
 make_datamod_consts.bage_datamod_noise <- function(datamod) {
-  sd <- datamod$sd_sd
-  outcome_sd <- datamod$outcome_sd
-  has_outcome_sd <- !is.null(outcome_sd) ## normal model for outcomes
-  if (has_outcome_sd)
-    sd <- sd / outcome_sd
-  sd
+  datamod$sd_sd
 }
 
 ## HAS_TESTS
