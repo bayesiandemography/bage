@@ -1828,7 +1828,7 @@ Drop gamma errors for rates, and be explicit that outcome depends on actual expo
 \begin{equation}
   w_i^{\text{obs}} \sim \text{InvGamma}\left(2 + d_{g[i]}^{-1}, [1 + d_{g[i]}^{-1}] w_i^{\text{true}}\right)
 \end{equation}
-where values for $d_g$ are supplied by the user.
+where $c_{g[i]} > 0$ is the coefficient of variation supplied by the user, and $d_{g[i]} = c_{g[i]}^2$. The index $g$ labels the groups formed by the classifying variables in that prior. With no classifying variables, every cell belongs to one group.
 
 Note that
 \begin{align}
@@ -1866,7 +1866,7 @@ E[w_i^{\text{true}}] & = \frac{(3 + d_{g[i]}^{-1} + y_i) w_i^{\text{obs}}}{1 + d
 where
 \begin{align}
   \hat{w}_i^{\text{data}} & =\frac{3 + d_{g[i]}^{-1}}{1 + d_{g[i]}^{-1}} w_i^{\text{obs}} \\
-  \hat{w}_i^{\text{data}} & = \frac{y_i}{\mu_i} \\
+  \hat{w}_i^{\text{rate}} & = \frac{y_i}{\mu_i} \\
  \lambda_i & = \frac{1 + d_{g[i]}^{-1}}{1 + d_{g[i]}^{-1} + \mu_i w_i^{\text{obs}}}.
 \end{align}
 

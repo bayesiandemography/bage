@@ -182,11 +182,11 @@ set_covariates <- function(mod, formula) {
 #' that, within each cell, observed exposure is drawn 
 #' from an Inverse-Gamma distribution. In this model,
 #'
-#' E\[ expected exposure | true exposure \] = true exposure
+#' E\[ observed exposure | true exposure \] = true exposure
 #'
 #' and
 #'
-#' sd\[ expected exposure | true exposure \] = `cv` \eqn{\times} true exposure
+#' sd\[ observed exposure | true exposure \] = `cv` \eqn{\times} true exposure
 #'
 #' where `cv` is a coefficient of variation parameter.
 #' 
@@ -221,7 +221,7 @@ set_covariates <- function(mod, formula) {
 #' `cv` can be a single number, in which
 #' case the same value is used for all cells.
 #' `cv` can also be a data frame with a
-#' with a variable called `"cv"` and
+#' variable called `"cv"` and
 #' one or more columns with 'by' variables. 
 #' For instance, a  `cv` of
 #' ```

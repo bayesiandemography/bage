@@ -25,11 +25,11 @@ variable in a Poisson model. The data model assumes
 that, within each cell, observed exposure is drawn
 from an Inverse-Gamma distribution. In this model,
 
-E[ expected exposure | true exposure ] = true exposure
+E[ observed exposure | true exposure ] = true exposure
 
 and
 
-sd[ expected exposure | true exposure ] = \code{cv} \eqn{\times} true exposure
+sd[ observed exposure | true exposure ] = \code{cv} \eqn{\times} true exposure
 
 where \code{cv} is a coefficient of variation parameter.
 }
@@ -64,7 +64,7 @@ do so.
 \code{cv} can be a single number, in which
 case the same value is used for all cells.
 \code{cv} can also be a data frame with a
-with a variable called \code{"cv"} and
+variable called \code{"cv"} and
 one or more columns with 'by' variables.
 For instance, a  \code{cv} of
 
