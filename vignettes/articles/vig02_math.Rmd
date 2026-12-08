@@ -2022,9 +2022,9 @@ TMB receives one row for each processed cell of Section \@ref(sec:data-proc). In
 
 ## Inner-Outer Approximation
 
-The inner-outer approximation cannot be used with models that include data models.
+The inner-outer approximation cannot be used with models that include data models. Estimation is carried out in three steps. Parameter estimates from these steps are then combined.
 
-### Step 0: Select 'inner' and 'outer' variables
+### Inner and outer variables
 
 Select variables to be used in inner model. By default, these are the age, sex, and time variables in the model. All remaining variables are 'outer' variables. Any covariates specified through `set_covariates()` are also treated as 'outer' variables.
 
@@ -2082,25 +2082,23 @@ Do not aggregate. Fit the original model, but with dispersion set to zero, and u
 
 Aggregate the data using the classification formed by the outer variables and any covariates, unless the model includes a confidentialization procedure. Remove all terms involving the 'inner' variables, plus the intercept, from the model. Set the outcome variable to $y_i^{\text{out}} = y_i - \hat{\mu}^{\text{in}}$. Fit the model.
 
-### Step 4: Concatenate estimates
+### Step 3: Calculate dispersion
 
-Concatenate posterior distributions for the inner terms from the inner model to posterior distributions for the outer terms from the outer model.
-
-### Step 5: Calculate dispersion
-
-If the original model includes a dispersion term, then estimate dispersion. Let $\hat{\mu}_i^{\text{comb}}$ be point estimates for the linear predictor obtained from the concatenated estimates. 
+If the original model includes a dispersion term, then estimate dispersion. Let $\hat{\mu}_i^{\text{comb}}$ be the linear predictor formed from the point estimates obtained in Steps 1 and 2.
 
 **Poisson model**
 
-Use the original disaggregated data, or, if the original data contains more then 10,000 rows, select 10,000 rows at random from the original data. Remove all terms from the original model except for the intercept. Set exposure to $w_i^{\text{out}} = \hat{\mu}^{\text{comb}} w_i$.
+Use the original disaggregated data, or, if the original data contains more than 10,000 rows, select 10,000 rows at random from the original data. Remove all terms from the original model except for the intercept. Set exposure to $w_i^{\text{out}} = \hat{\mu}^{\text{comb}} w_i$.
 
 **Binomial model**
 
-Fit the the original model, but with all terms except the intercept having Known priors, where the values are obtained from point estimates from the concatenated estimates. 
+Use the original disaggregated data, or, if the original data contains more than 10,000 rows, select 10,000 rows at random from the original data. Fit the original model, but with all terms except the intercept having Known priors, where the values are the point estimates from Steps 1 and 2.
 
 **Normal model**
 
-Use the original disaggregated data, or, if the original data contains more then 10,000 rows, select 10,000 rows at random from the original data. Remove all terms from the original model except for the intercept. Set the outcome to $y_i^{\text{out}} = y_i - \hat{\mu}^{\text{comb}}$.
+Use the original disaggregated data, or, if the original data contains more than 10,000 rows, select 10,000 rows at random from the original data. Remove all terms from the original model except for the intercept. Set the outcome to $y_i^{\text{out}} = y_i - \hat{\mu}^{\text{comb}}$.
+
+Parameter estimates from Steps 1, 2, and 3 are then combined. Posterior distributions for the inner terms are taken from the inner model, and posterior distributions for the outer terms are taken from the outer model. The posterior distribution for dispersion is taken from Step 3.
 
 
 # Deriving outputs
