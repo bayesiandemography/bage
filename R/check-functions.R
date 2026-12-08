@@ -998,23 +998,6 @@ check_numeric <- function(x, nm_x) {
 #' Check offset occurs in 'data'
 #'
 #' @param nm_offset_data The name of the variable being
-#' used as an offset, or a formula
-#'
-#' @return TRUE, invisibly
-#'
-#' @noRd
-check_offset_formula_not_used <- function(nm_offset_data) {
-  is_formula <- !is.null(nm_offset_data) && startsWith(nm_offset_data, "~")
-  if (is_formula)
-    lifecycle::deprecate_stop(when = "0.9.5",
-                              what = I("Using a formula to specify exposure, size, or weights"))
-  invisible(TRUE)
-}
-
-## HAS_TESTS
-#' Check offset occurs in 'data'
-#'
-#' @param nm_offset_data The name of the variable being
 #' used as an offset
 #' @param nm_offset_mod The name used to refer to the
 #' offset in user-visible functions
@@ -1155,10 +1138,8 @@ check_prior_time <- function(prior, nm, var_time) {
 ## HAS_TESTS
 #' Check Offset not Used in 'formula' Agument
 #'
-#' Applied only when offset is the name of a variable.
-#'
 #' @param nm_offset_data The name of the variable being
-#' used as an offset, or a formula
+#' used as an offset
 #' @param nm_offset_mod The name used to refer to the
 #' offset in user-visible functions
 #' @param formula Formula specifying model
@@ -1167,14 +1148,11 @@ check_prior_time <- function(prior, nm, var_time) {
 #'
 #' @noRd
 check_offset_not_in_formula <- function(nm_offset_data, nm_offset_mod, formula) {
-  is_offset_formula <- startsWith(nm_offset_data, "~")
   nms_formula <- all.vars(formula)
-  if (!is_offset_formula) {
-    if (nm_offset_data %in% nms_formula) {
-      cli::cli_abort(c("{.arg {nm_offset_mod}} included in {.arg formula}.",
-                       i = "{.arg {nm_offset_mod}}: {.val {nm_offset_data}}.",
-                       i = "{.arg formula}: {.val {deparse1(formula)}}."))
-    }
+  if (nm_offset_data %in% nms_formula) {
+    cli::cli_abort(c("{.arg {nm_offset_mod}} included in {.arg formula}.",
+                     i = "{.arg {nm_offset_mod}}: {.val {nm_offset_data}}.",
+                     i = "{.arg formula}: {.val {deparse1(formula)}}."))
   }
   invisible(TRUE)
 }

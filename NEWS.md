@@ -42,6 +42,13 @@
   of the series was set approximately, from a pilot simulation, and
   non-stationary coefficients were rejected.
 
+## Interface
+
+* Formulas can no longer be used for the `exposure`, `size`, or
+  `weights` arguments of `mod_pois()`, `mod_binom()`, and
+  `mod_norm()`. Use the name of a variable in `data`. Passing a
+  formula has been an error since version 0.10.6.
+
 ## Bug fixes
 
 * The RR3 likelihood is now the weighted sum of the five possible

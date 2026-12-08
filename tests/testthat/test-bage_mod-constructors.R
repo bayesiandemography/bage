@@ -62,6 +62,17 @@ test_that("'mod_pois' gives correct error when no exposure specified", {
                  "Argument `exposure` is missing, with no default.")
 })
 
+test_that("'mod_pois' rejects a formula for exposure", {
+    data <- expand.grid(age = 0:2, time = 2000:2001, sex = 1:2)
+    data$popn <- seq_len(nrow(data))
+    data$deaths <- rev(seq_len(nrow(data)))
+    formula <- deaths ~ age:sex + time
+    expect_error(mod_pois(formula = formula,
+                          data = data,
+                          exposure = ~popn),
+                 "`exposure` not found in `data`")
+})
+
 
 ## 'mod_binom' ----------------------------------------------------------------
 
@@ -107,6 +118,17 @@ test_that("'mod_binom' gives correct error when no size supplied", {
                  "Argument `size` is missing, with no default.")
 })
 
+test_that("'mod_binom' rejects a formula for size", {
+    data <- expand.grid(age = 0:2, time = 2000:2001, sex = 1:2)
+    data$popn <- seq_len(nrow(data))
+    data$deaths <- round(data$popn / 3)
+    formula <- deaths ~ age:sex + time
+    expect_error(mod_binom(formula = formula,
+                           data = data,
+                           size = ~popn),
+                 "`size` not found in `data`")
+})
+
 
 ## 'mod_norm' -----------------------------------------------------------------
 
@@ -129,6 +151,17 @@ test_that("'mod_norm' works with valid inputs - with weights", {
                               data = data,
                               weights = "popn")
     expect_identical(ans_noquote, ans_withquote)
+})
+
+test_that("'mod_norm' rejects a formula for weights", {
+    data <- expand.grid(age = 0:2, time = 2000:2001, sex = 1:2)
+    data$popn <- seq_len(nrow(data))
+    data$income <- rnorm(nrow(data))
+    formula <- income ~ age:sex + time
+    expect_error(mod_norm(formula = formula,
+                          data = data,
+                          weights = ~popn),
+                 "`weights` not found in `data`")
 })
 
 test_that("'mod_norm' works with valid inputs - no weights", {

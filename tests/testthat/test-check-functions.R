@@ -1155,16 +1155,6 @@ test_that("'check_numeric' throws correct error with Inf", {
 })
 
 
-## 'check_offset_formula_not_used' --------------------------------------------
-
-test_that("'check_offset_formula_not_used' returns TRUE with valid offset", {
-  expect_true(check_offset_formula_not_used(nm_offset_data = "popn"))
-  rlang::local_options(lifecycle_verbosity = "warning")
-  expect_error(check_offset_formula_not_used(nm_offset_data = "~popn + deaths"),
-               "Using a formula to specify")
-})
-
-
 ## 'check_offset_in_data' -----------------------------------------------------
 
 test_that("'check_offset_in_data' returns TRUE with valid name", {
@@ -1208,12 +1198,6 @@ test_that("'check_offset_nonneg' returns correct error with invalid inputs", {
 
 
 ## 'check_offset_not_in_formula' ----------------------------------------------
-
-test_that("'check_offset_not_in_formula' returns TRUE with valid inputs - formula", {
-    expect_true(check_offset_not_in_formula(nm_offset_data = "~popn^2 + log(popn) + deaths",
-                                            nm_offset_mod = "exposure",
-                                            formula = deaths ~ age + time))
-})
 
 test_that("'check_offset_not_in_formula' returns TRUE with valid inputs - name", {
     expect_true(check_offset_not_in_formula(nm_offset_data = "popn",
@@ -1270,8 +1254,8 @@ test_that("'check_old_version' raises error with invalid version", {
   expect_error(check_old_version(mod_has_stored, nm_x = "object"),
                "`object` appears to have been created with an old version of bage.")
   mod_formula_offset <- mod
-  mod$nm_offset_data <- "~popn + 1"
-  expect_error(check_old_version(mod_has_stored, nm_x = "object"),
+  mod_formula_offset$nm_offset_data <- "~popn + 1"
+  expect_error(check_old_version(mod_formula_offset, nm_x = "object"),
                "`object` appears to have been created with an old version of bage.")
 })
 

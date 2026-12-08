@@ -136,7 +136,6 @@ mod_pois <- function(formula,
   }
   if (is_offset_specified) {
     nm_offset_data <- nm_exposure
-    check_offset_formula_not_used(nm_offset_data)
     check_offset_in_data(nm_offset_data = nm_offset_data,
                          nm_offset_mod = "exposure",
                          data = data)
@@ -280,7 +279,6 @@ mod_binom <- function(formula, data, size) {
   size <- deparse1(substitute(size))
   size <- gsub("^\\\"|\\\"$", "", size)
   nm_offset_data <- size
-  check_offset_formula_not_used(nm_offset_data)
   check_offset_in_data(nm_offset_data = nm_offset_data,
                        nm_offset_mod = "size",
                        data = data)
@@ -444,7 +442,6 @@ mod_norm <- function(formula, data, weights = NULL) {
   }
   if (is_offset_specified) {
     nm_offset_data <- nm_weights
-    check_offset_formula_not_used(nm_offset_data)
     check_offset_in_data(nm_offset_data = nm_offset_data,
                          nm_offset_mod = "weights",
                          data = data)
