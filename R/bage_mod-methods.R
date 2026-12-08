@@ -1289,10 +1289,14 @@ generics::fit
 #' and `"inner-outer"`.
 #' See below for details.
 #' @param vars_inner Names of variables to use
-#' for inner model when `method` is `"inner-outer".
-#' If `NULL` (the default) `vars_inner` is the
+#' for the inner model when `method` is `"inner-outer"`.
+#' If `NULL` (the default), `vars_inner` is whichever of the
 #' [age][set_var_age()], [sex/gender][set_var_sexgender()],
-#' and [time][set_var_time()] variables.
+#' and [time][set_var_time()] variables are present.
+#' When fewer than three of these variables are present,
+#' the fit reports the variables it is using.
+#' The fit stops when none of them are present, when the
+#' selected variables form no term, or when they form every term.
 #' @param optimizer Which optimizer to use.
 #' Current choices are `"multi"`,
 #' `"nlminb"`, `"BFGS"`, and `"CG"`. Default

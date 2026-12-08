@@ -2026,13 +2026,13 @@ The inner-outer approximation cannot be used with models that include data model
 
 ### Inner and outer variables
 
-Select variables to be used in inner model. By default, these are the age, sex, and time variables in the model. All remaining variables are 'outer' variables. Any covariates specified through `set_covariates()` are also treated as 'outer' variables.
+Select the variables to be used in the inner model. By default, these are whichever of the age, sex, and time variables are present in the model. When fewer than three of these variables are present, the fit reports the variables it is using. When none of them are present, the fit stops. The fit also stops when the selected variables form no term, or when they form every term. All remaining variables are 'outer' variables. Any covariates specified through `set_covariates()` are also treated as 'outer' variables.
 
 ### Step 1: Fit inner model
 
 In Poisson and binomial models we set dispersion $\xi$ to 0.
 
-We aggregate the data using the classification formed by the inner variables. For a Poisson, binomial, or normal model with no confidentialization, the outcome and the exposure, size, or weight are combined as in Section \@ref(sec:data-proc); the formulas are repeated here for this grouping. A model with a confidentialization procedure is not aggregated. The Poisson and binomial inner models have dispersion set to 0, so a model that is not aggregated in Section \@ref(sec:data-proc) because its dispersion is positive is aggregated in this step. We identify any rows in the data where there are duplicated combinations of the inner variables. For instance, if the inner variables are `age` and `sex`, and we have two rows where `age` is `"20-24"` and sex is `"Female"`, then these rows would count as duplicated combinations. We aggregate offset and outcome variables across these duplicates. Let $D$ be the number of times a particular combination is duplicated. 
+We aggregate the data using the classification formed by the inner variables. A model with a confidentialization procedure is not aggregated. The Poisson and binomial inner models have dispersion set to 0, so a model that is not aggregated in Section \@ref(sec:data-proc) because its dispersion is positive is aggregated in this step. In a Poisson or binomial model, the outcome and the exposure or size are combined as in that section; the formulas are repeated here for this grouping. In a normal model, the outcome and the weight are standardized with the constants of the original model, from Section \@ref(sec:norm), and the standardized values are then aggregated. We identify any rows in the data where there are duplicated combinations of the inner variables. For instance, if the inner variables are `age` and `sex`, and we have two rows where `age` is `"20-24"` and sex is `"Female"`, then these rows would count as duplicated combinations. We aggregate offset and outcome variables across these duplicates. Let $D$ be the number of times a particular combination is duplicated. 
 
 With Poisson models, the aggregation formula for outcomes is
 \begin{equation}
@@ -2055,13 +2055,17 @@ and the aggregation formula for size is
   w^{\text{new}} = \sum_{i=1}^D w_i^{\text{old}}.
 \end{equation}
 
-With normal models, the aggregation formula for outcomes is
+With normal models, on each original row set
 \begin{equation}
-  y^{\text{new}} = \frac{\sum_{i=1}^D y_i^{\text{old}}}{D},
+  y_i^{\text{std}} = \frac{y_i - \bar{y}}{s}, \qquad w_i^{\text{std}} = \frac{w_i}{\bar{w}}.
 \end{equation}
-and the aggregation formula for weights is
+The aggregation formula for the standardized outcome is
 \begin{equation}
-  w^{\text{new}} = \frac{D^2}{\sum_{i=1}^D \frac{1}{w_i^{\text{old}}}}.
+  y^{\text{new}} = \frac{\sum_{i=1}^D y_i^{\text{std}}}{D},
+\end{equation}
+and the aggregation formula for the standardized weight is
+\begin{equation}
+  w^{\text{new}} = \frac{D^2}{\sum_{i=1}^D \frac{1}{w_i^{\text{std}}}}.
 \end{equation}
 
 We remove all terms not involving 'inner' variables, other than the intercept term, from the model. We fit the resulting model.
@@ -2110,7 +2114,7 @@ Use the original disaggregated data, or, if the original data contains more than
 \end{equation}
 and $w_i^{\text{out}} = w_i/\bar{w}$.
 
-Posterior distributions for the inner terms, other than the intercept, are taken from the inner model. Posterior distributions for the outer terms are taken from the outer model. When the model has covariates, the posterior distributions for the intercept and the covariate coefficients are taken from Step 3. When the original model includes a dispersion term, its posterior distribution is taken from Step 4.
+Posterior distributions for the inner terms are taken from the inner model, including the intercept when the model has no covariates. When the model has covariates, the posterior distributions for the intercept and the covariate coefficients are taken from Step 3. Posterior distributions for the outer terms are taken from the outer model. When the original model includes a dispersion term, its posterior distribution is taken from Step 4.
 
 
 # Deriving outputs

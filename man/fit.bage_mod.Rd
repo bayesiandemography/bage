@@ -26,9 +26,14 @@ and \code{"inner-outer"}.
 See below for details.}
 
 \item{vars_inner}{Names of variables to use
-for inner model when \code{method} is \verb{"inner-outer". If }NULL\verb{(the default)}vars_inner` is the
+for the inner model when \code{method} is \code{"inner-outer"}.
+If \code{NULL} (the default), \code{vars_inner} is whichever of the
 \link[=set_var_age]{age}, \link[=set_var_sexgender]{sex/gender},
-and \link[=set_var_time]{time} variables.}
+and \link[=set_var_time]{time} variables are present.
+When fewer than three of these variables are present,
+the fit reports the variables it is using.
+The fit stops when none of them are present, when the
+selected variables form no term, or when they form every term.}
 
 \item{optimizer}{Which optimizer to use.
 Current choices are \code{"multi"},
