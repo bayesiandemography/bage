@@ -2059,7 +2059,7 @@ With normal models, the aggregation formula for outcomes is
 \begin{equation}
   y^{\text{new}} = \frac{\sum_{i=1}^D y_i^{\text{old}}}{D},
 \end{equation}
-and the aggregation formuala for weights is
+and the aggregation formula for weights is
 \begin{equation}
   w^{\text{new}} = \frac{D^2}{\sum_{i=1}^D \frac{1}{w_i^{\text{old}}}}.
 \end{equation}
@@ -2068,27 +2068,31 @@ We remove all terms not involving 'inner' variables, other than the intercept te
 
 ### Step 2: Fit outer model
 
-Let $\hat{\mu}_i^{\text{in}}$ be point estimates for the linear predictor $\mu_i$ obtained from the inner model. 
+Let $\hat{\mu}_i^{\text{in}}$ be the fitted value of $\mu_i$ from the inner model. In a Poisson or binomial model, $\hat{\mu}_i^{\text{in}}$ is the inverse link of the inner linear predictor. In a normal model, the linear predictor equals $\mu_i$ on the standardized scale of Section \@ref(sec:norm).
 
 **Poisson model**
 
-Aggregate the data using the classification formed by the outer variables and any covariates, unless the model includes a confidentialization procedure. Remove all terms involving the 'inner' variables, plus the intercept, from the model. Set exposure to $w_i^{\text{out}} = \hat{\mu}^{\text{in}} w_i$. Set dispersion to 0. Fit the model.
+On each original row, set the exposure to $w_i^{\text{out}} = \hat{\mu}_i^{\text{in}} w_i$. When no exposure was supplied, $w_i \equiv 1$. Remove all terms involving the 'inner' variables, plus the intercept, from the model. Unless the model includes a confidentialization procedure, aggregate using the classification formed by the outer variables and any covariates, summing the outcome and summing these adjusted exposures. Set dispersion to 0. Fit the model.
 
 **Binomial model**
 
-Do not aggregate. Fit the original model, but with dispersion set to zero, and using Known priors for 'inner' terms, based on point estimates from the inner model.
+Set dispersion to 0. Use Known priors for the 'inner' terms, based on point estimates from the inner model, and otherwise keep the original model. Rows that share every classifying variable and every covariate are aggregated unless the model includes a confidentialization procedure. Fit the model.
 
 **Normal model**
 
-Aggregate the data using the classification formed by the outer variables and any covariates, unless the model includes a confidentialization procedure. Remove all terms involving the 'inner' variables, plus the intercept, from the model. Set the outcome variable to $y_i^{\text{out}} = y_i - \hat{\mu}^{\text{in}}$. Fit the model.
+Standardize the outcome and the weight using the constants of Section \@ref(sec:norm). On each original row, set
+\begin{equation}
+  y_i^{\text{out}} = \frac{y_i - \bar{y}}{s} - \hat{\mu}_i^{\text{in}}
+\end{equation}
+and $w_i^{\text{out}} = w_i/\bar{w}$. Remove all terms involving the 'inner' variables, plus the intercept, from the model. Unless the model includes a confidentialization procedure, aggregate using the classification formed by the outer variables and any covariates, applying the normal aggregation formulas of Section \@ref(sec:data-proc) to these standardized values. The original dispersion term is retained. Fit the model.
 
 ### Step 3: Calculate dispersion
 
-If the original model includes a dispersion term, then estimate dispersion. Let $\hat{\mu}_i^{\text{comb}}$ be the linear predictor formed from the point estimates obtained in Steps 1 and 2.
+If the original model includes a dispersion term, then estimate dispersion. Let $\hat{\mu}_i^{\text{comb}}$ be the value of $\mu_i$ formed from the point estimates obtained in Steps 1 and 2. In a Poisson model this is the exponential of the combined linear predictor. In a normal model it is the combined linear predictor on the standardized scale of Section \@ref(sec:norm).
 
 **Poisson model**
 
-Use the original disaggregated data, or, if the original data contains more than 10,000 rows, select 10,000 rows at random from the original data. Remove all terms from the original model except for the intercept. Set exposure to $w_i^{\text{out}} = \hat{\mu}^{\text{comb}} w_i$.
+Use the original disaggregated data, or, if the original data contains more than 10,000 rows, select 10,000 rows at random from the original data. Remove all terms from the original model except for the intercept. On each row, set the exposure to $w_i^{\text{out}} = \hat{\mu}_i^{\text{comb}} w_i$. When no exposure was supplied, $w_i \equiv 1$.
 
 **Binomial model**
 
@@ -2096,7 +2100,11 @@ Use the original disaggregated data, or, if the original data contains more than
 
 **Normal model**
 
-Use the original disaggregated data, or, if the original data contains more than 10,000 rows, select 10,000 rows at random from the original data. Remove all terms from the original model except for the intercept. Set the outcome to $y_i^{\text{out}} = y_i - \hat{\mu}^{\text{comb}}$.
+Use the original disaggregated data, or, if the original data contains more than 10,000 rows, select 10,000 rows at random from the original data. Remove all terms from the original model except for the intercept. On each row, using the constants of Section \@ref(sec:norm), set
+\begin{equation}
+  y_i^{\text{out}} = \frac{y_i - \bar{y}}{s} - \hat{\mu}_i^{\text{comb}}
+\end{equation}
+and $w_i^{\text{out}} = w_i/\bar{w}$.
 
 Parameter estimates from Steps 1, 2, and 3 are then combined. Posterior distributions for the inner terms are taken from the inner model, and posterior distributions for the outer terms are taken from the outer model. The posterior distribution for dispersion is taken from Step 3.
 
