@@ -2753,6 +2753,7 @@ make_mod_outer.bage_mod_pois <- function(mod, mod_inner, use_term) {
   use_term <- !use_term
   ans <- reduce_model_terms(mod = mod, use_term = use_term)
   ans$offset <- ans$offset * mu_inner
+  ans$nm_offset_data <- "offset_inner_outer"
   ans$mean_disp <- 0
   ans
 }

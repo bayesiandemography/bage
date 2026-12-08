@@ -3960,7 +3960,48 @@ test_that("'make_mod_outer' works with pois", {
                                            point = TRUE,
                                            rows = NULL))
   expect_equal(mod_outer$offset, mod$offset * mu)
+  expect_identical(mod_outer$nm_offset_data, "offset_inner_outer")
   expect_equal(mod_outer$mean_disp, 0)
+})
+
+test_that("'make_mod_outer' uses the inner rate as exposure when none is supplied", {
+  set.seed(0)
+  data <- expand.grid(age = 0:2,
+                      time = 2000:2001,
+                      sex = c("F", "M"))
+  data$deaths <- rpois(n = nrow(data), lambda = 5)
+  formula <- deaths ~ age + sex + time
+  mod <- mod_pois(formula = formula,
+                  data = data,
+                  exposure = NULL)
+  use_term <- make_use_term(mod, vars_inner = c("age", "sex"))
+  mod_inner <- reduce_model_terms(mod, use_term = use_term)
+  mod_inner <- fit(mod_inner)
+  mod_outer <- make_mod_outer(mod,
+                              mod_inner = mod_inner,
+                              use_term = use_term)
+  expect_identical(mod_outer$nm_offset_data, "offset_inner_outer")
+  mu <- exp(make_linpred_from_stored_draws(mod_inner,
+                                           point = TRUE,
+                                           rows = NULL))
+  offset_expected <- mod$offset * mu
+  offset_expected <- as.numeric(offset_expected)
+  expect_equal(mod_outer$offset, offset_expected)
+  est_row <- make_outcome_offset_est(mod_outer, aggregate = FALSE)
+  expect_equal(est_row$offset, offset_expected)
+  aggregate <- can_aggregate(mod_outer)
+  expect_true(aggregate)
+  est <- make_outcome_offset_est(mod_outer, aggregate = aggregate)
+  vars <- all.vars(mod_outer$formula[-2L])
+  data_mu <- data[vars]
+  data_mu$offset_expected <- offset_expected
+  offset_ag <- stats::aggregate(offset_expected ~ .,
+                                data = data_mu,
+                                FUN = sum)
+  est_df <- est$data_df[vars]
+  est_df$offset <- est$offset
+  merged <- merge(est_df, offset_ag, by = vars)
+  expect_equal(merged$offset, merged$offset_expected)
 })
 
 test_that("'make_mod_outer' keeps covariates", {
