@@ -5,12 +5,12 @@
 #' The models for rates, probabilities, or means
 #' created with functions [mod_pois()], [mod_binom()],
 #' and [mod_norm()] can be extended by adding
-#' descriptions of confidentalization procedures applied
+#' descriptions of confidentialization procedures applied
 #' to the outcome variable. 
 #'
 #' @details
 #'
-#' **Data models for outcome variable**
+#' **Confidentialization procedures**
 #' 
 #' | **Function**        | **Confidentialization procedure**         | **pois** | **binom** | **norm** |
 #' |---------------------|------------------------------------|----------|-----------|----------|

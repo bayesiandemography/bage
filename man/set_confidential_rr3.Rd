@@ -8,8 +8,7 @@ set_confidential_rr3(mod)
 }
 \arguments{
 \item{mod}{An object of class \code{"bage_mod"},
-created with \code{\link[=mod_pois]{mod_pois()}},
-\code{\link[=mod_binom]{mod_binom()}}, or \code{\link[=mod_norm]{mod_norm()}}.}
+created with \code{\link[=mod_pois]{mod_pois()}} or \code{\link[=mod_binom]{mod_binom()}}.}
 }
 \value{
 A revised version of \code{mod}.
@@ -33,7 +32,7 @@ an integer value \eqn{n} is as follows:
 \item If dividing \eqn{n} by 3 leaves a remainder of 1, then
 round down (subtract 1) with probability 2/3,
 and round up (add 2) with probability 1/3.
-\item If dividing \eqn{n} by 3 leaves a remainder of 1,
+\item If dividing \eqn{n} by 3 leaves a remainder of 2,
 then round down (subtract 2)
 with probability 1/3, and round up (add 1)
 with probability 2/3.

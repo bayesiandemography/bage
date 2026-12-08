@@ -22,7 +22,7 @@
 #' - If dividing \eqn{n} by 3 leaves a remainder of 1, then
 #'   round down (subtract 1) with probability 2/3,
 #'   and round up (add 2) with probability 1/3.
-#' - If dividing \eqn{n} by 3 leaves a remainder of 1,
+#' - If dividing \eqn{n} by 3 leaves a remainder of 2,
 #'   then round down (subtract 2)
 #'   with probability 1/3, and round up (add 1)
 #'   with probability 2/3.
@@ -33,8 +33,7 @@
 #' the model, deleting existing estimates.
 #'
 #' @param mod An object of class `"bage_mod"`,
-#' created with [mod_pois()],
-#' [mod_binom()], or [mod_norm()].
+#' created with [mod_pois()] or [mod_binom()].
 #'
 #' @returns A revised version of `mod`.
 #'
@@ -1260,16 +1259,15 @@ set_datamod_undercount <- function(mod, prob) {
 
 #' Specify RR3 Data Model
 #'
-#' #' `r lifecycle::badge('deprecated')
+#' `r lifecycle::badge("deprecated")`
 #'
 #' This function has been deprecated, and will
 #' be removed from future versions of `bage`.
-#' Please used function [set_confidential_rr3()]
+#' Please use [set_confidential_rr3()]
 #' instead.
 #'
 #' @param mod An object of class `"bage_mod"`,
-#' created with [mod_pois()],
-#' [mod_binom()], or [mod_norm()].
+#' created with [mod_pois()] or [mod_binom()].
 #'
 #' @returns A revised version of `mod`.
 #'
@@ -1318,7 +1316,7 @@ set_datamod_outcome_rr3 <- function(mod) {
 #' a fitted model, `set_disp()` [unfits][unfit()]
 #' the model, deleting existing estimates.
 #'
-#' @inheritParams set_confidential_rr3
+#' @inheritParams set_covariates
 #' @param mean Mean value for the exponential prior.
 #' In Poisson and binomial models, can be set to 0.
 #' Default is `1`.
@@ -1379,7 +1377,7 @@ set_disp <- function(mod, mean = 1) {
 #' then the model is [unfitted][unfit()], and
 #' function [fit()] may need to be called again.
 #'
-#' @inheritParams set_confidential_rr3
+#' @inheritParams set_covariates
 #' @param n_draw Number of draws.
 #'
 #' @returns A `bage_mod` object
@@ -1647,7 +1645,7 @@ set_seeds <- function(mod, new_seeds = NULL) {
 #' a fitted model, `set_var_age()` [unfits][unfit()]
 #' the model, deleting existing estimates.
 #'
-#' @inheritParams set_confidential_rr3
+#' @inheritParams set_covariates
 #' @param name The name of the age variable.
 #'
 #' @returns A `bage_mod` object
@@ -1705,7 +1703,7 @@ set_var_age <- function(mod, name) {
 #' a fitted model, `set_var_sexgender()` [unfits][unfit()]
 #' the model, deleting existing estimates.
 #'
-#' @inheritParams set_confidential_rr3
+#' @inheritParams set_covariates
 #' @param name The name of the sex or gender variable.
 #'
 #' @returns A `"bage_mod"` object
@@ -1770,7 +1768,7 @@ set_var_sexgender <- function(mod, name) {
 #' a fitted model, `set_var_time()` [unfits][unfit()]
 #' the model, deleting existing estimates.
 #'
-#' @inheritParams set_confidential_rr3
+#' @inheritParams set_covariates
 #' @param name The name of the time variable.
 #'
 #' @returns A `bage_mod` object
