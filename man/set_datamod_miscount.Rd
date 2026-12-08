@@ -12,7 +12,7 @@ created with \code{\link[=mod_pois]{mod_pois()}}.}
 
 \item{prob}{The prior for the probability
 that a person or event in the target
-population will correctly enumerated.
+population will be correctly enumerated.
 A data frame with a variable
 called \code{"mean"}, a variable called \code{"disp"},
 and, optionally, one or more 'by' variables.}
@@ -127,10 +127,10 @@ target population in cell \eqn{i} is correctly enumerated in that cell;
 \item \eqn{\kappa_{h[i]}} is the overcoverage rate for cell \eqn{i};
 \item \eqn{m_g^{(\pi)}} is the expected value for \eqn{\pi_g}
 (specified via \code{prob});
-\item \eqn{d_g^{(\pi)}} is disperson for \eqn{\pi_g} (specified via \code{prob});
+\item \eqn{d_g^{(\pi)}} is dispersion for \eqn{\pi_g} (specified via \code{prob});
 \item \eqn{m_h^{(\kappa)}} is the expected value for \eqn{\kappa_h}
 (specified via \code{rate}); and
-\item \eqn{d_h^{(\kappa)}} is disperson for \eqn{\kappa_h} (specified via \code{rate}).
+\item \eqn{d_h^{(\kappa)}} is dispersion for \eqn{\kappa_h} (specified via \code{rate}).
 }
 }
 

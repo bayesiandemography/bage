@@ -12,7 +12,7 @@ created with \code{\link[=mod_pois]{mod_pois()}} or \code{\link[=mod_binom]{mod_
 
 \item{prob}{The prior for the probability
 that a person or event in the target
-population will correctly enumerated.
+population will be correctly enumerated.
 A data frame with a variable
 called \code{"mean"}, a variable called \code{"disp"},
 and, optionally, one or more 'by' variables.}
@@ -77,7 +77,7 @@ where
 target population in cell \eqn{i} is correctly enumerated in that cell;
 \item \eqn{m_g} is the expected value for \eqn{\pi_g}
 (specified via \code{prob}); and
-\item \eqn{d_g} is disperson for \eqn{\pi_g} (specified via \code{prob}).
+\item \eqn{d_g} is dispersion for \eqn{\pi_g} (specified via \code{prob}).
 }
 }
 

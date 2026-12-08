@@ -482,16 +482,16 @@ set_datamod_exposure <- function(mod, cv)  {
 #' - \eqn{\kappa_{h[i]}} is the overcoverage rate for cell \eqn{i};
 #' - \eqn{m_g^{(\pi)}} is the expected value for \eqn{\pi_g}
 #'   (specified via `prob`);
-#' - \eqn{d_g^{(\pi)}} is disperson for \eqn{\pi_g} (specified via `prob`);
+#' - \eqn{d_g^{(\pi)}} is dispersion for \eqn{\pi_g} (specified via `prob`);
 #' - \eqn{m_h^{(\kappa)}} is the expected value for \eqn{\kappa_h}
 #'   (specified via `rate`); and
-#' - \eqn{d_h^{(\kappa)}} is disperson for \eqn{\kappa_h} (specified via `rate`).
+#' - \eqn{d_h^{(\kappa)}} is dispersion for \eqn{\kappa_h} (specified via `rate`).
 #'
 #' @param mod An object of class `"bage_mod_pois"`,
 #' created with [mod_pois()].
 #' @param prob The prior for the probability
 #' that a person or event in the target
-#' population will correctly enumerated.
+#' population will be correctly enumerated.
 #' A data frame with a variable
 #' called `"mean"`, a variable called `"disp"`,
 #' and, optionally, one or more 'by' variables.
@@ -1112,13 +1112,13 @@ set_datamod_overcount <- function(mod, rate) {
 #'     target population in cell \eqn{i} is correctly enumerated in that cell;
 #' - \eqn{m_g} is the expected value for \eqn{\pi_g}
 #'   (specified via `prob`); and
-#' - \eqn{d_g} is disperson for \eqn{\pi_g} (specified via `prob`).
+#' - \eqn{d_g} is dispersion for \eqn{\pi_g} (specified via `prob`).
 #'
 #' @param mod An object of class `"bage_mod"`,
 #' created with [mod_pois()] or [mod_binom()].
 #' @param prob The prior for the probability
 #' that a person or event in the target
-#' population will correctly enumerated.
+#' population will be correctly enumerated.
 #' A data frame with a variable
 #' called `"mean"`, a variable called `"disp"`,
 #' and, optionally, one or more 'by' variables.
