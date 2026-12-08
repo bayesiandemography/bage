@@ -1664,8 +1664,12 @@ testthat::test_that("pois has disp rr3, use exposure - undercount datamod", {
 
 testthat::test_that("binom has disp - undercount datamod", {
   set.seed(0)
-  mod <- make_small_mod_binom() |>
-    set_datamod_undercount(prob = data.frame(mean = 0.9, disp = 0.1))
+  mod <- make_small_mod_binom()
+  expect_message(mod <- set_datamod_undercount(mod,
+                                               prob = data.frame(mean = 0.9,
+                                                                 disp = 0.1)),
+                 "Setting dispersion to zero.")
+  expect_false(has_disp(mod))
   mod <- fit(mod)
   expect_s3_class(mod, "bage_mod_binom")
   aug <- augment(mod, quiet = TRUE)
@@ -1694,9 +1698,13 @@ testthat::test_that("binom has disp - undercount datamod", {
 
 testthat::test_that("binom has disp rr3 - undercount datamod", {
   set.seed(0)
-  mod <- make_small_mod_binom() |>
-    set_datamod_undercount(prob = data.frame(mean = 0.9, disp = 0.1)) |>
-    set_confidential_rr3()
+  mod <- make_small_mod_binom()
+  expect_message(mod <- set_datamod_undercount(mod,
+                                               prob = data.frame(mean = 0.9,
+                                                                 disp = 0.1)),
+                 "Setting dispersion to zero.")
+  expect_false(has_disp(mod))
+  mod <- set_confidential_rr3(mod)
   mod <- fit(mod)
   expect_s3_class(mod, "bage_mod_binom")
   aug <- augment(mod, quiet = TRUE)

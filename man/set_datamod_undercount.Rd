@@ -36,6 +36,13 @@ In other words, the probability that
 any given unit in the target population
 will be included in the reported outcome
 is less than 1.
+
+If \code{set_datamod_undercount()} is used with a binomial
+model, then the dispersion term for the
+probabilities must be set to zero.
+This can be done using \code{\link[=set_disp]{set_disp()}},
+though \code{set_datamod_undercount()} will also
+do so.
 }
 \section{The \code{prob} argument}{
 

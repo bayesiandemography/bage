@@ -481,7 +481,9 @@ test_that("'set_datamod_undercount' works with 2 by variables - binomial", {
   mod <- mod_binom(formula = formula,
                   data = data,
                   size = popn)
-  mod <- set_datamod_undercount(mod, prob = prob)
+  expect_message(mod <- set_datamod_undercount(mod, prob = prob),
+                 "Setting dispersion to zero.")
+  expect_false(has_disp(mod))
   expect_s3_class(mod$datamod, "bage_datamod_undercount")
 })
 
@@ -511,7 +513,9 @@ test_that("'set_datamod_undercount' works with 1 by variable - binomial", {
   mod <- mod_binom(formula = formula,
                    data = data,
                    size = popn)
-  mod <- set_datamod_undercount(mod, prob = prob)
+  mod <- set_disp(mod, mean = 0)
+  expect_silent(mod <- set_datamod_undercount(mod, prob = prob))
+  expect_false(has_disp(mod))
   expect_s3_class(mod$datamod, "bage_datamod_undercount")
 })
 
@@ -562,6 +566,25 @@ test_that("'set_disp' works with Poisson", {
     expect_identical(mod$mean_disp, 0.5)
     mod <- set_disp(mod)
     expect_identical(mod$mean_disp, 1)
+})
+
+test_that("'set_disp' rejects positive dispersion for binomial undercount", {
+  data <- expand.grid(age = 0:2, time = 2000:2001, sex = 1:2)
+  data$popn <- seq_len(nrow(data))
+  data$deaths <- 1
+  formula <- deaths ~ age:sex + time
+  mod <- mod_binom(formula = formula,
+                   data = data,
+                   size = popn)
+  expect_message(mod <- set_datamod_undercount(mod,
+                                               prob = data.frame(mean = 0.9,
+                                                                 disp = 0.1)),
+                 "Setting dispersion to zero.")
+  expect_error(set_disp(mod, mean = 0.5),
+               paste("Dispersion must be 0 when a binomial model",
+                     "has an undercount data model."))
+  mod <- set_disp(mod, mean = 0)
+  expect_identical(mod$mean_disp, 0)
 })
 
 test_that("'set_disp' works with normal", {

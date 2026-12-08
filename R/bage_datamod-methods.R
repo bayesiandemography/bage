@@ -612,12 +612,9 @@ draw_outcome_true_given_obs.bage_datamod_undercount <- function(datamod,
   }
   else if (nm_distn == "binom") {
     if (has_disp) {
-      ## more complex distribution, so gets special function
-      ans[is_ok] <- sample_post_binom_betabinom(n = offset[is_ok],
-                                                y = outcome[is_ok],
-                                                mu = expected[is_ok],
-                                                xi = disp[is_ok],
-                                                pi = prob[is_ok])
+      msg <- paste("Dispersion must be 0 when a binomial model",
+                   "has an undercount data model.")
+      cli::cli_abort(msg)
     }
     else {
       size_unobs <- offset[is_ok] - outcome[is_ok]

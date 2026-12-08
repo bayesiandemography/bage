@@ -1077,6 +1077,13 @@ set_datamod_overcount <- function(mod, rate) {
 #' will be included in the reported outcome
 #' is less than 1.
 #'
+#' If `set_datamod_undercount()` is used with a binomial
+#' model, then the dispersion term for the
+#' probabilities must be set to zero.
+#' This can be done using [set_disp()],
+#' though `set_datamod_undercount()` will also
+#' do so.
+#'
 #' @section The `prob` argument:
 #'
 #' The `prob` argument specifies a prior
@@ -1192,6 +1199,12 @@ set_datamod_undercount <- function(mod, prob) {
                            "with a Poisson or binomial model."),
                      i = "{.arg mod} is a {model_descr} model."))
   }
+  if (nm_distn == "binom" && has_disp(mod)) {
+    msg <- paste("Setting dispersion to zero. (Required when using",
+                 "an undercount data model with a binomial model.)")
+    cli::cli_alert(msg)
+    mod <- set_disp(mod, mean = 0)
+  }
   data <- mod$data
   ## process 'prob'
   check_datamod_val(x = prob,
@@ -1298,6 +1311,8 @@ set_datamod_outcome_rr3 <- function(mod) {
 #' `mean` can be set to `0`, implying
 #' that the dispersion term is also `0`.
 #' In normal models, `mean` must be positive.
+#' In a binomial model with an undercount data model,
+#' `mean` must be 0.
 #'
 #' If `set_disp()` is applied to
 #' a fitted model, `set_disp()` [unfits][unfit()]
@@ -1330,6 +1345,15 @@ set_disp <- function(mod, mean = 1) {
     nm_distn <- nm_distn(mod)
     zero_ok <- nm_distn %in% c("pois", "binom")
     check_scale(mean, nm_x = "mean", zero_ok = zero_ok)
+    has_binom_undercount <- identical(nm_distn, "binom") &&
+      has_datamod(mod) &&
+      inherits(mod$datamod, "bage_datamod_undercount")
+    eps <- eps_disp()
+    if (has_binom_undercount && mean > eps) {
+      msg <- paste("Dispersion must be 0 when a binomial model",
+                   "has an undercount data model.")
+      cli::cli_abort(msg)
+    }
     mean_disp <- as.double(mean)
     mod$mean_disp <- mean_disp
     mod <- unfit(mod)

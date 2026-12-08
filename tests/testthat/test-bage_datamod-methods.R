@@ -1171,7 +1171,7 @@ test_that("'draw_outcome_true_given_obs' works with bage_datamod_undercount - Po
   expect_equal(ans_obtained, ans_expected)
 })
 
-test_that("'draw_outcome_true_given_obs' works with bage_datamod_undercount - binomial - has disp, has NA", {
+test_that("'draw_outcome_true_given_obs' rejects dispersion for binomial undercount", {
   set.seed(0)
   prob_mean <- c(0.5, 0.2, 0.3, 0.4)
   prob_disp <- rep(0.4, 4)
@@ -1195,24 +1195,15 @@ test_that("'draw_outcome_true_given_obs' works with bage_datamod_undercount - bi
   offset[1] <- NA
   expected <- rvec::runif_rvec(12, n_draw = 10)
   disp <- rvec::runif_rvec(1, n_draw = 10)
-  set.seed(1)
-  ans_obtained <- draw_outcome_true_given_obs(datamod = datamod,
-                                              nm_distn = "binom",
-                                              components = components,
-                                              outcome = outcome,
-                                              offset = offset,
-                                              expected = expected,
-                                              disp = disp)
-  set.seed(1)
-  pi <- rep(components$.fitted[2:5], times = 3)
-  ans <- sample_post_binom_betabinom(n = rep(as.numeric(offset[-1]), times = 10),
-                                     y = rep(as.numeric(outcome[-1]), times = 10),
-                                     mu = as.numeric(expected[-1]),
-                                     xi = rep(as.numeric(disp), each = 11),
-                                     pi = as.numeric(pi[-1]))
-  ans_expected <- rvec::rvec(matrix(ans, nrow = 11))
-  ans_expected <- vctrs::vec_c(NA, ans_expected)
-  expect_equal(ans_obtained, ans_expected)
+  expect_error(draw_outcome_true_given_obs(datamod = datamod,
+                                          nm_distn = "binom",
+                                          components = components,
+                                          outcome = outcome,
+                                          offset = offset,
+                                          expected = expected,
+                                          disp = disp),
+               paste("Dispersion must be 0 when a binomial model",
+                     "has an undercount data model."))
 })
 
 test_that("'draw_outcome_true_given_obs' works with bage_datamod_undercount - binomial - no disp, has NA", {

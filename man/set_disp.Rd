@@ -36,6 +36,8 @@ In Poisson and binomial models,
 \code{mean} can be set to \code{0}, implying
 that the dispersion term is also \code{0}.
 In normal models, \code{mean} must be positive.
+In a binomial model with an undercount data model,
+\code{mean} must be 0.
 
 If \code{set_disp()} is applied to
 a fitted model, \code{set_disp()} \link[=unfit]{unfits}

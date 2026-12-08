@@ -2109,28 +2109,6 @@ Type loglik_pois_has_disp_undercount_rr3(Type outcome,
 }
 
 template <class Type>
-Type loglik_binom_has_disp_undercount(Type outcome,
-				      const vector<Type>& datamod_vals,
-				      Type linpred,
-				      Type offset,
-				      Type disp) {
-  Type p = datamod_vals[0];
-  Type mu = p * invlogit(linpred);
-  return log_dbetabinom(outcome, offset, mu, disp);
-}
-
-template <class Type>
-Type loglik_binom_has_disp_undercount_rr3(Type outcome,
-					  const vector<Type>& datamod_vals,
-					  Type linpred,
-					  Type offset,
-					  Type disp) {
-  Type p = datamod_vals[0];
-  Type mu = p * invlogit(linpred);
-  return log_dbetabinom_rr3(outcome, offset, mu, disp);
-}
-
-template <class Type>
 Type loglik_norm_noise(Type outcome,
 		       const vector<Type>& datamod_vals,
 		       Type linpred,
@@ -2340,19 +2318,9 @@ Type loglik_has_disp_has_dm(Type outcome,
 					      offset,
 					      disp);
     break;
-  case 305000:
-    ans = loglik_binom_has_disp_undercount(outcome,
-					   datamod_vals,
-					   linpred,
-					   offset,
-					   disp);
-    break;
-  case 305010:
-    ans = loglik_binom_has_disp_undercount_rr3(outcome,
-					       datamod_vals,
-					       linpred,
-					       offset,
-					       disp);    
+  case 305000: // # nocov
+  case 305010: // # nocov
+    Rf_error("Dispersion must be 0 when a binomial model has an undercount data model."); // # nocov
     break;
   case 503000:
     ans = loglik_norm_noise(outcome,

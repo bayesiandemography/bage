@@ -3393,8 +3393,9 @@ test_that("'make_disp_obs' works with binomial, undercount data model", {
     fit()
   ans_obtained <- make_disp_obs(mod = mod,
                                 outcome = data$deaths)
-  ans_expected <- rep(get_disp(mod), times = nrow(data))
+  ans_expected <- NULL
   expect_equal(ans_obtained, ans_expected)
+  expect_false(has_disp(mod))
 })
 
 test_that("'make_disp_obs' works with binomial, mean_disp is 0", {
