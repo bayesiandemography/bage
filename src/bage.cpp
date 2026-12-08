@@ -274,7 +274,7 @@ Type log_dbinom_rr3(Type x,
 		    Type prob) {
   Type ans = dbinom(x, size, prob, true);
   if (asDouble(x) >= 2.0)
-    ans += logspace_add(ans,
+    ans = logspace_add(ans,
 			LOG_ONE_THIRD
 			+ dbinom(x - Type(2), size, prob, true));
   if (asDouble(x) >= 1.0)
@@ -318,7 +318,7 @@ Type log_dnbinom_rr3(Type x,
 		     Type prob) {
   Type ans = dnbinom(x, size, prob, true);
   if (asDouble(x) >= 2.0)
-    ans += logspace_add(ans,
+    ans = logspace_add(ans,
 			LOG_ONE_THIRD
 			+ dnbinom(x - Type(2), size, prob, true));
   if (asDouble(x) >= 1.0)
@@ -340,7 +340,7 @@ Type log_dnbinom_mu_rr3(Type x,
 			Type mu) {
   Type ans = dnbinom_mu(x, size, mu, true);
   if (asDouble(x) >= 2.0)
-    ans += logspace_add(ans,
+    ans = logspace_add(ans,
 			LOG_ONE_THIRD
 			+ dnbinom_mu(x - Type(2), size, mu, true));
   if (asDouble(x) >= 1.0)

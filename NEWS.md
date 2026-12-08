@@ -44,6 +44,17 @@
 
 ## Bug fixes
 
+* The RR3 likelihood is now the weighted sum of the five possible
+  original counts. Previously, when the confidentialized count was
+  3 or more, the contribution from the count two below was added
+  to the log-likelihood instead of being included in the sum.
+  Estimates change for a Poisson model with dispersion and RR3,
+  including undercount, overcount, and miscount; for a Poisson
+  model with an exposure data model and RR3; and for a binomial
+  undercount model with RR3. A Poisson model with dispersion 0 and
+  no exposure data model, a binomial model with no undercount data
+  model, and a Poisson noise model were already using the weighted
+  sum.
 * `forecast()` now builds future covariate rows with the mean,
   standard deviation, and treatment coding from the cells that
   enter the likelihood. Previously it recalculated these from the
