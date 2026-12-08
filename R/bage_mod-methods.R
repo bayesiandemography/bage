@@ -3224,14 +3224,29 @@ remove_covariates.bage_mod <- function(mod) {
 #' of the "expected" values and the original
 #' data.
 #'
-#' @section Data models for outcomes:
+#' With no dispersion term, `condition_on = "expected"`
+#' is rejected and the outcome is drawn from \eqn{\mu_i}.
+#' A normal model uses one replicate distribution,
+#' and a supplied value for `condition_on` is unused.
+#' The outcome is drawn on the original scale, with mean
+#' \eqn{\bar{y} + s\mu_i} and variance
+#' \eqn{\bar{w} s^2 \xi^2 / w_i}.
+#'
+#' @section Data models and confidentialization:
 #'
 #' If a [data model][datamods] has been provided for
-#' the outcome variable, then creation of replicate
-#' data will include a step where errors are added
-#' to outcomes. For instance, if a [rr3][set_confidential_rr3()]
-#' data model is used, then `replicate_data()` rounds
-#' the outcomes to base 3.
+#' the outcome variable, `replicate_data()` draws the
+#' observed outcome from the true replicate outcome.
+#' [Confidentialization][set_confidential_rr3()] is then
+#' applied to that observed outcome. With random rounding
+#' to base 3, the replicate outcomes are rounded to a
+#' multiple of 3.
+#'
+#' An exposure data model is available for a Poisson model
+#' and requires dispersion 0. The replicate outcome is
+#' drawn using a posterior draw of the true exposure.
+#' The exposure column in the returned data remains the
+#' original observed exposure.
 #'
 #' @param x A fitted model, typically created by
 #' calling [mod_pois()], [mod_binom()], or [mod_norm()],

@@ -2157,6 +2157,8 @@ using the constants $\bar{y}$, $s$, and $\bar{w}$ from the outcome and weights a
 
 # Replicate data
 
+`replicate_data()` draws from the posterior distribution of a fitted model. The default number of replicate datasets is 19. For a Poisson or binomial model, `condition_on = "fitted"` uses the posterior draws of $\gamma_i$. `condition_on = "expected"` draws a new $\gamma_i^{\text{rep}}$ from its prior given the posterior draws of $\mu_i$ and $\xi$. The default is `"expected"` when the model has a dispersion term, and `"fitted"` otherwise. `"expected"` requires a dispersion term. With no dispersion term, $\gamma_i = \mu_i$.
+
 ## Model
 
 ### Poisson likelihood
@@ -2189,25 +2191,29 @@ which is equivalent to
 #### Condition on $(\pmb{\mu}, \xi)$
 
 \begin{align}
-  y_i^{\text{rep}} & \sim \text{Binomial}(w_im \gamma_i^{\text{rep}}) \\
+  y_i^{\text{rep}} & \sim \text{Binomial}(w_i, \gamma_i^{\text{rep}}) \\
   \gamma_i^{\text{rep}} & \sim \text{Beta}\left(\xi^{-1} \mu_i, \xi^{-1}(1 - \mu_i)\right)
 \end{align}
 
 ### Normal likelihood
 
+A normal model uses one replicate distribution, and a supplied value for `condition_on` is unused. The outcome is drawn on the original scale of Section \@ref(sec:norm),
 \begin{equation}
-  y_i^{\text{rep}} \sim \text{N}(\gamma_i, \xi^2 / w_i)
+  y_i^{\text{rep}} \sim \text{N}\left(\bar{y} + s\mu_i,\, \frac{\bar{w}\, s^2 \xi^2}{w_i}\right).
 \end{equation}
 
-### Data models for outcomes
+### Data models and confidentialization
 
-If the overall model includes a data model for the outcome, then a further set of draws is made, deriving values for the observed outcomes, given values for the true outcomes.
+If the model includes a data model for the outcome, the observed outcome is drawn from the true replicate outcome. Confidentialization is then applied to that observed outcome. An exposure data model is available for a Poisson model and requires dispersion 0. The replicate outcome is drawn using a posterior draw of the true exposure, and the exposure column in the returned data remains the original observed exposure.
 
 ## Code
 
 ```
-replicate_data(x, condition_on = c("fitted", "expected"), n = 20)
+replicate_data(x, condition_on = NULL, n = 19)
 ```
+
+- `condition_on` is `"fitted"` or `"expected"`. `NULL` uses `"expected"` when the model has a dispersion term and `"fitted"` otherwise.
+- `n` is the number of replicate datasets.
 
 # Appendices
 
