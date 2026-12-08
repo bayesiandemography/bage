@@ -749,6 +749,29 @@ test_that("'make_data_processed' aggregates duplicate cells when dispersion is 0
   expect_identical(nrow(ans_rr3), 4L)
 })
 
+test_that("'make_data_processed' aggregates a binomial model when dispersion is 0 and there is no confidentialization", {
+  data <- data.frame(age = c(0, 0, 1, 1),
+                     sex = c("F", "F", "M", "M"),
+                     time = c(2000, 2000, 2001, 2001),
+                     popn = c(10, 20, 10, 20),
+                     deaths = c(3, 3, 3, 3))
+  mod <- mod_binom(deaths ~ age + sex + time,
+                   data = data,
+                   size = popn)
+  ans_raw <- make_data_processed(mod)
+  expect_identical(nrow(ans_raw), 4L)
+  mod <- set_disp(mod, mean = 0)
+  ans <- make_data_processed(mod)
+  expect_identical(nrow(ans), 2L)
+  expect_equal(sort(ans$popn), c(30, 30))
+  matrices <- make_outcome_offset_matrices(mod, aggregate = can_aggregate(mod))
+  expect_equal(sum(matrices$outcome), 12)
+  expect_equal(sum(matrices$offset), 60)
+  mod <- set_confidential_rr3(mod)
+  ans_rr3 <- make_data_processed(mod)
+  expect_identical(nrow(ans_rr3), 4L)
+})
+
 
 ## 'make_datamod_levels' -----------------------------------------------------
 

@@ -180,7 +180,7 @@ can_aggregate.bage_mod_pois <- function(mod) {
 ## HAS_TESTS
 #' @export
 can_aggregate.bage_mod_binom <- function(mod) {
-  FALSE
+  !has_disp(mod) && !has_datamod(mod) && !has_confidential(mod)
 }
 
 ## HAS_TESTS
@@ -1268,8 +1268,8 @@ generics::fit
 #' version 0.9.9, `fit()`
 #' only aggregates across cells with identical
 #' values if no data model is used,
-#' and if the model is Poisson with
-#' dispersion set to 0 or is normal.
+#' and if the model is Poisson or binomial with
+#' dispersion set to 0, or is normal.
 #' A model with a confidentialization procedure
 #' is not aggregated.
 #' Note that this change in behavior has no effect

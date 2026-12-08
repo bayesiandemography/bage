@@ -289,8 +289,24 @@ test_that("'can_aggregate' works with bage_mod_binom", {
   data$deaths <- rbinom(n = nrow(data), size = data$popn, prob = 0.02)
   formula <- deaths ~ age + time + sex
   mod <- mod_binom(formula = formula,
-                  data = data,
-                  size = popn)
+                   data = data,
+                   size = popn)
+  expect_false(can_aggregate(mod))
+  mod_tiny <- set_disp(mod, mean = 1e-8)
+  expect_true(can_aggregate(mod_tiny))
+  mod <- mod |>
+    set_disp(mean = 0)
+  expect_true(can_aggregate(mod))
+  prob <- data.frame(mean = 0.9, disp = 0.2)
+  mod <- set_datamod_undercount(mod, prob = prob)
+  expect_false(can_aggregate(mod))
+  data$deaths <- 3L
+  data$popn <- pmax(data$popn, 3L)
+  mod <- mod_binom(formula = formula,
+                   data = data,
+                   size = popn) |>
+    set_disp(mean = 0) |>
+    set_confidential_rr3()
   expect_false(can_aggregate(mod))
 })
 

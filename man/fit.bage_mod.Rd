@@ -125,8 +125,8 @@ before fitting the model. From
 version 0.9.9, \code{fit()}
 only aggregates across cells with identical
 values if no data model is used,
-and if the model is Poisson with
-dispersion set to 0 or is normal.
+and if the model is Poisson or binomial with
+dispersion set to 0, or is normal.
 A model with a confidentialization procedure
 is not aggregated.
 Note that this change in behavior has no effect

@@ -48,7 +48,7 @@ A row is removed when any of the following holds.
 - A classifying variable in the model formula is missing.
 - A variable in the covariate formula is missing.
 
-Aggregation is then applied to a Poisson model with dispersion set to 0, no data model, and no confidentialization, and to a normal model with no data model and no confidentialization. A binomial model is not aggregated, and a model that includes a data model or a confidentialization procedure is not aggregated.
+Aggregation is then applied to a Poisson or binomial model with dispersion set to 0, no data model, and no confidentialization, and to a normal model with no data model and no confidentialization. A model that includes a data model or a confidentialization procedure is not aggregated.
 
 Rows are aggregated when they have the same value of every classifying variable in the model formula and every variable in the covariate formula. Those variables are unchanged by the aggregation. Within a group of $D$ such rows, the outcome and the exposure, size, or weight are combined as follows.
 
@@ -60,6 +60,13 @@ In a Poisson model with a supplied exposure,
 \end{align}
 
 In a Poisson model with no supplied exposure, the outcome is summed in the same way and the exposure of the aggregated cell is 1.
+
+In a binomial model,
+
+\begin{align}
+  y^{\text{new}} &= \sum_{i=1}^D y_i^{\text{old}}, \\
+  w^{\text{new}} &= \sum_{i=1}^D w_i^{\text{old}}.
+\end{align}
 
 In a normal model,
 
@@ -2025,7 +2032,7 @@ Select variables to be used in inner model. By default, these are the age, sex, 
 
 In Poisson and binomial models we set dispersion $\xi$ to 0.
 
-We aggregate the data using the classification formed by the inner variables. For a Poisson or normal model with no confidentialization, the outcome and the exposure or weight are combined as in Section \@ref(sec:data-proc); the formulas are repeated here for this grouping. A Poisson or normal model with a confidentialization procedure is not aggregated. A binomial model, which is not aggregated in that section, is aggregated in this step. We identify any rows in the data where there are duplicated combinations of the inner variables. For instance, if the inner variables are `age` and `sex`, and we have two rows where `age` is `"20-24"` and sex is `"Female"`, then these rows would count as duplicated combinations. We aggregate offset and outcome variables across these duplicates. Let $D$ be the number of times a particular combination is duplicated. 
+We aggregate the data using the classification formed by the inner variables. For a Poisson, binomial, or normal model with no confidentialization, the outcome and the exposure, size, or weight are combined as in Section \@ref(sec:data-proc); the formulas are repeated here for this grouping. A model with a confidentialization procedure is not aggregated. The Poisson and binomial inner models have dispersion set to 0, so a model that is not aggregated in Section \@ref(sec:data-proc) because its dispersion is positive is aggregated in this step. We identify any rows in the data where there are duplicated combinations of the inner variables. For instance, if the inner variables are `age` and `sex`, and we have two rows where `age` is `"20-24"` and sex is `"Female"`, then these rows would count as duplicated combinations. We aggregate offset and outcome variables across these duplicates. Let $D$ be the number of times a particular combination is duplicated. 
 
 With Poisson models, the aggregation formula for outcomes is
 \begin{equation}
