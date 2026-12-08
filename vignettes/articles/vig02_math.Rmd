@@ -1553,10 +1553,7 @@ models <- tibble(
     "$$ y_i \\sim \\text{Poisson}(\\mu_i w_i^{\\text{true}}) $$",
 
     # Binomial undercount
-    align_block(
-      "y_i^{\\text{true}} \\sim \\text{Binomial}(w_i, \\gamma_i)",
-      "\\gamma_i \\sim \\text{Beta}(\\mu_i \\xi^{-1}, (1-\\mu_i)\\xi^{-1})"
-    ),
+    "$$ y_i^{\\text{true}} \\sim \\text{Binomial}(w_i, \\mu_i) $$",
 
     # Normal noise (single line)
     "$$ y_i^{\\text{true}} \\sim \\text{N}(\\gamma_i, w_i^{-1}\\sigma^2) $$"
@@ -1600,7 +1597,7 @@ models <- tibble(
     # Binomial undercount
     align_block(
       "y_i^{\\text{obs}} \\sim \\text{Binomial}(y_i^{\\text{true}}, \\pi_{g[i]})",
-      "\\pi_g \\sim \\text{Beta}(a_g, b_g)"
+      "\\pi_g \\sim \\text{Beta}(m_g/d_g, (1-m_g)/d_g)"
     ),
 
     # Normal noise
@@ -1878,46 +1875,32 @@ $\hat{w}_i^{\text{data}}$ is an estimate of $w_i^{\text{true}}$ derived from the
 
 ### System model
 
-Same as original model, but be explicit that modelling actual outcome:
-\begin{align}
-  y_i^{\text{true}} & \sim \text{Binom}(w_i, \gamma_i) (\#eq:lik-binom-outcome-1) \\
-  \gamma_i & \sim \text{Beta}\left(\xi^{-1}\mu_i, \xi^{-1} (1-\mu_i) \right),  (\#eq:lik-binom-outcome-2)
-\end{align}
-with option that $\xi \equiv 0$ so that
 \begin{equation}
-  y_i^{\text{true}} \sim \text{Binomial}(w_i, \mu_i). (\#eq:like-binom-outcome-3)
+  y_i^{\text{true}} \sim \text{Binomial}(w_i, \mu_i). (\#eq:lik-binom-outcome)
 \end{equation}
 
 ### Data model
 
 \begin{align}
   y_i^{\text{obs}} & \sim \text{Binomial}(y_i^{\text{true}}, \pi_{g[i]}) (\#eq:datamod-y-i) \\
-  \pi_g & \sim \text{Beta}(A_g^{(\pi)}, B_g^{(\pi)})
+  \pi_g & \sim \text{Beta}\left(\frac{m_g}{d_g}, \frac{1 - m_g}{d_g}\right)
 \end{align}
-where values for $A_g^{(\pi)}$ and $B_g^{(\pi)}$ are supplied by the user.
+where $m_g$ is the mean and $d_g$ is the dispersion supplied by the user, with $0 < m_g < 1$ and $d_g > 0$. The index $g$ labels the groups formed by the classifying variables in that prior. With no classifying variables, every cell belongs to one group.
 
 ### Combined model seen by TMB
 
 \begin{align}
-  y_i^{\text{obs}} & \sim
-  \begin{cases}
-  \text{BetaBinom}(w_i, \xi^{-1} \pi_{g[i]} \mu_i, \xi^{-1} [1-\pi_{g[i]} \mu_i]) & \xi > 0 \\
-  \text{Binomial}(w_i, \pi_{g[i]} \mu_i) & \xi \equiv 0  
-  \end{cases} \\
-  \pi_g & \sim \text{Beta}(A_g^{(\pi)}, B_g^{(\pi)})
+  y_i^{\text{obs}} & \sim \text{Binomial}(w_i, \pi_{g[i]} \mu_i) \\
+  z_g & \sim \text{N}(0, 1) \\
+  u_g & = F_{\text{N}(0,1)}(z_g) \\
+  \pi_g & = F_{\text{Beta}(m_g/d_g,\, (1-m_g)/d_g)}^{-1}(u_g)
 \end{align}
 
+We use the normally-distributed latent variable $z_g$ and then transform to calculate the density for $\pi_g$ because TMB is only able to safely integrate out normally-distributed latent variables.
 
 ### Obtaining $y_i^{\text{true}}$
 
-When $\xi > 0$, draw from distribution defined by
-\begin{align}
-& p(y_i^{\text{true}} \mid y_i^{\text{obs}}, \mu_i, \xi, w_i, \pi_{g[i]}) \\
-& \propto \frac{1}{(y_i^{\text{true}}-y_i^{\text{obs}})! (w_i-y_i^{\text{true}})!}\; (1-\pi_{g[i]})^{y_i^{\text{true}}}
-  B(y_i^{\text{true}}+\xi^{-1}\mu_i, w_i-y_i^{\text{true}}+\xi^{-1}[1-\mu_i])
-\end{align}
-
-When $\xi \equiv 0$, draw
+Draw
 \begin{equation}
 x_i = y_i^{\text{true}} - y_i^{\text{obs}} \sim \text{Binomial}\left(w_i - y_i^{\text{obs}},  \frac{[1 - \pi_{g[i]}] \mu_i}{1-\pi_{g[i]}\mu_i} \right),
 \end{equation}
@@ -2000,7 +1983,7 @@ and
 - $p_{\text{un}}(\cdot) = \text{Skellam}\left(\cdot \mid \mu_i w_i + m_{g[i]}, m_{g[i]} \right)$ in Poisson model with noise added to outcome;
 - $p_{\text{un}}(\cdot) = \text{NegBinom}\left(\cdot \mid 3 + d_{g[i]}^{-1}, [1 + (1 + d_{g[i]}^{-1})^{-1} \mu_i w_i^{\text{obs}}]^{-1} \right)$ in Poisson model with measurement error in exposure;
 - $p_{\text{un}}(\cdot) = \text{BetaBinomial}(\cdot \mid w_i, \xi^{-1} \mu_i, \xi^{-1} [1-\mu_i])$ in Binomial model with no measurement error; and
-- $p_{\text{un}}(\cdot) = \text{BetaBinomial}(\cdot \mid w_i, \xi^{-1} \pi_{g[i]} \mu_i, \xi^{-1} [1-\pi_{g[i]} \mu_i])$ in Binomial model with measurement error in outcome.
+- $p_{\text{un}}(\cdot) = \text{Binomial}(\cdot \mid w_i, \pi_{g[i]} \mu_i)$ in Binomial model with measurement error in outcome.
 
 
 
@@ -2421,24 +2404,12 @@ Assume have no prior information on $w_i^{\text{true}}$, so that $w_i^{\text{tru
 \end{align}
 as required.
 
-### Derivation of $y_i^{\text{true}} \mid y_i^{\text{obs}}, \pi_{g[i]}, \mu_i, \xi, w_i$
+### Derivation of $y_i^{\text{true}} \mid y_i^{\text{obs}}, \pi_{g[i]}, \mu_i, w_i$
 
 Derivation of formula from Section \@ref(sec:datamod-binom).
 
-When $\xi > 0$,
 \begin{align}
-  & p(y_i^{\text{true}} \mid y_i^{\text{obs}}, \pi_{g[i]}, \mu_i, w_i, \xi) \\
-  & \propto p(y_i^{\text{obs}} \mid y_i^{\text{true}}, \pi_{g[i]}) \times p(y_i^{\text{true}} \mid \mu_i, \xi) \\
-  & = \text{Binomial}(y_i^{\text{obs}} \mid y_i^{\text{true}}, \pi_{g[i]}) \times \text{BetaBinomial}(y_i^{\text{true}} \mid w_i, \xi^{-1}\mu_i, \xi^{-1}[1 - \mu_i]) \\
-  & = \binom{y_i^{\text{true}}}{y_i^{\text{obs}}} \pi_{g[i]}^{y_i^{\text{obs}}} (1-\pi_{g[i]})^{y_i^{\text{true}} - y_i^{\text{obs}}} \times \binom{w_i}{y_i^{\text{true}}}
-  \frac{B(y_i^{\text{true}}+\xi^{-1}\mu_i, w_i-y_i^{\text{true}}+\xi^{-1}[1-\mu_i])}{B(\xi^{-1}\mu_i, \xi^{-1}[1-\mu_i])} \\
-  & \propto \frac{1}{(y_i^{\text{true}}-y_i^{\text{obs}})! (w_i-y_i^{\text{true}})!}\; (1-\pi_{g[i]})^{y_i^{\text{true}}}
-  B(y_i^{\text{true}}+\xi^{-1}\mu_i, w_i-y_i^{\text{true}}+\xi^{-1}[1-\mu_i])
-\end{align}
-
-When $\xi \equiv 0$,
-\begin{align}
-  & p(y_i^{\text{true}} \mid y_i^{\text{obs}}, \pi_{g[i]}, \mu_i, w_i, \xi) \\
+  & p(y_i^{\text{true}} \mid y_i^{\text{obs}}, \pi_{g[i]}, \mu_i, w_i) \\
   & \propto p(y_i^{\text{obs}} \mid y_i^{\text{true}}, \pi_{g[i]}) \times p(y_i^{\text{true}} \mid \mu_i, w_i) \\
   & = \text{Binomial}(y_i^{\text{obs}} \mid y_i^{\text{true}}, \pi_{g[i]}) \times \text{Binomial}(y_i^{\text{true}} \mid w_i, \mu_i) \\
   & = \binom{y_i^{\text{true}}}{y_i^{\text{obs}}} \pi_{g[i]}^{y_i^{\text{obs}}} (1-\pi_{g[i]})^{y_i^{\text{true}} - y_i^{\text{obs}}} \times \binom{w_i}{y_i^{\text{true}}} \mu_i^{y_i^{\text{true}}} (1 - \mu_i)^{w_i-y_i^{\text{true}}} \\
