@@ -1222,9 +1222,14 @@ generics::fit
 #' is fitted to the data.
 #' In Step 2, a model only using the
 #' `outer` variables is fitted to the data.
-#' In Step 3, values for dispersion are calculated.
-#' Parameter estimates from steps 1, 2, and 3
-#' are then combined.
+#' In Step 3, when the model has covariates, the intercept
+#' and the covariate coefficients are re-estimated, with the
+#' other parameters held at their point estimates.
+#' In Step 4, when the model has a dispersion term,
+#' values for dispersion are calculated.
+#' Steps 1 and 2 are always carried out.
+#' Steps 3 and 4 are carried out only when the model
+#' has covariates or a dispersion term.
 #'
 #' @section Optimizer:
 #'
@@ -2614,6 +2619,38 @@ make_mod_disp <- function(mod) {
 }
 
 ## HAS_TESTS
+#' Make the Model Used to Re-Estimate the Intercept and
+#' Covariate Coefficients
+#'
+#' Non-intercept terms are held at their point estimates.
+#' In a Poisson or binomial model, dispersion is held at 0.
+#' In a normal model, `disp_fixed` holds the dispersion
+#' parameter at the supplied value. The formula is unchanged,
+#' so aggregation uses the same cells as the assembled model
+#' when that model's `can_aggregate()` value is passed to `fit()`.
+#'
+#' @param mod Fitted combined model. Object of class 'bage_mod'.
+#' @param disp_fixed Point estimate of dispersion for a normal
+#' model, or NULL.
+#'
+#' @returns An unfitted object of class 'bage_mod'.
+#'
+#' @noRd
+make_mod_coef <- function(mod, disp_fixed = NULL) {
+  point_est <- make_point_est_effects(mod)
+  i_intercept <- match("(Intercept)", names(point_est), nomatch = 0L)
+  if (i_intercept > 0L)
+    point_est <- point_est[-i_intercept]
+  ans <- set_priors_known(mod = mod, prior_values = point_est)
+  is_norm <- inherits(ans, "bage_mod_norm")
+  if (!is_norm)
+    ans$mean_disp <- 0
+  if (!is.null(disp_fixed))
+    ans[["disp_fixed"]] <- disp_fixed
+  ans
+}
+
+## HAS_TESTS
 #' @export
 make_mod_disp.bage_mod_pois <- function(mod) {
   nrow_max <- 10000L
@@ -2636,6 +2673,7 @@ make_mod_disp.bage_mod_pois <- function(mod) {
   mu <- exp(linpred)
   ans$offset <- ans$offset * mu
   ans$nm_offset_data <- "offset_inner_outer"
+  ans <- remove_covariates(ans)
   ans
 }
 
@@ -2644,6 +2682,7 @@ make_mod_disp.bage_mod_pois <- function(mod) {
 make_mod_disp.bage_mod_binom <- function(mod) {
   nrow_max <- 10000L
   point_est <- make_point_est_effects(mod)
+  coef_fixed <- mod$point_coef_covariates
   i_intercept <- match("(Intercept)", names(point_est), nomatch = 0L)
   if (i_intercept > 0L)
     point_est <- point_est[-i_intercept]
@@ -2656,6 +2695,8 @@ make_mod_disp.bage_mod_binom <- function(mod) {
     ans$offset <- ans$offset[i_keep]
   }
   ans$nm_offset_data <- "offset_inner_outer"
+  if (!is.null(coef_fixed))
+    ans[["coef_fixed"]] <- as.numeric(coef_fixed)
   ans
 }
 
@@ -2685,6 +2726,7 @@ make_mod_disp.bage_mod_norm <- function(mod) {
   ans$offset <- scale_norm_offset(offset = ans$offset, scale = scale)
   ans[["stored_scale"]] <- scale
   ans$nm_offset_data <- "offset_inner_outer"
+  ans <- remove_covariates(ans)
   ans
 }
 

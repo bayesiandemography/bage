@@ -3856,6 +3856,28 @@ test_that("'make_mod_disp' works with binom - large dataset", {
   expect_identical(mod_disp$nm_offset_data, "offset_inner_outer")
 })
 
+test_that("'make_mod_coef' holds non-intercept terms at their point estimates", {
+  set.seed(0)
+  data <- expand.grid(age = 0:2, time = 2000:2001, sex = c("F", "M"))
+  data$deaths <- rpois(n = nrow(data), lambda = 5)
+  data$income <- data$age + rnorm(n = nrow(data))
+  formula <- deaths ~ age + sex + time
+  mod <- mod_pois(formula = formula,
+                  data = data,
+                  exposure = NULL) |>
+    set_covariates(~ income) |>
+    set_n_draw(20)
+  mod <- fit(mod, optimizer = "nlminb")
+  mod_coef <- make_mod_coef(mod)
+  expect_true(is_fitted(mod))
+  expect_s3_class(mod_coef$priors[["age"]], "bage_prior_known")
+  expect_false(is_known(mod_coef$priors[["(Intercept)"]]))
+  expect_identical(mod_coef$mean_disp, 0)
+  expect_true(has_covariates(mod_coef))
+  mod_disp <- make_mod_disp(mod)
+  expect_false(has_covariates(mod_disp))
+})
+
 test_that("'make_mod_disp' works with norm", {
   set.seed(0)
   data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))

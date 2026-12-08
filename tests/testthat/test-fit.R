@@ -448,6 +448,42 @@ test_that("'fit_inner_outer' works with with norm", {
   expect_true(cor(fit_inner_outer, fit_default) > 0.98)
 })
 
+test_that("'fit_inner_outer' re-estimates covariate coefficients before dispersion", {
+  set.seed(0)
+  data <- expand.grid(age = 0:2,
+                      time = 2000:2001,
+                      sex = c("F", "M"))
+  data$deaths <- rpois(n = nrow(data), lambda = 5)
+  data$income <- data$age + rnorm(n = nrow(data))
+  mod <- mod_pois(deaths ~ age + sex + time,
+                  data = data,
+                  exposure = NULL) |>
+    set_covariates(~ income) |>
+    set_n_draw(20)
+  ans <- fit_inner_outer(mod,
+                         optimizer = "nlminb",
+                         quiet = TRUE,
+                         start_oldpar = FALSE,
+                         vars_inner = c("age", "sex"),
+                         max_jitter = 1e-4)
+  expect_identical(ans$computations$model,
+                   c("inner", "outer", "coef", "disp"))
+  aggregate_coef <- can_aggregate(ans)
+  mod_coef <- make_mod_coef(ans)
+  mod_coef <- fit_default(mod = mod_coef,
+                          optimizer = "nlminb",
+                          quiet = TRUE,
+                          start_oldpar = FALSE,
+                          max_jitter = 1e-4,
+                          aggregate = aggregate_coef)
+  expect_equal(ans$point_coef_covariates,
+               mod_coef$point_coef_covariates)
+  terms_effect <- make_terms_effectfree(ans)
+  is_intercept <- terms_effect == "(Intercept)"
+  expect_equal(ans$point_effectfree[is_intercept],
+               mod_coef$point_effectfree[is_intercept])
+})
+
 test_that("'fit_inner_outer' works wtih covariates", {
   set.seed(0)
   data <- expand.grid(age = 0:5,
@@ -844,6 +880,35 @@ test_that("'make_fit_map' works when 'effectfree' contains known values", {
                                             "time:SEX" = 12,
                                             "time:SEX" = 13)))
     expect_identical(ans_obtained, ans_expected)
+})
+
+test_that("'make_fit_map' fixes a supplied dispersion value", {
+  set.seed(0)
+  data <- data.frame(age = 1:5, income = rnorm(5), wt = 1)
+  mod <- mod_norm(income ~ age,
+                  data = data,
+                  weights = wt)
+  mod[["disp_fixed"]] <- 0.4
+  parameters <- make_fit_parameters(mod)
+  map <- make_fit_map(mod)
+  expect_equal(parameters$log_disp[["disp"]], log(0.4))
+  expect_identical(map$log_disp, factor(NA))
+})
+
+test_that("'make_fit_map' fixes covariate coefficients at a supplied value", {
+  set.seed(0)
+  data <- expand.grid(age = 0:2, sex = c("F", "M"))
+  data$deaths <- rpois(n = nrow(data), lambda = 5)
+  data$income <- rnorm(n = nrow(data))
+  mod <- mod_pois(deaths ~ age + sex,
+                  data = data,
+                  exposure = NULL) |>
+    set_covariates(~ income)
+  mod[["coef_fixed"]] <- c(income = 0.2)
+  parameters <- make_fit_parameters(mod)
+  map <- make_fit_map(mod)
+  expect_equal(parameters$coef_covariates[["income"]], 0.2)
+  expect_identical(map$coef_covariates, factor(NA))
 })
 
 test_that("'make_fit_map' works dispersion is 0", {

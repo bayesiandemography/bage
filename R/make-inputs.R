@@ -494,14 +494,18 @@ make_agesex <- function(nm, var_age, var_sexgender) {
 #' @noRd
 make_coef_covariates <- function(mod) {
   has_covariates <- has_covariates(mod)
-  if (has_covariates) {
-    covariates_nms <- mod$covariates_nms
-    n_covariates <- length(covariates_nms)
-    ans <- rep(0, times = n_covariates)
-    names(ans) <- covariates_nms
+  if (!has_covariates)
+    return(double())
+  coef_fixed <- mod[["coef_fixed"]]
+  if (!is.null(coef_fixed)) {
+    coef_fixed <- as.numeric(coef_fixed)
+    names(coef_fixed) <- mod$covariates_nms
+    return(coef_fixed)
   }
-  else
-    ans <- double()
+  covariates_nms <- mod$covariates_nms
+  n_covariates <- length(covariates_nms)
+  ans <- rep(0, times = n_covariates)
+  names(ans) <- covariates_nms
   ans
 }
 

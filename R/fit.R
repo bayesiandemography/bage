@@ -201,6 +201,23 @@ fit_inner_outer <- function(mod,
                                                 mod_inner = mod_inner,
                                                 mod_outer = mod_outer,
                                                 use_term = use_term)
+  if (has_covariates(mod)) {
+    disp_fixed <- NULL
+    if (inherits(mod, "bage_mod_norm"))
+      disp_fixed <- as.numeric(mod_outer$point_disp)
+    aggregate_coef <- can_aggregate(mod)
+    mod_coef <- make_mod_coef(mod, disp_fixed = disp_fixed)
+    mod_coef <- fit_default(mod = mod_coef,
+                            optimizer = optimizer,
+                            quiet = quiet,
+                            start_oldpar = start_oldpar,
+                            max_jitter = max_jitter,
+                            aggregate = aggregate_coef)
+    computations <- rbind(computations,
+                          coef = mod_coef$computations)
+    mod <- transfer_draws_coef(mod = mod,
+                               mod_coef = mod_coef)
+  }
   if (has_disp(mod)) {
     mod_disp <- make_mod_disp(mod)
     mod_disp <- fit_default(mod = mod_disp,
@@ -441,9 +458,12 @@ make_fit_map <- function(mod) {
   ## determine whether any parameters fixed
   is_known <- vapply(priors, is_known, FALSE)
   is_effectfree_fixed <- any(is_known)
-  is_disp_fixed <- !has_disp(mod)
+  disp_fixed <- mod[["disp_fixed"]]
+  coef_fixed <- mod[["coef_fixed"]]
+  is_disp_fixed <- !has_disp(mod) || !is.null(disp_fixed)
+  is_coef_fixed <- !is.null(coef_fixed)
   ## return NULL if nothing fixed
-  if (!is_effectfree_fixed && !is_disp_fixed)
+  if (!is_effectfree_fixed && !is_disp_fixed && !is_coef_fixed)
     return(NULL)
   ## otherwise construct named list
   ans <- list()
@@ -451,6 +471,8 @@ make_fit_map <- function(mod) {
     ans$effectfree <- make_map_effectfree_fixed(mod)
   if (is_disp_fixed)
     ans$log_disp <- factor(NA)
+  if (is_coef_fixed)
+    ans$coef_covariates <- factor(rep(NA, times = length(coef_fixed)))
   ans
 }
 
@@ -468,6 +490,9 @@ make_fit_parameters <- function(mod) {
   hyper <- make_hyper(mod)
   hyperrandfree <- make_hyperrandfree(mod)
   log_disp <- c(disp = 0)
+  disp_fixed <- mod[["disp_fixed"]]
+  if (!is.null(disp_fixed))
+    log_disp <- c(disp = log(disp_fixed))
   coef_covariates <- make_coef_covariates(mod)
   datamod_param <- make_fit_datamod_param(mod)
   list(effectfree = effectfree,

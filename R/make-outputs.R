@@ -2425,6 +2425,48 @@ transfer_draws_disp <- function(mod, mod_disp) {
 
 
 ## HAS_TESTS
+#' Replace the Intercept and Covariate Coefficients
+#' with Draws from the Coefficient Step
+#'
+#' Non-intercept terms are left unchanged.
+#'
+#' @param mod Model receiving the draws.
+#' @param mod_coef Fitted coefficient-step model.
+#'
+#' @returns Modified version of `mod`.
+#'
+#' @noRd
+transfer_draws_coef <- function(mod, mod_coef) {
+  term <- "(Intercept)"
+  terms_effect <- make_terms_effectfree(mod)
+  terms_effect_coef <- make_terms_effectfree(mod_coef)
+  is_effect <- terms_effect == term
+  is_effect_coef <- terms_effect_coef == term
+  mod$draws_effectfree[is_effect, ] <- mod_coef$draws_effectfree[is_effect_coef, , drop = FALSE]
+  mod$point_effectfree[is_effect] <- mod_coef$point_effectfree[is_effect_coef]
+  terms_hyper <- make_terms_hyper(mod)
+  terms_hyper_coef <- make_terms_hyper(mod_coef)
+  is_hyper <- terms_hyper == term
+  is_hyper_coef <- terms_hyper_coef == term
+  if (any(is_hyper)) {
+    mod$draws_hyper[is_hyper, ] <- mod_coef$draws_hyper[is_hyper_coef, , drop = FALSE]
+    mod$point_hyper[is_hyper] <- mod_coef$point_hyper[is_hyper_coef]
+  }
+  terms_hyperrand <- make_terms_hyperrandfree(mod)
+  terms_hyperrand_coef <- make_terms_hyperrandfree(mod_coef)
+  is_hyperrand <- terms_hyperrand == term
+  is_hyperrand_coef <- terms_hyperrand_coef == term
+  if (any(is_hyperrand)) {
+    mod$draws_hyperrandfree[is_hyperrand, ] <- mod_coef$draws_hyperrandfree[is_hyperrand_coef, , drop = FALSE]
+    mod$point_hyperrandfree[is_hyperrand] <- mod_coef$point_hyperrandfree[is_hyperrand_coef]
+  }
+  mod$draws_coef_covariates <- mod_coef$draws_coef_covariates
+  mod$point_coef_covariates <- mod_coef$point_coef_covariates
+  mod
+}
+
+
+## HAS_TESTS
 #' Convert Draws of Hyper-Parameters for All Priors
 #' from TMB Working Values to Original Units
 #'

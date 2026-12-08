@@ -72,9 +72,14 @@ In Step 1, a model only using the \code{inner} variables
 is fitted to the data.
 In Step 2, a model only using the
 \code{outer} variables is fitted to the data.
-In Step 3, values for dispersion are calculated.
-Parameter estimates from steps 1, 2, and 3
-are then combined.
+In Step 3, when the model has covariates, the intercept
+and the covariate coefficients are re-estimated, with the
+other parameters held at their point estimates.
+In Step 4, when the model has a dispersion term,
+values for dispersion are calculated.
+Steps 1 and 2 are always carried out.
+Steps 3 and 4 are carried out only when the model
+has covariates or a dispersion term.
 }
 
 \section{Optimizer}{

@@ -2022,7 +2022,7 @@ TMB receives one row for each processed cell of Section \@ref(sec:data-proc). In
 
 ## Inner-Outer Approximation
 
-The inner-outer approximation cannot be used with models that include data models. Estimation is carried out in three steps. Parameter estimates from these steps are then combined.
+The inner-outer approximation cannot be used with models that include data models. Estimation uses up to four steps. Steps 1 and 2 are always carried out. Step 3 is carried out when the model has covariates, and Step 4 when it has a dispersion term.
 
 ### Inner and outer variables
 
@@ -2086,9 +2086,13 @@ Standardize the outcome and the weight using the constants of Section \@ref(sec:
 \end{equation}
 and $w_i^{\text{out}} = w_i/\bar{w}$. Remove all terms involving the 'inner' variables, plus the intercept, from the model. Unless the model includes a confidentialization procedure, aggregate using the classification formed by the outer variables and any covariates, applying the normal aggregation formulas of Section \@ref(sec:data-proc) to these standardized values. The original dispersion term is retained. Fit the model.
 
-### Step 3: Calculate dispersion
+### Step 3: Re-estimate the intercept and covariate coefficients
 
-If the original model includes a dispersion term, then estimate dispersion. Let $\hat{\mu}_i^{\text{comb}}$ be the value of $\mu_i$ formed from the point estimates obtained in Steps 1 and 2. In a Poisson model this is the exponential of the combined linear predictor. In a normal model it is the combined linear predictor on the standardized scale of Section \@ref(sec:norm).
+This step is carried out when the model has covariates. Re-estimate the intercept and the covariate coefficients, holding the other parameters at their point estimates from Steps 1 and 2. In a Poisson or binomial model, dispersion is held at 0. In a normal model, dispersion is held at its point estimate from Step 2. The covariates are standardized on the processed cells of the original model.
+
+### Step 4: Calculate dispersion
+
+If the original model includes a dispersion term, then estimate dispersion. Let $\hat{\mu}_i^{\text{comb}}$ be the value of $\mu_i$ formed from the point estimates of the inner and outer terms. When Step 3 was carried out, the intercept and the covariate coefficients in this value are the Step 3 estimates. In a Poisson model $\hat{\mu}_i^{\text{comb}}$ is the exponential of the combined linear predictor. In a normal model it is the combined linear predictor on the standardized scale of Section \@ref(sec:norm).
 
 **Poisson model**
 
@@ -2096,7 +2100,7 @@ Use the original disaggregated data, or, if the original data contains more than
 
 **Binomial model**
 
-Use the original disaggregated data, or, if the original data contains more than 10,000 rows, select 10,000 rows at random from the original data. Fit the original model, but with all terms except the intercept having Known priors, where the values are the point estimates from Steps 1 and 2.
+Use the original disaggregated data, or, if the original data contains more than 10,000 rows, select 10,000 rows at random from the original data. Fit the original model, but with all terms except the intercept having Known priors, where the values are the point estimates from Steps 1 and 2. Covariate coefficients are held at their Step 3 point estimates.
 
 **Normal model**
 
@@ -2106,7 +2110,7 @@ Use the original disaggregated data, or, if the original data contains more than
 \end{equation}
 and $w_i^{\text{out}} = w_i/\bar{w}$.
 
-Parameter estimates from Steps 1, 2, and 3 are then combined. Posterior distributions for the inner terms are taken from the inner model. Posterior distributions for the outer terms, and for any covariate coefficients, are taken from the outer model. When the original model includes a dispersion term, its posterior distribution is taken from Step 3.
+Posterior distributions for the inner terms, other than the intercept, are taken from the inner model. Posterior distributions for the outer terms are taken from the outer model. When the model has covariates, the posterior distributions for the intercept and the covariate coefficients are taken from Step 3. When the original model includes a dispersion term, its posterior distribution is taken from Step 4.
 
 
 # Deriving outputs
