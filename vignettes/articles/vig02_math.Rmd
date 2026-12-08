@@ -2119,24 +2119,22 @@ Posterior distributions for the inner terms are taken from the inner model, incl
 
 # Deriving outputs
 
-Running TMB yields a set of means $\pmb{m}$, and a precision matrix $\pmb{Q}^{-1}$, which together define the approximate joint posterior distribution of
+Running TMB yields a mean vector $\pmb{m}$ and a precision matrix $\pmb{Q}$. These define an approximate normal posterior for the working parameters:
 
-- intercept, main effects, and internactions $\pmb{\beta}^{(m)}$, $m = 0, \cdots, M$,
-- typically, hyper-parameters for the $\pmb{\beta}^{(m)}$, in many cases transformed to another scale, such as a log scale,
-- optionally, dispersion term $\xi$, and
-- optionally, covariate cofficients vector $\pmb{zeta}$.
+- the free parameters in the intercept, main effects, and interactions $\pmb{\beta}^{(m)}$, $m = 0, \cdots, M$,
+- hyperparameters for the $\pmb{\beta}^{(m)}$, in many cases on a transformed scale, such as a log scale,
+- hyperparameters that are treated as random effects,
+- $\log\xi$, when the model has a dispersion term,
+- the covariate coefficient vector $\pmb{\zeta}$, when the model has covariates, and
+- data-model parameters, when the model has a data model.
 
-Let $\tilde{\pmb{\theta}}$ to denote a vector containing all these quantities. We draw values for $\tilde{\pmb{\theta}} \mid \pmb{m}, \pmb{Q}^{-1}$, typically using sparse matrix methods (as implemented in package **sparseMVN**.
+Let $\tilde{\pmb{\theta}}$ denote a vector containing these quantities. We draw $\tilde{\pmb{\theta}} \mid \pmb{m}, \pmb{Q}$ from the normal distribution with mean $\pmb{m}$ and precision $\pmb{Q}$, typically using sparse matrix methods (as implemented in package **sparseMVN**). Entries that are held fixed are set to those fixed values.
 
-Next we convert any transformed hyper-parameters back to the original units, and insert values for $\pmb{\beta}^{(m)}$ for terms that have Known priors. We denote the resulting vector $\pmb{\theta}$.
+Transformed hyperparameters are then converted back to their original units, and $\log\xi$ is exponentiated to give $\xi$. Data-model parameters are converted to the scale on which they are reported. The reported effects $\pmb{\beta}^{(m)}$ are obtained from the free parameters by the same linear map used in estimation. That map inserts the values required by the constraints and by Known priors. The resulting values are denoted $\pmb{\theta}$.
 
-We draw from the distribution of $\pmb{\gamma} \mid \pmb{y}, \pmb{\theta}$ using the methods described in Sections \@ref(sec:pois)-\@ref(sec:norm).
+In a Poisson or binomial model with a dispersion term, the fitted value is a draw from $\gamma_i \mid y_i, \pmb{\theta}$, using the conditional distributions in Sections \@ref(sec:pois) and \@ref(sec:binom). When the model has no dispersion term, the fitted value is $\mu_i$. Where the outcome has been confidentialized, or a data model applies to the outcome or the exposure, the value used in this calculation is a draw of the true outcome or exposure.
 
-Output from the Normal model receives special treatment. As described in section \@ref(sec:norm) and \@ref(sec:means), the Normal model is
-\begin{align}
-  \frac{y_i - \bar{y}}{s} & \sim \text{N}\left(\mu_i, \frac{\bar{w}}{w_i} \xi^2\right) \\
-  \mu_i & = \sum_{m=0}^{M} \beta_{j_i^m}^{(m)} + (\pmb{Z} \pmb{\zeta})_i
-\end{align}
+In a normal model the fitted value is $\gamma_i = \bar{y} + s\mu_i$, with $\mu_i$ and $\xi$ on the standardized scale of Section \@ref(sec:norm). The stored draws, and the default results from `components()` and `dispersion()`, remain on that scale. Setting `original_scale = TRUE` converts the intercept to $\bar{y} + s$ times its standardized value, multiplies the effect, trend, season, and error components by $s$, and converts dispersion to $s\sqrt{\bar{w}}\,\xi$. Hyperparameters and covariate coefficients remain on the standardized scale. Fitted values from `augment()` are always $\bar{y} + s\mu_i$.
 
 # Simulation
 
