@@ -11,14 +11,14 @@ set_datamod_outcome_rr3(mod)
 created with \code{\link[=mod_pois]{mod_pois()}} or \code{\link[=mod_binom]{mod_binom()}}.}
 }
 \value{
-A revised version of \code{mod}.
+An error. The function no longer returns a model.
 }
 \description{
-\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#defunct}{\figure{lifecycle-defunct.svg}{options: alt='[Defunct]'}}}{\strong{[Defunct]}}
 }
 \details{
-This function has been deprecated, and will
-be removed from future versions of \code{bage}.
+\code{set_datamod_outcome_rr3()} was deprecated in version 0.9.4
+and is now defunct.
 Please use \code{\link[=set_confidential_rr3]{set_confidential_rr3()}}
 instead.
 }

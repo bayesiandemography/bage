@@ -3224,12 +3224,12 @@ remove_covariates.bage_mod <- function(mod) {
 #'   group_by(.replicate) |>
 #'   count(wt = injuries)
 #'
-#' ## when the overall model includes an rr3 data model,
+#' ## when the overall model includes RR3 confidentialization,
 #' ## replicate data are rounded to base 3
 #' mod_pois(injuries ~ age:sex + ethnicity + year,
 #'          data = nzl_injuries,
 #'          exposure = popn) |>
-#'   set_datamod_outcome_rr3() |>
+#'   set_confidential_rr3() |>
 #'   fit() |>
 #'   replicate_data()
 #' @export

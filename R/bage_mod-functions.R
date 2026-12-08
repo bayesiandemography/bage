@@ -1259,17 +1259,17 @@ set_datamod_undercount <- function(mod, prob) {
 
 #' Specify RR3 Data Model
 #'
-#' `r lifecycle::badge("deprecated")`
+#' `r lifecycle::badge("defunct")`
 #'
-#' This function has been deprecated, and will
-#' be removed from future versions of `bage`.
+#' `set_datamod_outcome_rr3()` was deprecated in version 0.9.4
+#' and is now defunct.
 #' Please use [set_confidential_rr3()]
 #' instead.
 #'
 #' @param mod An object of class `"bage_mod"`,
 #' created with [mod_pois()] or [mod_binom()].
 #'
-#' @returns A revised version of `mod`.
+#' @returns An error. The function no longer returns a model.
 #'
 #' @examples
 #' ## 'injuries' variable in 'nzl_injuries' dataset
@@ -1281,10 +1281,9 @@ set_datamod_undercount <- function(mod, prob) {
 #'   fit()
 #' @export
 set_datamod_outcome_rr3 <- function(mod) {
-  lifecycle::deprecate_warn(when = "0.9.4",
+  lifecycle::deprecate_stop(when = "0.9.4",
                             what = "set_datamod_outcome_rr3()",
                             with = "set_confidential_rr3()")
-  set_confidential_rr3(mod)
 }
 
 

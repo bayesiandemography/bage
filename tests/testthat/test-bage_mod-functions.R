@@ -536,7 +536,7 @@ test_that("'set_datamod_undercount' throws correct error with non-Poisson", {
 
 ## 'set_datamod_outcome_rr3' --------------------------------------------------
 
-test_that("'set_datamod_outcome_rr3' throws deprecation warning but returns value", {
+test_that("'set_datamod_outcome_rr3' is defunct", {
   data <- expand.grid(age = 0:2, time = 2000:2001, sex = 1:2)
   data$popn <- seq_len(nrow(data))
   data$deaths <- sample(c(0, 3, 9, 12), size = nrow(data), replace = TRUE)
@@ -544,9 +544,8 @@ test_that("'set_datamod_outcome_rr3' throws deprecation warning but returns valu
   mod <- mod_pois(formula = formula,
                   data = data,
                   exposure = popn)
-  rlang::local_options(lifecycle_verbosity = "warning")
-  expect_warning(ans_obtained <- set_datamod_outcome_rr3(mod))
-  expect_identical(ans_obtained$confidential, new_bage_confidential_rr3())
+  expect_error(set_datamod_outcome_rr3(mod),
+               "is now defunct")
 })
 
 
