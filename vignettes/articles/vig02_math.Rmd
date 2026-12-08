@@ -1928,14 +1928,14 @@ where
 ### Data model
 
 \begin{equation}
-  y_i^{\text{obs}} \sim \text{N}(y_i^{\text{true}}, s_{h[i]}^2)
+  y_i^{\text{obs}} \sim \text{N}(y_i^{\text{true}}, s_{g[i]}^2)
 \end{equation}
-where values for $s_{h[i]}$ are supplied by the user.
+where values for $s_{g[i]}$ are supplied by the user.
 
 ### Combined model seen by TMB
 
 \begin{equation}
-  \frac{y_i^{\text{obs}} - \bar{y}}{s} \sim \text{N}\left(\mu_i, \frac{\bar{w} \xi^2}{w_i} + \frac{s_{h[i]}^2}{s^2}\right)
+  \frac{y_i^{\text{obs}} - \bar{y}}{s} \sim \text{N}\left(\mu_i, \frac{\bar{w} \xi^2}{w_i} + \frac{s_{g[i]}^2}{s^2}\right)
 \end{equation}
 
 
@@ -1945,7 +1945,7 @@ where values for $s_{h[i]}$ are supplied by the user.
   y_i^{\text{true}} \sim \text{N}\left(\frac{\tau_1}{\tau_1 + \tau_2} \gamma_i + \frac{\tau_2}{\tau_1 + \tau_2} y_i^{\text{obs}},\quad
 \frac{1}{\tau_1 + \tau_2} \right)
 \end{equation}
-where $\tau_1 = w_i \sigma^{-2}$ and $\tau_2 = s_{h[i]}^{-2}$
+where $\tau_1 = w_i \sigma^{-2}$ and $\tau_2 = s_{g[i]}^{-2}$
 
 # Confidentialization
 
