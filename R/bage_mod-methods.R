@@ -1270,6 +1270,8 @@ generics::fit
 #' values if no data model is used,
 #' and if the model is Poisson with
 #' dispersion set to 0 or is normal.
+#' A model with a confidentialization procedure
+#' is not aggregated.
 #' Note that this change in behavior has no effect
 #' on most models, since most models include all
 #' variables used to classify outcomes. 

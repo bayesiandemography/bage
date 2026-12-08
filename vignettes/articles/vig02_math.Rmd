@@ -1953,7 +1953,7 @@ where $\tau_1 = w_i \sigma^{-2}$ and $\tau_2 = s_{g[i]}^{-2}$
 
 ### Procedure
 
-Random rounding to multiples of 3 (RR3) is applied to counts data. Let $y_i^{\text{un}}$ denote the original unconfidentialized count, and $y_i^{\text{con}}$ the confidentialised version. Then, under RR3,
+Random rounding to multiples of 3 (RR3) is applied to counts data. Let $y_i^{\text{un}}$ denote the original unconfidentialized count, and $y_i^{\text{con}}$ the confidentialized version. Then, under RR3,
 
 - If $y_i^{\text{un}} \bmod 3 = 0$, then $y_i^{\text{con}} = y_i^{\text{un}}$.
 - if $y_i^{\text{un}} \bmod 3 = 1$ then $y_i^{\text{con}} = y_i^{\text{un}}-1$ with probability 2/3, and $y_i^{\text{con}} = y_i^{\text{un}} + 2$ with probability 1/3;
@@ -2025,7 +2025,7 @@ Select variables to be used in inner model. By default, these are the age, sex, 
 
 In Poisson and binomial models we set dispersion $\xi$ to 0.
 
-We aggregate the data using the classification formed by the inner variables. For a Poisson or normal model, the outcome and the exposure or weight are combined as in Section \@ref(sec:data-proc); the formulas are repeated here for this grouping. A binomial model, which is not aggregated in that section, is aggregated in this step. We identify any rows in the data where there are duplicated combinations of the inner variables. For instance, if the inner variables are `age` and `sex`, and we have two rows where `age` is `"20-24"` and sex is `"Female"`, then these rows would count as duplicated combinations. We aggregate offset and outcome variables across these duplicates. Let $D$ be the number of times a particular combination is duplicated. 
+We aggregate the data using the classification formed by the inner variables. For a Poisson or normal model with no confidentialization, the outcome and the exposure or weight are combined as in Section \@ref(sec:data-proc); the formulas are repeated here for this grouping. A Poisson or normal model with a confidentialization procedure is not aggregated. A binomial model, which is not aggregated in that section, is aggregated in this step. We identify any rows in the data where there are duplicated combinations of the inner variables. For instance, if the inner variables are `age` and `sex`, and we have two rows where `age` is `"20-24"` and sex is `"Female"`, then these rows would count as duplicated combinations. We aggregate offset and outcome variables across these duplicates. Let $D$ be the number of times a particular combination is duplicated. 
 
 With Poisson models, the aggregation formula for outcomes is
 \begin{equation}
@@ -2065,7 +2065,7 @@ Let $\hat{\mu}_i^{\text{in}}$ be point estimates for the linear predictor $\mu_i
 
 **Poisson model**
 
-Aggregate the data using the classification formed by the outer variables and any covariates. Remove all terms involving the 'inner' variables, plus the intercept, from the model. Set exposure to $w_i^{\text{out}} = \hat{\mu}^{\text{in}} w_i$. Set dispersion to 0. Fit the model.
+Aggregate the data using the classification formed by the outer variables and any covariates, unless the model includes a confidentialization procedure. Remove all terms involving the 'inner' variables, plus the intercept, from the model. Set exposure to $w_i^{\text{out}} = \hat{\mu}^{\text{in}} w_i$. Set dispersion to 0. Fit the model.
 
 **Binomial model**
 
@@ -2073,7 +2073,7 @@ Do not aggregate. Fit the original model, but with dispersion set to zero, and u
 
 **Normal model**
 
-Aggregate the data using the classification formed by the outer variables and any covariates. Remove all terms involving the 'inner' variables, plus the intercept, from the model. Set the outcome variable to to $y_i^{\text{out}} = y_i - \hat{\mu}^{\text{in}}. Fit the model.
+Aggregate the data using the classification formed by the outer variables and any covariates, unless the model includes a confidentialization procedure. Remove all terms involving the 'inner' variables, plus the intercept, from the model. Set the outcome variable to $y_i^{\text{out}} = y_i - \hat{\mu}^{\text{in}}$. Fit the model.
 
 ### Step 4: Concatenate estimates
 
