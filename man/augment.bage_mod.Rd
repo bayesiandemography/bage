@@ -65,10 +65,17 @@ probabilities, or means.
 
 \code{augment()} can, however, be called on an
 unfitted model. In this case, the modeled values
-are draws from the joint prior distribution.
-In other words, the modeled values are informed by
-model priors, and by values for \code{exposure}, \code{size}, or \code{weights},
-but not by observed outcomes.
+are draws from the joint prior distribution,
+and the outcome column is replaced by the simulated outcome.
+Exposure, size, or weights enter the Poisson or binomial draw.
+In a normal model, the simulated mean and standard deviation
+also use the mean and standard deviation of the outcome,
+and the mean of the weights, already stored in the model.
+Where a data model or confidentialization is present,
+the outcome column holds the simulated observed or
+confidentialized value, and \verb{.<outcome>} holds the true value.
+An exposure data model replaces the exposure with the
+simulated observed exposure and retains the true exposure.
 }
 
 \section{Imputed values for outcome variable}{

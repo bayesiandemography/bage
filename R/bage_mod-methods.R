@@ -32,10 +32,17 @@ generics::augment
 #'
 #' `augment()` can, however, be called on an
 #' unfitted model. In this case, the modeled values
-#' are draws from the joint prior distribution.
-#' In other words, the modeled values are informed by
-#' model priors, and by values for `exposure`, `size`, or `weights`,
-#' but not by observed outcomes.
+#' are draws from the joint prior distribution,
+#' and the outcome column is replaced by the simulated outcome.
+#' Exposure, size, or weights enter the Poisson or binomial draw.
+#' In a normal model, the simulated mean and standard deviation
+#' also use the mean and standard deviation of the outcome,
+#' and the mean of the weights, already stored in the model.
+#' Where a data model or confidentialization is present,
+#' the outcome column holds the simulated observed or
+#' confidentialized value, and `.<outcome>` holds the true value.
+#' An exposure data model replaces the exposure with the
+#' simulated observed exposure and retains the true exposure.
 #'
 #' @section Imputed values for outcome variable:
 #'
@@ -220,9 +227,11 @@ generics::components
 #' `components()` can, however, be called on an
 #' unfitted model. In this case, the values returned
 #' are draws from the joint *prior* distribution.
-#' In other words, the values incorporate
-#' model priors, and any `exposure`, `size`, or `weights`
-#' argument, but not observed outcomes.
+#' These draws do not use the exposure, size, weights,
+#' or observed outcome. In a normal model,
+#' `original_scale = TRUE` then rescales the reported
+#' intercept, effect, trend, season, error, and dispersion
+#' using the outcome and weights stored in the model.
 #'
 #' @section Scaling and Normal models:
 #'
@@ -1492,9 +1501,12 @@ generics::forecast
 #'
 #' `forecast()` can, however, be used with an
 #' unfitted model. In this case, the forecasts
-#' are based entirely on the priors. See below for
+#' are based on the priors. In a normal model,
+#' the forecast is placed on the original scale
+#' using the outcome and weights already stored
+#' in the model. See below for
 #' an example. Experimenting with forecasts
-#' based entirely on the priors can be helpful for
+#' based on the priors can be helpful for
 #' choosing an appropriate model.
 #'
 #' @section Warning:

@@ -2138,17 +2138,21 @@ In a normal model the fitted value is $\gamma_i = \bar{y} + s\mu_i$, with $\mu_i
 
 # Simulation
 
-To generate one set of simulated values, we start with values for exposure, trials, or weights, $\pmb{w}$ (Section \@ref(sec:data-raw)), and possibly covariates $\pmb{Z}$, then go through the following steps:
+These steps generate one draw from the prior. This is what `augment()` returns for an unfitted model. The inputs are the exposure, size, or weights $\pmb{w}$ (Section \@ref(sec:data-raw)) and, when the model has covariates, the covariate matrix $\pmb{Z}$.
 
-1. Draw values for any parameters in the priors for the $\pmb{\beta}^{(m)}$, $m = 1, \cdots, M$.
-1. Conditional on the values drawn in Step 1, draw values the $\pmb{\beta}^{(m)}$, $m = 0, \cdots, M$.
-1. If the model contains seasonal effects, draw the standard deviation $\kappa_m$, and then the effects $\pmb{\lambda}^{(m)}$.
-1. If the model contains covariates, draw $\varphi$ and $\vartheta_p$ where necessary, draw coefficient vector $\pmb{\zeta}$.
-1. Use values from steps 2--4 to form the linear predictor $\sum_{m=0}^{M} \pmb{X}^{(m)} (\pmb{\beta}^{(m)} + \pmb{\lambda}^{(m)}) + \pmb{Z} \pmb{\zeta}$.
-1. Back-transform the linear predictor, to obtain vector of cell-specific parameters $\pmb{\mu}$.
-1. If the model contains a dispersion parameter $\xi$, draw values from the prior for $\xi$.
-1. In Poisson and binomial models, use $\pmb{\mu}$ and, if present, $\xi$ to draw $\pmb{\gamma}$.
-1. In Poisson and binomial models, use $\pmb{\gamma}$ and $\pmb{w}$ to draw $\pmb{y}$; in normal models, use $\pmb{\mu}$, $\xi$, and $\pmb{w}$ to draw $\pmb{y}$.
+1. Draw the hyperparameters for every term $\pmb{\beta}^{(m)}$, $m = 0, \cdots, M$. An `NFix()` prior has no hyperparameter. This is the usual prior for the intercept.
+1. Conditional on those hyperparameters, draw any random-effect hyperparameters, spline terms, and SVD terms, and then draw the effects $\pmb{\beta}^{(m)}$. A Known prior keeps its supplied values. For a seasonal term, the effect is the sum of the trend and the seasonal effect. The seasonal effect uses the initial seasonal standard deviation and, where the seasonal pattern evolves, the innovation standard deviation defined for that prior.
+1. When the model has covariates, draw $\zeta_p \sim \text{N}(0, 1)$ independently for each column of $\pmb{Z}$.
+1. When the model has a dispersion term, draw $\xi$ from its exponential prior. When a data model has parameters, draw those parameters from their priors.
+1. Form the linear predictor $\sum_{m=0}^{M} \pmb{X}^{(m)} \pmb{\beta}^{(m)} + \pmb{Z}\pmb{\zeta}$. The seasonal, spline, and SVD contributions are already included in $\pmb{\beta}^{(m)}$.
+1. Apply the inverse link to obtain $\pmb{\mu}$: the exponential for a Poisson model, the inverse logit for a binomial model, and the identity for a normal model.
+1. In a Poisson or binomial model with a dispersion term, draw $\gamma_i$ from its prior given $\mu_i$ and $\xi$, using the gamma distribution of Section \@ref(sec:pois) or the beta distribution of Section \@ref(sec:binom). With no dispersion term, the fitted value is $\mu_i$.
+1. Draw the outcome from that fitted value. In a Poisson model, $y_i \sim \text{Poisson}(\gamma_i w_i)$. In a binomial model, $y_i \sim \text{Binomial}(w_i, \gamma_i)$. In both cases $\gamma_i$ denotes the fitted value from Step 7, so $\gamma_i = \mu_i$ when the model has no dispersion term. In a normal model,
+\begin{equation}
+  y_i \sim \text{N}\left(\bar{y} + s\mu_i,\, \frac{\bar{w}\, s^2 \xi^2}{w_i}\right),
+\end{equation}
+using the constants $\bar{y}$, $s$, and $\bar{w}$ from the outcome and weights already stored in the model (Section \@ref(sec:norm)).
+1. When a data model is present, draw the observed outcome or exposure from this true value. Confidentialization is then applied to the observed outcome. The outcome or exposure column holds the observed or confidentialized value, and the true value is retained beside it.
 
 
 # Replicate data

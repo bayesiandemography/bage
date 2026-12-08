@@ -57,9 +57,11 @@ hyper-parameters in the model.
 \code{components()} can, however, be called on an
 unfitted model. In this case, the values returned
 are draws from the joint \emph{prior} distribution.
-In other words, the values incorporate
-model priors, and any \code{exposure}, \code{size}, or \code{weights}
-argument, but not observed outcomes.
+These draws do not use the exposure, size, weights,
+or observed outcome. In a normal model,
+\code{original_scale = TRUE} then rescales the reported
+intercept, effect, trend, season, error, and dispersion
+using the outcome and weights stored in the model.
 }
 
 \section{Scaling and Normal models}{

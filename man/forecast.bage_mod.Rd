@@ -148,9 +148,12 @@ The resulting forecasts reflect data and priors.
 
 \code{forecast()} can, however, be used with an
 unfitted model. In this case, the forecasts
-are based entirely on the priors. See below for
+are based on the priors. In a normal model,
+the forecast is placed on the original scale
+using the outcome and weights already stored
+in the model. See below for
 an example. Experimenting with forecasts
-based entirely on the priors can be helpful for
+based on the priors can be helpful for
 choosing an appropriate model.
 }
 
