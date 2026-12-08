@@ -2106,7 +2106,7 @@ Use the original disaggregated data, or, if the original data contains more than
 \end{equation}
 and $w_i^{\text{out}} = w_i/\bar{w}$.
 
-Parameter estimates from Steps 1, 2, and 3 are then combined. Posterior distributions for the inner terms are taken from the inner model, and posterior distributions for the outer terms are taken from the outer model. The posterior distribution for dispersion is taken from Step 3.
+Parameter estimates from Steps 1, 2, and 3 are then combined. Posterior distributions for the inner terms are taken from the inner model. Posterior distributions for the outer terms, and for any covariate coefficients, are taken from the outer model. When the original model includes a dispersion term, its posterior distribution is taken from Step 3.
 
 
 # Deriving outputs
