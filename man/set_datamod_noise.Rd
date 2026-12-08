@@ -75,7 +75,7 @@ is symmetric.
 case the same standard deviation
 is used for all cells.
 \code{sd} can also be a data frame with a
-with a variable called \code{"sd"} and
+variable called \code{"sd"} and
 one or more columns with 'by' variables.
 For instance, a  \code{sd} of
 
@@ -132,7 +132,7 @@ mod <- mod |>
   fit()
 mod
 
-## create new aggregated diagnositic
+## create new aggregated diagnostic
 ## group variable
 library(dplyr, warn.conflicts = FALSE)
 spend <- spend |>

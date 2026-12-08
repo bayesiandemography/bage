@@ -1588,7 +1588,7 @@ models <- tibble(
     # Poisson noise
     align_block(
       "y_i^{\\text{obs}} = y_i^{\\text{true}} + \\epsilon_i",
-      "\\epsilon_i \\sim \\text{Skellam}(m_{g[i]}, m_{g[i]})"
+      "\\epsilon_i \\sim \\text{Skellam}(s_{g[i]}^2/2, s_{g[i]}^2/2)"
     ),
 
     # Poisson exposure
@@ -1793,9 +1793,10 @@ Dispersion in rates not permitted.
 
 \begin{align}
   y_i^{\text{obs}} & = y_i^{\text{true}} + \epsilon_i \\
-  \epsilon_i & \sim \text{Skellam}(m_{g[i]}, m_{g[i]})
+  \epsilon_i & \sim \text{Skellam}(m_{g[i]}, m_{g[i]}) \\
+  m_{g[i]} & = \frac{1}{2} s_{g[i]}^2
 \end{align}
-where values for $m_g$ are supplied by the user.
+where $s_{g[i]} > 0$ is the standard deviation of the measurement error supplied by the user. The index $g$ labels the groups formed by the classifying variables in that prior. With no classifying variables, every cell belongs to one group.
 
 ### Combined model seen by TMB
 
@@ -1809,9 +1810,9 @@ where values for $m_g$ are supplied by the user.
 p(y_i^{\text{true}} \mid y_i^{\text{obs}}, m_{g[i]}, \mu_i, w_i)
 \propto \frac{(\mu_i w_i)^{y_i^{\text{true}}}}{y_i^{\text{true}}!} \, I_{\lvert y_i^{\text{obs}} - y_i^{\text{true}} \rvert}(2 m_{g[i]})
 \end{equation}
-where $I_{\lvert \nu \rvert}(x)$ is a Bessel function of the first kind. Derivation in Appendix \@ref(app:datamod).
+where $I_{\lvert \nu \rvert}(x)$ is the modified Bessel function of the first kind. Derivation in Appendix \@ref(app:datamod).
 
-We use the exact distribution when $\mu_i w_i < 50$ or $m_{g[i]} < 50$, and a normal approximation otherwise.
+The draw from this distribution uses the exact kernel when $\mu_i w_i < 50$ and $m_{g[i]} < 50$, and a normal approximation otherwise.
 
 ## Poisson with measurement errors in exposure {#sec:datamod-pois-off}
 
@@ -2392,7 +2393,7 @@ which is the kernel for the distribution
 \end{equation}
 
 
-### Derivation of $p(y_i^{\text{true}} \mid y_i^{\text{obs}}, \lambda, \mu_i, w_i)$
+### Derivation of $p(y_i^{\text{true}} \mid y_i^{\text{obs}}, m_{g[i]}, \mu_i, w_i)$
 
 Derivation of formula from Section \@ref(sec:datamod-pois-noise).
 

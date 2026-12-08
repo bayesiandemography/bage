@@ -712,7 +712,7 @@ set_datamod_miscount <- function(mod, prob, rate) {
 #' case the same standard deviation
 #' is used for all cells.
 #' `sd` can also be a data frame with a
-#' with a variable called `"sd"` and
+#' variable called `"sd"` and
 #' one or more columns with 'by' variables. 
 #' For instance, a  `sd` of
 #' ```
@@ -781,7 +781,7 @@ set_datamod_miscount <- function(mod, prob, rate) {
 #'   fit()
 #' mod
 #' 
-#' ## create new aggregated diagnositic
+#' ## create new aggregated diagnostic
 #' ## group variable
 #' library(dplyr, warn.conflicts = FALSE)
 #' spend <- spend |>
