@@ -1249,7 +1249,10 @@ test_that("'draw_vals_augment_unfitted' works with 'bage_mod_pois' - has datamod
   mod <- set_datamod_exposure(mod, cv = 0.2)
   suppressMessages(
     expect_message(
-      ans_obtained <- draw_vals_augment_unfitted(mod, rows = NULL, quiet = FALSE),
+      expect_message(
+        ans_obtained <- draw_vals_augment_unfitted(mod, rows = NULL, quiet = FALSE),
+        "Adding variable `.popn` with true values for `popn`."
+      ),
       "Overwriting existing values for `deaths`."
     )
   )

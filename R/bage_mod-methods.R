@@ -1090,8 +1090,8 @@ draw_vals_augment_unfitted.bage_mod <- function(mod, rows, quiet) {
     nm_offset_data_true <- paste0(".", nm_offset_data)
     if (!quiet)
       cli::cli_alert_info(paste("Adding variable {.var {nm_offset_data_true}}",
-                                "with true values for ",
-                                "{.var {nm_outcome_data}}."))
+                                "with true values for",
+                                "{.var {nm_offset_data}}."))
     ans <- insert_after(df = ans,
                         nm_after = nm_offset_data,
                         x = offset,
