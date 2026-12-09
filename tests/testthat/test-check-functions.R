@@ -872,14 +872,6 @@ test_that("'check_min_max_ar' returns correct error with max <= min", {
                  "`max` is less than or equal to `min`.")
 })
 
-test_that("'check_min_max_ar' with open bounds stays inside (-1, 1)", {
-    expect_true(check_min_max_ar(min = -0.9, max = 0.9, open = TRUE))
-    expect_error(check_min_max_ar(min = -1, max = 0.9, open = TRUE),
-                 "`min` is less than or equal to -1.")
-    expect_error(check_min_max_ar(min = 0, max = 1, open = TRUE),
-                 "`max` is greater than or equal to 1.")
-})
-
 
 ## 'check_mult_high_rate' -----------------------------------------------------
 

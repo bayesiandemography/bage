@@ -43,11 +43,14 @@ test_that("'AR1' throws current error when min >= max", {
                  "`max` is less than or equal to `min`")
 })
 
-test_that("'AR1' rejects bounds on the unit root", {
-    expect_error(AR1(min = -1, max = 0.9),
-                 "`min` is less than or equal to -1.")
-    expect_error(AR1(min = 0, max = 1),
-                 "`max` is greater than or equal to 1.")
+test_that("'AR1' allows bounds of -1 and 1 and rejects values outside", {
+    expect_s3_class(AR1(min = -1, max = 0.9), "bage_prior_ar")
+    expect_s3_class(AR1(min = 0, max = 1), "bage_prior_ar")
+    expect_s3_class(AR1(min = -1, max = 1), "bage_prior_ar")
+    expect_error(AR1(min = -1.00001, max = 0.9),
+                 "`min` is less than -1.")
+    expect_error(AR1(min = 0, max = 1.00001),
+                 "`max` is greater than 1.")
     expect_s3_class(AR1(min = -0.5, max = 0.5), "bage_prior_ar")
 })
 
@@ -154,15 +157,15 @@ test_that("'DRW2' works with valid inputs", {
                                            df = NULL))
 })
 
-test_that("'DRW' and 'DRW2' reject bounds of -1 and 1", {
-  expect_error(DRW(min = -1, max = 0.9),
-               "`min` is less than or equal to -1.")
-  expect_error(DRW(min = 0, max = 1),
-               "`max` is greater than or equal to 1.")
-  expect_error(DRW2(min = -1, max = 0.9),
-               "`min` is less than or equal to -1.")
-  expect_error(DRW2(sd = 0, min = 0, max = 1),
-               "`max` is greater than or equal to 1.")
+test_that("'DRW' and 'DRW2' allow bounds of -1 and 1 and reject values outside", {
+  expect_s3_class(DRW(min = -1, max = 0.9), "bage_prior_drwrandom")
+  expect_s3_class(DRW(min = 0, max = 1), "bage_prior_drwrandom")
+  expect_s3_class(DRW2(min = -1, max = 0.9), "bage_prior_drw2random")
+  expect_s3_class(DRW2(sd = 0, min = 0, max = 1), "bage_prior_drw2zero")
+  expect_error(DRW(min = -1.00001, max = 0.9),
+               "`min` is less than -1.")
+  expect_error(DRW2(max = 1.00001),
+               "`max` is greater than 1.")
 })
 
 test_that("'Known' works with valid inputs", {
@@ -244,11 +247,13 @@ test_that("'Lin_AR' works with valid inputs", {
                                         nm = "Lin_AR"))
 })
 
-test_that("'Lin_AR1' rejects bounds on the unit root", {
-  expect_error(Lin_AR1(min = -1, max = 0.9),
-               "`min` is less than or equal to -1.")
-  expect_error(Lin_AR1(min = 0, max = 1),
-               "`max` is greater than or equal to 1.")
+test_that("'Lin_AR1' allows bounds of -1 and 1 and rejects values outside", {
+  expect_s3_class(Lin_AR1(min = -1, max = 0.9), "bage_prior_linar")
+  expect_s3_class(Lin_AR1(min = 0, max = 1), "bage_prior_linar")
+  expect_error(Lin_AR1(min = -1.00001, max = 0.9),
+               "`min` is less than -1.")
+  expect_error(Lin_AR1(max = 1.00001),
+               "`max` is greater than 1.")
   expect_s3_class(Lin_AR1(min = -0.5, max = 0.5), "bage_prior_linar")
 })
 
@@ -976,21 +981,18 @@ test_that("'SVD_DRW' and 'SVD_DRW2' work with valid inputs - df", {
   expect_error(SVD_DRW2(HMD, df = 1:2), "`df` has length 2.")
 })
 
-test_that("'SVD_AR1', 'SVD_DRW', and 'SVD_DRW2' reject bounds on the unit root", {
-  expect_error(SVD_AR1(HMD, min = -1, max = 0.9),
-               "`min` is less than or equal to -1.")
-  expect_error(SVD_AR1(HMD, min = 0, max = 1),
-               "`max` is greater than or equal to 1.")
-  expect_error(SVD_DRW(HMD, min = -1, max = 0.9),
-               "`min` is less than or equal to -1.")
-  expect_error(SVD_DRW(HMD, min = 0, max = 1),
-               "`max` is greater than or equal to 1.")
-  expect_error(SVD_DRW(HMD, sd = 0, min = -1, max = 0.9),
-               "`min` is less than or equal to -1.")
-  expect_error(SVD_DRW2(HMD, min = -1, max = 0.9),
-               "`min` is less than or equal to -1.")
-  expect_error(SVD_DRW2(HMD, sd = 0, min = 0, max = 1),
-               "`max` is greater than or equal to 1.")
+test_that("'SVD_AR1', 'SVD_DRW', and 'SVD_DRW2' allow bounds of -1 and 1 and reject values outside", {
+  expect_s3_class(SVD_AR1(HMD, min = -1, max = 0.9), "bage_prior_svd_ar")
+  expect_s3_class(SVD_AR1(HMD, min = 0, max = 1), "bage_prior_svd_ar")
+  expect_s3_class(SVD_DRW(HMD, min = -1, max = 0.9), "bage_prior_svd_drwrandom")
+  expect_s3_class(SVD_DRW(HMD, min = 0, max = 1), "bage_prior_svd_drwrandom")
+  expect_s3_class(SVD_DRW(HMD, sd = 0, min = -1, max = 0.9), "bage_prior_svd_drwzero")
+  expect_s3_class(SVD_DRW2(HMD, min = -1, max = 0.9), "bage_prior_svd_drw2random")
+  expect_s3_class(SVD_DRW2(HMD, sd = 0, min = 0, max = 1), "bage_prior_svd_drw2zero")
+  expect_error(SVD_AR1(HMD, min = -1.00001),
+               "`min` is less than -1.")
+  expect_error(SVD_DRW2(HMD, max = 1.00001),
+               "`max` is greater than 1.")
   expect_s3_class(SVD_AR1(HMD, min = -0.5, max = 0.5), "bage_prior_svd_ar")
   expect_s3_class(SVD_DRW(HMD, min = -0.5, max = 0.5), "bage_prior_svd_drwrandom")
   expect_s3_class(SVD_DRW(HMD, sd = 0, min = -0.5, max = 0.5), "bage_prior_svd_drwzero")
@@ -1631,15 +1633,15 @@ test_that("'RW2_AR' and 'RW2_AR1' work with valid inputs - df", {
   expect_error(RW2_AR1(df = NA_real_), "`df` is NA.")
 })
 
-test_that("'RW2_AR1' rejects bounds on the unit root", {
-  expect_error(RW2_AR1(min = -1, max = 0.9),
-               "`min` is less than or equal to -1.")
-  expect_error(RW2_AR1(min = 0, max = 1),
-               "`max` is greater than or equal to 1.")
-  expect_error(RW2_AR1(sd = 0, min = -1, max = 0.9),
-               "`min` is less than or equal to -1.")
-  expect_error(RW2_AR1(sd = 0, min = 0, max = 1),
-               "`max` is greater than or equal to 1.")
+test_that("'RW2_AR1' allows bounds of -1 and 1 and rejects values outside", {
+  expect_s3_class(RW2_AR1(min = -1, max = 0.9), "bage_prior_rw2randomar")
+  expect_s3_class(RW2_AR1(min = 0, max = 1), "bage_prior_rw2randomar")
+  expect_s3_class(RW2_AR1(sd = 0, min = -1, max = 0.9), "bage_prior_rw2zeroar")
+  expect_s3_class(RW2_AR1(sd = 0, min = 0, max = 1), "bage_prior_rw2zeroar")
+  expect_error(RW2_AR1(min = -1.00001),
+               "`min` is less than -1.")
+  expect_error(RW2_AR1(sd = 0, max = 1.00001),
+               "`max` is greater than 1.")
   expect_s3_class(RW2_AR1(min = -0.5, max = 0.5), "bage_prior_rw2randomar")
   expect_s3_class(RW2_AR1(sd = 0, min = -0.5, max = 0.5), "bage_prior_rw2zeroar")
 })

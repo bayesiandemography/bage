@@ -197,7 +197,7 @@ AR <- function(n_coef = 2,
 #' where `s` is provided by the user.
 #' 
 #' Coefficient \eqn{\phi} is constrained
-#' to lie between `min` and `max`.
+#' to lie strictly between `min` and `max`.
 #' Its prior distribution is
 #' 
 #' \deqn{\phi = (\mathtt{max} - \mathtt{min}) \phi' + \mathtt{min}}
@@ -217,7 +217,8 @@ AR <- function(n_coef = 2,
 #' @param min,max Minimum and maximum values
 #' for autocorrelation coefficient.
 #' Defaults are `0.8` and `0.98`.
-#' Must be strictly between `-1` and `1`.
+#' Must lie between `-1` and `1`.
+#' The coefficient lies strictly between these values.
 #'
 #' @returns An object of class `"bage_prior_ar"`.
 #'
@@ -252,7 +253,7 @@ AR1 <- function(s = 1,
   check_scale(s, nm_x = "s", zero_ok = FALSE)
   check_scale(shape1, nm_x = "shape1", zero_ok = FALSE)
   check_scale(shape2, nm_x = "shape2", zero_ok = FALSE)
-  check_min_max_ar(min = min, max = max, open = TRUE)
+  check_min_max_ar(min = min, max = max)
   scale <- as.double(s)
   shape1 <- as.double(shape1)
   shape2 <- as.double(shape2)
@@ -318,7 +319,7 @@ AR1 <- function(s = 1,
 #' - \eqn{v} denotes position within the 'along' variable of the interaction.
 #'
 #' Coefficient \eqn{\phi} is constrained
-#' to lie between `min` and `max`.
+#' to lie strictly between `min` and `max`.
 #' Its prior distribution is
 #' 
 #' \deqn{\phi = (\mathtt{max} - \mathtt{min}) \phi' + \mathtt{min}}
@@ -354,7 +355,8 @@ AR1 <- function(s = 1,
 #' @param min,max Minimum and maximum values
 #' for damping coefficient.
 #' Defaults are `0.8` and `0.98`.
-#' Must be strictly between `-1` and `1`.
+#' Must lie between `-1` and `1`.
+#' The coefficient lies strictly between these values.
 #'
 #' @returns An object of class `"bage_prior_drwrandom"`
 #' or `"bage_prior_drwzero"`.
@@ -395,7 +397,7 @@ DRW <- function(s = 1,
   check_scale(sd, nm_x = "sd", zero_ok = TRUE)
   check_scale(shape1, nm_x = "shape1", zero_ok = FALSE)
   check_scale(shape2, nm_x = "shape2", zero_ok = FALSE)
-  check_min_max_ar(min = min, max = max, open = TRUE)
+  check_min_max_ar(min = min, max = max)
   check_df(df, nm_x = "df")
   scale <- as.double(s)
   sd <- as.double(sd)
@@ -484,7 +486,7 @@ DRW <- function(s = 1,
 #' - \eqn{v} denotes position within the 'along' variable of the interaction.
 #'
 #' Coefficient \eqn{\phi} is constrained
-#' to lie between `min` and `max`.
+#' to lie strictly between `min` and `max`.
 #' Its prior distribution is
 #' 
 #' \deqn{\phi = (\mathtt{max} - \mathtt{min}) \phi' + \mathtt{min}}
@@ -517,7 +519,8 @@ DRW <- function(s = 1,
 #' @param min,max Minimum and maximum values
 #' for damping coefficient.
 #' Defaults are `0.8` and `0.98`.
-#' Must be strictly between `-1` and `1`.
+#' Must lie between `-1` and `1`.
+#' The coefficient lies strictly between these values.
 #'
 #' @returns An object of class `"bage_prior_drw2random"`
 #' or `"bage_prior_drw2zero"`.
@@ -559,7 +562,7 @@ DRW2 <- function(s = 1,
   check_scale(sd_slope, nm_x = "sd_slope", zero_ok = FALSE)
   check_scale(shape1, nm_x = "shape1", zero_ok = FALSE)
   check_scale(shape2, nm_x = "shape2", zero_ok = FALSE)
-  check_min_max_ar(min = min, max = max, open = TRUE)
+  check_min_max_ar(min = min, max = max)
   check_df(df, nm_x = "df")
   if (!is.null(along))
     check_string(along, nm_x = "along")
@@ -939,7 +942,7 @@ Lin_AR <- function(n_coef = 2,
 #' where a value for `s` is provided by the user.
 #'
 #' Coefficient \eqn{\phi} is constrained
-#' to lie between `min` and `max`.
+#' to lie strictly between `min` and `max`.
 #' Its prior distribution is
 #' \deqn{\phi = (\mathtt{max} - \mathtt{min}) \phi' + \mathtt{min}}
 #' where
@@ -954,7 +957,8 @@ Lin_AR <- function(n_coef = 2,
 #' @param min,max Minimum and maximum values
 #' for autocorrelation coefficient in the AR process.
 #' Defaults are `0.8` and `0.98`.
-#' Must be strictly between `-1` and `1`.
+#' Must lie between `-1` and `1`.
+#' The coefficient lies strictly between these values.
 #'
 #' @returns An object of class `"bage_prior_linar"`.
 #'
@@ -985,7 +989,7 @@ Lin_AR1 <- function(s = 1,
                     sd_slope = 1,
                     along = NULL,
                     con = c("none", "by")) {
-  check_min_max_ar(min = min, max = max, open = TRUE)
+  check_min_max_ar(min = min, max = max)
   check_scale(s, nm_x = "s", zero_ok = FALSE)
   check_scale(shape1, nm_x = "shape1", zero_ok = FALSE)
   check_scale(shape2, nm_x = "shape2", zero_ok = FALSE)
@@ -1813,7 +1817,7 @@ RW2_AR <- function(s_rw = 1,
 #' where `s_ar` is provided by the user.
 #'
 #' Coefficient \eqn{\phi} is constrained
-#' to lie between `min` and `max`.
+#' to lie strictly between `min` and `max`.
 #' Its prior distribution is
 #' 
 #' \deqn{\phi = (\mathtt{max} - \mathtt{min}) \phi' + \mathtt{min}}
@@ -1843,7 +1847,8 @@ RW2_AR <- function(s_rw = 1,
 #' @param min,max Minimum and maximum values
 #' for autocorrelation coefficient in AR1 process.
 #' Defaults are `0.8` and `0.98`.
-#' Must be strictly between `-1` and `1`.
+#' Must lie between `-1` and `1`.
+#' The coefficient lies strictly between these values.
 #'
 #' @returns An object of class `"bage_prior_rw2randomar"`
 #' or `"bage_prior_rw2zeroar"`.
@@ -1884,7 +1889,7 @@ RW2_AR1 <- function(s_rw = 1,
   check_scale(shape1, nm_x = "shape1", zero_ok = FALSE)
   check_scale(shape2, nm_x = "shape2", zero_ok = FALSE)
   check_df(df, nm_x = "df")
-  check_min_max_ar(min = min, max = max, open = TRUE)
+  check_min_max_ar(min = min, max = max)
   if (!is.null(df))
     df <- as.double(df)
   if (!is.null(along))
@@ -2664,6 +2669,8 @@ SVD <- function(ssvd,
 #' for autocorrelation coefficient in `SVD_AR1()`,
 #' `SVD_DRW()`, and `SVD_DRW2()`.
 #' Defaults are `0.8` and `0.98`.
+#' Must lie between `-1` and `1`.
+#' The coefficient lies strictly between these values.
 #' @param con Constraints on parameters.
 #' Current choices are `"none"` and `"by"`.
 #' Default is `"none"`. See below for details.
@@ -2764,7 +2771,7 @@ SVD_AR1 <- function(ssvd,
   check_n_comp_svd(n_comp = n_comp, ssvd = ssvd)
   n_comp <- as.integer(n_comp)
   check_flag(x = indep, nm_x = "indep")
-  check_min_max_ar(min = min, max = max, open = TRUE)
+  check_min_max_ar(min = min, max = max)
   check_scale(s, nm_x = "s", zero_ok = FALSE)
   check_scale(shape1, nm_x = "shape1", zero_ok = FALSE)
   check_scale(shape2, nm_x = "shape2", zero_ok = FALSE)
@@ -2811,7 +2818,7 @@ SVD_DRW <- function(ssvd,
   check_flag(x = indep, nm_x = "indep")
   check_scale(s, nm_x = "s", zero_ok = FALSE)
   check_scale(sd, nm_x = "sd", zero_ok = TRUE)
-  check_min_max_ar(min = min, max = max, open = TRUE)
+  check_min_max_ar(min = min, max = max)
   check_scale(shape1, nm_x = "shape1", zero_ok = FALSE)
   check_scale(shape2, nm_x = "shape2", zero_ok = FALSE)
   check_df(df, nm_x = "df")
@@ -2878,7 +2885,7 @@ SVD_DRW2 <- function(ssvd,
   check_scale(s, nm_x = "s", zero_ok = FALSE)
   check_scale(sd, nm_x = "sd", zero_ok = TRUE)
   check_scale(sd_slope, nm_x = "sd_slope", zero_ok = FALSE)
-  check_min_max_ar(min = min, max = max, open = TRUE)
+  check_min_max_ar(min = min, max = max)
   check_scale(shape1, nm_x = "shape1", zero_ok = FALSE)
   check_scale(shape2, nm_x = "shape2", zero_ok = FALSE)
   check_df(df, nm_x = "df")

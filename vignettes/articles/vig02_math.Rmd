@@ -420,7 +420,7 @@ $A_0^{(m)}$ can be 0, implying that $\beta_{u,1}^{(m)}$ is fixed at 0.
 
 $A_{\tau}^{(m)}$ (`s`), `shape1`, and `shape2` must be positive.
 
-We require that $-1 < a_{0,m} < a_{1,m} < 1$.
+We require that $-1 \le a_{0,m} < a_{1,m} \le 1$. The coefficient $\phi_m$ lies strictly between these bounds.
 
 If `df` is supplied, the normal distributions for $\beta_{u,v}^{(m)}$, $v \ge 2$, are replaced by t distributions with $\nu_m$ degrees of freedom, in the model and in forecasts (Section \@ref(sec:t-innov)).
 
@@ -484,7 +484,7 @@ $A_0^{(m)}$ can be 0, implying that $\beta_{u,1}^{(m)}$ is fixed at 0.
 
 $A_{\eta}^{(m)}$, $A_{\tau}^{(m)}$ (`s`), `shape1`, and `shape2` must be positive.
 
-We require that $-1 < a_{0,m} < a_{1,m} < 1$.
+We require that $-1 \le a_{0,m} < a_{1,m} \le 1$. The coefficient $\phi_m$ lies strictly between these bounds.
 
 If `df` is supplied, the normal distributions for $\beta_{u,v}^{(m)}$, $v \ge 3$, are replaced by t distributions with $\nu_m$ degrees of freedom, in the model and in forecasts (Section \@ref(sec:t-innov)).
 
@@ -604,7 +604,7 @@ Special case of `AR()`, with extra options for autocorrelation coefficient.
   \phi_m^{\prime} & \sim \text{Beta}(S_1^{(m)}, S_2^{(m)}) \\
   \tau_m & \sim \text{N}^+\left(0, (A_{\tau}^{(m)})^2\right).
 \end{align}
-This is adapted from the specification used for AR1 densities in [TMB](http://kaskr.github.io/adcomp/classdensity_1_1AR1__t.html). It implies that the marginal variance of all $\beta_{u,v}^{(m)}$ is $\tau_m^2$. We require that $-1 < a_{0,m} < a_{1,m} < 1$.
+This is adapted from the specification used for AR1 densities in [TMB](http://kaskr.github.io/adcomp/classdensity_1_1AR1__t.html). It implies that the marginal variance of all $\beta_{u,v}^{(m)}$ is $\tau_m^2$. We require that $-1 \le a_{0,m} < a_{1,m} \le 1$. The coefficient $\phi_m$ lies strictly between these bounds.
 
 
 
@@ -833,7 +833,7 @@ $A_0^{(m)}$ can be 0, implying that $\alpha_{u,1}^{(m)}$ is fixed at 0.
 
 $A_{\tau}^{(m)}$ (`s_rw`), $A_{\eta}^{(m)}$ (`sd_slope`), $A_{\tilde{\tau}}^{(m)}$ (`s_ar`), `shape1`, `shape2`, and `df` (if supplied) must all be positive.
 
-We require that $-1 < a_{0,m} < a_{1,m} < 1$.
+We require that $-1 \le a_{0,m} < a_{1,m} \le 1$. The coefficient $\phi_m$ lies strictly between these bounds.
 
 When $U_m > 1$, constraints (Section \@ref(sec:constraints)) can be applied.
 
@@ -1094,7 +1094,7 @@ where $V_m \ge 2$.
 
 Note that $\sum_{v=1}^{V_m} \alpha_{u,v}^{(m)} = 0$.
 
-We require that $-1 < a_{0,m} < a_{1,m} < 1$.
+We require that $-1 \le a_{0,m} < a_{1,m} \le 1$. The coefficient $\phi_m$ lies strictly between these bounds.
 
 When $U_m > 1$, constraints (Section \@ref(sec:constraints)) can be applied.
 
@@ -2285,7 +2285,7 @@ The table lists the symbols used in the model. A symbol with two roles has one r
 | $\phi_m$ | Autocorrelation in an AR1 component. $\phi_m = a_{0,m} + (a_{1,m} - a_{0,m}) \phi_m^{\prime}$, with $\phi_m^{\prime} \sim \text{Beta}(S_1^{(m)}, S_2^{(m)})$. |
 | $\phi_k^{(m)}$ | Coefficient of lag $k$ in an AR prior of order $K_m$, obtained from the partial autocorrelations by the Durbin-Levinson recursion. |
 | $r_k^{(m)}$ | Partial autocorrelation at lag $k$. $(r_k^{(m)} + 1) / 2 \sim \text{Beta}(S_1^{(m)}, S_2^{(m)})$. |
-| $a_{0,m}$, $a_{1,m}$ | Lower and upper bounds for $\phi_m$, with $-1 < a_{0,m} < a_{1,m} < 1$. |
+| $a_{0,m}$, $a_{1,m}$ | Lower and upper bounds for $\phi_m$, with $-1 \le a_{0,m} < a_{1,m} \le 1$. The coefficient lies strictly between these bounds. |
 | $S_1^{(m)}$, $S_2^{(m)}$ | Shape parameters of the beta prior for $\phi_m^{\prime}$ or for $(r_k^{(m)} + 1) / 2$. |
 | $S_m$ | Length of the seasonal period in `RW_Seas()` and `RW2_Seas()`. |
 | $\lambda_{u,v}^{(m)}$ | Seasonal effect in `RW_Seas()` and `RW2_Seas()`. $\beta_{u,v}^{(m)} = \alpha_{u,v}^{(m)} + \lambda_{u,v}^{(m)}$. |

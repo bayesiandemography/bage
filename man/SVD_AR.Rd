@@ -137,7 +137,9 @@ Default is \code{"none"}. See below for details.}
 \item{min, max}{Minimum and maximum values
 for autocorrelation coefficient in \code{SVD_AR1()},
 \code{SVD_DRW()}, and \code{SVD_DRW2()}.
-Defaults are \code{0.8} and \code{0.98}.}
+Defaults are \code{0.8} and \code{0.98}.
+Must lie between \code{-1} and \code{1}.
+The coefficient lies strictly between these values.}
 
 \item{sd}{Standard deviation
 of initial value for random walks. Default is \code{1}.

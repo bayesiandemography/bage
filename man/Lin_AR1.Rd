@@ -27,7 +27,8 @@ Must be positive.}
 \item{min, max}{Minimum and maximum values
 for autocorrelation coefficient in the AR process.
 Defaults are \code{0.8} and \code{0.98}.
-Must be strictly between \code{-1} and \code{1}.}
+Must lie between \code{-1} and \code{1}.
+The coefficient lies strictly between these values.}
 
 \item{mean_slope}{Mean in prior for slope
 of line. Default is 0.}
@@ -108,7 +109,7 @@ has a half-normal prior
 where a value for \code{s} is provided by the user.
 
 Coefficient \eqn{\phi} is constrained
-to lie between \code{min} and \code{max}.
+to lie strictly between \code{min} and \code{max}.
 Its prior distribution is
 \deqn{\phi = (\mathtt{max} - \mathtt{min}) \phi' + \mathtt{min}}
 where
