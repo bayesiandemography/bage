@@ -24,10 +24,13 @@
 #'   Must not have NAs. When `type` is `"total"` or `"joint"`,
 #'   each matrix has `n_comp` columns. When `"type"` is `"indep"`,
 #'   each matrix has `2 * n_comp` columns.
-#' - `offset` List column of vectors.
-#'   Must have names, which
-#'   are identical to the rownames of the corresponding
-#'   element of `matrix`.
+#' - `offset` List column of lists of vectors.
+#'   Element `r` is the offset for the first `r` components.
+#'   Each list has length `n_comp`, including when `type`
+#'   is `"indep"`.
+#'   Each vector must have names, which are identical to the
+#'   rownames of the corresponding element of `matrix`.
+#'   Must not have NAs.
 #'
 #' `data` would normally be constructed using functions
 #' in package [bssvd](https://bayesiandemography.github.io/bssvd/).
@@ -74,12 +77,15 @@ ssvd <- function(data) {
                      i = "Actual categories: {.val {unique(data$type)}}.",
                      i = "Valid categories: {.val {type_valid}}."))
   ## 'labels_age', 'labels_sexgender', 'matrix', and 'offset'
-  ## are all list columns with no NAs
+  ## are all list columns. NAs in 'offset' are checked below.
   for (nm in c("labels_age", "labels_sexgender", "matrix", "offset")) {
     value <- data[[nm]]
     if (!is.list(value))
       cli::cli_abort(c("{.var {nm}} is not a list column.",
                        i = "{.var {nm}} has class {.cls {class(value)}}."))
+    ## 'offset' holds a list of vectors, so NAs are checked below
+    if (nm == "offset")
+      next
     has_na_val <- vapply(value, anyNA, TRUE)
     i_na_val <- match(TRUE, has_na_val, nomatch = 0L)
     if (i_na_val > 0L)
@@ -109,16 +115,19 @@ ssvd <- function(data) {
                      i = "Element {i_neq_age_sg} of {.var labels_age} has length {val_age}.",
                      i = "Element {i_neq_age_sg} of {.var labels_sexgender} has length {val_sg}."))
   }
-  ## elements of 'labels_age' and 'offset' have same length
-  len_off <- lengths(data$offset)
-  is_neq_age_off <- len_age != len_off
-  i_neq_age_off <- match(TRUE, is_neq_age_off, nomatch = 0L)
-  if (i_neq_age_off > 0L) {
-    val_age <- len_age[[i_neq_age_off]]
-    val_off <- len_off[[i_neq_age_off]]
-    cli::cli_abort(c("{.var labels_age} and {.var offset} are inconsistent.",
-                     i = "Element {i_neq_age_off} of {.var labels_age} has length {val_age}.",
-                     i = "Element {i_neq_age_off} of {.var offset} has length {val_off}."))
+  ## elements of 'offset' are lists of vectors, or a single NA
+  is_na_offset <- vapply(data$offset,
+                         function(x) is.atomic(x) && length(x) == 1L && anyNA(x),
+                         TRUE)
+  i_na_offset <- match(TRUE, is_na_offset, nomatch = 0L)
+  if (i_na_offset > 0L)
+    cli::cli_abort("Element {i_na_offset} of {.var offset} has NA.")
+  is_list_offset <- vapply(data$offset, is.list, TRUE)
+  i_nonlist_offset <- match(FALSE, is_list_offset, nomatch = 0L)
+  if (i_nonlist_offset > 0L) {
+    cls_offset <- class(data$offset[[i_nonlist_offset]])
+    cli::cli_abort(c("Element {i_nonlist_offset} of {.var offset} is not a list.",
+                     i = "Element {i_nonlist_offset} has class {.cls {cls_offset}}."))
   }
   ## 'matrix' consists of sparse matrices
   is_mat <- vapply(data$matrix, methods::is, TRUE, "sparseMatrix")
@@ -126,21 +135,6 @@ ssvd <- function(data) {
   if (i_nonmat > 0L)
     cli::cli_abort(c("Element {i_nonmat} of {.var matrix} is not a sparse matrix.",
                      i = "Element {i_nonmat} has class {.cls {class(data$matrix[[i_nonmat]])}}."))
-  ## all elements of 'offset' are numeric
-  is_num <- vapply(data$offset, is.numeric, TRUE)
-  i_nonnum <- match(FALSE, is_num, nomatch = 0L)
-  if (i_nonnum > 0L)
-    cli::cli_abort(c("Element {i_nonnum} of {.var offset} is non-numeric.",
-                     i = "Element {i_nonnum} has class {.cls {class(data$offset[[i_nonnum]])}}."))
-  ## nrow(matrix) == length(offset)
-  nrow_matrix <- vapply(data$matrix, nrow, 1L)
-  length_offset <- vapply(data$offset, length, 1L)
-  is_eq <- nrow_matrix == length_offset
-  i_uneq <- match(FALSE, is_eq, nomatch = 0L)
-  if (i_uneq > 0L)
-    cli::cli_abort(c("{.var matrix} and {.var offset} not consistent.",
-                     i = "Element {i_uneq} of {.var matrix} has {nrow_matrix[[i_uneq]]} rows.",
-                     i = "Element {i_uneq} of {.var offset} has length {length_offset[[i_uneq]]}."))
   ## elements of 'matrix' have 'n_comp' columns if type is "total" or "joint"
   ## and 2 * 'n_comp' columns if type is "indep"
   ncol_matrix <- vapply(data$matrix, ncol, 1L)
@@ -159,25 +153,103 @@ ssvd <- function(data) {
                                "{.val {ncol_matrix[[i_ncol_unex]]}}."),
                      i = paste("Element {.val {i_ncol_unex}} of {.var matrix} has type",
                                "{.val {data$type[[i_ncol_unex]]}}.")))
+  ## each element of 'offset' has one vector per component.
+  ## Element r is the offset for the first r components.
+  ## When type is "indep", the list still has length n_comp.
+  n_comp <- ncol_total_joint_1
+  n_offset <- lengths(data$offset)
+  is_n_offset <- n_offset == n_comp
+  i_n_offset <- match(FALSE, is_n_offset, nomatch = 0L)
+  if (i_n_offset > 0L) {
+    val_n_offset <- n_offset[[i_n_offset]]
+    val_type <- data$type[[i_n_offset]]
+    cli::cli_abort(c("Element {i_n_offset} of {.var offset} does not have one vector per component.",
+                     i = "Element {i_n_offset} has length {val_n_offset}.",
+                     i = "Element {i_n_offset} has type {.val {val_type}}.",
+                     i = "Number of components: {n_comp}."))
+  }
+  ## components of 'offset' have no NA
+  has_na_comp <- lapply(data$offset, function(offset) vapply(offset, anyNA, TRUE))
+  i_na_comp <- match(TRUE, vapply(has_na_comp, any, TRUE), nomatch = 0L)
+  if (i_na_comp > 0L) {
+    r_na_comp <- match(TRUE, has_na_comp[[i_na_comp]], nomatch = 0L)
+    cli::cli_abort("Component {r_na_comp} of element {i_na_comp} of {.var offset} has NA.")
+  }
+  ## components of 'offset' are numeric vectors
+  is_num_vec <- lapply(data$offset,
+                       function(offset) vapply(offset,
+                                               function(x) is.numeric(x) && is.null(dim(x)),
+                                               TRUE))
+  i_nonnum <- match(FALSE, vapply(is_num_vec, all, TRUE), nomatch = 0L)
+  if (i_nonnum > 0L) {
+    r_nonnum <- match(FALSE, is_num_vec[[i_nonnum]], nomatch = 0L)
+    cls_comp <- class(data$offset[[i_nonnum]][[r_nonnum]])
+    cli::cli_abort(c("Component {r_nonnum} of element {i_nonnum} of {.var offset} is not a numeric vector.",
+                     i = "Component {r_nonnum} has class {.cls {cls_comp}}."))
+  }
+  ## each component has the same length as 'labels_age'
+  len_comp <- lapply(data$offset, lengths)
+  is_len_age <- mapply(function(len, n_age) all(len == n_age),
+                       len_comp,
+                       len_age)
+  i_neq_age_off <- match(FALSE, is_len_age, nomatch = 0L)
+  if (i_neq_age_off > 0L) {
+    r_neq_age_off <- match(TRUE, len_comp[[i_neq_age_off]] != len_age[[i_neq_age_off]], nomatch = 0L)
+    val_age <- len_age[[i_neq_age_off]]
+    val_off <- len_comp[[i_neq_age_off]][[r_neq_age_off]]
+    cli::cli_abort(c("{.var labels_age} and {.var offset} are inconsistent.",
+                     i = "Element {i_neq_age_off} of {.var labels_age} has length {val_age}.",
+                     i = paste("Component {r_neq_age_off} of element {i_neq_age_off}",
+                               "of {.var offset} has length {val_off}.")))
+  }
+  ## each component has length nrow(matrix)
+  nrow_matrix <- vapply(data$matrix, nrow, 1L)
+  is_len_nrow <- mapply(function(len, n_row) all(len == n_row),
+                        len_comp,
+                        nrow_matrix)
+  i_neq_nrow <- match(FALSE, is_len_nrow, nomatch = 0L)
+  if (i_neq_nrow > 0L) {
+    r_neq_nrow <- match(TRUE, len_comp[[i_neq_nrow]] != nrow_matrix[[i_neq_nrow]], nomatch = 0L)
+    val_nrow <- nrow_matrix[[i_neq_nrow]]
+    val_off <- len_comp[[i_neq_nrow]][[r_neq_nrow]]
+    cli::cli_abort(c("{.var matrix} and {.var offset} not consistent.",
+                     i = "Element {i_neq_nrow} of {.var matrix} has {val_nrow} rows.",
+                     i = paste("Component {r_neq_nrow} of element {i_neq_nrow}",
+                               "of {.var offset} has length {val_off}.")))
+  }
   ## elements of 'matrix' have rownames
   rn_matrix <- lapply(data$matrix, rownames)
   is_rn_null <- vapply(rn_matrix, is.null, TRUE)
   i_rn_null <- match(TRUE, is_rn_null, nomatch = 0L)
   if (i_rn_null > 0L)
     cli::cli_abort("Element {i_rn_null} of {.var matrix} does not have rownames.")
-  ## elements of 'offset' have names
-  nm_offset_mod <- lapply(data$offset, names)
-  is_nm_null <- vapply(nm_offset_mod, is.null, TRUE)
+  ## components of 'offset' have names
+  nm_comp <- lapply(data$offset, function(offset) lapply(offset, names))
+  is_nm_null <- vapply(nm_comp,
+                       function(nms) any(vapply(nms, is.null, TRUE)),
+                       TRUE)
   i_nm_null <- match(TRUE, is_nm_null, nomatch = 0L)
-  if (i_nm_null > 0L)
-    cli::cli_abort("Element {i_nm_null} of {.var offset} does not have names.")
-  ## rownames in matrix match names in offset
-  is_same_nm <- mapply(identical, rn_matrix, nm_offset_mod)
+  if (i_nm_null > 0L) {
+    r_nm_null <- match(TRUE, vapply(nm_comp[[i_nm_null]], is.null, TRUE), nomatch = 0L)
+    cli::cli_abort(paste("Component {r_nm_null} of element {i_nm_null}",
+                         "of {.var offset} does not have names."))
+  }
+  ## names of each component match rownames of 'matrix'
+  is_same_nm <- mapply(function(nms, rn) all(vapply(nms, identical, TRUE, y = rn)),
+                       nm_comp,
+                       rn_matrix)
   i_diff_nm <- match(FALSE, is_same_nm, nomatch = 0L)
-  if (i_diff_nm > 0L)
+  if (i_diff_nm > 0L) {
+    r_diff_nm <- match(FALSE,
+                       vapply(nm_comp[[i_diff_nm]], identical, TRUE, y = rn_matrix[[i_diff_nm]]),
+                       nomatch = 0L)
+    val_rn <- rn_matrix[[i_diff_nm]]
+    val_nm <- nm_comp[[i_diff_nm]][[r_diff_nm]]
     cli::cli_abort(c("{.var matrix} and {.var offset} not consistent.",
-                     i = "Element {i_diff_nm} of {.var matrix} has rownames {.val {rn_matrix[[i_diff_nm]]}}.",
-                     i = "Element {i_diff_nm} of {.var offset} has names {.val {nm_offset_mod[[i_diff_nm]]}}."))
+                     i = "Element {i_diff_nm} of {.var matrix} has rownames {.val {val_rn}}.",
+                     i = paste("Component {r_diff_nm} of element {i_diff_nm}",
+                               "of {.var offset} has names {.val {val_nm}}.")))
+  }
   ## no duplicates
   is_dup <- duplicated(data[c("version", "type", "labels_age", "labels_sexgender")])
   i_dup <- match(TRUE, is_dup, nomatch = 0L)
