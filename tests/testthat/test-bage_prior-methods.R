@@ -4941,8 +4941,8 @@ test_that("'forecast_term' with AR con by continues one reduced series", {
   Z <- make_matrix_unconstr_constr(2)
   beta_second_last <- components$.fitted[c(7, 12)]
   beta_last <- components$.fitted[c(8, 13)]
-  alpha_second_last <- t(Z) %*% beta_second_last
-  alpha_last <- t(Z) %*% beta_last
+  alpha_second_last <- rvec_matmult(t(Z), beta_second_last)
+  alpha_last <- rvec_matmult(t(Z), beta_last)
   n_along_est <- 5
   n_free <- 1
   ar_est_free <- rep(alpha_last[[1]], times = n_along_est * n_free)
@@ -4957,7 +4957,7 @@ test_that("'forecast_term' with AR con by continues one reduced series", {
                                 matrix_along_by_est = matrix(0:4, ncol = 1),
                                 matrix_along_by_forecast = matrix(0:5, ncol = 1))
   m <- make_matrix_unconstr_constr_along(c(6, 2))
-  expect_equal(ans$.fitted, m %*% alpha_forecast)
+  expect_equal(ans$.fitted, rvec_matmult(m, alpha_forecast))
 })
 
 test_that("'forecast_term' works with bage_prior_drwrandom", {
@@ -5055,7 +5055,7 @@ test_that("'forecast_term' with DRW con by and finite df continues one reduced w
                        labels_forecast = labels_forecast)
   Z <- make_matrix_unconstr_constr(2)
   beta_last <- components$.fitted[c(7, 12)]
-  alpha_last <- t(Z) %*% beta_last
+  alpha_last <- rvec_matmult(t(Z), beta_last)
   sd <- components$.fitted[1]
   coef <- components$.fitted[2]
   set.seed(1)
@@ -5066,7 +5066,7 @@ test_that("'forecast_term' with DRW con by and finite df continues one reduced w
     alpha_forecast[j] <- state
   }
   m <- make_matrix_unconstr_constr_along(c(6, 2))
-  expect_equal(ans$.fitted, m %*% alpha_forecast)
+  expect_equal(ans$.fitted, rvec_matmult(m, alpha_forecast))
 })
 
 test_that("'forecast_term' works with bage_prior_drwzero", {
@@ -5194,8 +5194,8 @@ test_that("'forecast_term' with DRW2 con by and finite df continues one reduced 
   Z <- make_matrix_unconstr_constr(2)
   beta_second_last <- components$.fitted[c(6, 11)]
   beta_last <- components$.fitted[c(7, 12)]
-  alpha_second_last <- t(Z) %*% beta_second_last
-  alpha_last <- t(Z) %*% beta_last
+  alpha_second_last <- rvec_matmult(t(Z), beta_second_last)
+  alpha_last <- rvec_matmult(t(Z), beta_last)
   sd <- components$.fitted[1]
   coef <- components$.fitted[2]
   set.seed(1)
@@ -5210,7 +5210,7 @@ test_that("'forecast_term' with DRW2 con by and finite df continues one reduced 
     alpha_forecast[j] <- state
   }
   m <- make_matrix_unconstr_constr_along(c(6, 2))
-  expect_equal(ans$.fitted, m %*% alpha_forecast)
+  expect_equal(ans$.fitted, rvec_matmult(m, alpha_forecast))
 })
 
 test_that("'forecast_term' works with bage_prior_lin - con is 'none'", {
@@ -5420,12 +5420,12 @@ test_that("'forecast_term' works with bage_prior_linar - con is 'by'", {
                                    ncol = n_free)
     s_tail <- seq(to = n_along_est, length.out = n_coef)
     beta_last <- error_est[matrix_est[n_along_est, ] + 1L]
-    alpha_last <- t(Z) %*% beta_last
+    alpha_last <- rvec_matmult(t(Z), beta_last)
     error_free <- rep(alpha_last[[1L]], times = n_along_est * n_free)
     for (j in seq_len(n_coef)) {
       i_time <- s_tail[[j]]
       beta <- error_est[matrix_est[i_time, ] + 1L]
-      alpha <- t(Z) %*% beta
+      alpha <- rvec_matmult(t(Z), beta)
       i_free <- matrix_est_free[i_time, ] + 1L
       error_free[i_free] <- alpha
     }
@@ -5435,7 +5435,7 @@ test_that("'forecast_term' works with bage_prior_linar - con is 'by'", {
                                        matrix_along_by_est = matrix_est_free,
                                        matrix_along_by_forecast = matrix_forecast_free)
     m <- make_matrix_unconstr_constr_along(c(n_along_forecast, n_by))
-    error_forecast <- m %*% error_forecast_free
+    error_forecast <- rvec_matmult(m, error_forecast_free)
     effect_forecast <- trend_forecast + error_forecast
     n_level <- n_along_forecast * n_by
     expect_equal(ans$.fitted[seq_len(n_level)],
@@ -5737,7 +5737,7 @@ test_that("'forecast_term' with RW con by and finite df continues one reduced wa
                        labels_forecast = labels_forecast)
   Z <- make_matrix_unconstr_constr(2)
   beta_last <- components$.fitted[c(6, 11)]
-  alpha <- t(Z) %*% beta_last
+  alpha <- rvec_matmult(t(Z), beta_last)
   sd <- components$.fitted[1]
   set.seed(1)
   alpha_forecast <- rep(alpha, times = 6)
@@ -5746,7 +5746,7 @@ test_that("'forecast_term' with RW con by and finite df continues one reduced wa
     alpha_forecast[j] <- alpha
   }
   m <- make_matrix_unconstr_constr_along(c(6, 2))
-  expect_equal(ans$.fitted, m %*% alpha_forecast)
+  expect_equal(ans$.fitted, rvec_matmult(m, alpha_forecast))
 })
 
 test_that("'forecast_term' with RW con by continues the reduced walk when time is not first", {
@@ -5778,7 +5778,7 @@ test_that("'forecast_term' with RW con by continues the reduced walk when time i
                        labels_forecast = labels_forecast)
   Z <- make_matrix_unconstr_constr(2)
   beta_last <- components$.fitted[c(10, 11)]
-  alpha <- t(Z) %*% beta_last
+  alpha <- rvec_matmult(t(Z), beta_last)
   sd <- components$.fitted[1]
   set.seed(1)
   alpha_forecast <- rep(alpha, times = 3)
@@ -5789,7 +5789,7 @@ test_that("'forecast_term' with RW con by continues the reduced walk when time i
   m_z <- make_matrix_unconstr_constr_along(c(3, 2))
   m_from <- make_matrix_perm_along_from_front(i_along = 2L,
                                               dim_after = c(2, 3))
-  expect_equal(ans$.fitted, (m_from %*% m_z) %*% alpha_forecast)
+  expect_equal(ans$.fitted, rvec_matmult(m_from %*% m_z, alpha_forecast))
 })
 
 test_that("'forecast_term' works with bage_prior_rwrandomseasfix", {
@@ -5966,7 +5966,7 @@ test_that("'forecast_term' with RW_Seas con by and finite df continues the reduc
                                    nrow = n_along_forecast,
                                    ncol = n_free)
     i_last <- matrix_along_by_est[n_along_est, ] + 1L
-    alpha_last <- t(Z) %*% rw_est[i_last]
+    alpha_last <- rvec_matmult(t(Z), rw_est[i_last])
     rw_est_free <- rep(alpha_last[[1L]], times = n_along_est * n_free)
     i_last_free <- matrix_est_free[n_along_est, ] + 1L
     rw_est_free[i_last_free] <- alpha_last
@@ -5974,7 +5974,7 @@ test_that("'forecast_term' with RW_Seas con by and finite df continues the reduc
     seas_est_free <- rep(seas_est[[1L]], times = n_along_est * n_free)
     for (i_tail in s_tail) {
       i_beta <- matrix_along_by_est[i_tail, ] + 1L
-      alpha <- t(Z) %*% seas_est[i_beta]
+      alpha <- rvec_matmult(t(Z), seas_est[i_beta])
       i_alpha <- matrix_est_free[i_tail, ] + 1L
       seas_est_free[i_alpha] <- alpha
     }
@@ -5998,8 +5998,8 @@ test_that("'forecast_term' with RW_Seas con by and finite df continues the reduc
                                     matrix_along_by_est = matrix_est_free,
                                     matrix_along_by_forecast = matrix_forecast_free)
     m <- make_matrix_unconstr_constr_along(c(n_along_forecast, n_by))
-    rw_forecast <- m %*% rw_free
-    seas_forecast <- m %*% seas_free
+    rw_forecast <- rvec_matmult(m, rw_free)
+    seas_forecast <- rvec_matmult(m, seas_free)
     n_level <- n_along_forecast * n_by
     expect_equal(ans$.fitted[seq_len(n_level)],
                  rw_forecast + seas_forecast,
@@ -6634,8 +6634,8 @@ test_that("'forecast_term' with RW2 con by and finite df continues one reduced w
   Z <- make_matrix_unconstr_constr(2)
   beta_second_last <- components$.fitted[c(5, 10)]
   beta_last <- components$.fitted[c(6, 11)]
-  alpha_second_last <- t(Z) %*% beta_second_last
-  alpha_last <- t(Z) %*% beta_last
+  alpha_second_last <- rvec_matmult(t(Z), beta_second_last)
+  alpha_last <- rvec_matmult(t(Z), beta_last)
   sd <- components$.fitted[1]
   set.seed(1)
   alpha_forecast <- rep(alpha_last, times = 6)
@@ -6648,7 +6648,7 @@ test_that("'forecast_term' with RW2 con by and finite df continues one reduced w
     alpha_forecast[j] <- state
   }
   m <- make_matrix_unconstr_constr_along(c(6, 2))
-  expect_equal(ans$.fitted, m %*% alpha_forecast)
+  expect_equal(ans$.fitted, rvec_matmult(m, alpha_forecast))
 })
 
 test_that("'forecast_term' works with bage_prior_rw2randomar - n_by = 1", {
@@ -7469,8 +7469,8 @@ test_that("'forecast_term' with RW2_Seas con by and finite df continues the redu
                                    ncol = n_free)
     i_last <- matrix_along_by_est[n_along_est, ] + 1L
     i_second_last <- matrix_along_by_est[n_along_est - 1L, ] + 1L
-    alpha_last <- t(Z) %*% rw_est[i_last]
-    alpha_second_last <- t(Z) %*% rw_est[i_second_last]
+    alpha_last <- rvec_matmult(t(Z), rw_est[i_last])
+    alpha_second_last <- rvec_matmult(t(Z), rw_est[i_second_last])
     rw_est_free <- rep(alpha_last[[1L]], times = n_along_est * n_free)
     i_last_free <- matrix_est_free[n_along_est, ] + 1L
     i_second_last_free <- matrix_est_free[n_along_est - 1L, ] + 1L
@@ -7480,7 +7480,7 @@ test_that("'forecast_term' with RW2_Seas con by and finite df continues the redu
     seas_est_free <- rep(seas_est[[1L]], times = n_along_est * n_free)
     for (i_tail in s_tail) {
       i_beta <- matrix_along_by_est[i_tail, ] + 1L
-      alpha <- t(Z) %*% seas_est[i_beta]
+      alpha <- rvec_matmult(t(Z), seas_est[i_beta])
       i_alpha <- matrix_est_free[i_tail, ] + 1L
       seas_est_free[i_alpha] <- alpha
     }
@@ -7504,8 +7504,8 @@ test_that("'forecast_term' with RW2_Seas con by and finite df continues the redu
                                     matrix_along_by_est = matrix_est_free,
                                     matrix_along_by_forecast = matrix_forecast_free)
     m <- make_matrix_unconstr_constr_along(c(n_along_forecast, n_by))
-    rw_forecast <- m %*% rw_free
-    seas_forecast <- m %*% seas_free
+    rw_forecast <- rvec_matmult(m, rw_free)
+    seas_forecast <- rvec_matmult(m, seas_free)
     n_level <- n_along_forecast * n_by
     expect_equal(ans$.fitted[seq_len(n_level)],
                  rw_forecast + seas_forecast,

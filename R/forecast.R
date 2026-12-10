@@ -102,12 +102,12 @@ forecast_ar_con_by <- function(prior,
                                           nrow = n_along_forecast,
                                           ncol = n_free)
   beta_last <- ar_est[matrix_along_by_est[n_along_est, ] + 1L]
-  alpha_last <- t(Z) %*% beta_last
+  alpha_last <- rvec_matmult(t(Z), beta_last)
   ar_est_free <- rep(alpha_last[[1L]], times = n_along_est * n_free)
   for (j in seq_len(n_coef)) {
     i_time <- s_tail[[j]]
     beta <- ar_est[matrix_along_by_est[i_time, ] + 1L]
-    alpha <- t(Z) %*% beta
+    alpha <- rvec_matmult(t(Z), beta)
     i_free <- matrix_along_by_est_free[i_time, ] + 1L
     ar_est_free[i_free] <- alpha
   }
@@ -122,7 +122,7 @@ forecast_ar_con_by <- function(prior,
   m_from <- make_matrix_perm_along_from_front(i_along = i_along,
                                               dim_after = dim)
   m <- m_from %*% m_z
-  m %*% alpha_forecast
+  rvec_matmult(m, alpha_forecast)
 }
 
 
@@ -349,7 +349,7 @@ forecast_drw_con_by <- function(prior,
   dim <- lengths(dimnames_term)
   dim_by <- dim[-i_along]
   Z <- make_matrix_unconstr_constr(dim_by)
-  alpha_last <- t(Z) %*% beta_last
+  alpha_last <- rvec_matmult(t(Z), beta_last)
   n_free <- ncol(Z)
   matrix_along_by_est_free <- matrix(seq_len(n_along_est * n_free) - 1L,
                                      nrow = n_along_est,
@@ -372,7 +372,7 @@ forecast_drw_con_by <- function(prior,
   m_from <- make_matrix_perm_along_from_front(i_along = i_along,
                                               dim_after = dim)
   m <- m_from %*% m_z
-  m %*% alpha_forecast
+  rvec_matmult(m, alpha_forecast)
 }
 
 
@@ -518,8 +518,8 @@ forecast_drw2_con_by <- function(prior,
   dim <- lengths(dimnames_term)
   dim_by <- dim[-i_along]
   Z <- make_matrix_unconstr_constr(dim_by)
-  alpha_last <- t(Z) %*% beta_last
-  alpha_second_last <- t(Z) %*% beta_second_last
+  alpha_last <- rvec_matmult(t(Z), beta_last)
+  alpha_second_last <- rvec_matmult(t(Z), beta_second_last)
   n_free <- ncol(Z)
   matrix_along_by_est_free <- matrix(seq_len(n_along_est * n_free) - 1L,
                                      nrow = n_along_est,
@@ -544,7 +544,7 @@ forecast_drw2_con_by <- function(prior,
   m_from <- make_matrix_perm_along_from_front(i_along = i_along,
                                               dim_after = dim)
   m <- m_from %*% m_z
-  m %*% alpha_forecast
+  rvec_matmult(m, alpha_forecast)
 }
 
 
@@ -850,7 +850,7 @@ forecast_rw_con_by <- function(prior,
   dim <- lengths(dimnames_term)
   dim_by <- dim[-i_along]
   Z <- make_matrix_unconstr_constr(dim_by)
-  alpha_last <- t(Z) %*% beta_last
+  alpha_last <- rvec_matmult(t(Z), beta_last)
   n_free <- ncol(Z)
   matrix_along_by_est_free <- matrix(seq_len(n_along_est * n_free) - 1L,
                                      nrow = n_along_est,
@@ -872,7 +872,7 @@ forecast_rw_con_by <- function(prior,
   m_from <- make_matrix_perm_along_from_front(i_along = i_along,
                                               dim_after = dim)
   m <- m_from %*% m_z
-  m %*% alpha_forecast
+  rvec_matmult(m, alpha_forecast)
 }
 
 
@@ -1011,8 +1011,8 @@ forecast_rw2_con_by <- function(prior,
   dim <- lengths(dimnames_term)
   dim_by <- dim[-i_along]
   Z <- make_matrix_unconstr_constr(dim_by)
-  alpha_last <- t(Z) %*% beta_last
-  alpha_second_last <- t(Z) %*% beta_second_last
+  alpha_last <- rvec_matmult(t(Z), beta_last)
+  alpha_second_last <- rvec_matmult(t(Z), beta_second_last)
   n_free <- ncol(Z)
   matrix_along_by_est_free <- matrix(seq_len(n_along_est * n_free) - 1L,
                                      nrow = n_along_est,
@@ -1036,7 +1036,7 @@ forecast_rw2_con_by <- function(prior,
   m_from <- make_matrix_perm_along_from_front(i_along = i_along,
                                               dim_after = dim)
   m <- m_from %*% m_z
-  m %*% alpha_forecast
+  rvec_matmult(m, alpha_forecast)
 }
 
 
@@ -1292,7 +1292,7 @@ forecast_seasfix_con_by <- function(prior,
   for (i_tail in s_tail) {
     i_beta <- matrix_along_by_est[i_tail, ] + 1L
     beta <- seas_est[i_beta]
-    alpha <- t(Z) %*% beta
+    alpha <- rvec_matmult(t(Z), beta)
     i_alpha <- matrix_along_by_est_free[i_tail, ] + 1L
     seas_est_free[i_alpha] <- alpha
   }
@@ -1306,7 +1306,7 @@ forecast_seasfix_con_by <- function(prior,
   m_from <- make_matrix_perm_along_from_front(i_along = i_along,
                                               dim_after = dim)
   m <- m_from %*% m_z
-  m %*% alpha_forecast
+  rvec_matmult(m, alpha_forecast)
 }
 
 
@@ -1363,7 +1363,7 @@ forecast_seasvary_con_by <- function(prior,
   for (i_tail in s_tail) {
     i_beta <- matrix_along_by_est[i_tail, ] + 1L
     beta <- seas_est[i_beta]
-    alpha <- t(Z) %*% beta
+    alpha <- rvec_matmult(t(Z), beta)
     i_alpha <- matrix_along_by_est_free[i_tail, ] + 1L
     seas_est_free[i_alpha] <- alpha
   }
@@ -1378,7 +1378,7 @@ forecast_seasvary_con_by <- function(prior,
   m_from <- make_matrix_perm_along_from_front(i_along = i_along,
                                               dim_after = dim)
   m <- m_from %*% m_z
-  m %*% alpha_forecast
+  rvec_matmult(m, alpha_forecast)
 }
 
 

@@ -146,7 +146,7 @@ con_by_fitted <- function(prior,
   dim <- lengths(dimnames_term)
   m <- make_matrix_con_by(i_along = i_along,
                           dim = dim)
-  fitted <- m %*% fitted
+  fitted <- rvec_matmult(m, fitted)
 }
 
 
@@ -440,7 +440,7 @@ get_datamod_prob <- function(datamod, components) {
   is_prob <- (components$term == "datamod"
     & components$component == "prob")
   prob <- components$.fitted[is_prob]
-  prob <- prob_matrix_outcome %*% prob
+  prob <- rvec_matmult(prob_matrix_outcome, prob)
   prob
 }
 
@@ -459,7 +459,7 @@ get_datamod_rate <- function(datamod, components) {
   is_rate <- (components$term == "datamod"
     & components$component == "rate")
   rate <- components$.fitted[is_rate]
-  rate <- rate_matrix_outcome %*% rate
+  rate <- rvec_matmult(rate_matrix_outcome, rate)
   rate
 }
 
