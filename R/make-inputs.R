@@ -354,7 +354,7 @@ get_is_in_lik_covariates <- function(mod) {
     formula <- mod$formula_covariates
     vars <- all.vars(formula)
     data_vars <- data[vars]
-    stats::complete.cases(data_vars)
+    complete_cases_cols(data_vars)
   }
   else
     rep(TRUE, times = nrow(data))
@@ -376,7 +376,27 @@ get_is_in_lik_effects <- function(mod) {
   data <- mod$data
   vars <- all.vars(formula[-2L])
   data_vars <- data[vars]
-  stats::complete.cases(data_vars)
+  complete_cases_cols(data_vars)
+}
+
+
+## HAS_TESTS
+#' Rows With No Missing Values, One Column at a Time
+#'
+#' `stats::complete.cases()` on a data frame rejects a
+#' `POSIXlt` column, because that column is a list.
+#' Applying it to each column accepts a `POSIXlt` vector.
+#'
+#' @param data A data frame.
+#'
+#' @returns A logical vector of length `nrow(data)`.
+#'
+#' @noRd
+complete_cases_cols <- function(data) {
+  ans <- rep(TRUE, times = nrow(data))
+  for (j in seq_len(ncol(data)))
+    ans <- ans & stats::complete.cases(data[[j]])
+  ans
 }
 
 

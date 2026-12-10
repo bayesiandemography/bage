@@ -1250,10 +1250,16 @@ test_that("'forecast_rw2_ar' with finite df continues the reduced walk and AR", 
   var_time <- "year"
   var_age <- "age"
   labels_forecast <- as.character(2006:2011)
+  fitted_hyper <- rvec::runif_rvec(n = 4, n_draw = 10)
+  pacf <- rbind(as.numeric(fitted_hyper[2]),
+                as.numeric(fitted_hyper[3]))
+  phi <- pacf_to_ar(pacf)
+  fitted_hyper[2] <- rvec::rvec_dbl(matrix(phi[1, ], nrow = 1L))
+  fitted_hyper[3] <- rvec::rvec_dbl(matrix(phi[2, ], nrow = 1L))
   components <- vctrs::vec_rbind(tibble::tibble(term = "year:reg",
                                                 component = "hyper",
                                                 level = c("scale_rw", "coef1", "coef2", "sd_ar"),
-                                                .fitted = rvec::runif_rvec(n = 4, n_draw = 10)),
+                                                .fitted = fitted_hyper),
                                  tibble::tibble(term = "year:reg",
                                                 component = rep(c("trend", "error"), each = 10),
                                                 level = rep(paste(2001:2005,
@@ -1311,10 +1317,16 @@ test_that("'forecast_rw2_ar' with sd 0 and finite df continues the reduced walk 
   var_time <- "year"
   var_age <- "age"
   labels_forecast <- as.character(2006:2011)
+  fitted_hyper <- rvec::runif_rvec(n = 4, n_draw = 10)
+  pacf <- rbind(as.numeric(fitted_hyper[2]),
+                as.numeric(fitted_hyper[3]))
+  phi <- pacf_to_ar(pacf)
+  fitted_hyper[2] <- rvec::rvec_dbl(matrix(phi[1, ], nrow = 1L))
+  fitted_hyper[3] <- rvec::rvec_dbl(matrix(phi[2, ], nrow = 1L))
   components <- vctrs::vec_rbind(tibble::tibble(term = "year:reg",
                                                 component = "hyper",
                                                 level = c("scale_rw", "coef1", "coef2", "sd_ar"),
-                                                .fitted = rvec::runif_rvec(n = 4, n_draw = 10)),
+                                                .fitted = fitted_hyper),
                                  tibble::tibble(term = "year:reg",
                                                 component = rep(c("trend", "error"), each = 10),
                                                 level = rep(paste(2001:2005,

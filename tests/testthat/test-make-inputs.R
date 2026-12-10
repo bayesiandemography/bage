@@ -465,6 +465,20 @@ test_that("'get_is_in_lik_effects' works with NAs", {
     expect_identical(ans_obtained, ans_expected)
 })
 
+test_that("'get_is_in_lik_effects' accepts a POSIXlt time variable", {
+  data <- data.frame(age = 1:3,
+                     y = 1L,
+                     exposure = 1)
+  data$time <- as.POSIXlt(paste0(2020:2022, "-01-01"), tz = "UTC")
+  data$time[2] <- NA
+  mod <- mod_pois(y ~ age + time,
+                  data = data,
+                  exposure = exposure)
+  ans_obtained <- get_is_in_lik_effects(mod)
+  ans_expected <- c(TRUE, FALSE, TRUE)
+  expect_identical(ans_obtained, ans_expected)
+})
+
 
 ## 'get_is_in_lik_offset' -----------------------------------------------------
 
