@@ -703,9 +703,14 @@ make_matrix_perm_along_from_front <- function(i_along, dim_after) {
     perm_after <- match(s, perm_before)
     a0 <- array(seq_len(n), dim = dim_before)
     a1 <- aperm(a0, perm = perm_after)
+    ## Matrix 1.5-1 infers Dim from max(i) and max(j). For an
+    ## empty matrix that maximum is -Inf, which is not a valid Dim.
+    n_dim <- as.integer(n)
+    dims <- c(n_dim, n_dim)
     Matrix::sparseMatrix(i = seq_len(n),
                          j = a1,
-                         x = rep(1, times = n))
+                         x = rep(1, times = n),
+                         dims = dims)
   }
 }
 
@@ -732,9 +737,14 @@ make_matrix_perm_along_to_front <- function(i_along, dim_after) {
     dim_before <- dim_after[match(s, perm)]
     a0 <- array(seq_len(n), dim = dim_before)
     a1 <- aperm(a0, perm = perm)
+    ## Matrix 1.5-1 infers Dim from max(i) and max(j). For an
+    ## empty matrix that maximum is -Inf, which is not a valid Dim.
+    n_dim <- as.integer(n)
+    dims <- c(n_dim, n_dim)
     Matrix::sparseMatrix(i = seq_len(n),
                          j = a1,
-                         x = rep(1, times = n))
+                         x = rep(1, times = n),
+                         dims = dims)
   }
 }
 

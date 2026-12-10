@@ -1002,6 +1002,20 @@ test_that("'make_matrix_perm_along_to_front' works with 3 dimensions, along seco
   expect_identical(as.matrix(crossprod(m)), diag(12))
 })
 
+test_that("'make_matrix_perm_along_to_front' gives a 0-by-0 matrix when a dimension has length 0", {
+  m <- make_matrix_perm_along_to_front(i_along = 2L,
+                                       dim_after = c(4L, 2L, 0L))
+  expect_identical(dim(m), c(0L, 0L))
+  expect_identical(typeof(m@Dim), "integer")
+})
+
+test_that("'make_matrix_perm_along_from_front' gives a 0-by-0 matrix when a dimension has length 0", {
+  m <- make_matrix_perm_along_from_front(i_along = 2L,
+                                         dim_after = c(4L, 0L, 2L))
+  expect_identical(dim(m), c(0L, 0L))
+  expect_identical(typeof(m@Dim), "integer")
+})
+
 
 ## 'make_matrix_spline' -------------------------------------------------------
 
