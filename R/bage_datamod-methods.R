@@ -451,9 +451,18 @@ draw_outcome_true_given_obs.bage_datamod_miscount <- function(datamod,
     outcome_true_obs <- rbinom_guarded(size = outcome[is_ok],
                                        prob = prob_obs)
     if (has_disp) {
-      size_unobs <- outcome_true_obs + (1 / disp[is_ok])
-      prob_unobs <- ((1 + prob[is_ok] * expected[is_ok] * offset[is_ok] * disp[is_ok])
-        / (1 + expected[is_ok] * offset[is_ok] * disp[is_ok]))
+      size_unobs <- outcome[is_ok] + (1 / disp[is_ok])
+      prob_numer <- (1
+                     + (prob[is_ok] + rate[is_ok])
+                     * expected[is_ok]
+                     * offset[is_ok]
+                     * disp[is_ok])
+      prob_denom <- (1
+                     + (1 + rate[is_ok])
+                     * expected[is_ok]
+                     * offset[is_ok]
+                     * disp[is_ok])
+      prob_unobs <- prob_numer / prob_denom
       outcome_true_unobs <- stats::rnbinom(n = n_ok,
                                            size = size_unobs,
                                            prob = prob_unobs)

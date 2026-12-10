@@ -674,8 +674,9 @@ test_that("'draw_outcome_true_given_obs' works with bage_datamod_miscount - has 
   alpha <- rep(components$.fitted[6:8], each = 4)
   u <- rvec::rbinom_rvec(n = 12, size = outcome, prob = pi / (pi + alpha))
   w <- rvec::rnbinom_rvec(n = 12,
-                          size = u + (1/disp),
-                          prob = (1 + pi * expected * offset * disp) / (1 + expected * offset * disp))
+                          size = outcome + (1/disp),
+                          prob = ((1 + (pi + alpha) * expected * offset * disp)
+                                  / (1 + (1 + alpha) * expected * offset * disp)))
   ans_expected <- u + w
   expect_equal(ans_obtained, ans_expected)
 })
@@ -728,9 +729,9 @@ test_that("'draw_outcome_true_given_obs' works with bage_datamod_miscount - has 
   alpha <- rep(components$.fitted[6:8], each = 4)
   u <- rvec::rbinom_rvec(n = 10, size = outcome[3:12], prob = pi[3:12] / (pi[3:12] + alpha[3:12]))
   w <- rvec::rnbinom_rvec(n = 10,
-                          size = u + (1/disp),
-                          prob = (1 + pi[3:12] * expected[3:12] * offset[3:12] * disp) /
-                            (1 + expected[3:12] * offset[3:12] * disp))
+                          size = outcome[3:12] + (1/disp),
+                          prob = ((1 + (pi[3:12] + alpha[3:12]) * expected[3:12] * offset[3:12] * disp)
+                                  / (1 + (1 + alpha[3:12]) * expected[3:12] * offset[3:12] * disp)))
   ans_expected <- vctrs::vec_c(NA, NA, u + w)
   expect_equal(ans_obtained, ans_expected)
 })

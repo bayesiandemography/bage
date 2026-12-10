@@ -1777,9 +1777,9 @@ As shown in Appendix \@ref(app:datamod),
 
 As also shown in Appendix \@ref(app:datamod),
 \begin{equation}
-  y_i^{\text{true}} - u_i \mid u_i, y_i^{\text{obs}}, \pi_{g[i]}, \mu_i, \xi, w_i \sim
+  y_i^{\text{true}} - u_i \mid u_i, y_i^{\text{obs}}, \pi_{g[i]}, \kappa_{h[i]}, \mu_i, \xi, w_i \sim
   \begin{cases}
-  \text{NegBinom}\left(u_i + \xi^{-1}, \frac{1 + \pi_{g[i]} \mu_i w_i \xi}{1 + \mu_i w_i \xi} \right) & \xi > 0 \\
+  \text{NegBinom}\left(y_i^{\text{obs}} + \xi^{-1}, \frac{1 + (\pi_{g[i]} + \kappa_{h[i]}) \mu_i w_i \xi}{1 + (1 + \kappa_{h[i]}) \mu_i w_i \xi} \right) & \xi > 0 \\
   \text{Poisson}([1-\pi_{g[i]}]\mu_i w_i) & \xi \equiv 0
   \end{cases}
 \end{equation}
@@ -2426,37 +2426,44 @@ The value of $u_i$ does not depend on $\gamma_i$, and hence does not depend on $
 \end{align}
 
 
-### Derivation of $y_i^{\text{true}} \mid u_i, \pi_{g[i]}, \kappa_{h[i]}, \mu_i, w_i, \xi$
+### Derivation of $y_i^{\text{true}} \mid u_i, y_i^{\text{obs}}, \pi_{g[i]}, \kappa_{h[i]}, \mu_i, w_i, \xi$
 
 Derivation of formula from Section \@ref(sec:datamod-pois-miscount).
 
-When $\xi > 0$,
+Let $m_i = y_i^{\text{true}} - u_i$ and $v_i = y_i^{\text{obs}} - u_i$. Conditional on $\gamma_i$, $m_i$, $u_i$, and $v_i$ are independent Poisson variates,
 \begin{align}
-    & p(y_i^{\text{true}} \mid u_i, \pi_{g[i]}, \kappa_{h[i]}, \mu_i, w_i, \xi) \\
-    & \propto p(u_i \mid y_i^{\text{true}}, \pi_{g[i]}, \kappa_{h[i]}, \mu_i, w_i, \xi) p(y_i^{\text{true}} \mid \pi_{g[i]}, \kappa_{h[i]}, \mu_i, w_i, \xi) \\
-    & = \text{Binomial}(u_i \mid y_i^{\text{true}}, \pi_{g[i]}) \times \text{NegBinom}(y_i^{\text{true}} \mid \xi^{-1}, [1 + \mu_i w_i \xi]^{-1}) \\
-    & = \frac{y_i^{\text{true}}!}{u_i! (y_i^{\text{true}} - u_i)!}  \pi_{g[i]}^{u_i} (1-\pi_{g[i]})^{y_i^{\text{true}}-u_i} \\
-    & \quad \times \frac{\Gamma(y_i^{\text{true}} + \xi^{-1})}{y_i^{\text{true}}! \Gamma(\xi^{-1})}
-\left( \frac{1}{ 1 + \mu_i w_i \xi} \right)^{\xi^{-1}}
-\left( \frac{\mu_i w_i \xi}{1 + \mu_i w_i\ \xi} \right)^{y_i^{\text{true}}} \\
-    & \propto \frac{\Gamma(y_i^{\text{true}} + \xi^{-1})}{(y_i^{\text{true}} - u_i)!} \left( \frac{ (1-\pi_{g[i]}) \mu_i w_i \xi}{1 + \mu_i w_i \xi} \right)^{y_i^{\text{true}}},
+  m_i & \sim \text{Poisson}((1 - \pi_{g[i]}) \gamma_i w_i), \\
+  u_i & \sim \text{Poisson}(\pi_{g[i]} \gamma_i w_i), \\
+  v_i & \sim \text{Poisson}(\kappa_{h[i]} \gamma_i w_i).
 \end{align}
-which is the kernel for the distribution
+Thus $m_i$ is independent of $u_i$ and $y_i^{\text{obs}}$ given $\gamma_i$, and
 \begin{equation}
-  \text{NegBinom}\left( y_i^{\text{true}} - u_i \,\middle|\, u_i + \xi^{-1}, \frac{1 + \pi_{g[i]} \mu_i w_i \xi}{1 + \mu_i w_i \xi} \right)
+  m_i \mid \gamma_i, u_i, y_i^{\text{obs}} \sim \text{Poisson}((1 - \pi_{g[i]}) \gamma_i w_i).
 \end{equation}
+The conditional distribution of $u_i$ given $y_i^{\text{obs}}$ and $\gamma_i$ does not depend on $\gamma_i$, so $\gamma_i \mid u_i, y_i^{\text{obs}}$ has the same distribution as $\gamma_i \mid y_i^{\text{obs}}$.
 
-When $\xi \equiv 0$,
-\begin{align}
-    & p(y_i^{\text{true}} \mid u_i, \pi_{g[i]}, \kappa_{h[i]}, \mu_i, w_i) \\
-    & \propto p(u_i \mid y_i^{\text{true}}, \pi_{g[i]}, \kappa_{h[i]}, \mu_i, w_i) p(y_i^{\text{true}} \mid \pi_{g[i]}, \kappa_{h[i]}, \mu_i, w_i) \\
-    & = \text{Binomial}(u_i \mid y_i^{\text{true}}, \pi_{g[i]}) \times \text{Poisson}(y_i^{\text{true}} \mid \mu_i w_i) \\
-    & = \frac{y_i^{\text{true}}!}{u_i! (y_i^{\text{true}} - u_i)!}  \pi_{g[i]}^{u_i} (1-\pi_{g[i]})^{y_i^{\text{true}}-u_i} \times \frac{1}{y_i^{\text{true}}!} (\mu_i w_i)^{y_i^{\text{true}}} e^{-\mu_i w_i} \\
-    & \propto \frac{1}{(y_i^{\text{true}} - u_i)!} ([1-\pi_{g[i]}] \mu_i w_i)^{y_i^{\text{true}}},
-\end{align}
-which is the kernel for the distribution
+When $\xi > 0$, $y_i^{\text{obs}} \mid \gamma_i \sim \text{Poisson}((\pi_{g[i]} + \kappa_{h[i]}) \gamma_i w_i)$ and $\gamma_i \sim \text{Gamma}(\xi^{-1}, (\mu_i \xi)^{-1})$. The posterior is
 \begin{equation}
-  \text{Poisson}( y_i^{\text{true}} - u_i \mid (1-\pi_{g[i]}) \mu_i w_i)
+  \gamma_i \mid y_i^{\text{obs}} \sim \text{Gamma}\left(\xi^{-1} + y_i^{\text{obs}},\, (\mu_i \xi)^{-1} + (\pi_{g[i]} + \kappa_{h[i]}) w_i\right).
+\end{equation}
+Mixing the Poisson distribution for $m_i$ over this posterior gives
+\begin{align}
+  p(m_i \mid y_i^{\text{obs}})
+  & \propto \frac{[(1 - \pi_{g[i]}) w_i]^{m_i}}{m_i!}
+    \int \gamma_i^{m_i + y_i^{\text{obs}} + \xi^{-1} - 1}
+    \exp\left( - \left[ (\mu_i \xi)^{-1} + (1 + \kappa_{h[i]}) w_i \right] \gamma_i \right) d\gamma_i \\
+  & \propto \frac{\Gamma(m_i + y_i^{\text{obs}} + \xi^{-1})}{m_i!}
+    \left( \frac{(1 - \pi_{g[i]}) w_i}{(\mu_i \xi)^{-1} + (1 + \kappa_{h[i]}) w_i} \right)^{m_i}.
+\end{align}
+This is the kernel of
+\begin{equation}
+  \text{NegBinom}\left( m_i \,\middle|\, y_i^{\text{obs}} + \xi^{-1}, \frac{1 + (\pi_{g[i]} + \kappa_{h[i]}) \mu_i w_i \xi}{1 + (1 + \kappa_{h[i]}) \mu_i w_i \xi} \right).
+\end{equation}
+The distribution is determined by $y_i^{\text{obs}}$.
+
+When $\xi \equiv 0$, $\gamma_i$ is fixed at $\mu_i$, so
+\begin{equation}
+  m_i \sim \text{Poisson}((1 - \pi_{g[i]}) \mu_i w_i).
 \end{equation}
 
 
