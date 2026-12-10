@@ -85,16 +85,26 @@ sim_ssvd <- function() {
                                                              "Male.0-4",
                                                              "Male.5-9"),
                                                            NULL)))
-  data$offset <- list(c("0-4" = 1,
-                        "5-9" = 2),
-                      c("Female.0-4" = 1,
-                        "Female.5-9" = 2,
-                        "Male.0-4" = 3,
-                        "Male.5-9" = 4),
-                      c("Female.0-4" = 11,
-                        "Female.5-9" = 12,
-                        "Male.0-4" = 13,
-                        "Male.5-9" = 14))
+  ## one vector per component; the final vector is the
+  ## full-component offset used by the previous fixture
+  n_comp <- 10L
+  offset_total <- c("0-4" = 1,
+                    "5-9" = 2)
+  offset_joint <- c("Female.0-4" = 1,
+                    "Female.5-9" = 2,
+                    "Male.0-4" = 3,
+                    "Male.5-9" = 4)
+  offset_indep <- c("Female.0-4" = 11,
+                    "Female.5-9" = 12,
+                    "Male.0-4" = 13,
+                    "Male.5-9" = 14)
+  offset_versions <- function(g) {
+    shift <- seq_len(n_comp) - n_comp
+    lapply(shift, function(d) g + d)
+  }
+  data$offset <- list(offset_versions(offset_total),
+                      offset_versions(offset_joint),
+                      offset_versions(offset_indep))
   ssvd(data)
 }
 

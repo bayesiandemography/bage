@@ -2,6 +2,17 @@
 test_that("'ssvd' creates object of class 'bage_ssvd' with valid inputs", {
     s <- sim_ssvd()
     expect_s3_class(s, "bage_ssvd")
+    n_comp <- length(s$data$offset[[1L]])
+    expect_identical(lengths(s$data$offset), rep(n_comp, 3L))
+    expect_false(identical(s$data$offset[[1L]][[1L]],
+                           s$data$offset[[1L]][[n_comp]]))
+    expect_identical(s$data$offset[[1L]][[n_comp]],
+                     c("0-4" = 1, "5-9" = 2))
+    expect_identical(s$data$offset[[3L]][[n_comp]],
+                     c("Female.0-4" = 11,
+                       "Female.5-9" = 12,
+                       "Male.0-4" = 13,
+                       "Male.5-9" = 14))
 })
 
 test_that("'ssvd' throws correct error when 'data' is not data frame", {
@@ -52,11 +63,32 @@ test_that("'ssvd' throws correct error when matrix is not list column", {
                  "`matrix` is not a list column.")
 })
 
-test_that("'ssvd' throws correct error when offset has NA", {
+test_that("'ssvd' throws correct error when offset element is NA", {
     data <- sim_ssvd()$data
-    data$offset[[3]][[1]] <- NA
+    data$offset[3] <- list(NA)
     expect_error(ssvd(data),
                  "Element 3 of `offset` has NA.")
+})
+
+test_that("'ssvd' throws correct error when offset element is not a list", {
+    data <- sim_ssvd()$data
+    data$offset[[3]] <- data$offset[[3]][[1]]
+    expect_error(ssvd(data),
+                 "Element 3 of `offset` is not a list.")
+})
+
+test_that("'ssvd' throws correct error when offset has wrong number of components", {
+    data <- sim_ssvd()$data
+    data$offset[[3]] <- data$offset[[3]][1:2]
+    expect_error(ssvd(data),
+                 "Element 3 of `offset` does not have one vector per component.")
+})
+
+test_that("'ssvd' throws correct error when offset has NA", {
+    data <- sim_ssvd()$data
+    data$offset[[3]][[1]][1] <- NA
+    expect_error(ssvd(data),
+                 "Component 1 of element 3 of `offset` has NA.")
 })
 
 test_that("'ssvd' throws correct error when 'labels_sexgender' NULL in the wrong place", {
@@ -75,7 +107,7 @@ test_that("'ssvd' throws correct error when 'labels_sexgender' and 'labels_age' 
 
 test_that("'ssvd' throws correct error when 'labels_age' and 'offset' inconsistent", {
     data <- sim_ssvd()$data
-    data$offset[[2]] <- data$offset[[2]][1:2]
+    data$offset[[2]][[1]] <- data$offset[[2]][[1]][1:2]
     expect_error(ssvd(data),
                  "`labels_age` and `offset` are inconsistent.")
 })
@@ -91,7 +123,7 @@ test_that("'ssvd' throws correct error when offset has non-numeric", {
     data <- sim_ssvd()$data
     data$offset[[3]][[1]] <- "a"
     expect_error(ssvd(data),
-                 "Element 3 of `offset` is non-numeric.")
+                 "Component 1 of element 3 of `offset` is not a numeric vector.")
 })
 
 test_that("'ssvd' throws correct error when 'matrix', 'offset' inconsistent", {
@@ -117,14 +149,14 @@ test_that("'ssvd' throws correct error when matrix does not have rownames", {
 
 test_that("'ssvd' throws correct error when offset does not have names", {
     data <- sim_ssvd()$data
-    names(data$offset[[3]]) <- NULL
+    names(data$offset[[3]][[1]]) <- NULL
     expect_error(ssvd(data),
-                 "Element 3 of `offset` does not have names.")
+                 "Component 1 of element 3 of `offset` does not have names.")
 })
 
 test_that("'ssvd' throws correct error when rownames, names different", {
     data <- sim_ssvd()$data
-    names(data$offset[[3]]) <- c("a", "b", "a", "b")
+    names(data$offset[[3]][[1]]) <- c("a", "b", "a", "b")
     expect_error(ssvd(data),
                  "`matrix` and `offset` not consistent.")
 })
