@@ -62,6 +62,13 @@
 
 ## Bug fixes
 
+* In a Poisson miscount model with positive dispersion, draws of
+  the unobserved true events now condition on the whole observed
+  count. Previously those draws treated the recorded true events
+  as the only observation, so the spurious count did not update
+  the rate. The likelihood for the observed count was already
+  correct. Draws of the true count change when dispersion is
+  positive; draws with dispersion 0 are unchanged.
 * The RR3 likelihood is now the weighted sum of the five possible
   original counts. Previously, when the confidentialized count was
   3 or more, the contribution from the count two below was added
