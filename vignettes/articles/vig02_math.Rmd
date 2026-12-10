@@ -2318,13 +2318,13 @@ The table lists the symbols used in the model. A symbol with two roles has one r
  
 ## SVD prior for age  {#app:svd}
 
-Let $\pmb{A}$ be a matrix of age-specific estimates from an international database. Each column of $\pmb{A}$ represents one set of age-specific estimates, such as log mortality rates in Japan in 2010, or logit labour force participation rates in Germany in 1980. Before a log transform, a value that is not strictly positive is replaced by the smallest strictly positive finite value in $\pmb{A}$. Before a logit transform, a value outside $(0, 1)$ is replaced by the smallest or largest value inside that interval. The transformed entries of $\pmb{A}$ lie in $(-\infty, \infty)$.
+Let $\pmb{A}$ be a matrix of age-specific estimates from an international database. Each column of $\pmb{A}$ is one set of estimates, such as mortality rates in Japan in 2010, or labour force participation rates in Germany in 1980. Columns that contain a missing value are removed. Before a log transform, a value that is not strictly positive is replaced by the smallest strictly positive finite value in the matrix that remains. Before a logit transform, a value outside $(0, 1)$ is replaced by the smallest or largest value inside that interval. From this point, $\pmb{A}$ denotes the transformed matrix. Its entries lie in $(-\infty, \infty)$.
 
 Let $\pmb{U}$, $\pmb{D}$, and $\pmb{V}$ be the factors from a singular value decomposition of $\pmb{A}$ in which the first $K$ components have been retained, so that
 \begin{equation}
   \pmb{A} \approx \pmb{U} \pmb{D} \pmb{V}. (\#eq:svd1)
 \end{equation}
-The $k$th row of $\pmb{V}$ holds the coefficients of the $k$th component. Let $m_k$ and $s_k$ be the mean and sample standard deviation of that row, and write $\pmb{m} = (m_1, \cdots, m_K)^{\top}$ and $\pmb{s} = (s_1, \cdots, s_K)^{\top}$.
+The $k$th row of $\pmb{V}$ holds the coefficients of the $k$th component. Let $n$ be the number of columns of $\pmb{A}$, and let $m_k$ and $s_k$ be the mean and sample standard deviation of that row. The sample standard deviation uses the divisor $n - 1$. Write $\pmb{m} = (m_1, \cdots, m_K)^{\top}$ and $\pmb{s} = (s_1, \cdots, s_K)^{\top}$.
 
 The prior uses the first $r$ components, where $1 \le r \le K$. Let $\pmb{U}_r$ be the first $r$ columns of $\pmb{U}$, $\pmb{D}_r$ the leading $r \times r$ submatrix of $\pmb{D}$, $\pmb{V}_r$ the first $r$ rows of $\pmb{V}$, and $\pmb{m}_r$ and $\pmb{s}_r$ the first $r$ elements of $\pmb{m}$ and $\pmb{s}$. Define
 \begin{equation}
@@ -2339,11 +2339,11 @@ where $\pmb{F}_r = \pmb{U}_r \pmb{D}_r \text{diag}(\pmb{s}_r)$ and $\pmb{g}_r = 
 
 For a combined-sex or joint decomposition, the scaled SVD stores $\pmb{F}_K$ and the offsets $\pmb{g}_1, \ldots, \pmb{g}_K$. In Section \@ref(sec:pr-svd), $r = K_m$, the matrix $\pmb{F}^{(m)}$ is the first $K_m$ columns of $\pmb{F}_K$, and the offset is $\pmb{g}^{(m)} = \pmb{g}_{K_m}$.
 
-Let $\tilde{\pmb{v}}_l$ be a randomly-selected column from $\tilde{\pmb{V}}_r$. From the construction of $\tilde{\pmb{V}}_r$ we have $\text{E}[\tilde{v}_{kl}] = 0$ and $\text{var}[\tilde{v}_{kl}] = 1$. If $\pmb{z}$ is a vector of $r$ standard normal variables, then
+Let $\tilde{\pmb{v}}_l$ be a column drawn uniformly from $\tilde{\pmb{V}}_r$. Then $\text{E}[\tilde{v}_{kl}] = 0$ and $\text{var}[\tilde{v}_{kl}] = (n - 1) / n$. If $\pmb{z}$ is a vector of $r$ standard normal variables, then
 \begin{equation}
   \pmb{F}_r \pmb{z} + \pmb{g}_r
 \end{equation}
-should look approximately like a randomly-selected column from $\pmb{A}$.
+should look approximately like a randomly-selected column from $\pmb{A}$. This standard normal prior matches the sample standard deviation used to construct $\tilde{\pmb{V}}_r$.
 
 When sexes or genders are modelled independently, this decomposition is carried out separately for each sex or gender. The stored matrix is block diagonal, with the female block first and the male block second. Element $r$ of the stored offset concatenates the female $\pmb{g}_r$ and then the male $\pmb{g}_r$. The prior uses the first $K_m$ columns of each block, together with that concatenated offset.
 
