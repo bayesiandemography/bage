@@ -81,6 +81,15 @@ The default is \code{TRUE}.
 \section{Mathematical details}{
 
 
+In the formulas below, \eqn{n} is the number of SVD
+components used by the prior. \eqn{\pmb{F}} or
+\eqn{\pmb{F}_s} is formed from the first \eqn{n}
+components. \eqn{\pmb{g}} or \eqn{\pmb{g}_s} is the
+offset calculated from those same \eqn{n} components.
+The scaled SVD stores a separate offset for every
+component count, and the prior uses the one for
+\eqn{n}.
+
 \strong{Case 1: Term involving age and no other variables}
 
 When \code{SVD()} is used with an age main effect,
@@ -98,10 +107,13 @@ where
 
 \eqn{\pmb{F}} and \eqn{\pmb{g}} are constructed from
 a large database of age-specific demographic estimates
-by performing an SVD and standardizing.
+by performing an SVD and standardizing. Standardizing
+uses the means and sample standard deviations of the
+\eqn{n} components in use, and \eqn{\pmb{g}} is the
+resulting offset for those components.
 
 The elements of \eqn{\pmb{\alpha}} have prior
-\deqn{\alpha_k \sim \text{N}(0, 1), \quad k = 1, \cdots, K.}
+\deqn{\alpha_k \sim \text{N}(0, 1), \quad k = 1, \cdots, n.}
 
 \strong{Case 2: Term involving age and non-sex, non-gender variable(s)}
 
@@ -153,7 +165,7 @@ for all sexes/genders.
 }
 
 The elements of \eqn{\pmb{\alpha}_s} and \eqn{\pmb{\alpha}} have prior
-\deqn{\alpha_k \sim \text{N}(0, 1).}
+\deqn{\alpha_k \sim \text{N}(0, 1), \quad k = 1, \cdots, n.}
 
 \strong{Case 4: Term involving age, sex/gender, and other variable(s)}
 

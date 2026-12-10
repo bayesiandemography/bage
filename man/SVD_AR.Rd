@@ -202,12 +202,16 @@ values for period \eqn{t};
 values for the  \eqn{u}th combination of the non-age, non-time,
 non-sex/gender variables for period \eqn{t};
 \item \eqn{\pmb{F}} is a known matrix; and
-\item \eqn{\pmb{g}} is a known vector.
+\item \eqn{\pmb{g}} is the offset for the \code{n_comp} components
+used by the prior.
 }
 
 \eqn{\pmb{F}} and \eqn{\pmb{g}} are constructed from
 a large database of age-specific demographic estimates
-by applying the singular value decomposition, and then standardizing.
+by applying the singular value decomposition, and then
+standardizing. The scaled SVD stores an offset for
+every component count. \eqn{\pmb{g}} is the offset
+calculated from the \code{n_comp} components in use.
 
 With \code{SVD_AR()}, the prior for the \eqn{k}th element
 of \eqn{\pmb{\alpha}_t} or \eqn{\pmb{\alpha}_{u,t}} is

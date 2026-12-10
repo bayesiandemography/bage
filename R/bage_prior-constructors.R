@@ -2325,6 +2325,15 @@ Sp <- function(n_comp = NULL,
 #' 
 #' @section Mathematical details:
 #'
+#' In the formulas below, \eqn{n} is the number of SVD
+#' components used by the prior. \eqn{\pmb{F}} or
+#' \eqn{\pmb{F}_s} is formed from the first \eqn{n}
+#' components. \eqn{\pmb{g}} or \eqn{\pmb{g}_s} is the
+#' offset calculated from those same \eqn{n} components.
+#' The scaled SVD stores a separate offset for every
+#' component count, and the prior uses the one for
+#' \eqn{n}.
+#'
 #' **Case 1: Term involving age and no other variables**
 #' 
 #' When `SVD()` is used with an age main effect,
@@ -2340,10 +2349,13 @@ Sp <- function(n_comp = NULL,
 #' 
 #' \eqn{\pmb{F}} and \eqn{\pmb{g}} are constructed from
 #' a large database of age-specific demographic estimates
-#' by performing an SVD and standardizing.
+#' by performing an SVD and standardizing. Standardizing
+#' uses the means and sample standard deviations of the
+#' \eqn{n} components in use, and \eqn{\pmb{g}} is the
+#' resulting offset for those components.
 #'
 #' The elements of \eqn{\pmb{\alpha}} have prior
-#' \deqn{\alpha_k \sim \text{N}(0, 1), \quad k = 1, \cdots, K.}
+#' \deqn{\alpha_k \sim \text{N}(0, 1), \quad k = 1, \cdots, n.}
 #'
 #' **Case 2: Term involving age and non-sex, non-gender variable(s)**
 #'
@@ -2391,7 +2403,7 @@ Sp <- function(n_comp = NULL,
 #'   for all sexes/genders.
 #'
 #' The elements of \eqn{\pmb{\alpha}_s} and \eqn{\pmb{\alpha}} have prior
-#' \deqn{\alpha_k \sim \text{N}(0, 1).}
+#' \deqn{\alpha_k \sim \text{N}(0, 1), \quad k = 1, \cdots, n.}
 #' 
 #' 
 #' **Case 4: Term involving age, sex/gender, and other variable(s)**
@@ -2534,11 +2546,15 @@ SVD <- function(ssvd,
 #'   values for the  \eqn{u}th combination of the non-age, non-time,
 #'   non-sex/gender variables for period \eqn{t};
 #' - \eqn{\pmb{F}} is a known matrix; and
-#' - \eqn{\pmb{g}} is a known vector.
+#' - \eqn{\pmb{g}} is the offset for the `n_comp` components
+#'   used by the prior.
 #' 
 #' \eqn{\pmb{F}} and \eqn{\pmb{g}} are constructed from
 #' a large database of age-specific demographic estimates
-#' by applying the singular value decomposition, and then standardizing.
+#' by applying the singular value decomposition, and then
+#' standardizing. The scaled SVD stores an offset for
+#' every component count. \eqn{\pmb{g}} is the offset
+#' calculated from the `n_comp` components in use.
 #'
 #' With `SVD_AR()`, the prior for the \eqn{k}th element
 #' of \eqn{\pmb{\alpha}_t} or \eqn{\pmb{\alpha}_{u,t}} is

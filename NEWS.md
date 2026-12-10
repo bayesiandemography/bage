@@ -24,6 +24,17 @@
 
 ## Changes to priors
 
+* SVD priors use the offset for the components they keep.
+  With `n_comp` components, `SVD()`, `SVD_AR()`, `SVD_AR1()`,
+  `SVD_Lin()`, `SVD_RW()`, `SVD_RW2()`, `SVD_DRW()`, and
+  `SVD_DRW2()` use element `n_comp` of the offset list in
+  the scaled SVD. That element is calculated from the first
+  `n_comp` components. The shipped scaled SVDs have been
+  rebuilt on this definition, and rates and probabilities
+  are trimmed to the most extreme observed interior values
+  before the decomposition. Age profiles from these priors
+  change. See the help for `SVD()` and the Mathematical
+  Details vignette.
 * `AR()`, `Lin_AR()`, `RW2_AR()`, and `SVD_AR()` now guarantee that
   the AR process is stationary. Previously, each AR coefficient had
   its own prior on (-1, 1), which, when `n_coef` is 2 or more, allowed
