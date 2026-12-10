@@ -36,7 +36,7 @@ test_that("'components' works with ssvd - joint", {
   expect_identical(names(ans), c("component", "sex", "age", "value"))
   matrix <- Matrix::as.matrix(HMD$data$matrix[[79]][,1, drop = FALSE])
   expect_identical(ans$value,
-                   c(as.numeric(HMD$data$offset[[79]]),
+                   c(as.numeric(HMD$data$offset[[79]][[1]]),
                      as.numeric(HMD$data$matrix[[79]][,1])))
 })
 
@@ -156,7 +156,7 @@ test_that("'generate' works with ssvd - joint", {
   ans_obtained <- generate(HMD, indep = FALSE, age_labels = age_labels, n_draw = 2)
   set.seed(0)
   ans_expected <- (HMD$data$matrix[[79]][,1:3] %*% matrix(rnorm(6), nr = 3)
-    + HMD$data$offset[[79]])
+    + HMD$data$offset[[79]][[3]])
   ans_expected <- tibble::tibble(draw = rep(paste("Draw", 1:2), each = 30),
                                  sex = rep(rep(c("Female", "Male"), each = 15),
                                                  times = 2),
@@ -174,7 +174,7 @@ test_that("'generate' works with ssvd - joint", {
   ans_obtained <- generate(HMD, indep = FALSE, age_labels = age_labels, n_draw = 2)
   set.seed(0)
   ans_expected <- (HMD$data$matrix[[79]][,1:3] %*% matrix(rnorm(6), nr = 3)
-    + HMD$data$offset[[79]])
+    + HMD$data$offset[[79]][[3]])
   ans_expected <- tibble::tibble(draw = rep(paste("Draw", 1:2), each = 30),
                                  sex = rep(rep(c("Female", "Male"), each = 15),
                                                  times = 2),

@@ -126,12 +126,8 @@ get_matrix_or_offset_svd <- function(ssvd,
   }
   else {
     ## Element n_comp is the offset for the first n_comp components.
-    ## Objects built earlier store that offset as a single vector.
     offset <- data_version$offset[is_type_req][[i_matched]]
-    if (is.list(offset))
-      ans <- offset[[n_comp]]
-    else
-      ans <- offset
+    ans <- offset[[n_comp]]
     nms_ans <- names(ans)
   }
   ## align matrix/offset to term
