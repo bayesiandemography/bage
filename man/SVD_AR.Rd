@@ -220,6 +220,10 @@ and time.
 and \eqn{\pmb{g}_s} are constructed from
 a large database of age-specific demographic estimates
 by performing an SVD and standardizing.
+\eqn{\pmb{g}} and \eqn{\pmb{g}_s} are the offsets calculated
+from the \eqn{n} components in use. The scaled SVD stores
+an offset for every component count, and the prior uses
+the one for \eqn{n}.
 They have the following form:\tabular{lll}{
     \tab \code{indep = TRUE} \tab \code{indep = FALSE} \cr
    No sex or gender, no other variables \tab \eqn{\pmb{F}} is \eqn{J \times n}; \eqn{\pmb{g}} has \eqn{J} elements \tab \eqn{\pmb{F}} is \eqn{J \times n}; \eqn{\pmb{g}} has \eqn{J} elements \cr

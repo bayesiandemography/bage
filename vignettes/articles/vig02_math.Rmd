@@ -1187,14 +1187,14 @@ Let $\pmb{\beta}_u^{(m)}$ be the age effect for the $u$th combination of the 'by
 \begin{equation}
   \pmb{\beta}_u^{(m)} = \pmb{F}^{(m)} \pmb{\alpha}_u^{(m)} + \pmb{g}^{(m)}, \quad u = 1, \cdots, U_m
 \end{equation}
-where $\pmb{F}^{(m)}$ is a $V_m \times K_m$ matrix, and $\pmb{g}^{(m)}$ is a vector with $V_m$ elements, both derived from a singular value decomposition (SVD) of an external dataset of age-specific values for all sexes/genders combined. The construction of $\pmb{F}^{(m)}$ and $\pmb{g}^{(m)}$ is described in Appendix \@ref(app:svd). The centering and scaling used in the construction allow use of the simple prior
+where $\pmb{F}^{(m)}$ is a $V_m \times K_m$ matrix, and $\pmb{g}^{(m)}$ is a vector with $V_m$ elements. Both are taken from a scaled singular value decomposition (SVD) of an external dataset of age-specific values for all sexes/genders combined. The construction is described in Appendix \@ref(app:svd). The scaled SVD retains $K \ge K_m$ components. $\pmb{F}^{(m)}$ is formed from the first $K_m$ of those components, and $\pmb{g}^{(m)}$ is the offset calculated from the same $K_m$ components. The centering and scaling used in the construction allow use of the simple prior
 \begin{equation}
   \alpha_{u,k}^{(m)} \sim \text{N}(0, 1), \quad u = 1, \cdots, U_m, k = 1, \cdots, K_m.
 \end{equation}
 
 **Joint model of age and sex/gender**
 
-In the joint model, vector $\pmb{\beta}_u^{(m)}$ represents the interaction between age and sex/gender for the $u$th combination of the 'by' variables. Matrix $\pmb{F}^{(m)}$ and vector $\pmb{g}^{(m)}$ are calculated from data that separate sexes/genders. The model is otherwise unchanged.
+In the joint model, vector $\pmb{\beta}_u^{(m)}$ represents the interaction between age and sex/gender for the $u$th combination of the 'by' variables. Matrix $\pmb{F}^{(m)}$ and vector $\pmb{g}^{(m)}$ are calculated from data that separate sexes/genders, using the first $K_m$ components of that decomposition. The model is otherwise unchanged.
 
 
 **Independent models for each sex/gender**
@@ -1203,7 +1203,7 @@ In the independent model, vector $\pmb{\beta}_{s,u}^{(m)}$ represents age effect
 \begin{equation}
   \pmb{\beta}_{s,u}^{(m)} = \pmb{F}_s^{(m)} \pmb{\alpha}_{s,u}^{(m)} + \pmb{g}_s^{(m)}, \quad s = 1, \cdots, S; \quad u = 1, \cdots, U_m
 \end{equation}
-Matrix $\pmb{F}_s^{(m)}$ and vector $\pmb{g}_s^{(m)}$ are calculated from data that separate sexes/genders. The prior is
+Matrix $\pmb{F}_s^{(m)}$ and vector $\pmb{g}_s^{(m)}$ are calculated from the data for sex/gender $s$, using the first $K_m$ components of that sex-specific decomposition. The prior is
 \begin{equation}
   \alpha_{s,u,k}^{(m)} \sim \text{N}(0, 1), \quad s = 1, \cdots, S; \quad u = 1, \cdots, U_m; \quad k = 1, \cdots, K_m.
 \end{equation}
@@ -1223,10 +1223,10 @@ SVD(ssvd,
     indep = TRUE)
 ```
 where
-- `ssvd` is an object containing $\pmb{F}$ and $\pmb{g}$
+- `ssvd` holds the scaled SVD. It stores the components and an offset for each component count from 1 up to the number stored.
 - `v` is the version of `ssvd` to use, with `NULL` giving the latest
-- `n_comp` is $K_m$. Defaults to 3.
-- `indep` determines whether an independent or joint model will be used if the term being modelled contains a sex or gender variable.
+- `n_comp` is $K_m$. The default is 3.
+- `indep` determines whether an independent or joint model is used if the term being modelled contains a sex or gender variable.
 
 
 ## SVD_RW() {#sec:pr-svd-rw}
@@ -1269,7 +1269,7 @@ SVD_RW(ssvd,
 ```
 where
 
-- `ssvd` is an object containing $\pmb{F}$ and $\pmb{g}$
+- `ssvd` holds the scaled SVD. It stores the components and an offset for each component count from 1 up to the number stored.
 - `v` is the version of `ssvd` to use, with `NULL` giving the latest
 - `n_comp` is $K_m$
 - `indep` determines whether an independent or joint model will be used if the term being modelled contains a sex or gender variable.
@@ -2296,7 +2296,7 @@ The table lists the symbols used in the model. A symbol with two roles has one r
 | $\pmb{B}^{(m)}$ | $V_m \times K_m$ matrix of centered B-splines in `Sp()`. |
 | $\pmb{b}_k^{(m)}$ | Column $k$ of $\pmb{B}^{(m)}$, evaluated at $\pmb{v} = (1, \cdots, V_m)^{\top}$. |
 | $\pmb{F}^{(m)}$ | $V_m \times K_m$ matrix of SVD components. In the independent model, $\pmb{F}_s^{(m)}$ is the matrix for sex or gender $s$. Constructed in Appendix \@ref(app:svd). |
-| $\pmb{g}^{(m)}$ | Offset in an SVD prior, a vector of length $V_m$. In the independent model, $\pmb{g}_s^{(m)}$ is the offset for sex or gender $s$. Constructed in Appendix \@ref(app:svd). |
+| $\pmb{g}^{(m)}$ | Offset in an SVD prior for the $K_m$ components in use, a vector of length $V_m$. In the independent model, $\pmb{g}_s^{(m)}$ is the offset for sex or gender $s$. Constructed in Appendix \@ref(app:svd). |
 | $s$, $S$ | Sex or gender in the independent SVD model, and the number of sexes or genders. $s = 1, \cdots, S$. |
 | $t$ | Time index in a dynamic SVD prior. $t = 1, \cdots, T$. |
 | $T$ | Length of the time dimension in a dynamic SVD prior. |
@@ -2315,36 +2315,37 @@ The table lists the symbols used in the model. A symbol with two roles has one r
 | $\epsilon_i$ | Measurement error added to the outcome in an overcount or noise data model. |
 | $\tau_1$, $\tau_2$ | Precisions of the true outcome and of the measurement error in the normal noise data model. $\tau_1 = w_i / \sigma^2$ and $\tau_2 = 1 / s_{g[i]}^2$. |
 | $\lambda_i$ | Weight on the data-model estimate in the conditional mean of $w_i^{\text{true}}$. |
-
  
 ## SVD prior for age  {#app:svd}
 
-Let $\pmb{A}$ be a matrix of age-specific estimates from an international database, transformed to take values in the range $(-\infty, \infty)$. Each column of $\pmb{A}$ represents one set of age-specific estimates, such as log mortality rates in Japan in 2010, or logit labour participation rates in Germany in 1980.
+Let $\pmb{A}$ be a matrix of age-specific estimates from an international database. Each column of $\pmb{A}$ represents one set of age-specific estimates, such as log mortality rates in Japan in 2010, or logit labour force participation rates in Germany in 1980. Before a log transform, a value that is not strictly positive is replaced by the smallest strictly positive finite value in $\pmb{A}$. Before a logit transform, a value outside $(0, 1)$ is replaced by the smallest or largest value inside that interval. The transformed entries of $\pmb{A}$ lie in $(-\infty, \infty)$.
 
-Let $\pmb{U}$, $\pmb{D}$, $\pmb{V}$ be the matrices from a singular value decomposition of $\pmb{A}$, where we have retained the first $K$ components. Then
+Let $\pmb{U}$, $\pmb{D}$, and $\pmb{V}$ be the factors from a singular value decomposition of $\pmb{A}$ in which the first $K$ components have been retained, so that
 \begin{equation}
   \pmb{A} \approx \pmb{U} \pmb{D} \pmb{V}. (\#eq:svd1)
 \end{equation}
+The $k$th row of $\pmb{V}$ holds the coefficients of the $k$th component. Let $m_k$ and $s_k$ be the mean and sample standard deviation of that row, and write $\pmb{m} = (m_1, \cdots, m_K)^{\top}$ and $\pmb{s} = (s_1, \cdots, s_K)^{\top}$.
 
-Let $m_k$ and $s_k$ be the mean and sample standard deviation of the elements of the $k$th row of $\pmb{V}$, with $\pmb{m} = (m_1, \cdots, m_k)^{\top}$ and $\pmb{s} = (s_1, \cdots, s_k)^{\top}$. Then
+The prior uses the first $r$ components, where $1 \le r \le K$. Let $\pmb{U}_r$ be the first $r$ columns of $\pmb{U}$, $\pmb{D}_r$ the leading $r \times r$ submatrix of $\pmb{D}$, $\pmb{V}_r$ the first $r$ rows of $\pmb{V}$, and $\pmb{m}_r$ and $\pmb{s}_r$ the first $r$ elements of $\pmb{m}$ and $\pmb{s}$. Define
 \begin{equation}
-  \tilde{\pmb{V}} = (\text{diag}(\pmb{s}))^{-1} (\pmb{V} - \pmb{m} \pmb{1}^{\top})
+  \tilde{\pmb{V}}_r = (\text{diag}(\pmb{s}_r))^{-1} (\pmb{V}_r - \pmb{m}_r \pmb{1}^{\top}).
 \end{equation}
-is a standardized version of $\pmb{V}$.
-
-We can rewrite \@ref(eq:svd1) as
+Each row of $\tilde{\pmb{V}}_r$ has sample mean 0 and sample standard deviation 1. The rank-$r$ approximation is
 \begin{align}
-  \pmb{A} & \approx \pmb{U} \pmb{D} (\text{diag}(\pmb{s}) \tilde{\pmb{V}} + \pmb{m} \pmb{1}^{\top}) \\
-  & = \pmb{F} \tilde{\pmb{V}} + \pmb{g} \pmb{1}^{\top}, (\#eq:svd2)
+  \pmb{A} & \approx \pmb{U}_r \pmb{D}_r (\text{diag}(\pmb{s}_r) \tilde{\pmb{V}}_r + \pmb{m}_r \pmb{1}^{\top}) \\
+  & = \pmb{F}_r \tilde{\pmb{V}}_r + \pmb{g}_r \pmb{1}^{\top}, (\#eq:svd2)
 \end{align}
-where $\pmb{F} = \pmb{U} \pmb{D} \text{diag}(\pmb{s})$ and $\pmb{g} = \pmb{U} \pmb{D} \pmb{m}$.
+where $\pmb{F}_r = \pmb{U}_r \pmb{D}_r \text{diag}(\pmb{s}_r)$ and $\pmb{g}_r = \pmb{U}_r \pmb{D}_r \pmb{m}_r$.
 
+For a combined-sex or joint decomposition, the scaled SVD stores $\pmb{F}_K$ and the offsets $\pmb{g}_1, \ldots, \pmb{g}_K$. In Section \@ref(sec:pr-svd), $r = K_m$, the matrix $\pmb{F}^{(m)}$ is the first $K_m$ columns of $\pmb{F}_K$, and the offset is $\pmb{g}^{(m)} = \pmb{g}_{K_m}$.
 
-Let $\tilde{\pmb{v}}_l$ be a randomly-selected column from $\tilde{\pmb{V}}$. From the construction of $\tilde{\pmb{V}}$ we have $\text{E}[\tilde{v}_{kl}] = 0$ and $\text{var}[\tilde{v}_{kl}] = 1$. If $\pmb{z}$ is a vector of standard normal variables, then
+Let $\tilde{\pmb{v}}_l$ be a randomly-selected column from $\tilde{\pmb{V}}_r$. From the construction of $\tilde{\pmb{V}}_r$ we have $\text{E}[\tilde{v}_{kl}] = 0$ and $\text{var}[\tilde{v}_{kl}] = 1$. If $\pmb{z}$ is a vector of $r$ standard normal variables, then
 \begin{equation}
-  \pmb{F} \pmb{z} + \pmb{g}
+  \pmb{F}_r \pmb{z} + \pmb{g}_r
 \end{equation}
-should look approximately like a randomly-selected column from the original data matrix $\pmb{A}$.
+should look approximately like a randomly-selected column from $\pmb{A}$.
+
+When sexes or genders are modelled independently, this decomposition is carried out separately for each sex or gender. The stored matrix is block diagonal, with the female block first and the male block second. Element $r$ of the stored offset concatenates the female $\pmb{g}_r$ and then the male $\pmb{g}_r$. The prior uses the first $K_m$ columns of each block, together with that concatenated offset.
 
 
 ## Derivation of quantities used in data models {#app:datamod}

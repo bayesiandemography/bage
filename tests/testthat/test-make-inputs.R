@@ -204,7 +204,7 @@ test_that("'get_matrix_or_offset_svd_prior' works with age main effect, type is 
                                                  var_age = "age",
                                                  var_sexgender = "sex",
                                                  get_matrix = FALSE)
-  ans_expected <- c("0-4" = 1, "5-9" = 2)
+  ans_expected <- ssvd$data$offset[ssvd$data$type == "total"][[1L]][[3L]]
   expect_identical(ans_obtained, ans_expected)
 })
 
@@ -218,7 +218,8 @@ test_that("'get_matrix_or_offset_svd_prior' works with sex-age interaction, type
                                                  var_age = "age",
                                                  var_sexgender = "sex",
                                                  get_matrix = FALSE)
-  ans_expected <- c("Male.0-4" = 3, "Male.5-9" = 4, "Female.0-4" = 1, "Female.5-9" = 2)
+  offset <- ssvd$data$offset[ssvd$data$type == "joint"][[1L]][[3L]]
+  ans_expected <- offset[c(3L, 4L, 1L, 2L)]
   expect_identical(ans_obtained, ans_expected)
 })
 

@@ -2372,6 +2372,15 @@ Sp <- function(n_comp = NULL,
 #' 
 #' @section Mathematical details:
 #'
+#' In the formulas below, \eqn{n} is the number of SVD
+#' components used by the prior. \eqn{\pmb{F}} or
+#' \eqn{\pmb{F}_s} is formed from the first \eqn{n}
+#' components. \eqn{\pmb{g}} or \eqn{\pmb{g}_s} is the
+#' offset calculated from those same \eqn{n} components.
+#' The scaled SVD stores a separate offset for every
+#' component count, and the prior uses the one for
+#' \eqn{n}.
+#'
 #' **Case 1: Term involving age and no other variables**
 #' 
 #' When `SVD()` is used with an age main effect,
@@ -2387,7 +2396,10 @@ Sp <- function(n_comp = NULL,
 #' 
 #' \eqn{\pmb{F}} and \eqn{\pmb{g}} are constructed from
 #' a large database of age-specific demographic estimates
-#' by performing an SVD and standardizing.
+#' by performing an SVD and standardizing. Standardizing
+#' uses the means and sample standard deviations of the
+#' \eqn{n} components in use, and \eqn{\pmb{g}} is the
+#' resulting offset for those components.
 #'
 #' \eqn{\pmb{\alpha}} has prior
 #' \deqn{\pmb{\alpha} \sim \text{N}(\pmb{0}, I_n),}
@@ -2447,6 +2459,7 @@ Sp <- function(n_comp = NULL,
 #' \deqn{\pmb{\alpha} \sim \text{N}(\pmb{0}, I_n),}
 #' where \eqn{I_n} is an \eqn{n \times n} identity matrix.
 #'
+
 #' **Case 4: Term involving age, sex/gender, and other variable(s)**
 #'
 #' When `SVD()` is used with an interaction that involves
@@ -2605,6 +2618,10 @@ SVD <- function(ssvd,
 #' and \eqn{\pmb{g}_s} are constructed from
 #' a large database of age-specific demographic estimates
 #' by performing an SVD and standardizing.
+#' \eqn{\pmb{g}} and \eqn{\pmb{g}_s} are the offsets calculated
+#' from the \eqn{n} components in use. The scaled SVD stores
+#' an offset for every component count, and the prior uses
+#' the one for \eqn{n}.
 #' They have the following form:
 #'
 #' |  | `indep = TRUE` | `indep = FALSE` |

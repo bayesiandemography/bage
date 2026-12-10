@@ -36,10 +36,13 @@ Must have rownames.
 Must not have NAs. When \code{type} is \code{"total"} or \code{"joint"},
 each matrix has \code{n_comp} columns. When \code{"type"} is \code{"indep"},
 each matrix has \code{2 * n_comp} columns.
-\item \code{offset} List column of vectors.
-Must have names, which
-are identical to the rownames of the corresponding
-element of \code{matrix}.
+\item \code{offset} List column of lists of vectors.
+Element \code{r} is the offset for the first \code{r} components.
+Each list has length \code{n_comp}, including when \code{type}
+is \code{"indep"}.
+Each vector must have names, which are identical to the
+rownames of the corresponding element of \code{matrix}.
+Must not have NAs.
 }
 
 \code{data} would normally be constructed using functions
