@@ -6,7 +6,7 @@ test_that("'components' works with ssvd - all defaults", {
   ans <- components(ssvd, n_comp = 3)
   expect_identical(names(ans), c("component", "sex", "age", "value"))
   expect_identical(ans$value,
-                   c(as.numeric(ssvd$data$offset[[3]]),
+                   c(as.numeric(ssvd$data$offset[[3]][[3]]),
                      as.numeric(rbind(ssvd$data$matrix[[3]][1:2,1:3],
                                       ssvd$data$matrix[[3]][3:4,11:13]))))
 })
@@ -16,7 +16,7 @@ test_that("'components' works with ssvd - indep is NA", {
   ans <- components(ssvd, indep = NA)
   expect_identical(names(ans), c("component", "age", "value"))
   expect_identical(ans$value,
-                   c(as.numeric(ssvd$data$offset[[1]]),
+                   c(as.numeric(ssvd$data$offset[[1]][[5]]),
                      as.numeric(ssvd$data$matrix[[1L]][,1:5])))
 })
 
@@ -25,7 +25,7 @@ test_that("'components' works with ssvd - indep is TRUE", {
   ans <- components(ssvd, indep = TRUE, n_comp = 3)
   expect_identical(names(ans), c("component", "sex", "age", "value"))
   expect_identical(ans$value,
-                   c(as.numeric(ssvd$data$offset[[3]]),
+                   c(as.numeric(ssvd$data$offset[[3]][[3]]),
                      as.numeric(rbind(ssvd$data$matrix[[3]][1:2,1:3],
                                       ssvd$data$matrix[[3]][3:4,11:13]))))
 })
@@ -105,7 +105,7 @@ test_that("'generate' works with ssvd - all defaults", {
   ans_obtained <- generate(ssvd, n_comp = 2)
   set.seed(0)
   ans_expected <- (ssvd$data$matrix[[3]][,c(1:2, 11:12)] %*% matrix(rnorm(80), nr = 4)
-    + ssvd$data$offset[[3]])
+    + ssvd$data$offset[[3]][[2]])
   ans_expected <- tibble::tibble(draw = rep(paste("Draw", 1:20), each = 4),
                                  sex = rep(c("Female", "Female", "Male", "Male"),
                                                  times = 20),
@@ -124,7 +124,7 @@ test_that("'generate' works with ssvd - indep is TRUE (same as default)", {
   ans_obtained <- generate(ssvd, n_comp = 2, indep = TRUE)
   set.seed(0)
   ans_expected <- (ssvd$data$matrix[[3]][,c(1:2, 11:12)] %*% matrix(rnorm(80), nr = 4)
-    + ssvd$data$offset[[3]])
+    + ssvd$data$offset[[3]][[2]])
   ans_expected <- tibble::tibble(draw = rep(paste("Draw", 1:20), each = 4),
                                  sex = rep(c("Female", "Female", "Male", "Male"),
                                                  times = 20),
@@ -142,7 +142,7 @@ test_that("'generate' works with ssvd - indep is NA (so total population)", {
   set.seed(0)
   ans_obtained <- generate(ssvd, indep = NA, n_comp = 2)
   set.seed(0)
-  ans_expected <- ssvd$data$matrix[[1]][,1:2] %*% matrix(rnorm(40), nr = 2) + ssvd$data$offset[[1]]
+  ans_expected <- ssvd$data$matrix[[1]][,1:2] %*% matrix(rnorm(40), nr = 2) + ssvd$data$offset[[1]][[2]]
   ans_expected <- tibble::tibble(draw = rep(paste("Draw", 1:20), each = 2),
                                  age = poputils::reformat_age(rep(c("0-4", "5-9"), times = 20)),
                                  value = as.double(ans_expected))

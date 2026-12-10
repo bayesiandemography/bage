@@ -16,8 +16,9 @@
 #' "age:sex:other", "sex:age:other", "other".
 #' @param get_matrix Whether to return matrix
 #' or offset
-#' @param n_comp Number of components of matrix
-#' to return
+#' @param n_comp Number of components. The matrix uses
+#' the first `n_comp` columns in each block, and the
+#' offset is element `n_comp`.
 #'
 #' @returns A matrix or vector.
 #'
@@ -124,7 +125,13 @@ get_matrix_or_offset_svd <- function(ssvd,
     nms_ans <- rownames(ans)
   }
   else {
-    ans <- data_version$offset[is_type_req][[i_matched]]
+    ## Element n_comp is the offset for the first n_comp components.
+    ## Objects built earlier store that offset as a single vector.
+    offset <- data_version$offset[is_type_req][[i_matched]]
+    if (is.list(offset))
+      ans <- offset[[n_comp]]
+    else
+      ans <- offset
     nms_ans <- names(ans)
   }
   ## align matrix/offset to term

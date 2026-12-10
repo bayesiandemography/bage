@@ -1222,8 +1222,8 @@ test_that("'make_offset_sub_orig_svd' works with bage_prior_svd - age x time int
                                            var_sexgender = var_sexgender,
                                            dim_after = c(2L, 3L),
                                            con = "none")
-  ans_expected <- s$data$offset[s$data$type == "total"][[1L]]
-  ans_expected <- unname(rep(ans_expected, 3))
+  offset <- s$data$offset[s$data$type == "total"][[1L]][[2L]]
+  ans_expected <- unname(rep(offset, 3))
   expect_identical(ans_obtained, ans_expected)
 })
 
@@ -1242,8 +1242,8 @@ test_that("'make_offset_sub_orig_svd' works with bage_prior_svd - age x time int
                                            var_sexgender = var_sexgender,
                                            dim_after = c(2L, 3L),
                                            con = "none")
-  ans_expected <- s$data$offset[s$data$type == "total"][[1L]]
-  ans_expected <- unname(rep(ans_expected, 3))
+  offset <- s$data$offset[s$data$type == "total"][[1L]][[2L]]
+  ans_expected <- unname(rep(offset, 3))
   expect_identical(ans_obtained, ans_expected)
 })
 
@@ -1281,8 +1281,8 @@ test_that("'make_offset_sub_orig_svd' works with bage_prior_svd_rw - age x time 
                                            var_sexgender = var_sexgender,
                                            dim_after = c(2L, 3L),
                                            con = "none")
-  ans_expected <- s$data$offset[s$data$type == "total"][[1L]]
-  ans_expected <- unname(rep(ans_expected, 3))
+  offset <- s$data$offset[s$data$type == "total"][[1L]][[2L]]
+  ans_expected <- unname(rep(offset, 3))
   expect_identical(ans_obtained, ans_expected)
 })
 
@@ -1300,7 +1300,8 @@ test_that("'make_offset_sub_orig_svd' works with bage_prior_svd - sex x age inte
                                            var_sexgender = var_sexgender,
                                            dim_after = c(2L, 2L),
                                            con = "none")
-  ans_expected <- unname(s$data$offset[s$data$type == "indep"][[1L]][c(1,3,2,4)])
+  offset <- s$data$offset[s$data$type == "indep"][[1L]][[2L]]
+  ans_expected <- unname(offset[c(1, 3, 2, 4)])
   expect_identical(ans_obtained, ans_expected)
 })
 
@@ -1319,7 +1320,8 @@ test_that("'make_offset_sub_orig_svd' works with bage_prior_svd - sex x age inte
                                            var_sexgender = var_sexgender,
                                            dim_after = c(2L, 2L),
                                            con = "none")
-  ans_expected <- unname(s$data$offset[s$data$type == "joint"][[1L]][c(1,3,2,4)])
+  offset <- s$data$offset[s$data$type == "joint"][[1L]][[2L]]
+  ans_expected <- unname(offset[c(1, 3, 2, 4)])
   expect_identical(ans_obtained, ans_expected)
 })
 

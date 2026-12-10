@@ -5,7 +5,7 @@ test_that("'get_matrix_or_offset_svd' works with age main effect, type is total,
                                              v = "v1",
                                              nm_ssvd = "SSVD",
                                              levels_age = c("0-4", "5-9"),
-                                             levels_sex = NULL,
+                                             levels_sexgender = NULL,
                                              joint = NULL,
                                              agesex = "age",
                                              get_matrix = TRUE,
@@ -21,7 +21,7 @@ test_that("'get_matrix_or_offset_svd' works with age main effect, type is total,
                                              v = NULL,
                                              nm_ssvd = "SSVD",
                                              levels_age = c("0-4", "5-9"),
-                                             levels_sex = NULL,
+                                             levels_sexgender = NULL,
                                              joint = NULL,
                                              agesex = "age",
                                              get_matrix = TRUE,
@@ -42,7 +42,7 @@ test_that("'get_matrix_or_offset_svd' v argument works", {
                                            v = "v2",
                                            nm_ssvd = "SSVD",
                                            levels_age = c("0-4", "5-9"),
-                                           levels_sex = NULL,
+                                           levels_sexgender = NULL,
                                            joint = NULL,
                                            agesex = "age",
                                            get_matrix = TRUE,
@@ -58,13 +58,14 @@ test_that("'get_matrix_or_offset_svd' works with age main effect, type is total,
                                              v = "v1",
                                              nm_ssvd = "SSVD",
                                              levels_age = c("0 to 4", "5 to 9"),
-                                             levels_sex = NULL,
+                                             levels_sexgender = NULL,
                                              joint = NULL,
                                              agesex = "age",
                                              get_matrix = FALSE,
-                                             n_comp = NULL)
-    ans_expected <- c("0-4" = 1, "5-9" = 2)
+                                             n_comp = 3L)
+    ans_expected <- ssvd$data$offset[[1L]][[3L]]
     expect_identical(ans_obtained, ans_expected)
+    expect_false(identical(ans_obtained, ssvd$data$offset[[1L]][[10L]]))
 })
 
 test_that("'get_matrix_or_offset_svd' works with sex-age interaction, type is joint, offset", {
@@ -73,13 +74,15 @@ test_that("'get_matrix_or_offset_svd' works with sex-age interaction, type is jo
                                              v = "v1",
                                              nm_ssvd = "SSVD",
                                              levels_age = c("0-4", "5-9"),
-                                             levels_sex = c("Male", "Female"),
+                                             levels_sexgender = c("Male", "Female"),
                                              joint = TRUE,
                                              agesex = "age:sex",
                                              get_matrix = FALSE,
-                                             n_comp = NULL)
-    ans_expected <- c("Male.0-4" = 3, "Male.5-9" = 4, "Female.0-4" = 1, "Female.5-9" = 2)
+                                             n_comp = 3L)
+    ans_expected <- ssvd$data$offset[[2L]][[3L]][c(3L, 4L, 1L, 2L)]
     expect_identical(ans_obtained, ans_expected)
+    expect_false(identical(ans_obtained,
+                           ssvd$data$offset[[2L]][[10L]][c(3L, 4L, 1L, 2L)]))
 })
 
 test_that("'get_matrix_or_offset_svd' works with age-sex interaction, type is indep, matrix", {

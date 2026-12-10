@@ -13406,7 +13406,8 @@ test_that("'make_offset_effectfree_effect' works with bage_prior_svd - age main 
                                                 var_time = var_time,
                                                 var_age = var_age,
                                                 var_sexgender = var_sexgender)
-  ans_expected <- unname(s$data$offset[s$data$type == "total"][[1L]])
+  offset <- s$data$offset[s$data$type == "total"][[1L]][[3L]]
+  ans_expected <- unname(offset)
   expect_identical(ans_obtained, ans_expected)
 })
 
@@ -13423,7 +13424,8 @@ test_that("'make_offset_effectfree_effect' works with bage_prior_svd - age-sex i
                                                 var_time = var_time,
                                                 var_age = var_age,
                                                 var_sexgender = var_sexgender)
-  ans_expected <- unname(s$data$offset[s$data$type == "joint"][[1L]][c(1,3,2,4)])
+  offset <- s$data$offset[s$data$type == "joint"][[1L]][[3L]]
+  ans_expected <- unname(offset[c(1, 3, 2, 4)])
   expect_identical(ans_obtained, ans_expected)
 })
 
