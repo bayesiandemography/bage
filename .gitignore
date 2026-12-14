@@ -13,3 +13,4 @@ old-obj
 docs
 tests/testthat/_problems
 dev/coverage/*.rds
+*~
