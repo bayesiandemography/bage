@@ -97,7 +97,7 @@ restart from the parameter values where \code{"nlminb"} stopped,
 using \code{"BFGS"}. The default.
 \item \code{"nlminb"} \code{\link[stats:nlminb]{stats::nlminb()}}
 \item \code{"BFGS"} \code{\link[stats:optim]{stats::optim()}} using method \code{"BFGS"}.
-\item \code{"GC"} \code{\link[stats:optim]{stats::optim()}} using method \code{"CG"} (conjugate gradient).
+\item \code{"CG"} \code{\link[stats:optim]{stats::optim()}} using method \code{"CG"} (conjugate gradient).
 }
 }
 
@@ -114,9 +114,8 @@ reducing accuracy. If the Cholesky factorization
 initially fails, \code{bage} will try again with progressively
 larger quantities added to the diagonal, up to the
 maximum set by \code{max_jitter}. Increasing the value of
-\code{max_jitter} can help suppress numerical problems.
-A safer strategy, however, is to simplify
-the model, or to use more informative priors.
+\code{max_jitter} can help suppress numerical problems,
+at some cost in accuracy.
 }
 
 \section{Aggregation}{

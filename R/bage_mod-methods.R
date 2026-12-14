@@ -1285,7 +1285,7 @@ generics::fit
 #'   using `"BFGS"`. The default.
 #' - `"nlminb"` [stats::nlminb()]
 #' - `"BFGS"` [stats::optim()] using method `"BFGS"`.
-#' - `"GC"` [stats::optim()] using method `"CG"` (conjugate gradient).
+#' - `"CG"` [stats::optim()] using method `"CG"` (conjugate gradient).
 #'
 #' @section Cholesky factorization and `max_jitter`:
 #'
@@ -1299,9 +1299,8 @@ generics::fit
 #' initially fails, `bage` will try again with progressively
 #' larger quantities added to the diagonal, up to the
 #' maximum set by `max_jitter`. Increasing the value of
-#' `max_jitter` can help suppress numerical problems.
-#' A safer strategy, however, is to simplify
-#' the model, or to use more informative priors.
+#' `max_jitter` can help suppress numerical problems,
+#' at some cost in accuracy.
 #'
 #' @section Aggregation:
 #'

@@ -106,6 +106,13 @@
   no exposure data model, a binomial model with no undercount data
   model, and a Poisson noise model were already using the weighted
   sum.
+* Messages about numerical problems in `fit()` (Cholesky
+  factorization, and posterior means or variances that TMB returns
+  as `NA`) have been rewritten. They no longer advise simplifying
+  the model or using more informative priors, which often does not
+  help, and errors are now reported as coming from `fit()`.
+* The help for `fit()` now lists the conjugate gradient optimizer
+  as `"CG"`, the value `fit()` accepts. It was listed as `"GC"`.
 * The error from `fit()` when the outcome variable is not in `data`
   now lists the variables in `data`. Previously the list was empty.
 * In normal models, rows with a weight of 0 now give `NA` values in
