@@ -1218,7 +1218,7 @@ to_factor <- function(x) {
 ## HAS_TESTS
 #' Put Age Labels in Age Order
 #'
-#' Temporary helper, until 'bage' depends on 'agetime',
+#' Temporary helper, until 'bage' depends on 'agetime' (issue #133),
 #' which will supply the parsing and ordering of age labels.
 #'
 #' @param labels A character vector of distinct age labels
