@@ -101,6 +101,12 @@
   no exposure data model, a binomial model with no undercount data
   model, and a Poisson noise model were already using the weighted
   sum.
+* `report_sim()` attached the results for the hyper-parameters of
+  `RW2_AR()` and `RW2_AR1()` priors to the wrong labels, because
+  unfitted models returned the hyper-parameters in a different
+  order from fitted models. Unfitted models now use the same order
+  as fitted models (`sd_rw`, `coef`, `sd_ar`), in `components()`
+  as well as in `report_sim()`.
 * `report_sim()` with an exposure data model
   (`set_datamod_exposure()`) now fits each simulated data set
   using the simulated observed exposure. Previously it used the

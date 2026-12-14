@@ -1607,11 +1607,11 @@ draw_vals_hyper.bage_prior_rw2random <- function(prior, n_sim) {
 ## HAS_TESTS
 #' @export
 draw_vals_hyper.bage_prior_rw2randomar <- function(prior, n_sim) {
-  coef <- draw_vals_coef(prior = prior, n_sim = n_sim)
   sd_rw <- draw_vals_sd_rw(prior = prior, n_sim = n_sim)
+  coef <- draw_vals_coef(prior = prior, n_sim = n_sim)
   sd_ar <- draw_vals_sd_ar(prior = prior, n_sim = n_sim)
-  ans <- list(coef, sd_rw, sd_ar)
-  names(ans) <- c("coef", nm_sd_innov_rw(prior), "sd_ar")
+  ans <- list(sd_rw, coef, sd_ar)
+  names(ans) <- c(nm_sd_innov_rw(prior), "coef", "sd_ar")
   ans
 }
 
@@ -1646,11 +1646,11 @@ draw_vals_hyper.bage_prior_rw2zero <- function(prior, n_sim) {
 ## HAS_TESTS
 #' @export
 draw_vals_hyper.bage_prior_rw2zeroar <- function(prior, n_sim) {
-  coef <- draw_vals_coef(prior = prior, n_sim = n_sim)
   sd_rw <- draw_vals_sd_rw(prior = prior, n_sim = n_sim)
+  coef <- draw_vals_coef(prior = prior, n_sim = n_sim)
   sd_ar <- draw_vals_sd_ar(prior = prior, n_sim = n_sim)
-  ans <- list(coef, sd_rw, sd_ar)
-  names(ans) <- c("coef", nm_sd_innov_rw(prior), "sd_ar")
+  ans <- list(sd_rw, coef, sd_ar)
+  names(ans) <- c(nm_sd_innov_rw(prior), "coef", "sd_ar")
   ans
 }
 

@@ -3023,7 +3023,7 @@ test_that("'draw_vals_hyper' works with bage_prior_rw2randomar", {
   prior <- RW2_AR1()
   ans <- draw_vals_hyper(prior = prior,
                          n_sim = 10)
-  expect_identical(names(ans), c("coef", "sd_rw", "sd_ar"))
+  expect_identical(names(ans), c("sd_rw", "coef", "sd_ar"))
   expect_identical(length(ans$sd_ar), 10L)
 })
 
@@ -3056,7 +3056,7 @@ test_that("'draw_vals_hyper' works with bage_prior_rw2zeroar", {
   prior <- RW2_AR()
   ans <- draw_vals_hyper(prior = prior,
                          n_sim = 10)
-  expect_identical(names(ans), c("coef", "sd_rw", "sd_ar"))
+  expect_identical(names(ans), c("sd_rw", "coef", "sd_ar"))
   expect_identical(length(ans$sd_ar), 10L)
 })
 
@@ -3246,14 +3246,31 @@ test_that("'draw_vals_hyper' names scale hyper-parameter according to df - seaso
                    c("sd_seas", "scale"))
 })
 
+test_that("'draw_vals_hyper' returns hyper-parameters in the order given by 'levels_hyper'", {
+  priors <- list(N(), NFix(), RW(), RW(sd = 0), RW(df = 4), RW2(), RW2(sd = 0),
+                 DRW(), DRW2(), AR(), AR(n_coef = 2), AR1(), Lin(), Lin(s = 0),
+                 Lin_AR(), Lin_AR1(), RW_Seas(n_seas = 2, s_seas = 1), RW_Seas(n_seas = 2, s_seas = 0),
+                 RW2_Seas(n_seas = 2, s_seas = 1), RW2_Seas(n_seas = 2, s_seas = 0),
+                 RW2_AR(), RW2_AR(sd = 0), RW2_AR1(), RW2_AR1(sd = 0, df = 4),
+                 RW2_AR(n_coef = 2), Sp())
+  for (prior in priors) {
+    levels <- levels_hyper(prior)
+    if (length(levels) == 0L)
+      next
+    nms_levels <- unique(sub("[0-9]+$", "", levels))
+    nms_draws <- names(draw_vals_hyper(prior = prior, n_sim = 2))
+    expect_identical(nms_draws, nms_levels, label = str_call_prior(prior))
+  }
+})
+
 test_that("'draw_vals_hyper' names scale hyper-parameter according to df - RW2_AR", {
   set.seed(0)
   expect_identical(names(draw_vals_hyper(RW2_AR(), n_sim = 2)),
-                   c("coef", "sd_rw", "sd_ar"))
+                   c("sd_rw", "coef", "sd_ar"))
   expect_identical(names(draw_vals_hyper(RW2_AR(df = 4), n_sim = 2)),
-                   c("coef", "scale_rw", "sd_ar"))
+                   c("scale_rw", "coef", "sd_ar"))
   expect_identical(names(draw_vals_hyper(RW2_AR1(sd = 0, df = 4), n_sim = 2)),
-                   c("coef", "scale_rw", "sd_ar"))
+                   c("scale_rw", "coef", "sd_ar"))
 })
 
 test_that("'draw_vals_hyper' names scale hyper-parameter according to df - RW2_Infant", {
@@ -6661,7 +6678,7 @@ test_that("'forecast_term' works with bage_prior_rw2randomar - n_by = 1", {
   labels_forecast <- as.character(2006:2011)
   components <- vctrs::vec_rbind(tibble::tibble(term = "year",
                                                 component = "hyper",
-                                                level = c("coef", "sd_rw", "sd_ar"),
+                                                level = c("sd_rw", "coef", "sd_ar"),
                                                 .fitted = rvec::runif_rvec(n = 3, n_draw = 10)),
                                  tibble::tibble(term = "year",
                                                 component = rep(c("effect", "trend", "error"), each = 5),
@@ -7181,7 +7198,7 @@ test_that("'forecast_term' works with bage_prior_rw2zeroar - n_by = 1", {
   labels_forecast <- as.character(2006:2011)
   components <- vctrs::vec_rbind(tibble::tibble(term = "year",
                                                 component = "hyper",
-                                                level = c("coef", "sd_rw", "sd_ar"),
+                                                level = c("sd_rw", "coef", "sd_ar"),
                                                 .fitted = rvec::runif_rvec(n = 3, n_draw = 10)),
                                  tibble::tibble(term = "year",
                                                 component = rep(c("effect", "trend", "error"), each = 5),
@@ -7237,7 +7254,7 @@ test_that("'forecast_term' works with bage_prior_rw2zeroar - n_by = 1", {
   labels_forecast <- as.character(2006:2011)
   components <- vctrs::vec_rbind(tibble::tibble(term = "year",
                                                 component = "hyper",
-                                                level = c("coef", "sd_rw", "sd_ar"),
+                                                level = c("sd_rw", "coef", "sd_ar"),
                                                 .fitted = rvec::runif_rvec(n = 3, n_draw = 10)),
                                  tibble::tibble(term = "year",
                                                 component = rep(c("effect", "trend", "error"), each = 5),
