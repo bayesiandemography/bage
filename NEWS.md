@@ -62,6 +62,9 @@
 * `set_covariates()` gives an informative error when a categorical
   covariate has fewer than two categories in the cells that enter
   the likelihood. Previously the error came from `contrasts()`.
+  A logical covariate that is always `TRUE` or always `FALSE` in
+  those cells is now an error. Previously it gave a column of
+  zeros or a column identical to the intercept.
 
 ## Bug fixes
 

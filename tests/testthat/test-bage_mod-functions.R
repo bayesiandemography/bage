@@ -159,6 +159,20 @@ test_that("'set_covariates' rejects a categorical covariate with one category in
                "Covariate `reg` has 1 category\\.")
 })
 
+test_that("'set_covariates' rejects a logical covariate that is constant in the likelihood", {
+  data <- data.frame(age = c(0, 1, 1),
+                     sex = c("F", "F", "M"),
+                     time = c(2000, 2000, 2001),
+                     popn = c(10, 10, 10),
+                     deaths = c(NA, 1, 2),
+                     is_covid = c(TRUE, FALSE, FALSE))
+  mod <- mod_pois(deaths ~ age + sex + time,
+                  data = data,
+                  exposure = popn)
+  expect_error(set_covariates(mod, ~ is_covid),
+               "Covariate `is_covid` is always FALSE\\.")
+})
+
 ## 'set_datamod_exposure' -----------------------------------------------------
 
 test_that("'set_datamod_exposure' works with 2 by variables", {

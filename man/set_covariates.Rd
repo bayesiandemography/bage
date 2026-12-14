@@ -58,6 +58,9 @@ For instance, variable \code{x} with categories
 is converted into two indicator variables, one called \code{xmedium} and one
 called \code{xlow}.
 A categorical variable must have at least two categories.
+\item Logical variables are converted to indicator variables
+for \code{TRUE}. A logical variable must take both values,
+\code{TRUE} and \code{FALSE}.
 }
 }
 

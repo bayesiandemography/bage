@@ -103,7 +103,7 @@ test_that("'check_covariates_n_category' returns TRUE with valid inputs", {
   data <- data.frame(income = c(1, 1, 1),
                      reg = c("a", "b", NA),
                      region = factor(c("x", "x", "x"), levels = c("x", "y")),
-                     is_covid = c(FALSE, FALSE, FALSE),
+                     is_covid = c(FALSE, TRUE, NA),
                      other = c("a", "a", "a"))
   expect_true(check_covariates_n_category(formula = ~ income + reg + region + is_covid,
                                           data = data))
@@ -125,6 +125,18 @@ test_that("'check_covariates_n_category' throws expected error with one-level or
   data <- data.frame(educ = ordered(c("low", "low")))
   expect_error(check_covariates_n_category(formula = ~ educ, data = data),
                "Covariate `educ` has 1 category\\.")
+})
+
+test_that("'check_covariates_n_category' throws expected error with constant logical", {
+  data <- data.frame(is_covid = c(FALSE, NA, FALSE))
+  expect_error(check_covariates_n_category(formula = ~ is_covid, data = data),
+               "Covariate `is_covid` is always FALSE\\.")
+})
+
+test_that("'check_covariates_n_category' throws expected error with all-missing logical", {
+  data <- data.frame(is_covid = c(NA, NA))
+  expect_error(check_covariates_n_category(formula = ~ is_covid, data = data),
+               "Covariate `is_covid` has 0 categories\\.")
 })
 
 test_that("'check_covariates_n_category' throws expected error with all-missing character", {

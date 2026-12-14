@@ -111,11 +111,14 @@ check_prior_intercept <- function(prior, nm) {
 ## HAS_TESTS
 #' Check that Categorical Covariates Have At Least Two Categories
 #'
-#' Applies to character variables and factors (including ordered
-#' factors) used in the covariate formula. A factor's categories
-#' are its levels. A character variable's categories are its
-#' distinct non-missing values. Logical variables always have two
-#' categories ('FALSE' and 'TRUE'), and are not checked.
+#' Applies to character variables, factors (including ordered
+#' factors), and logical variables used in the covariate formula.
+#' A factor's categories are its levels. The categories of a
+#' character or logical variable are its distinct non-missing
+#' values. A logical variable is always coded with levels 'FALSE'
+#' and 'TRUE', so a logical variable that takes only one value
+#' would give a column of zeros or a column identical to the
+#' intercept.
 #'
 #' @param formula One-sided formula describing covariates
 #' @param data Data frame used to code the covariates
@@ -129,11 +132,17 @@ check_covariates_n_category <- function(formula, data) {
     x <- data[[nm]]
     if (is.factor(x))
       categories <- levels(x)
-    else if (is.character(x))
+    else if (is.character(x) || is.logical(x))
       categories <- unique(x[!is.na(x)])
     else
       next
     n <- length(categories)
+    if (is.logical(x) && n == 1L) {
+      cli::cli_abort(c("Covariate {.var {nm}} is always {.val {categories}}.",
+                       "*" = "A logical covariate needs both {.val {TRUE}} and {.val {FALSE}} values.",
+                       "*" = "Formula: {.code {deparse1(formula)}}.",
+                       i = "Remove {.var {nm}} from {.arg formula}?"))
+    }
     if (n < 2L) {
       cli::cli_abort(c("Covariate {.var {nm}} has {n} categor{?y/ies}.",
                        "*" = "A categorical covariate needs at least two categories.",

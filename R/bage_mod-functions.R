@@ -117,6 +117,9 @@ set_confidential_rr3 <- function(mod) {
 #'   is converted into two indicator variables, one called `xmedium` and one
 #'   called `xlow`.
 #'   A categorical variable must have at least two categories.
+#' - Logical variables are converted to indicator variables
+#'   for `TRUE`. A logical variable must take both values,
+#'   `TRUE` and `FALSE`.
 #'
 #' @section Mathematical details:
 #'
