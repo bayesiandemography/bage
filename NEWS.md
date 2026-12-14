@@ -101,6 +101,9 @@
   no exposure data model, a binomial model with no undercount data
   model, and a Poisson noise model were already using the weighted
   sum.
+* `fit(method = "inner-outer")` now uses `max_jitter`. Previously the
+  argument was not passed on, so a fit that needed jitter to factorize
+  the precision matrix failed with an error about a missing argument.
 * `set_covariates()` and `report_sim()` no longer fail with "no rows
   to aggregate" when every outcome is missing and the model
   aggregates cells (normal models, and Poisson and binomial models

@@ -4682,3 +4682,15 @@ test_that("unfitted components and augment work with data model 'by' variable th
   aug <- augment(mod, quiet = TRUE)
   expect_identical(nrow(aug), nrow(data))
 })
+
+
+test_that("'fit' passes 'max_jitter' to inner-outer method", {
+  set.seed(0)
+  data <- expand.grid(age = 0:4, time = 2001:2005, reg = c("a", "b"))
+  data$popn <- 1000
+  data$deaths <- rpois(nrow(data), 20)
+  mod <- mod_pois(deaths ~ age + time + reg, data = data, exposure = popn)
+  local_mocked_bindings(fit_inner_outer = function(mod, optimizer, quiet, vars_inner,
+                                                   max_jitter, start_oldpar) max_jitter)
+  expect_identical(fit(mod, method = "inner-outer", max_jitter = 0.5), 0.5)
+})

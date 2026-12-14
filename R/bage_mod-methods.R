@@ -1439,6 +1439,7 @@ fit.bage_mod <- function(object,
                     optimizer = optimizer,
                     quiet = quiet,
                     start_oldpar = start_oldpar,
+                    max_jitter = max_jitter,
                     vars_inner = vars_inner)
   else
     cli::cli_abort("Internal error: Unexpected value for {.arg method}.") ## nocov
