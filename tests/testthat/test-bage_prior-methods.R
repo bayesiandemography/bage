@@ -2516,6 +2516,7 @@ test_that("'draw_vals_effect' works with bage_prior_svd_lin", {
   vals_spline <- NULL
   vals_svd <- draw_vals_svd(prior = prior,
                             vals_hyper = vals_hyper,
+                            vals_hyperrand = vals_hyperrand,
                             dimnames_term = dimnames_term,
                             var_time = var_time,
                             var_age = var_age,
@@ -4614,30 +4615,31 @@ test_that("'draw_vals_svd' works with 'bage_prior_svd_lin'", {
   var_time <- "time"
   var_age <- "age"
   var_sexgender <- "sex"
-  levels_svd <- paste(paste0("comp", 1:3),
-                      rep(1:3, each = 3),
-                      rep(2001:2005, each = 9),
-                      sep = ".")
-  set.seed(0)
+  levels_svd <- make_levels_svd_term(prior = prior,
+                                     dimnames_term = dimnames_term,
+                                     var_time = var_time,
+                                     var_age = var_age,
+                                     var_sexgender = var_sexgender)
+  vals_hyperrand <- draw_vals_hyperrand(prior = prior,
+                                        vals_hyper = vals_hyper,
+                                        dimnames_term = dimnames_term,
+                                        var_time = var_time,
+                                        var_age = var_age,
+                                        var_sexgender = var_sexgender,
+                                        n_sim = n_sim)
   ans_obtained <- draw_vals_svd(prior = prior,
                                 vals_hyper = vals_hyper,
+                                vals_hyperrand = vals_hyperrand,
                                 dimnames_term = dimnames_term,
                                 var_time = var_time,
                                 var_age = var_age,
                                 var_sexgender = var_sexgender,
                                 levels_svd = levels_svd,
                                 n_sim = n_sim)
-  set.seed(0)
-  matrix_along_by_free <- matrix(aperm(array(0:44, c(3, 3, 5)), c(3, 1, 2)), nr = 5)
-  slope <- draw_vals_slope(mean_slope = prior$specific$mean_slope,
-                           sd_slope = prior$specific$sd_slope,
-                           matrix_along_by = matrix_along_by_free,
-                           n_sim = n_sim)
-  ans_expected <- draw_vals_lin(slope = slope,
-                                sd = vals_hyper$sd,
-                                matrix_along_by = matrix_along_by_free,
-                                labels = levels_svd)
-  expect_identical(ans_obtained, ans_expected)
+  ans_expected <- vals_hyperrand$trend + vals_hyperrand$error
+  dimnames(ans_expected) <- list(levels_svd, NULL)
+  expect_equal(ans_obtained, ans_expected)
+  expect_identical(rownames(vals_hyperrand$trend), levels_svd)
 })
 
 test_that("'draw_vals_svd' works with 'bage_prior_svd_linex'", {

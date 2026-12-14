@@ -364,6 +364,7 @@ draw_vals_components_unfitted <- function(mod, n_sim) {
                                       n_sim = n_sim)
   vals_svd <- draw_vals_svd_mod(mod = mod,
                                 vals_hyper = vals_hyper,
+                                vals_hyperrand = vals_hyperrand,
                                 n_sim = n_sim)
   vals_effect <- draw_vals_effect_mod(mod = mod,
                                       vals_hyper = vals_hyper,
@@ -1695,12 +1696,13 @@ draw_vals_spline_mod <- function(mod, vals_hyper, n_sim) {
 #'
 #' @param mod Object of class "bage_mod"
 #' @param vals_hyper List of lists.
+#' @param vals_hyperrand List of lists.
 #' @param n_sim Number of draws
 #'
 #' @returns A named list
 #'
 #' @noRd
-draw_vals_svd_mod <- function(mod, vals_hyper, n_sim) {
+draw_vals_svd_mod <- function(mod, vals_hyper, vals_hyperrand, n_sim) {
   priors <- mod$priors
   dimnames_terms <- mod$dimnames_terms
   var_time <- mod$var_time
@@ -1710,6 +1712,7 @@ draw_vals_svd_mod <- function(mod, vals_hyper, n_sim) {
   ans <- .mapply(draw_vals_svd,
                  dots = list(prior = priors,
                              vals_hyper = vals_hyper,
+                             vals_hyperrand = vals_hyperrand,
                              dimnames_term = dimnames_terms,
                              levels_svd = levels_svd),
                  MoreArgs = list(var_time = var_time,

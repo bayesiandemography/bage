@@ -605,6 +605,7 @@ test_that("'draw_vals_effect_mod' works with bage_mod_pois", {
                                       n_sim = n_sim)
   vals_svd <- draw_vals_svd_mod(mod = mod,
                                 vals_hyper = vals_hyper,
+                                vals_hyperrand = vals_hyperrand,
                                 n_sim = n_sim)
   ans <- draw_vals_effect_mod(mod,
                               vals_hyper = vals_hyper,
@@ -1317,7 +1318,8 @@ test_that("'draw_vals_svd_mod' works", {
     mod <- set_prior(mod, age ~ SVD(HMD))
     mod <- set_prior(mod, age:time ~ SVD_RW(HMD))
     vals_hyper <- draw_vals_hyper_mod(mod = mod, n_sim = 10)
-    ans <- draw_vals_svd_mod(mod, vals_hyper = vals_hyper, n_sim = 10)
+    vals_hyperrand <- draw_vals_hyperrand_mod(mod = mod, vals_hyper = vals_hyper, n_sim = 10)
+    ans <- draw_vals_svd_mod(mod, vals_hyper = vals_hyper, vals_hyperrand = vals_hyperrand, n_sim = 10)
     expect_identical(names(ans), c("(Intercept)", "age", "time", "sex", "age:time"))
     expect_identical(dim(ans[["age"]]), c(3L, 10L))
 })
@@ -2046,6 +2048,7 @@ test_that("'vals_effect_to_dataframe' works", {
                                       n_sim = n_sim)
   vals_svd <- draw_vals_svd_mod(mod,
                                 vals_hyper = vals_hyper,
+                                vals_hyperrand = vals_hyperrand,
                                 n_sim = n_sim)
   vals_effect <- draw_vals_effect_mod(mod,
                                       vals_hyper = vals_hyper,
@@ -2265,7 +2268,8 @@ test_that("'vals_svd_to_dataframe' works", {
   mod <- set_prior(mod, age ~ Sp(n_comp = 4))
   mod <- set_prior(mod, time ~ Sp(n_comp = 4))
   vals_hyper <- draw_vals_hyper_mod(mod = mod, n_sim = 10)
-  vals_svd <- draw_vals_svd_mod(mod, vals_hyper = vals_hyper, n_sim = 10)
+  vals_hyperrand <- draw_vals_hyperrand_mod(mod = mod, vals_hyper = vals_hyper, n_sim = 10)
+  vals_svd <- draw_vals_svd_mod(mod, vals_hyper = vals_hyper, vals_hyperrand = vals_hyperrand, n_sim = 10)
   ans <- vals_svd_to_dataframe(mod = mod,
                                vals_svd = vals_svd,
                                n_sim = 10)
@@ -2288,7 +2292,8 @@ test_that("'vals_svd_to_dataframe_one' works", {
                   exposure = popn)
   mod <- set_prior(mod, age ~ SVD(HMD, n_comp = 4))
   vals_hyper <- draw_vals_hyper_mod(mod = mod, n_sim = 10)
-  vals_svd <- draw_vals_svd_mod(mod, vals_hyper = vals_hyper, n_sim = 10)$age
+  vals_hyperrand <- draw_vals_hyperrand_mod(mod = mod, vals_hyper = vals_hyper, n_sim = 10)
+  vals_svd <- draw_vals_svd_mod(mod, vals_hyper = vals_hyper, vals_hyperrand = vals_hyperrand, n_sim = 10)$age
   ans_obtained <- vals_svd_to_dataframe_one(vals_svd = vals_svd,
                                             nm = "age",
                                             n_sim = 10)

@@ -2596,6 +2596,9 @@ draw_vals_spline.bage_prior_spline <- function(prior,
 #' 
 #' @param prior Object of class 'bage_prior'
 #' @param vals_hyper Named list with values of ordinary hyper-parameters
+#' @param vals_hyperrand Named list with values of hyper-parameters
+#' that can be treated as random effects. Used by priors, such as
+#' 'SVD_Lin()', whose SVD coefficients are built from these values.
 #' @param dimnames_term Dimnames for array
 #' representing term
 #' @param var_time Name of time variable, or NULL
@@ -2609,6 +2612,7 @@ draw_vals_spline.bage_prior_spline <- function(prior,
 #' @noRd
 draw_vals_svd <- function(prior,
                           vals_hyper,
+                          vals_hyperrand,
                           dimnames_term,
                           var_time,
                           var_age,
@@ -2622,6 +2626,7 @@ draw_vals_svd <- function(prior,
 #' @export
 draw_vals_svd.bage_prior <- function(prior,
                                      vals_hyper,
+                                     vals_hyperrand,
                                      dimnames_term,
                                      var_time,
                                      var_age,
@@ -2635,6 +2640,7 @@ draw_vals_svd.bage_prior <- function(prior,
 #' @export
 draw_vals_svd.bage_prior_svd <- function(prior,
                                          vals_hyper,
+                                         vals_hyperrand,
                                          dimnames_term,
                                          var_time,
                                          var_age,
@@ -2652,6 +2658,7 @@ draw_vals_svd.bage_prior_svd <- function(prior,
 #' @export
 draw_vals_svd.bage_prior_svd_ar <- function(prior,
                                             vals_hyper,
+                                            vals_hyperrand,
                                             dimnames_term,
                                             var_time,
                                             var_age,
@@ -2675,6 +2682,7 @@ draw_vals_svd.bage_prior_svd_ar <- function(prior,
 #' @export
 draw_vals_svd.bage_prior_svd_drwrandom <- function(prior,
                                                    vals_hyper,
+                                                   vals_hyperrand,
                                                    dimnames_term,
                                                    var_time,
                                                    var_age,
@@ -2702,6 +2710,7 @@ draw_vals_svd.bage_prior_svd_drwrandom <- function(prior,
 #' @export
 draw_vals_svd.bage_prior_svd_drwzero <- function(prior,
                                                  vals_hyper,
+                                                 vals_hyperrand,
                                                  dimnames_term,
                                                  var_time,
                                                  var_age,
@@ -2728,6 +2737,7 @@ draw_vals_svd.bage_prior_svd_drwzero <- function(prior,
 #' @export
 draw_vals_svd.bage_prior_svd_drw2random <- function(prior,
                                                     vals_hyper,
+                                                    vals_hyperrand,
                                                     dimnames_term,
                                                     var_time,
                                                     var_age,
@@ -2757,6 +2767,7 @@ draw_vals_svd.bage_prior_svd_drw2random <- function(prior,
 #' @export
 draw_vals_svd.bage_prior_svd_drw2zero <- function(prior,
                                                   vals_hyper,
+                                                  vals_hyperrand,
                                                   dimnames_term,
                                                   var_time,
                                                   var_age,
@@ -2785,35 +2796,27 @@ draw_vals_svd.bage_prior_svd_drw2zero <- function(prior,
 #' @export
 draw_vals_svd.bage_prior_svd_lin <- function(prior,
                                              vals_hyper,
+                                             vals_hyperrand,
                                              dimnames_term,
                                              var_time,
                                              var_age,
                                              var_sexgender,
                                              levels_svd,
                                              n_sim) {
-  sd <- vals_hyper$sd
-  mean_slope <- prior$specific$mean_slope
-  sd_slope <- prior$specific$sd_slope
-  matrix_along_by <- make_matrix_along_by_effectfree_inner(prior = prior,
-                                                           dimnames_term = dimnames_term,
-                                                           var_time = var_time,
-                                                           var_age = var_age,
-                                                           var_sexgender = var_sexgender,
-                                                           append_zero = FALSE)
-  slope <- draw_vals_slope(mean_slope = mean_slope,
-                           sd_slope = sd_slope,
-                           matrix_along_by = matrix_along_by,
-                           n_sim = n_sim)
-  draw_vals_lin(slope = slope,
-                sd = sd,
-                matrix_along_by = matrix_along_by,
-                labels = levels_svd)
+  ## SVD coefficients are trend plus error, using the values
+  ## reported as hyper-parameters, so that they are consistent
+  trend <- vals_hyperrand$trend
+  error <- vals_hyperrand$error
+  ans <- trend + error
+  dimnames(ans) <- list(levels_svd, NULL)
+  ans
 }
 
 ## HAS_TESTS
 #' @export
 draw_vals_svd.bage_prior_svd_linex <- function(prior,
                                                vals_hyper,
+                                               vals_hyperrand,
                                                dimnames_term,
                                                var_time,
                                                var_age,
@@ -2842,6 +2845,7 @@ draw_vals_svd.bage_prior_svd_linex <- function(prior,
 #' @export
 draw_vals_svd.bage_prior_svd_rwrandom <- function(prior,
                                             vals_hyper,
+                                            vals_hyperrand,
                                             dimnames_term,
                                             var_time,
                                             var_age,
@@ -2867,6 +2871,7 @@ draw_vals_svd.bage_prior_svd_rwrandom <- function(prior,
 #' @export
 draw_vals_svd.bage_prior_svd_rwzero <- function(prior,
                                             vals_hyper,
+                                            vals_hyperrand,
                                             dimnames_term,
                                             var_time,
                                             var_age,
@@ -2891,6 +2896,7 @@ draw_vals_svd.bage_prior_svd_rwzero <- function(prior,
 #' @export
 draw_vals_svd.bage_prior_svd_rw2random <- function(prior,
                                                    vals_hyper,
+                                                   vals_hyperrand,
                                                    dimnames_term,
                                                    var_time,
                                                    var_age,
@@ -2918,6 +2924,7 @@ draw_vals_svd.bage_prior_svd_rw2random <- function(prior,
 #' @export
 draw_vals_svd.bage_prior_svd_rw2zero <- function(prior,
                                                  vals_hyper,
+                                                 vals_hyperrand,
                                                  dimnames_term,
                                                  var_time,
                                                  var_age,

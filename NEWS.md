@@ -101,6 +101,12 @@
   no exposure data model, a binomial model with no undercount data
   model, and a Poisson noise model were already using the weighted
   sum.
+* With unfitted models, `components()` for `SVD_Lin()` priors now
+  reports values of `slope`, `trend`, and `error` that are
+  consistent with the SVD coefficients. Previously the SVD
+  coefficients were drawn separately, so the reported values had
+  no connection with them, and `report_sim()` assessed estimates
+  of these values against the wrong true values.
 * `report_sim()` attached the results for the hyper-parameters of
   `RW2_AR()` and `RW2_AR1()` priors to the wrong labels, because
   unfitted models returned the hyper-parameters in a different
