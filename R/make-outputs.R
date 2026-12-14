@@ -1856,7 +1856,7 @@ make_linpred_from_components <- function(mod, components, data, dimnames_terms, 
       data_term <- data[nm_split]
       if (!is.null(rows))
         data_term <- data_term[rows, , drop = FALSE]
-      levels_data <- Reduce(paste_dot, data_term)
+      levels_data <- paste_key(data_term)
       indices_term <- match(levels_data, levels_term)
       draws_term <- vctrs::field(val_term, "data")
       for (start in seq.int(from = 1L, to = n_draw, by = draw_chunk)) {

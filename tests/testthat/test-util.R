@@ -1713,3 +1713,15 @@ test_that("'rpois_guarded' and 'rbinom_guarded' return NA, without warnings, for
   expect_no_warning(ans <- rbinom_guarded(size = c(10, 10, 10), prob = c(0.5, NA, 0.5)))
   expect_identical(is.na(ans), c(FALSE, TRUE, FALSE))
 })
+
+
+## 'paste_key' ----------------------------------------------------------------
+
+test_that("'paste_key' works with one or more variables, and converts to character", {
+  x <- as.POSIXct(c("2001-01-01", "2002-01-01"), tz = "UTC")
+  expect_identical(paste_key(list(x)), as.character(x))
+  expect_identical(paste_key(list(1:2)), c("1", "2"))
+  expect_identical(paste_key(data.frame(a = 1:2, b = c("x", "y"))), c("1.x", "2.y"))
+  expect_identical(paste_key(list(a = factor(c("p", "q")))), c("p", "q"))
+  expect_null(paste_key(list()))
+})

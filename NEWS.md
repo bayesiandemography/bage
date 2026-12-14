@@ -101,6 +101,12 @@
   no exposure data model, a binomial model with no undercount data
   model, and a Poisson noise model were already using the weighted
   sum.
+* `augment()` and `forecast()` now give estimates when the time
+  variable is a date-time (class `POSIXct` or `POSIXlt`).
+  Previously they returned `NA`. Unfitted models with a data model
+  whose `by` variable is numeric, eg a data model for overcount that
+  varies by time, no longer fail in `components()`, `augment()`, and
+  `report_sim()`.
 * Rows where a covariate is missing no longer cause errors or
   misaligned results outside `fit()`. Previously these rows were
   dropped from the covariate matrix, so `augment()`,

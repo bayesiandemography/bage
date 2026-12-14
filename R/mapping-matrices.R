@@ -222,12 +222,12 @@ make_matrix_along_by <- function(i_along, dim, dimnames) {
   ans <- aperm(a, perm = perm)
   ans <- matrix(ans, nrow = prod(dim[i_along]))
   rownames <- expand.grid(dimnames[i_along])
-  rownames <- Reduce(paste_dot, rownames)
+  rownames <- paste_key(rownames)
   rownames(ans) <- rownames
   names(dimnames(ans))[[1L]] <- paste(names(dimnames)[i_along], collapse = ".")
   if (length(dim) > 1L) {
     colnames <- expand.grid(dimnames[-i_along])
-    colnames <- Reduce(paste_dot, colnames)
+    colnames <- paste_key(colnames)
     colnames(ans) <- colnames
     names(dimnames(ans))[[2L]] <- paste(names(dimnames)[-i_along], collapse = ".")
   }
@@ -910,8 +910,8 @@ make_matrix_val_outcome <- function(data, by_val) {
   n <- nrow(data)
   if (length(by_val) > 0L) {
     nms <- names(by_val)
-    key_data <- Reduce(paste_dot, data[nms])
-    key_val <- Reduce(paste_dot, by_val)
+    key_data <- paste_key(data[nms])
+    key_val <- paste_key(by_val)
     key_val <- intersect(key_val, key_data)
     j <- match(key_data, key_val)
   }

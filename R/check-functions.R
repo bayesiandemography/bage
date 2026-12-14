@@ -274,8 +274,8 @@ check_datamod_by_val <- function(by_val, data, nm_val, nm_data) {
     cli::cli_abort(paste("Variable {.var {nm_nomatch}} from {.arg {nm_val}}",
                          "not found in {.arg {nm_data}}."))
   }
-  key_by <- Reduce(paste_dot, by_val)
-  key_data <- Reduce(paste_dot, data[nms_by])
+  key_by <- paste_key(by_val)
+  key_data <- paste_key(data[nms_by])
   data_in_by <- key_data %in% key_by
   i_not_in_by <- match(FALSE, data_in_by, nomatch = 0L)
   if (i_not_in_by > 0L) {

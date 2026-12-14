@@ -1705,8 +1705,8 @@ make_data_forecast_labels_covariates <- function(mod, data_forecast) {
                      i = paste("Can't predict values for covariates",
                                "based only on {.var {vars_no_time}}.")))
   }
-  key_data <- Reduce(paste_dot, data_forecast[vars_no_time])
-  key_covariates <- Reduce(paste_dot, map_vars_cov$key)
+  key_data <- paste_key(data_forecast[vars_no_time])
+  key_covariates <- paste_key(map_vars_cov$key)
   i_data <- match(key_data, key_covariates)
   covariates <- map_vars_cov$val[i_data]
   covariates <- vctrs::vec_rbind(!!!covariates)
@@ -1841,8 +1841,8 @@ make_mapping_final_time_effect <- function(mod, labels_forecast) {
       dimnames_term[[var_time]] <- as.character(labels_forecast)
       level <- vctrs::vec_expand_grid(!!!dimnames_term)
       level_final <- replace(level, var_time, final_time)
-      level <- Reduce(paste_dot, level)
-      level_final <- Reduce(paste_dot, level_final)
+      level <- paste_key(level)
+      level_final <- paste_key(level_final)
       val <- tibble::tibble(level = level,
                             level_final = level_final)
       ans[[i_term]] <- val
@@ -1889,8 +1889,8 @@ make_mapping_final_time_svd <- function(mod, labels_forecast) {
       dimnames_svd <- c(list(.svd = labels_svd), dimnames_nonagesex)
       level <- vctrs::vec_expand_grid(!!!dimnames_svd)
       level_final <- replace(level, var_time, final_time)
-      level <- Reduce(paste_dot, level)
-      level_final <- Reduce(paste_dot, level_final)
+      level <- paste_key(level)
+      level_final <- paste_key(level_final)
       val <- tibble::tibble(level = level,
                             level_final = level_final)
       ans[[i_term]] <- val
@@ -1924,7 +1924,7 @@ make_term_level_final_time_effect <- function(mod) {
     if (has_time) {
       dimnames_term[[var_time]] <- utils::tail(dimnames_term[[var_time]], 1L)
       level <- vctrs::vec_expand_grid(!!!dimnames_term)
-      level <- Reduce(paste_dot, level)
+      level <- paste_key(level)
       val <- tibble::tibble(term = nm,
                             level = level)
       ans[[i_term]] <- val
@@ -1967,7 +1967,7 @@ make_term_level_final_time_svd <- function(mod) {
       dimnames_nonagesex <- dimnames_term[non_agesex]
       dimnames_svd <- c(list(.svd = labels_svd), dimnames_nonagesex)
       level <- vctrs::vec_expand_grid(!!!dimnames_svd)
-      level <- Reduce(paste_dot, level)
+      level <- paste_key(level)
       val <- tibble::tibble(term = nm,
                             level = level)
       ans[[i_term]] <- val

@@ -689,8 +689,8 @@ forecast_datamod_param.bage_datamod_miscount <- function(datamod,
                          data = data,
                          nm_val = "prob",
                          nm_data = nm_data)
-    key_prob <- Reduce(paste_dot, by_val_prob)
-    key_data <- Reduce(paste_dot, data)
+    key_prob <- paste_key(by_val_prob)
+    key_data <- paste_key(data)
     is_keep_prob <- key_prob %in% key_data
   }
   else
@@ -702,8 +702,8 @@ forecast_datamod_param.bage_datamod_miscount <- function(datamod,
                          data = data,
                          nm_val = "rate",
                          nm_data = nm_data)
-    key_rate <- Reduce(paste_dot, by_val_rate)
-    key_data <- Reduce(paste_dot, data)
+    key_rate <- paste_key(by_val_rate)
+    key_data <- paste_key(data)
     is_keep_rate <- key_rate %in% key_data
   }
   else
@@ -761,8 +761,8 @@ forecast_datamod_param.bage_datamod_overcount <- function(datamod,
                          data = data,
                          nm_val = "rate",
                          nm_data = nm_data)
-    key_rate <- Reduce(paste_dot, by_val_rate)
-    key_data <- Reduce(paste_dot, data)
+    key_rate <- paste_key(by_val_rate)
+    key_data <- paste_key(data)
     is_keep <- key_rate %in% key_data
   }
   else
@@ -804,8 +804,8 @@ forecast_datamod_param.bage_datamod_undercount <- function(datamod,
                          data = data,
                          nm_val = "prob",
                          nm_data = nm_data)
-    key_prob <- Reduce(paste_dot, by_val_prob)
-    key_data <- Reduce(paste_dot, data)
+    key_prob <- paste_key(by_val_prob)
+    key_data <- paste_key(data)
     is_keep <- key_prob %in% key_data
   }
   else
@@ -895,8 +895,8 @@ forecast_outcome_obs_given_true.bage_datamod_miscount <- function(datamod,
                          data = data,
                          nm_val = "prob",
                          nm_data = nm_data)
-    key_prob <- Reduce(paste_dot, by_val_prob)
-    key_data <- Reduce(paste_dot, data)
+    key_prob <- paste_key(by_val_prob)
+    key_data <- paste_key(data)
     key_prob <- intersect(key_prob, level_prob)
     i_prob <- match(key_data, key_prob)
   }
@@ -909,8 +909,8 @@ forecast_outcome_obs_given_true.bage_datamod_miscount <- function(datamod,
                          data = data,
                          nm_val = "rate",
                          nm_data = nm_data)
-    key_rate <- Reduce(paste_dot, by_val_rate)
-    key_data <- Reduce(paste_dot, data)
+    key_rate <- paste_key(by_val_rate)
+    key_data <- paste_key(data)
     key_rate <- intersect(key_rate, level_rate)
     i_rate <- match(key_data, key_rate)
   }
@@ -952,8 +952,8 @@ forecast_outcome_obs_given_true.bage_datamod_noise <- function(datamod,
                          data = data,
                          nm_val = "sd",
                          nm_data = nm_data)
-    key_sd <- Reduce(paste_dot, by_val_sd)
-    key_data <- Reduce(paste_dot, data)
+    key_sd <- paste_key(by_val_sd)
+    key_data <- paste_key(data)
     i <- match(key_data, key_sd)
   }
   else
@@ -998,8 +998,8 @@ forecast_outcome_obs_given_true.bage_datamod_overcount <- function(datamod,
                          data = data,
                          nm_val = "rate",
                          nm_data = nm_data)
-    key_rate <- Reduce(paste_dot, by_val_rate)
-    key_data <- Reduce(paste_dot, data)
+    key_rate <- paste_key(by_val_rate)
+    key_data <- paste_key(data)
     key_rate <- intersect(key_rate, level_rate)
     i <- match(key_data, key_rate)
   }
@@ -1039,8 +1039,8 @@ forecast_outcome_obs_given_true.bage_datamod_undercount <- function(datamod,
                          data = data,
                          nm_val = "prob",
                          nm_data = nm_data)
-    key_prob <- Reduce(paste_dot, by_val_prob)
-    key_data <- Reduce(paste_dot, data)
+    key_prob <- paste_key(by_val_prob)
+    key_data <- paste_key(data)
     key_prob <- intersect(key_prob, level_prob)
     i <- match(key_data, key_prob)
   }

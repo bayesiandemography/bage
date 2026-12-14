@@ -64,7 +64,7 @@ dimnames_to_levels <- function(dimnames) {
     ans <- expand.grid(dimnames,
                        KEEP.OUT.ATTRS = FALSE,
                        stringsAsFactors = FALSE)
-    ans <- Reduce(paste_dot, ans)
+    ans <- paste_key(ans)
   }
   else
     ans <- "(Intercept)"
@@ -679,8 +679,8 @@ aggregate_data_df <- function(data_df, mod) {
 make_datamod_levels <- function(data, by_val, nm_component) {
   if (length(by_val) > 0L) {
     nms <- names(by_val)
-    key_data <- Reduce(paste_dot, data[nms])
-    key_val <- Reduce(paste_dot, by_val)
+    key_data <- paste_key(data[nms])
+    key_val <- paste_key(by_val)
     intersect(key_val, key_data)
   }
   else {
@@ -706,8 +706,8 @@ make_datamod_levels <- function(data, by_val, nm_component) {
 make_datamod_measure <- function(data, by_val, measure) {
   if (length(by_val) > 0L) {
     nms <- names(by_val)
-    key_data <- Reduce(paste_dot, data[nms])
-    key_val <- Reduce(paste_dot, by_val)
+    key_data <- paste_key(data[nms])
+    key_val <- paste_key(by_val)
     is_keep <- key_val %in% key_data
     measure[is_keep]
   }
@@ -1036,7 +1036,7 @@ make_levels_forecast_all <- function(mod, labels_forecast) {
         dimnames <- lapply(data_term, unique)
         dimnames[[i_time]] <- labels_forecast
         levels <- expand.grid(dimnames, KEEP.OUT.ATTRS = FALSE)
-        levels <- Reduce(paste_dot, levels)
+        levels <- paste_key(levels)
         levels <- as.character(levels)
         ans_terms[[i_term]] <- levels
       }

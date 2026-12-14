@@ -669,6 +669,28 @@ paste_dot <- function(x, y) paste(x, y, sep = ".")
 
 
 ## HAS_TESTS
+#' Paste Variables Into a Single Key
+#'
+#' Pastes the elements of a list or data frame
+#' together, separated by dots, giving a character
+#' vector. Unlike 'Reduce(paste_dot, x)', always converts
+#' to character, including when 'x' has a single element,
+#' so that keys built from, eg, POSIXct or numeric variables
+#' can be matched against character levels.
+#'
+#' @param x A list or data frame
+#'
+#' @returns A character vector, or NULL if 'x' has length 0
+#'
+#' @noRd
+paste_key <- function(x) {
+  if (length(x) == 0L)
+    return(NULL)
+  do.call(paste, c(unname(as.list(x)), sep = "."))
+}
+
+
+## HAS_TESTS
 #' Version of 'rpois' With Upper Limit on size * prob
 #'
 #' Binomial can have numerical problems

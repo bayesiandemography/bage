@@ -4647,3 +4647,38 @@ test_that("augment, replicate_data give NA only for rows with NA covariates", {
     expect_identical(nrow(rep), 3L * nrow(data))
   }
 })
+
+
+## Single-variable keys -------------------------------------------------------
+
+test_that("augment and forecast work with POSIXct time variable", {
+  set.seed(1)
+  data <- expand.grid(age = c("0-19", "20-39", "40-59", "60+"),
+                      sex = c("F", "M"),
+                      time = 2001:2005,
+                      stringsAsFactors = FALSE)
+  data$popn <- 1000
+  data$deaths <- rpois(nrow(data), 50)
+  data$time <- as.POSIXct(paste0(data$time, "-01-01"), tz = "UTC")
+  mod <- mod_pois(deaths ~ age + sex + time, data = data, exposure = popn)
+  mod <- set_n_draw(mod, n_draw = 10)
+  mod <- fit(mod)
+  aug <- augment(mod, quiet = TRUE)
+  expect_false(anyNA(as.matrix(aug$.expected)))
+  fc <- forecast(mod, labels = as.POSIXct("2006-01-01", tz = "UTC"), quiet = TRUE)
+  expect_false(anyNA(as.matrix(fc$.expected)))
+})
+
+test_that("unfitted components and augment work with data model 'by' variable that is numeric", {
+  set.seed(1)
+  data <- expand.grid(age = c("0-4", "5-9", "10+"), time = 2011:2016)
+  data$popn <- 500
+  data$y <- rpois(nrow(data), 50)
+  rate <- data.frame(time = 2011:2016, mean = 0.05, disp = 0.2)
+  mod <- mod_pois(y ~ age + time, data = data, exposure = popn)
+  mod <- set_datamod_overcount(mod, rate = rate)
+  mod <- set_n_draw(mod, n_draw = 10)
+  expect_no_error(components(mod, quiet = TRUE))
+  aug <- augment(mod, quiet = TRUE)
+  expect_identical(nrow(aug), nrow(data))
+})
