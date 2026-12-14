@@ -1348,19 +1348,51 @@ set_disp <- function(mod, mean = 1) {
     nm_distn <- nm_distn(mod)
     zero_ok <- nm_distn %in% c("pois", "binom")
     check_scale(mean, nm_x = "mean", zero_ok = zero_ok)
-    has_binom_undercount <- identical(nm_distn, "binom") &&
-      has_datamod(mod) &&
-      inherits(mod$datamod, "bage_datamod_undercount")
+    descr_zero_disp <- describe_requires_zero_disp(mod)
     eps <- eps_disp()
-    if (has_binom_undercount && mean > eps) {
-      msg <- paste("Dispersion must be 0 when a binomial model",
-                   "has an undercount data model.")
-      cli::cli_abort(msg)
-    }
+    if (!is.null(descr_zero_disp) && mean > eps)
+      cli::cli_abort(c("Can't use dispersion in {descr_zero_disp[[1L]]}.",
+                       "*" = "{.arg mean} is {.val {mean}}.",
+                       "*" = "Dispersion must be 0 when {descr_zero_disp[[2L]]}."))
     mean_disp <- as.double(mean)
     mod$mean_disp <- mean_disp
     mod <- unfit(mod)
     mod
+}
+
+
+## HAS_TESTS
+#' Describe a Combination of Model and Data Model
+#' That Requires Dispersion of 0
+#'
+#' Poisson models with an exposure or noise data model,
+#' and binomial models with an undercount data model,
+#' require dispersion to be 0. The data model functions
+#' set dispersion to 0 when they are called, and 'set_disp()'
+#' uses this function to stop dispersion being set later.
+#'
+#' @param mod Object of class 'bage_mod'
+#'
+#' @returns NULL, or a character vector of length 2,
+#' with phrases for the header and for a bullet of
+#' an error message
+#'
+#' @noRd
+describe_requires_zero_disp <- function(mod) {
+  if (!has_datamod(mod))
+    return(NULL)
+  nm_distn <- nm_distn(mod)
+  datamod <- mod[["datamod"]]
+  if (nm_distn == "pois" && inherits(datamod, "bage_datamod_exposure"))
+    return(c("a Poisson model with an exposure data model",
+             "a Poisson model has an exposure data model"))
+  if (nm_distn == "pois" && inherits(datamod, "bage_datamod_noise"))
+    return(c("a Poisson model with a noise data model",
+             "a Poisson model has a noise data model"))
+  if (nm_distn == "binom" && inherits(datamod, "bage_datamod_undercount"))
+    return(c("a binomial model with an undercount data model",
+             "a binomial model has an undercount data model"))
+  NULL
 }
 
 

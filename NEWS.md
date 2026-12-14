@@ -101,6 +101,11 @@
   no exposure data model, a binomial model with no undercount data
   model, and a Poisson noise model were already using the weighted
   sum.
+* `set_disp()` now gives an error when dispersion is set above 0 in a
+  Poisson model with an exposure or noise data model. Previously the
+  setting was accepted, and `fit()` failed with an internal error.
+  The data model functions already set dispersion to 0 in these
+  models; the problem arose when `set_disp()` was called afterwards.
 * `fit(method = "inner-outer")` now uses `max_jitter`. Previously the
   argument was not passed on, so a fit that needed jitter to factorize
   the precision matrix failed with an error about a missing argument.

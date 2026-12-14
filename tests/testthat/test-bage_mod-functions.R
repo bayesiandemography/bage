@@ -622,8 +622,7 @@ test_that("'set_disp' rejects positive dispersion for binomial undercount", {
                                                                  disp = 0.1)),
                  "Setting dispersion to zero.")
   expect_error(set_disp(mod, mean = 0.5),
-               paste("Dispersion must be 0 when a binomial model",
-                     "has an undercount data model."))
+               "Can't use dispersion in a binomial model with an undercount data model.")
   mod <- set_disp(mod, mean = 0)
   expect_identical(mod$mean_disp, 0)
 })
@@ -1139,3 +1138,39 @@ test_that("'unfit' works with inner-outer", {
   expect_identical(mod_reunfit$vars_inner, NULL)
 })
 
+
+
+test_that("'set_disp' rejects dispersion with exposure and noise data models in Poisson models", {
+  set.seed(1)
+  data <- expand.grid(age = c("0-4", "5-9", "10+"), time = 2011:2016)
+  data$popn <- 500
+  data$y <- rpois(nrow(data), 50)
+  mod <- mod_pois(y ~ age + time, data = data, exposure = popn)
+  mod_exposure <- suppressMessages(set_datamod_exposure(mod, cv = 0.05))
+  expect_error(set_disp(mod_exposure, mean = 1),
+               "Can't use dispersion in a Poisson model with an exposure data model.")
+  expect_no_error(set_disp(mod_exposure, mean = 0))
+  mod_noise <- suppressMessages(set_datamod_noise(mod, sd = 2))
+  expect_error(set_disp(mod_noise, mean = 1),
+               "Can't use dispersion in a Poisson model with a noise data model.")
+  expect_no_error(set_disp(mod, mean = 1))
+})
+
+test_that("'describe_requires_zero_disp' works", {
+  set.seed(1)
+  data <- expand.grid(age = c("0-4", "5-9", "10+"), time = 2011:2016)
+  data$popn <- 500
+  data$y <- rpois(nrow(data), 50)
+  mod <- mod_pois(y ~ age + time, data = data, exposure = popn)
+  expect_null(describe_requires_zero_disp(mod))
+  mod_over <- set_datamod_overcount(mod, rate = data.frame(mean = 0.1, disp = 0.2))
+  expect_null(describe_requires_zero_disp(mod_over))
+  mod_exposure <- suppressMessages(set_datamod_exposure(mod, cv = 0.05))
+  expect_identical(describe_requires_zero_disp(mod_exposure)[[1L]],
+                   "a Poisson model with an exposure data model")
+  mod_binom <- mod_binom(y ~ age + time, data = data, size = popn)
+  mod_binom <- suppressMessages(set_datamod_undercount(mod_binom,
+                                                       prob = data.frame(mean = 0.9, disp = 0.1)))
+  expect_identical(describe_requires_zero_disp(mod_binom)[[1L]],
+                   "a binomial model with an undercount data model")
+})
