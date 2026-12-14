@@ -11,7 +11,7 @@
 ## Run from package root:
 ##   COUNTRY=AUS Rscript dev/coverage/check-covid-noise.R
 ##   COUNTRY=AUS PRIORS=s005 Rscript dev/coverage/check-covid-noise.R
-## Saves results to dev/coverage/check-covid-noise[-s005]-<COUNTRY>.rds (not committed).
+## Saves results to dev/coverage/check-covid-noise[-<PRIORS>]-<COUNTRY>.rds (not committed).
 
 devtools::load_all(quiet = TRUE)
 
@@ -33,11 +33,13 @@ starts <- starts[seq(1L, length(starts), by = by)]
 
 ## PRIORS=noise (default): the two priors above
 ## PRIORS=s005: RW2_AR(s_rw = 0.005), half the project's scale
+## PRIORS=linar: Lin_AR(), a fixed slope with AR departures
 prior_set <- Sys.getenv("PRIORS", "noise")
 priors <- switch(prior_set,
                  noise = list(RW2_AR = NULL,
                               RW2_noise = RW2_AR1(s_rw = 0.01, min = 0, max = 0.001)),
                  s005 = list(RW2_AR_s005 = RW2_AR(s_rw = 0.005)),
+                 linar = list(Lin_AR = Lin_AR()),
                  stop("unknown PRIORS"))
 
 summarise_forecast <- function(mod, newdata) {
@@ -77,8 +79,8 @@ for (start in starts) {
       mod <- suppressMessages(fit(mod))
       fc <- summarise_forecast(mod, newdata)
       hyper <- hyper_medians(mod)
-      fc[["sd_rw"]] <- hyper[["sd_rw"]]
-      fc[["sd_ar"]] <- hyper[["sd_ar"]]
+      fc[["sd_rw"]] <- if ("sd_rw" %in% names(hyper)) hyper[["sd_rw"]] else NA_real_
+      fc[["sd_ar"]] <- if ("sd_ar" %in% names(hyper)) hyper[["sd_ar"]] else hyper[["sd"]]
       fc
     }, error = function(e) data.frame(error = conditionMessage(e)))
     out[["country"]] <- country

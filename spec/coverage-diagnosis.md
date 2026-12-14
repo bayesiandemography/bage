@@ -435,3 +435,30 @@ three priors: AUS 3.1%, FRA 3.4%, GRC 2.8%, ISL 4.4–4.9%, LVA
   h^(3/2). A damped trend (`DRW2()`) for the time main effect may
   fit the growth better. User's note: in an earlier comparison,
   `s_rw = 0.05` and `s_rw = 0.01` gave almost the same results.
+
+### `Lin_AR` for the covid time effect (2026-12-15)
+
+Same script (`PRIORS=linar BY=4`). `Lin_AR()` is the φ = 0 end of a
+mean-reverting slope: a fixed slope with AR departures. The countries
+are AUS, FRA, ISL and LVA (9 windows each) and GRC (4 windows).
+`RW2_AR(s_rw = 0.01)` is fitted to the same windows.
+
+| horizon | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| 90% coverage, Lin_AR | 0.85 | 0.75 | 0.88 | 0.78 | 0.73 | 0.75 |
+| 90% coverage, RW2_AR | 0.90 | 0.85 | 0.95 | 0.93 | 0.93 | 0.90 |
+| 50% coverage, Lin_AR | 0.30 | 0.40 | 0.43 | 0.35 | 0.33 | 0.43 |
+| 50% coverage, RW2_AR | 0.50 | 0.50 | 0.63 | 0.60 | 0.63 | 0.63 |
+| 90% width, Lin_AR | 11.4 | 13.6 | 15.3 | 16.3 | 18.1 | 19.6 |
+| 90% width, RW2_AR | 12.8 | 16.9 | 22.1 | 27.6 | 34.6 | 42.0 |
+| abs error, Lin_AR | 3.3 | 4.3 | 4.5 | 5.7 | 6.5 | 6.9 |
+| abs error, RW2_AR | 3.0 | 4.2 | 4.8 | 5.6 | 6.3 | 8.2 |
+
+`Lin_AR` under-covers at every horizon, including horizon 1. Its
+widths grow roughly linearly and are less than half of RW2_AR's by
+horizon 6. Its errors are about the same. They are biased towards
+over-predicting deaths in FRA, GRC and LVA, where improvement sped
+up within the windows and one 20-year slope misses it. So RW2_AR is
+too wide and `Lin_AR` too narrow. The truth lies between φ = 0 and
+φ = 1, and the slope needs to adapt locally, as a mean-reverting
+slope would.
