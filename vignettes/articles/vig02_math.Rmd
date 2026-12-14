@@ -2118,7 +2118,7 @@ Use the original disaggregated data, or, if the original data contains more than
 \end{equation}
 and $w_i^{\text{out}} = w_i/\bar{w}$.
 
-Posterior distributions for the inner terms are taken from the inner model, including the intercept when the model has no covariates. When the model has covariates, the posterior distributions for the intercept and the covariate coefficients are taken from Step 3. Posterior distributions for the outer terms are taken from the outer model. When the original model includes a dispersion term, its posterior distribution is taken from Step 4.
+Posterior distributions for the inner terms are taken from the inner model, including the intercept when the model has no covariates. When the model has covariates, the posterior distribution for the intercept is taken from Step 1, shifted so that its point estimate equals the Step 3 estimate, and the posterior distributions for the covariate coefficients are taken from Step 3. Shifting, rather than replacing, the intercept keeps its correlation with the inner terms. Posterior distributions for the outer terms are taken from the outer model. When the original model includes a dispersion term, its posterior distribution is taken from Step 4.
 
 
 # Deriving outputs

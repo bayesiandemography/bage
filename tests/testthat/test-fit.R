@@ -484,6 +484,33 @@ test_that("'fit_inner_outer' re-estimates covariate coefficients before dispersi
                mod_coef$point_effectfree[is_intercept])
 })
 
+test_that("'fit_inner_outer' with covariates gives posterior widths similar to the standard method", {
+  set.seed(0)
+  data <- expand.grid(age = c("0-4", "5-9", "10-14", "15-19"),
+                      sex = c("F", "M"),
+                      time = 2001:2006,
+                      region = c("a", "b", "c"))
+  data$popn <- 2000
+  data$x <- rnorm(n = nrow(data))
+  eta <- -3 + 0.5 * as.integer(data$age) + 0.2 * (data$sex == "M") + 0.2 * data$x
+  data$deaths <- rpois(n = nrow(data), lambda = data$popn * exp(eta))
+  mod <- mod_pois(deaths ~ age * sex + time + region,
+                  data = data,
+                  exposure = popn) |>
+    set_disp(mean = 0) |>
+    set_covariates(~ x) |>
+    set_n_draw(200)
+  set.seed(0)
+  ans_inner_outer <- fit(mod, method = "inner-outer", vars_inner = c("age", "sex"))
+  set.seed(0)
+  ans_standard <- fit(mod)
+  sd_inner_outer <- rvec::draws_sd(log(augment(ans_inner_outer, quiet = TRUE)$.fitted))
+  sd_standard <- rvec::draws_sd(log(augment(ans_standard, quiet = TRUE)$.fitted))
+  ratio <- sd_inner_outer / sd_standard
+  expect_true(median(ratio) < 2)
+  expect_true(median(ratio) > 0.5)
+})
+
 test_that("'fit_inner_outer' works wtih covariates", {
   set.seed(0)
   data <- expand.grid(age = 0:5,

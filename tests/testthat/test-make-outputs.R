@@ -3335,6 +3335,36 @@ test_that("'sort_components' raises correct effor with invalid component", {
 })
 
 
+## 'transfer_draws_coef' ------------------------------------------------------
+
+test_that("'transfer_draws_coef' shifts intercept draws and replaces coefficient draws", {
+  set.seed(0)
+  data <- expand.grid(age = 0:2, time = 2000:2002, sex = c("F", "M"))
+  data$deaths <- rpois(n = nrow(data), lambda = 5)
+  data$income <- rnorm(n = nrow(data))
+  mod <- mod_pois(deaths ~ age + sex + time,
+                  data = data,
+                  exposure = NULL) |>
+    set_covariates(~ income) |>
+    set_n_draw(20) |>
+    fit()
+  mod_coef <- make_mod_coef(mod) |>
+    fit()
+  ans <- transfer_draws_coef(mod = mod, mod_coef = mod_coef)
+  is_intercept <- make_terms_effectfree(mod) == "(Intercept)"
+  is_intercept_coef <- make_terms_effectfree(mod_coef) == "(Intercept)"
+  point_new <- mod_coef$point_effectfree[is_intercept_coef]
+  shift <- point_new - mod$point_effectfree[is_intercept]
+  expect_equal(ans$point_effectfree[is_intercept], point_new)
+  expect_equal(ans$draws_effectfree[is_intercept, ],
+               mod$draws_effectfree[is_intercept, ] + shift)
+  expect_identical(ans$draws_effectfree[!is_intercept, ],
+                   mod$draws_effectfree[!is_intercept, ])
+  expect_identical(ans$draws_coef_covariates, mod_coef$draws_coef_covariates)
+  expect_identical(ans$point_coef_covariates, mod_coef$point_coef_covariates)
+})
+
+
 ## 'transform_hyper_all' ------------------------------------------------------
 
 test_that("'transform_hyper_all' works with single column (point estimates)", {
