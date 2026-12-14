@@ -122,6 +122,8 @@ draw_outcome_true <- function(nm_distn,
     disp <- rep(disp, each = n_val)
   }
   is_ok <- !is.na(offset) & !is.na(fitted)
+  if (nm_distn == "norm")
+    is_ok <- is_ok & (offset > 0) ## weight of 0 means no information
   n_ok <- sum(is_ok)
   ans <- rep.int(NA_real_, times = n_val * n_draw)
   if (nm_distn == "pois") {

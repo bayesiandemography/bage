@@ -101,6 +101,11 @@
   no exposure data model, a binomial model with no undercount data
   model, and a Poisson noise model were already using the weighted
   sum.
+* In normal models, rows with a weight of 0 now give `NA` values in
+  `augment()` (unfitted models) and `replicate_data()`, without
+  warnings. A weight of 0 means the observation carries no
+  information, and such rows are already left out of the likelihood.
+  Previously these rows gave `NaN`, with "NAs produced" warnings.
 * When the optimizer fails inside `fit()`, the error now explains
   what happened, and includes the optimizer's own message, in place
   of a bare error from `stats::nlminb()` or `stats::optim()`, such as

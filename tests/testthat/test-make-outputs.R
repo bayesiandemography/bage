@@ -3523,3 +3523,16 @@ test_that("'impute_outcome_true' leaves outcome NA, without warnings, where 'exp
     expect_identical(rvec::draws_any(is.na(ans)), c(FALSE, FALSE, TRUE, FALSE))
   }
 })
+
+
+test_that("'impute_outcome_true' leaves outcome NA, without warnings, for normal rows with weight 0", {
+  set.seed(0)
+  expected <- rvec::rnorm_rvec(n = 3, n_draw = 10)
+  disp <- rvec::runif_rvec(n = 1, n_draw = 10)
+  expect_no_warning(ans <- impute_outcome_true(nm_distn = "norm",
+                                               outcome = c(NA, NA, 1),
+                                               offset = c(1, 0, 1),
+                                               expected = expected,
+                                               disp = disp))
+  expect_identical(rvec::draws_any(is.na(ans)), c(FALSE, TRUE, FALSE))
+})

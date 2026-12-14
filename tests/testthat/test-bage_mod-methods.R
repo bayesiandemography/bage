@@ -4703,3 +4703,36 @@ test_that("'forecast' with quiet = TRUE does not show progress messages", {
   expect_no_message(forecast(mod, labels = 2011, quiet = TRUE))
   expect_message(forecast(mod, labels = 2011, quiet = FALSE), "for future values")
 })
+
+
+test_that("normal models give NA, without warnings, for rows with weight 0", {
+  set.seed(1)
+  data <- expand.grid(age = c("0-4", "5-9", "10+"), time = 2011:2016)
+  data$y <- rnorm(nrow(data), 5)
+  data$wt <- 1
+  data$wt[2] <- 0
+  mod <- mod_norm(y ~ age + time, data = data, weights = wt)
+  mod <- set_n_draw(mod, n_draw = 10)
+  data_unfit <- data
+  data_unfit$y <- NULL
+  mod_unfit <- mod_norm(y ~ age + time, data = data_unfit, weights = wt)
+  mod_unfit <- set_n_draw(mod_unfit, n_draw = 10)
+  expect_no_warning(aug <- augment(mod_unfit, quiet = TRUE))
+  expect_identical(which(rvec::draws_any(is.na(aug$y))), 2L)
+  mod <- fit(mod)
+  expect_no_warning(rep <- replicate_data(mod, n = 2))
+  y_rep <- rep$y[rep$.replicate != "Original"]
+  expect_identical(which(is.na(y_rep)), c(2L, nrow(data) + 2L))
+})
+
+test_that("Poisson models give NA, without warnings, in 'replicate_data' for rows with NA exposure", {
+  set.seed(1)
+  data <- expand.grid(age = c("0-4", "5-9", "10+"), time = 2011:2016)
+  data$popn <- 500
+  data$y <- rpois(nrow(data), 50)
+  data$popn[2] <- NA
+  mod <- fit(mod_pois(y ~ age + time, data = data, exposure = popn))
+  expect_no_warning(rep <- replicate_data(mod, n = 2))
+  y_rep <- rep$y[rep$.replicate != "Original"]
+  expect_identical(which(is.na(y_rep)), c(2L, nrow(data) + 2L))
+})

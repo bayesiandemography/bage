@@ -605,6 +605,8 @@ impute_outcome_true <- function(nm_distn,
     disp <- rep(disp, each = n_val)
   }
   is_impute <- is.na(outcome) & !is.na(offset) & !is.na(expected)
+  if (nm_distn == "norm")
+    is_impute <- is_impute & (offset > 0) ## weight of 0 means no information
   n_impute <- sum(is_impute)
   ans <- outcome
   if (n_impute > 0L) {

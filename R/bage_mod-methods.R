@@ -3536,7 +3536,7 @@ replicate_data.bage_mod_norm <- function(x, condition_on = NULL, n = 19) {
   disp_orig_scale <- fun_orig_scale_disp(disp)
   offset_orig_scale <- offset
   sd <- disp_orig_scale / sqrt(offset_orig_scale)
-  is_na <- is_na_any_draw(fitted) | is_na_any_draw(sd)
+  is_na <- is_na_any_draw(fitted) | is_na_any_draw(sd) | (offset_orig_scale %in% 0)
   has_na <- any(is_na)
   if (has_na) {
     fitted[is_na] <- 0 ## placeholders, so draws stay aligned
