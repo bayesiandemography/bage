@@ -41,6 +41,15 @@
 #' the function gives a warning. To control the order of levels,
 #' supply a factor.
 #'
+#' @section Missing values:
+#'
+#' Rows of `data` where the outcome, the exposure, size, or weights,
+#' or a variable on the right-hand side of `formula` is `NA`
+#' are left out of the likelihood. When a variable on the
+#' right-hand side of `formula`, such as age or time, has `NA`s,
+#' the function gives a warning, since this is often a mistake
+#' in the data.
+#'
 #' @section Mathematical details:
 #'
 #' The likelihood is
@@ -204,6 +213,7 @@ mod_pois <- function(formula,
 #' or an age-time interaction.)
 #'
 #' @inheritSection mod_pois Order of levels
+#' @inheritSection mod_pois Missing values
 #'
 #' @section Mathematical details:
 #'
@@ -364,6 +374,7 @@ mod_binom <- function(formula, data, size) {
 #' an unweighted model.
 #'
 #' @inheritSection mod_pois Order of levels
+#' @inheritSection mod_pois Missing values
 #'
 #' @section Mathematical details:
 #'
@@ -523,6 +534,7 @@ mod_helper <- function(formula, data, n_draw) {
                                         data = data)
   outcome <- make_outcome(formula = formula,
                           data = data)
+  warn_formula_vars_na(formula = formula, data = data)
   var_age <- infer_var_age(formula)
   warn_age_labels_not_ordered(data = data, var_age = var_age)
   var_sexgender <- infer_var_sexgender(formula)

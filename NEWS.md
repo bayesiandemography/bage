@@ -55,6 +55,11 @@
 
 ## Interface
 
+* `mod_pois()`, `mod_binom()`, and `mod_norm()` now warn when a
+  variable on the right-hand side of the formula, such as age or
+  time, has `NA`s. Rows with these `NA`s are left out of the model,
+  as before, but an `NA` in such a variable is often a mistake in
+  the data.
 * Formulas can no longer be used for the `exposure`, `size`, or
   `weights` arguments of `mod_pois()`, `mod_binom()`, and
   `mod_norm()`. Use the name of a variable in `data`. Passing a

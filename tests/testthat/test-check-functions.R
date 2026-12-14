@@ -897,9 +897,9 @@ test_that("'check_mod_has_obs' returns correct error with no valid rows - no exp
     data$deaths[-1] <- NA
     data$time[1] <- NA
     formula <- deaths ~ age + sex + time
-    mod <- mod_pois(formula = formula,
+    mod <- suppressWarnings(mod_pois(formula = formula,
                     data = data,
-                    exposure = NULL)
+                    exposure = NULL))
     expect_error(check_mod_has_obs(mod),
                  "No data for fitting model.")
 })
@@ -1828,3 +1828,32 @@ test_that("'check_v_ssvd' throws correct error with invalid inputs, single versi
 })
 
 
+
+
+## 'warn_formula_vars_na' ------------------------------------------------------
+
+test_that("'warn_formula_vars_na' is silent when no NAs, or NAs only in outcome", {
+  data <- data.frame(age = c("a", "b"), time = 1:2, y = c(1, NA))
+  expect_no_warning(warn_formula_vars_na(formula = y ~ age + time, data = data))
+})
+
+test_that("'warn_formula_vars_na' warns with NAs in one variable", {
+  data <- data.frame(age = c("a", NA), time = 1:2, y = 1:2)
+  expect_warning(warn_formula_vars_na(formula = y ~ age + time, data = data),
+                 "`age` has 1 NA.")
+})
+
+test_that("'warn_formula_vars_na' warns with NAs in two variables", {
+  data <- data.frame(age = c("a", NA, NA), time = c(1, NA, 3), y = 1:3)
+  expect_warning(warn_formula_vars_na(formula = y ~ age * time, data = data),
+                 "`age` and `time` have NAs.")
+})
+
+test_that("'mod_pois' warns about NAs in variables in formula", {
+  data <- expand.grid(age = 0:2, time = 2001:2003)
+  data$popn <- 100
+  data$y <- 5
+  data$time[2] <- NA
+  expect_warning(mod_pois(y ~ age + time, data = data, exposure = popn),
+                 "`time` has 1 NA.")
+})

@@ -373,9 +373,9 @@ test_that("'get_is_in_lik' works with NAs", {
     data$popn[1] <- 0
     data$deaths[1] <- 0
     formula <- deaths ~ age + sex
-    mod <- mod_pois(formula = formula,
+    mod <- suppressWarnings(mod_pois(formula = formula,
                     data = data,
-                    exposure = popn)
+                    exposure = popn))
     ans_obtained <- get_is_in_lik(mod)
     ans_expected <- c(FALSE, TRUE, FALSE, TRUE, TRUE, FALSE)
     expect_identical(ans_obtained, ans_expected)
@@ -424,9 +424,9 @@ test_that("'get_is_in_lik_effects' works with NAs", {
     data$popn <- rpois(n = nrow(data), lambda = 100)
     data$deaths <- rpois(n = nrow(data), lambda = 10)
     formula <- deaths ~ age + sex
-    mod <- mod_pois(formula = formula,
+    mod <- suppressWarnings(mod_pois(formula = formula,
                     data = data,
-                    exposure = popn)
+                    exposure = popn))
     ans_obtained <- get_is_in_lik_effects(mod)
     ans_expected <- rep(c(TRUE, TRUE, FALSE), 2)
     expect_identical(ans_obtained, ans_expected)
@@ -457,9 +457,9 @@ test_that("'get_is_in_lik_effects' works with NAs", {
     data$popn <- rpois(n = nrow(data), lambda = 100)
     data$deaths <- rpois(n = nrow(data), lambda = 10)
     formula <- deaths ~ age + sex
-    mod <- mod_pois(formula = formula,
+    mod <- suppressWarnings(mod_pois(formula = formula,
                     data = data,
-                    exposure = popn)
+                    exposure = popn))
     ans_obtained <- get_is_in_lik_effects(mod)
     ans_expected <- rep(c(TRUE, TRUE, FALSE), 2)
     expect_identical(ans_obtained, ans_expected)
@@ -471,9 +471,9 @@ test_that("'get_is_in_lik_effects' accepts a POSIXlt time variable", {
                      exposure = 1)
   data$time <- as.POSIXlt(paste0(2020:2022, "-01-01"), tz = "UTC")
   data$time[2] <- NA
-  mod <- mod_pois(y ~ age + time,
+  mod <- suppressWarnings(mod_pois(y ~ age + time,
                   data = data,
-                  exposure = exposure)
+                  exposure = exposure))
   ans_obtained <- get_is_in_lik_effects(mod)
   ans_expected <- c(TRUE, FALSE, TRUE)
   expect_identical(ans_obtained, ans_expected)
@@ -1789,9 +1789,9 @@ test_that("'make_outcome_offset_matrices' works with model with offset", {
   data$popn <- rpois(n = nrow(data), lambda = 100)
   data$deaths <- rpois(n = nrow(data), lambda = 10)
   formula <- deaths ~ age * sex + region
-  mod <- mod_pois(formula = formula,
+  mod <- suppressWarnings(mod_pois(formula = formula,
                   data = data,
-                  exposure = popn)
+                  exposure = popn))
   ans_obtained <- make_outcome_offset_matrices(mod, aggregate = TRUE)
   data_ag <- aggregate(data[c("deaths", "popn")], data[c("age", "sex", "region")], sum)
   ans_expected <- list(outcome = data_ag[["deaths"]],
@@ -1840,9 +1840,9 @@ test_that("'make_outcome_offset_matrices' works with model with offset", {
   data$popn[1] <- 0
   data$deaths[1] <- 0
   formula <- deaths ~ age * sex + region
-  mod <- mod_pois(formula = formula,
+  mod <- suppressWarnings(mod_pois(formula = formula,
                   data = data,
-                  exposure = popn)
+                  exposure = popn))
   ans_obtained <- make_outcome_offset_matrices(mod, aggregate = FALSE)
   ans_expected <- list(outcome = mod$outcome[-1],
                        offset = mod$offset[-1],
@@ -1864,9 +1864,9 @@ test_that("'make_outcome_offset_matrices' works with model with offset", {
   data$deaths <- rpois(n = nrow(data), lambda = 10)
   data$deaths[1] <- NA
   formula <- deaths ~ age * sex + region
-  mod <- mod_pois(formula = formula,
+  mod <- suppressWarnings(mod_pois(formula = formula,
                   data = data,
-                  exposure = NULL)
+                  exposure = NULL))
   ans_obtained <- make_outcome_offset_matrices(mod, aggregate = FALSE)
   ans_expected <- list(outcome = mod$outcome[-1],
                        offset = mod$offset[-1],

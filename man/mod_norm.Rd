@@ -129,6 +129,17 @@ the function gives a warning. To control the order of levels,
 supply a factor.
 }
 
+\section{Missing values}{
+
+
+Rows of \code{data} where the outcome, the exposure, size, or weights,
+or a variable on the right-hand side of \code{formula} is \code{NA}
+are left out of the likelihood. When a variable on the
+right-hand side of \code{formula}, such as age or time, has \code{NA}s,
+the function gives a warning, since this is often a mistake
+in the data.
+}
+
 \examples{
 ## model without weights
 mod <- mod_norm(value ~ diag:age + year,

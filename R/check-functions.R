@@ -109,6 +109,48 @@ check_prior_intercept <- function(prior, nm) {
 
 
 ## HAS_TESTS
+#' Warn If Variables in Model Formula Have NAs
+#'
+#' Rows where a variable on the right-hand side of the
+#' formula is NA are left out of the likelihood. An NA in a
+#' variable such as age or time is usually a mistake in
+#' the data, so warn the user.
+#'
+#' @param formula Model formula
+#' @param data A data frame
+#'
+#' @returns TRUE, invisibly
+#'
+#' @noRd
+warn_formula_vars_na <- function(formula, data) {
+  nms <- intersect(all.vars(formula[-2L]), names(data))
+  n_na <- vapply(data[nms], function(x) sum(is.na(x)), 0L)
+  nms <- nms[n_na > 0L]
+  n_na <- n_na[n_na > 0L]
+  n_var <- length(nms)
+  if (n_var == 0L)
+    return(invisible(TRUE))
+  msg_rows <- c("*" = "Rows where a variable in {.arg formula} is NA are left out of the model.")
+  if (n_var == 1L) {
+    n <- n_na[[1L]]
+    nm <- nms[[1L]]
+    cli::cli_warn(c("{.var {nm}} has {n} NA{?s}.",
+                    msg_rows))
+  }
+  else {
+    msg_vars <- vapply(seq_len(n_var),
+                       function(i) cli::format_inline("{.var {nms[[i]]}} has {n_na[[i]]} NA{?s}."),
+                       "")
+    names(msg_vars) <- rep("*", times = n_var)
+    cli::cli_warn(c("{.var {nms}} have NAs.",
+                    msg_vars,
+                    msg_rows))
+  }
+  invisible(TRUE)
+}
+
+
+## HAS_TESTS
 #' Warn If Character Age Labels Are Not in Age Order
 #'
 #' The levels of a character variable follow the order in which
