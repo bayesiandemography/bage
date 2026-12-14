@@ -910,9 +910,9 @@ test_that("'draw_vals_augment_unfitted' works with 'bage_mod_pois' - has disp, n
                   data = data,
                   exposure = population) |>
     set_prior(`(Intercept)` ~ Known(2)) |>
-    set_prior(age ~ NFix(s = 0.1)) |>
-    set_prior(sex ~ NFix(s = 0.1)) |>
-    set_prior(time ~ NFix(s = 0.1))
+    set_prior(age ~ NFix(sd = 0.1)) |>
+    set_prior(sex ~ NFix(sd = 0.1)) |>
+    set_prior(time ~ NFix(sd = 0.1))
   ans_obtained <- draw_vals_augment_unfitted(mod, rows = 20:24, quiet = TRUE)
   set.seed(mod$seed_augment)
   components <- draw_vals_components_unfitted(mod, n_sim = 1000)
@@ -2137,7 +2137,7 @@ test_that("'fit' works inner-outer", {
   mod_sim <- mod_pois(deaths ~ age * sex + region + time,
                       data = data,
                       exposure = population) |>
-                      set_prior(`(Intercept)` ~ NFix(s = 0.1)) |>
+                      set_prior(`(Intercept)` ~ NFix(sd = 0.1)) |>
                       set_prior(age ~ RW(s = 0.02)) |>
                       set_prior(sex ~ NFix(sd = 0.1)) |>
                       set_prior(age:sex ~ SVD(HMD)) |>

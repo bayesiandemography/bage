@@ -10,7 +10,7 @@ data$deaths <- NA
 mod_est <- mod_binom(deaths ~ age:sex + time,
                      data = data,
                      size = population) |>
-  set_prior(`(Intercept)` ~ NFix(s = 0.01)) |>
+  set_prior(`(Intercept)` ~ NFix(sd = 0.01)) |>
   set_prior(age:sex ~ SVD(LFP)) |>
   set_prior(time ~ AR1(s = 0.01)) |>
   set_disp(mean = 0.05) 

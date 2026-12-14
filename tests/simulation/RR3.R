@@ -9,7 +9,7 @@ data$population <- runif(n = nrow(data), min = 0, max = 10)
 mod_est <- mod_pois(deaths ~ age : sex,
                     data = data,
                     exposure = population) |>
-  set_prior(`(Intercept)` ~ NFix(s = 0.01)) |>
+  set_prior(`(Intercept)` ~ NFix(sd = 0.01)) |>
   set_prior(age:sex ~ AR1(s = 0.05)) |>
   set_disp(mean = 0.01) |>
   set_confidential_rr3()
