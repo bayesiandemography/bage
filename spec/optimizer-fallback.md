@@ -55,6 +55,20 @@ failures occur and work out mitigations:
 - Check which mitigations rescue each case: the fallbacks below,
   different starting values, jitter, or changes to the model or priors.
   Look for patterns (model features, data sizes, sparse or zero counts).
+- Test the advice in bage's messages empirically. The Cholesky error
+  suggests increasing `max_jitter` ("Increase `max_jitter`, at some
+  cost in accuracy?"), but this has never been tested. For each
+  failing case, raise `max_jitter` step by step (1e-3 to 1), record
+  whether factorization succeeds, and compare posterior means and
+  standard deviations with a reference fit (one that needs no jitter,
+  or MCMC with `tmbstan`, as in `dev/coverage/check-tmbstan.R`). Do
+  the same for cases where small amounts of jitter succeed (the
+  warning case). Keep or remove the hint depending on the results.
+  Simulated data give too few failures for this (one in about 650
+  data sets from the X1b model), so it needs real failing cases.
+  The hint "simplify the model or use more informative priors" was
+  removed from all messages on 2026-12-14 because in practice it
+  often does not help.
 - Decide on changes to `fit()`, and on advice for users, e.g. in the
   help or a vignette on what to do when a fit fails.
 

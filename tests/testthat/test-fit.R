@@ -1497,3 +1497,15 @@ test_that("'fit' gives informative error when optimizer fails", {
   expect_error(fit(mod, optimizer = "BFGS"),
                "Can't find the maximum of the log posterior.")
 })
+
+
+test_that("'fit' reports Cholesky failure as coming from 'fit'", {
+  data <- data.frame(time = 2001:2010, popn = 1000, y = 50:59)
+  mod <- mod_pois(y ~ time, data = data, exposure = popn)
+  local_mocked_bindings(safe_chol_prec = function(Q, max_jitter)
+    abort_chol_failed(max_jitter = max_jitter, call = NULL))
+  err <- tryCatch(fit(mod, max_jitter = 0.01), error = function(e) e)
+  expect_s3_class(err, "bage_error_chol")
+  expect_identical(err[["max_jitter"]], 0.01)
+  expect_identical(deparse(err[["call"]][[1L]]), "fit")
+})

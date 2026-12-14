@@ -941,10 +941,7 @@ safe_chol_prec <- function(Q, max_jitter) {
   }
   if (symmetry_grade == "moderate") {
     cli::cli_warn(c("Precision matrix returned by TMB is moderately asymmetric.",
-                    i = "Proceeding after forcing matrix to be symmetric.",
-                    i = paste("Asymmetry sometimes implies that a model is too complex,",
-                              "or is weakly identified."),
-                    i = "Consider simplifying the model or using more informative priors?"))
+                    "*" = "The matrix was made symmetric before drawing from the posterior."))
   }
   ## drop upper triangle and force symmetry
   Q <- Matrix::forceSymmetric(Q, uplo = "L")
@@ -968,25 +965,44 @@ safe_chol_prec <- function(Q, max_jitter) {
     succeeded <- !inherits(ans, "try-error")
     if (succeeded) {
       if (jitter > 0) {
-        cli::cli_warn(c("Cholesky factorization only possible after adding small quantity to diagonal.",
-                        i = sprintf("Quantity added: %.1e", jitter),
-                        i = paste("Factorization problems sometimes imply that a model is too complex,",
-                                  "or is weakly identified."),
-                        i = "Consider simplifying the model or using more informative priors?"))
+        jitter_str <- sprintf("%.1e", jitter)
+        cli::cli_warn(c(paste("Cholesky factorization of the precision matrix needed",
+                              "a quantity added to the diagonal."),
+                        "*" = "Quantity added: {jitter_str}.",
+                        "*" = paste("Adding to the diagonal reduces the accuracy",
+                                    "of draws from the posterior.")))
       }
       return(ans)
     }
     jitter <- if (jitter == 0) jitter0 else jitter * 10
     iter <- iter + 1L
-    if (jitter > max_jitter) {
-      cli::cli_abort(c("Cholesky factorization failed.",
-                       i = paste("Factorization problems sometimes imply that a model is too complex,",
-                                 "or is weakly identified."),
-                       i = "Consider simplifying the model or using more informative priors?",
-                       i = paste("Increasing {.arg max_jitter} may allow factorization to proceed,",
-                                 "with reduced accuracy.")))
-    }
+    if (jitter > max_jitter)
+      abort_chol_failed(max_jitter = max_jitter, call = NULL)
   }
+}
+
+
+## HAS_TESTS
+#' Signal That Cholesky Factorization Failed
+#'
+#' Called by 'safe_chol_prec()', with 'call = NULL', and
+#' by 'fit()', which catches the error (class 'bage_error_chol')
+#' and signals it again with 'fit()' as the call.
+#'
+#' @param max_jitter Largest quantity added to the diagonal
+#' @param call Call to report in the error
+#'
+#' @returns Does not return
+#'
+#' @noRd
+abort_chol_failed <- function(max_jitter, call) {
+  cli::cli_abort(c("Can't do Cholesky factorization of the precision matrix.",
+                   "*" = paste("Factorization failed even after adding {.val {max_jitter}}",
+                               "(the value of {.arg max_jitter}) to the diagonal."),
+                   i = "Increase {.arg max_jitter}, at some cost in accuracy?"),
+                 class = "bage_error_chol",
+                 max_jitter = max_jitter,
+                 call = call)
 }
 
 

@@ -1455,6 +1455,9 @@ fit.bage_mod <- function(object,
                                  "information for the model, eg when all counts are 0,",
                                  "or when the outcome does not vary.")),
                    call = call)
+  },
+  bage_error_chol = function(e) {
+    abort_chol_failed(max_jitter = e[["max_jitter"]], call = call)
   })
 }
 

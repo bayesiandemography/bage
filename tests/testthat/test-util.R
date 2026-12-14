@@ -1347,8 +1347,8 @@ test_that("safe_chol_prec aborts when jitter exceeds max_jitter", {
   max_jitter <- 1e-13
   expect_error(
     safe_chol_prec(Q0, max_jitter = max_jitter),
-    regexp = "Cholesky factorization failed\\.",
-    class = "rlang_error"
+    regexp = "Can't do Cholesky factorization of the precision matrix.",
+    class = "bage_error_chol"
   )
 })
 
@@ -1734,4 +1734,13 @@ test_that("'rpois_guarded' and 'rbinom_guarded' return integers above the thresh
   expect_warning(ans <- rbinom_guarded(size = c(2.5e9 + 1, 10), prob = c(0.1, 0.5)), "Large values")
   expect_identical(ans, round(ans))
   expect_no_error(suppressWarnings(rbinom_guarded(size = rpois_guarded(2.5e8 + 0.5), prob = 0.5)))
+})
+
+
+test_that("'abort_chol_failed' gives error with class and max_jitter", {
+  err <- tryCatch(abort_chol_failed(max_jitter = 1e-4, call = NULL),
+                  error = function(e) e)
+  expect_s3_class(err, "bage_error_chol")
+  expect_identical(err[["max_jitter"]], 1e-4)
+  expect_match(conditionMessage(err), "Increase `max_jitter`", fixed = TRUE)
 })
