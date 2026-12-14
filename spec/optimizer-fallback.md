@@ -1,6 +1,6 @@
 # Optimizer fallback when the precision matrix cannot be factorized
 
-Deferred (2026-12-14). Sweep item #17 of the December 2026 bug sweep.
+Deferred (2026-12-14); to resume, with documenting failures in real applications as the first step. Sweep item #17 of the December 2026 bug sweep.
 `fit()` is not changed for now. The `report_sim()` side (one failed fit
 stops the whole run) is deferred to issue #72, the replacement of
 `report_sim()` by `sim_study()`, which keeps and counts failed fits.
@@ -38,6 +38,25 @@ from its prior (150, then 500 with a different seed) gave no failures:
 `nlminb` converged on all of them, and no precision matrix needed
 jitter. The failing data set came from a `report_sim()` run that
 stopped at its first failure, within 100 simulations.
+
+## Failures in practice
+
+Failures are not rare in real work: in covid modelling, the user hits
+many fit failures with some combinations of model and country
+(2026-12-14). The simulated failure above is the only case collected so
+far. The next step, when this work resumes, is to document where
+failures occur and work out mitigations:
+
+- Collect failing cases from real applications (e.g. the covid models),
+  saved like `fail-x1b-92.rds`, with the model, the data and the error.
+- For each, record the stage that fails: `nlminb` not converging, the
+  BFGS restart, `sdreport()` (NA variances, caught by
+  `check_var_prec()`), or the Cholesky factorization.
+- Check which mitigations rescue each case: the fallbacks below,
+  different starting values, jitter, or changes to the model or priors.
+  Look for patterns (model features, data sizes, sparse or zero counts).
+- Decide on changes to `fit()`, and on advice for users, e.g. in the
+  help or a vignette on what to do when a fit fails.
 
 ## Design, if failures turn up in practice
 
