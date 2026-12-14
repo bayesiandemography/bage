@@ -745,7 +745,7 @@ rbinom_guarded <- function(size, prob) {
                     i = "{.val {pc}} percent of values exceed {.val {threshold}}.",
                     i = "Using deterministic approximation to generate variates for these values."))
   }
-  ans <- mean
+  ans <- round(mean)
   is_lt <- !is_gt & !is.na(mean)
   ans[is_lt] <- stats::rbinom(n = sum(is_lt),
                               size = size[is_lt],
@@ -804,6 +804,7 @@ rmvnorm_chol <- function(n, mean, CH) {
 #' and valgrind errors with very large lambda, so switch
 #' to just setting random variate to lambda, above a
 #' given threshold. Warn the user that this is happening.
+#' The approximation is rounded, so that all values are integers.
 #' Where 'lambda' is NA, the variate is NA, with no warning.
 #'
 #' @param lambda Expected values. A numeric vector
@@ -829,7 +830,7 @@ rpois_guarded <- function(lambda) {
                     i = "{.val {pc}} percent of values for {.arg lambda} are above {.val {threshold}}.",
                     i = "Using deterministic approximation to generate variates for these values."))
   }
-  ans <- lambda
+  ans <- round(lambda)
   is_lt <- !is_gt & !is.na(lambda)
   ans[is_lt] <- stats::rpois(n = sum(is_lt), lambda = lambda[is_lt])
   if (is_rvec) {

@@ -101,6 +101,11 @@
   no exposure data model, a binomial model with no undercount data
   model, and a Poisson noise model were already using the weighted
   sum.
+* When a Poisson or binomial outcome is so large that bage uses a
+  deterministic approximation to generate it, the generated values
+  are now rounded to integers. Previously they could be fractions,
+  which gave `NA` values with undercount data models and errors with
+  `set_confidential_rr3()`.
 * `augment()` and `forecast()` now give estimates when the time
   variable is a date-time (class `POSIXct` or `POSIXlt`).
   Previously they returned `NA`. Unfitted models with a data model

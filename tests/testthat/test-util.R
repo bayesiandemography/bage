@@ -1725,3 +1725,13 @@ test_that("'paste_key' works with one or more variables, and converts to charact
   expect_identical(paste_key(list(a = factor(c("p", "q")))), c("p", "q"))
   expect_null(paste_key(list()))
 })
+
+
+test_that("'rpois_guarded' and 'rbinom_guarded' return integers above the threshold", {
+  set.seed(0)
+  expect_warning(ans <- rpois_guarded(c(2.5e8 + 0.5, 3)), "Large values")
+  expect_identical(ans, round(ans))
+  expect_warning(ans <- rbinom_guarded(size = c(2.5e9 + 1, 10), prob = c(0.1, 0.5)), "Large values")
+  expect_identical(ans, round(ans))
+  expect_no_error(suppressWarnings(rbinom_guarded(size = rpois_guarded(2.5e8 + 0.5), prob = 0.5)))
+})
