@@ -30,7 +30,8 @@ fit_grid_hyper <- function(mod,
                            lower = NULL,
                            upper = NULL,
                            optimizer = "multi",
-                           max_jitter = 1e-4) {
+                           max_jitter = 1e-4,
+                           log_prior_ratio = NULL) {
   stopifnot(is_fitted(mod))
   t0 <- Sys.time()
   ## locate the hyper-parameter
@@ -100,14 +101,45 @@ fit_grid_hyper <- function(mod,
     mods[[i]] <- res[["mod"]]
   }
   ok <- !is.na(log_post)
-  w <- rep(0, times = n_grid)
+  w <- weights_grid(log_post)
+  ans <- mix_grid(mod = mod, mods = mods, w = w)
+  ## the same grid fits, reweighted for other priors on the
+  ## hyper-parameter: log_prior_ratio is a named list of functions of
+  ## the hyper-parameter's value, each giving log(new prior / bage's prior)
+  mods_prior <- lapply(log_prior_ratio, function(fun) {
+    w_new <- weights_grid(log_post + fun(exp(grid)))
+    list(mod = mix_grid(mod = mod, mods = mods, w = w_new),
+         weight = w_new)
+  })
+  diag <- data.frame(grid = grid,
+                     value = exp(grid),
+                     log_post = log_post,
+                     weight = w,
+                     dens_normal = stats::dnorm(grid, mean = mean_std, sd = sd_std))
+  diag[["dens_grid"]] <- diag[["weight"]] / (grid[[2L]] - grid[[1L]])
+  list(mod = ans,
+       diag = diag,
+       mods_prior = mods_prior,
+       weight_ends = c(w[[1L]], w[[n_grid]]),
+       n_failed = sum(!ok),
+       time = as.numeric(difftime(Sys.time(), t0, units = "secs")))
+}
+
+
+## normalised weights from log marginal posteriors; failed fits get 0
+weights_grid <- function(log_post) {
+  ok <- !is.na(log_post)
+  w <- rep(0, times = length(log_post))
   w[ok] <- exp(log_post[ok] - max(log_post[ok]))
-  w <- w / sum(w)
-  ## mix draws
+  w / sum(w)
+}
+
+## draw j of the result is draw j of the fit at grid point k_j, k_j ~ w
+mix_grid <- function(mod, mods, w) {
   n_draw <- mod[["n_draw"]]
   seed_restore <- make_seed()
   set.seed(mod[["seed_components"]])
-  k_draw <- sample(seq_len(n_grid), size = n_draw, replace = TRUE, prob = w)
+  k_draw <- sample(seq_along(w), size = n_draw, replace = TRUE, prob = w)
   set.seed(seed_restore)
   ans <- mod
   nms_draws <- c("draws_effectfree", "draws_hyper", "draws_hyperrandfree",
@@ -125,15 +157,5 @@ fit_grid_hyper <- function(mod,
     }
     ans[[nm]] <- x
   }
-  diag <- data.frame(grid = grid,
-                     value = exp(grid),
-                     log_post = log_post,
-                     weight = w,
-                     dens_normal = stats::dnorm(grid, mean = mean_std, sd = sd_std))
-  diag[["dens_grid"]] <- diag[["weight"]] / (grid[[2L]] - grid[[1L]])
-  list(mod = ans,
-       diag = diag,
-       weight_ends = c(w[[1L]], w[[n_grid]]),
-       n_failed = sum(!ok),
-       time = as.numeric(difftime(Sys.time(), t0, units = "secs")))
+  ans
 }

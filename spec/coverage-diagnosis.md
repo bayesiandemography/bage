@@ -348,3 +348,90 @@ not cause over-coverage in these models, even in a small country.
 The real-data over-coverage comes from the model. Mortality stays
 closer to trend than the model allows, which points to the prior
 on `sd_rw`.
+
+### Thicker-tailed priors for `sd_rw` (2026-12-15)
+
+Script: `dev/hyper-grid/check-covid-prior.R`. It reweights grid fits
+of `sd_rw` (`grid-hyper.R`, argument `log_prior_ratio`) under four
+priors with the same median: half-normal (bage's), exponential, and
+gamma with shape 3/4 or 1/2. The run was stopped after one window
+(ISL, 1960–79), because each window took about 70 minutes. That
+window was enough to settle the question:
+
+| prior | `sd_rw` median | 97.5% | 90% width h1 | 90% width h6 |
+|---|---|---|---|---|
+| standard fit | 0.0096 | 0.023 | 16.3 | 45.4 |
+| half-normal, grid | 0.0091 | 0.021 | 16.4 | 45.2 |
+| exponential | 0.0091 | 0.026 | 17.1 | 49.3 |
+| gamma 3/4 | 0.0091 | 0.026 | 16.4 | 50.5 |
+| gamma 1/2 | 0.0113 | 0.026 | 17.6 | 52.6 |
+
+Values near zero are already excluded by the likelihood, so extra
+prior weight there does nothing. The thicker upper tails raise
+`sd_rw` and widen forecasts, which makes over-coverage worse.
+
+### Priors for the covid time effect (2026-12-15)
+
+Script: `dev/coverage/check-covid-noise.R`. Model `strong_strong`
+from `../multi-covid-model`, with 20-year windows starting every
+second year and six-year held-back forecasts of yearly total deaths.
+The countries are AUS, FRA, ISL and LVA (18 windows each) and GRC
+(7 windows, from 1981). The windows overlap, so the forecasts are
+strongly correlated and the effective sample is small. There were
+no failed fits. Three priors on the time main effect were compared:
+
+- `RW2_AR(s_rw = 0.01)` (project);
+- RW2 plus noise, approximated by
+  `RW2_AR1(s_rw = 0.01, min = 0, max = 0.001)`;
+- `RW2_AR(s_rw = 0.005)`.
+
+| | RW2_AR 0.01 | RW2+noise | RW2_AR 0.005 |
+|---|---|---|---|
+| 90% coverage, all | 0.905 | 0.903 | 0.886 |
+| 90% coverage, AUS FRA ISL | 0.957 | 0.960 | 0.944 |
+| 90% coverage, LVA GRC | 0.793 | 0.780 | 0.760 |
+| 50% coverage, all | 0.584 | 0.616 | 0.546 |
+| 50% coverage, AUS FRA ISL | 0.590 | 0.623 | 0.590 |
+| 50% coverage, LVA GRC | 0.573 | 0.600 | 0.453 |
+| 90% width at h6, % of truth | 43.5 | 44.0 | 34.1 |
+
+Median `sd_rw` across windows, for RW2_AR 0.01, RW2+noise and
+RW2_AR 0.005 in turn:
+
+| | RW2_AR 0.01 | RW2+noise | RW2_AR 0.005 |
+|---|---|---|---|
+| AUS | 0.0053 | 0.0054 | 0.0041 |
+| FRA | 0.0041 | 0.0043 | 0.0031 |
+| GRC | 0.0031 | 0.0032 | 0.0028 |
+| ISL | 0.0074 | 0.0078 | 0.0050 |
+| LVA | 0.0129 | 0.0160 | 0.0059 |
+
+Mean absolute error of the median is almost the same under all
+three priors: AUS 3.1%, FRA 3.4%, GRC 2.8%, ISL 4.4–4.9%, LVA
+11.1–11.9%.
+
+- RW2+noise is equivalent to RW2_AR. The noise sd matches `sd_ar`,
+  and `sd_rw` barely changes.
+- `sd_rw` is sensitive to its prior scale. Halving `s_rw` lowers
+  the fitted `sd_rw` by 10–30% in stable countries and by 55% in
+  Latvia. Twenty years of data identify it only weakly.
+- Halving `s_rw` narrows six-year intervals by about a fifth, but
+  barely changes coverage in the stable countries. Their truths sit
+  near the centre of the intervals. It does lower coverage in LVA
+  (50% coverage 0.57 to 0.45).
+- Over the 35 countries in the project (`strong_strong`, all
+  windows), held-back coverage rises with the horizon. At 90% it is
+  0.90, 0.91, 0.94, 0.94, 0.95 and 0.96 for horizons 1 to 6. At 50%
+  it is 0.53, 0.54, 0.56, 0.58, 0.61 and 0.63. The five countries
+  here include two of the four turbulent ones (Baltics and GRC), so
+  their pooled coverage understates the over-coverage.
+- Coverage averaged over countries is the right test. Choosing a
+  prior for each country would use hindsight. Across countries,
+  coverage is right at horizon 1 and too high by horizon 6. So
+  forecast intervals widen faster than real errors grow. With the
+  model correct, coverage is near nominal (see the section on data
+  simulated from the fitted model). That points to the RW2's
+  extrapolation of the trend: undamped, its forecast sd grows like
+  h^(3/2). A damped trend (`DRW2()`) for the time main effect may
+  fit the growth better. User's note: in an earlier comparison,
+  `s_rw = 0.05` and `s_rw = 0.01` gave almost the same results.
