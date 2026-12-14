@@ -101,6 +101,12 @@
   no exposure data model, a binomial model with no undercount data
   model, and a Poisson noise model were already using the weighted
   sum.
+* `report_sim()` with a normal model (`mod_norm()`) now fits each
+  simulated data set on the scale used to simulate it. Previously
+  each fit standardized the simulated outcome using its own mean
+  and standard deviation, so the priors used in estimation differed
+  from the priors used in simulation, and coverage for components
+  was far too low.
 * `augment()` with a value for `rows` now lines up the parameters
   of a data model with the selected rows. Previously the parameters
   were taken from the first rows of `data`, so results were wrong

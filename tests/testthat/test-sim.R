@@ -1766,6 +1766,46 @@ test_that("'perform_comp' works with valid inputs - models different", {
 })
 
 
+## 'set_scale_est_from_sim' ---------------------------------------------------
+
+test_that("'set_scale_est_from_sim' gives a normal estimation model the simulation model's scale", {
+  data <- expand.grid(age = 0:2, time = 2001:2003)
+  data$y <- NA
+  mod_sim <- mod_norm(y ~ age + time, data = data, weights = 1)
+  data$y <- rnorm(n = nrow(data), mean = 100, sd = 20)
+  mod_est <- mod_norm(y ~ age + time, data = data, weights = 1)
+  ans <- set_scale_est_from_sim(mod_est = mod_est, mod_sim = mod_sim)
+  expect_identical(make_norm_scale(ans), make_norm_scale(mod_sim))
+  expect_false(isTRUE(all.equal(make_norm_scale(mod_est), make_norm_scale(mod_sim))))
+})
+
+test_that("'set_scale_est_from_sim' leaves other models unchanged", {
+  data <- expand.grid(age = 0:2, time = 2001:2003)
+  data$deaths <- 1
+  data$popn <- 10
+  mod <- mod_pois(deaths ~ age + time, data = data, exposure = popn)
+  expect_identical(set_scale_est_from_sim(mod_est = mod, mod_sim = mod), mod)
+})
+
+test_that("'report_sim' fits normal models on the simulation model's scale", {
+  set.seed(0)
+  data <- expand.grid(age = 0:4, sex = c("F", "M"), time = 2001:2004)
+  data$y <- NA
+  mod <- mod_norm(y ~ age + sex + time, data = data, weights = 1) |>
+    set_n_draw(n_draw = 50)
+  scales <- list()
+  trace_fit <- function(object, ...) {
+    scales[[length(scales) + 1L]] <<- make_norm_scale(object)
+    fit.bage_mod(object, ...)
+  }
+  local_mocked_bindings(fit = trace_fit)
+  suppressMessages(report_sim(mod, n_sim = 2))
+  expect_length(scales, 2L)
+  for (scale in scales)
+    expect_identical(scale, make_norm_scale(mod))
+})
+
+
 ## 'report_sim' ---------------------------------------------------------------
 
 test_that("'report_sim' works when mod_sim is identical to mod_est - short", {

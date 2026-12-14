@@ -2083,6 +2083,34 @@ perform_comp <- function(est,
 
 
 ## HAS_TESTS
+#' Give the Estimation Model the Simulation Model's Scale
+#'
+#' Used by 'report_sim()'. A normal model standardizes its
+#' outcome and weights, and its priors apply on the
+#' standardized scale. By default, 'fit()' standardizes using
+#' the outcome being fitted. In a simulation study, each set of
+#' simulated outcomes would then be standardized differently
+#' from the scale used to simulate them, so the priors used in
+#' estimation would not match the priors used in simulation,
+#' and components (reported on the standardized scale) would not
+#' be comparable. Storing the simulation model's scale in the
+#' estimation model makes the two match. Models other than
+#' normal models are returned unchanged.
+#'
+#' @param mod_est Estimation model. Object of class 'bage_mod'.
+#' @param mod_sim Simulation model, of the same class as 'mod_est'.
+#'
+#' @returns A modified version of 'mod_est'
+#'
+#' @noRd
+set_scale_est_from_sim <- function(mod_est, mod_sim) {
+  if (inherits(mod_est, "bage_mod_norm"))
+    mod_est[["stored_scale"]] <- make_norm_scale(mod_sim)
+  mod_est
+}
+
+
+## HAS_TESTS
 #' Simulation Study of a Model
 #'
 #' Use simulated data to assess the performance of
@@ -2197,6 +2225,7 @@ report_sim <- function(mod_est,
   outcome_obs_sim <- as.matrix(outcome_obs_sim)
   prior_class_est <- make_prior_class(mod_est)
   prior_class_sim <- make_prior_class(mod_sim)
+  mod_est <- set_scale_est_from_sim(mod_est = mod_est, mod_sim = mod_sim)
   ## create closure for evaluating 'mod_est' fitted
   ## to a single simulation-truth, and apply to
   ## the 'n_sim' sets
@@ -2208,7 +2237,7 @@ report_sim <- function(mod_est,
     mod_est$outcome <- outcome
     mod_est <- set_seeds(mod_est)
     mod_est <- fit(mod_est, method = method, vars_inner = vars_inner)
-    comp_est <- components(mod_est)
+    comp_est <- components(mod_est, quiet = TRUE)
     aug_est <- augment(mod_est, quiet = TRUE)
     results_comp <- perform_comp(est = comp_est,
                                  sim = comp_sim,
