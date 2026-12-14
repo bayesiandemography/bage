@@ -4613,3 +4613,37 @@ test_that("'tidy' works with valid inputs", {
                                           "n_par", "n_par_free",
                                           "std_dev"))
 })
+
+
+## NA covariates --------------------------------------------------------------
+
+test_that("augment, replicate_data give NA only for rows with NA covariates", {
+  set.seed(0)
+  data <- expand.grid(age = c("0-19", "20-39", "40-59", "60+"),
+                      sex = c("F", "M"),
+                      time = 2001:2005,
+                      stringsAsFactors = FALSE)
+  data$popn <- 1000
+  data$income <- rnorm(nrow(data))
+  data$grp <- sample(c("a", "b", "c"), nrow(data), replace = TRUE)
+  data$deaths <- rpois(nrow(data), 10)
+  data$income[2] <- NA
+  data$grp[7] <- NA
+  mods <- list(mod_pois(deaths ~ age + sex + time, data = data, exposure = popn),
+               mod_binom(deaths ~ age + sex + time, data = data, size = popn),
+               mod_norm(deaths ~ age + sex + time, data = data, weights = 1))
+  for (mod in mods) {
+    mod <- set_covariates(mod, ~ income + grp)
+    mod <- set_n_draw(mod, n_draw = 10)
+    expect_no_warning(aug_unfit <- augment(mod, quiet = TRUE))
+    expect_identical(which(rvec::draws_any(is.na(aug_unfit$.fitted))), c(2L, 7L))
+    mod <- fit(mod)
+    expect_no_warning(aug <- augment(mod, quiet = TRUE))
+    expect_identical(nrow(aug), nrow(data))
+    expect_identical(which(rvec::draws_any(is.na(aug$.fitted))), c(2L, 7L))
+    aug_rows <- augment(mod, rows = -2, quiet = TRUE)
+    expect_identical(which(rvec::draws_any(is.na(aug_rows$.fitted))), 6L)
+    expect_no_warning(rep <- replicate_data(mod, n = 2))
+    expect_identical(nrow(rep), 3L * nrow(data))
+  }
+})

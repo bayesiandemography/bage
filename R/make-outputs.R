@@ -604,7 +604,7 @@ impute_outcome_true <- function(nm_distn,
     disp <- as.numeric(disp)
     disp <- rep(disp, each = n_val)
   }
-  is_impute <- is.na(outcome) & !is.na(offset)
+  is_impute <- is.na(outcome) & !is.na(offset) & !is.na(expected)
   n_impute <- sum(is_impute)
   ans <- outcome
   if (n_impute > 0L) {

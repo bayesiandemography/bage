@@ -691,6 +691,9 @@ draw_fitted_full <- function(outcome, offset, expected, disp, calc) {
 
 #' Gamma Draws for One Block of the Poisson '.fitted' Values
 #'
+#' Where 'expected' is NA (eg because a covariate is missing),
+#' the draw is NA.
+#'
 #' @param outcome Outcome values, with NAs replaced by 0.
 #' @param offset Offset values, with NAs replaced by 0.
 #' @param expected Expected rates.
@@ -700,13 +703,27 @@ draw_fitted_full <- function(outcome, offset, expected, disp, calc) {
 #'
 #' @noRd
 calc_fitted_pois <- function(outcome, offset, expected, disp) {
-  stats::rgamma(n = length(expected),
-                shape = outcome + 1 / disp,
-                rate = offset + 1 / (disp * expected))
+  is_ok <- !is.na(expected)
+  if (all(is_ok))
+    return(stats::rgamma(n = length(expected),
+                         shape = outcome + 1 / disp,
+                         rate = offset + 1 / (disp * expected)))
+  n <- length(expected)
+  outcome <- rep_len(outcome, n)
+  offset <- rep_len(offset, n)
+  disp <- rep_len(disp, n)
+  ans <- rep(NA_real_, times = n)
+  ans[is_ok] <- stats::rgamma(n = sum(is_ok),
+                              shape = outcome[is_ok] + 1 / disp[is_ok],
+                              rate = offset[is_ok] + 1 / (disp[is_ok] * expected[is_ok]))
+  ans
 }
 
 
 #' Beta Draws for One Block of the Binomial '.fitted' Values
+#'
+#' Where 'expected' is NA (eg because a covariate is missing),
+#' the draw is NA.
 #'
 #' @param outcome Outcome values, with NAs replaced by 0.
 #' @param offset Offset values, with NAs replaced by 0.
@@ -717,9 +734,20 @@ calc_fitted_pois <- function(outcome, offset, expected, disp) {
 #'
 #' @noRd
 calc_fitted_binom <- function(outcome, offset, expected, disp) {
-  stats::rbeta(n = length(expected),
-               shape1 = outcome + expected / disp,
-               shape2 = offset - outcome + (1 - expected) / disp)
+  is_ok <- !is.na(expected)
+  if (all(is_ok))
+    return(stats::rbeta(n = length(expected),
+                        shape1 = outcome + expected / disp,
+                        shape2 = offset - outcome + (1 - expected) / disp))
+  n <- length(expected)
+  outcome <- rep_len(outcome, n)
+  offset <- rep_len(offset, n)
+  disp <- rep_len(disp, n)
+  ans <- rep(NA_real_, times = n)
+  ans[is_ok] <- stats::rbeta(n = sum(is_ok),
+                             shape1 = outcome[is_ok] + expected[is_ok] / disp[is_ok],
+                             shape2 = offset[is_ok] - outcome[is_ok] + (1 - expected[is_ok]) / disp[is_ok])
+  ans
 }
 
 
@@ -3369,13 +3397,10 @@ replicate_data.bage_mod_pois <- function(x, condition_on = NULL, n = 19) {
     expected <- augment$.fitted
   if (condition_on == "fitted")
     fitted <- augment$.fitted
-  else if (condition_on == "expected") {
-    shape <- 1 / disp
-    rate <- 1 / (expected * disp)
-    fitted <- rvec::rgamma_rvec(n = n_obs,
-                                shape = shape,
-                                rate = rate)
-  }
+  else if (condition_on == "expected")
+    fitted <- draw_fitted(nm_distn = "pois",
+                          expected = expected,
+                          disp = disp)
   else
     cli::cli_abort("Internal error: Invalid value for 'condition_on'.") ## nocov
   if (has_datamod_offset) { ## implies 'has_disp' is FALSE
@@ -3446,13 +3471,10 @@ replicate_data.bage_mod_binom <- function(x, condition_on = NULL, n = 19) {
     expected <- augment$.fitted
   if (condition_on == "fitted")
     fitted <- augment$.fitted
-  else if (condition_on == "expected") {
-    shape1 <- expected / disp
-    shape2 <- (1 - expected) / disp
-    fitted <- rvec::rbeta_rvec(n = n_obs,
-                               shape1 = shape1,
-                               shape2 = shape2)
-  }
+  else if (condition_on == "expected")
+    fitted <- draw_fitted(nm_distn = "binom",
+                          expected = expected,
+                          disp = disp)
   else
     cli::cli_abort("Internal error: Invalid value for 'condition_on'.") ## nocov
   y_rep <- rbinom_guarded(size = offset, prob = fitted)
@@ -3501,7 +3523,15 @@ replicate_data.bage_mod_norm <- function(x, condition_on = NULL, n = 19) {
   disp_orig_scale <- fun_orig_scale_disp(disp)
   offset_orig_scale <- offset
   sd <- disp_orig_scale / sqrt(offset_orig_scale)
+  is_na <- is_na_any_draw(fitted) | is_na_any_draw(sd)
+  has_na <- any(is_na)
+  if (has_na) {
+    fitted[is_na] <- 0 ## placeholders, so draws stay aligned
+    sd[is_na] <- 1
+  }
   y_rep <- rvec::rnorm_rvec(n = n_obs, mean = fitted, sd = sd)
+  if (has_na)
+    y_rep[is_na] <- NA
   if (has_datamod) {
     components <- components(x, quiet = TRUE)
     y_rep <- draw_outcome_obs_given_true(datamod = datamod,

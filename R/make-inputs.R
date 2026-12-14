@@ -1270,6 +1270,34 @@ align_covariates_to_estimation <- function(formula, data, data_est) {
 
 
 ## HAS_TESTS
+#' Make a Sparse Model Matrix, Keeping Rows with Missing Values
+#'
+#' 'Matrix::sparse.model.matrix()' drops rows with missing
+#' values by default, so that the matrix no longer has one row
+#' per row of 'data', and later rows are matched to the wrong
+#' cells. With 'na.pass', rows are kept, but a missing value in
+#' a categorical variable is coded as the reference category.
+#' This function keeps every row, and sets every column of a row
+#' with a missing value in any variable in 'formula' to NA.
+#'
+#' @param formula One-sided formula
+#' @param data Data frame
+#'
+#' @returns A sparse matrix with one row per row of 'data'
+#'
+#' @noRd
+sparse_model_matrix_keep_na <- function(formula, data) {
+  frame <- stats::model.frame(formula, data = data, na.action = stats::na.pass)
+  ans <- Matrix::sparse.model.matrix(formula, data = frame)
+  vars <- intersect(all.vars(formula), names(data))
+  is_na <- !stats::complete.cases(data[vars])
+  if (any(is_na))
+    ans[is_na, ] <- NA
+  ans
+}
+
+
+## HAS_TESTS
 #' Make Matrix with Covariates
 #'
 #' Numeric variables are scaled, and treatment contrasts
@@ -1298,7 +1326,7 @@ make_matrix_covariates <- function(formula, data, rows, data_est = NULL) {
     is_standardize <- is_in_formula & is_numeric
     nms_numeric <- intersect(var_names, names(data)[is_standardize])
     for (nm in nms_numeric) {
-      s <- stats::sd(data[[nm]])
+      s <- stats::sd(data[[nm]], na.rm = TRUE)
       if (isTRUE(s == 0))
         cli::cli_abort(c("{.arg formula} includes numeric variable with standard deviation 0.",
                          i = "Variable: {.var {nm}}.",
@@ -1321,12 +1349,12 @@ make_matrix_covariates <- function(formula, data, rows, data_est = NULL) {
   all_numeric <- all(is_numeric[is_in_formula])
   if (all_numeric) {
     formula <- stats::update(formula, ~ . - 1)
-    ans <- Matrix::sparse.model.matrix(formula, data = data)
+    ans <- sparse_model_matrix_keep_na(formula = formula, data = data)
   }
   else {
     if (!has_intercept)
       formula <- stats::update(formula, ~ . + 1)
-    ans <- Matrix::sparse.model.matrix(formula, data = data)
+    ans <- sparse_model_matrix_keep_na(formula = formula, data = data)
     if (!identical(colnames(ans)[[1L]], "(Intercept)"))
       cli::cli_abort("Internal error: First column is not intercept.")  # nocov
     ans <- ans[, -1L, drop = FALSE]

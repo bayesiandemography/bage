@@ -3505,3 +3505,21 @@ test_that("'transform_hyper_ar' works with 'bage_prior_rw2zeroar - AR'", {
   expect_equal(l[[4]](0.35), exp(0.35))
 })
 
+
+
+test_that("'impute_outcome_true' leaves outcome NA, without warnings, where 'expected' is NA", {
+  set.seed(0)
+  outcome <- c(5, NA, NA, 7)
+  offset <- rep(20, 4)
+  expected <- rvec::rgamma_rvec(n = 4, shape = 1, rate = 2, n_draw = 10)
+  expected[3] <- NA
+  disp <- rvec::runif_rvec(n = 1, n_draw = 10)
+  for (nm_distn in c("pois", "norm")) {
+    expect_no_warning(ans <- impute_outcome_true(nm_distn = nm_distn,
+                                                 outcome = outcome,
+                                                 offset = offset,
+                                                 expected = expected,
+                                                 disp = disp))
+    expect_identical(rvec::draws_any(is.na(ans)), c(FALSE, FALSE, TRUE, FALSE))
+  }
+})

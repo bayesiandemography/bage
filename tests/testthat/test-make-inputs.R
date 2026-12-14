@@ -2866,3 +2866,34 @@ test_that("'user_specified_offset' works with norm", {
 })
 
 
+
+
+## 'sparse_model_matrix_keep_na' ----------------------------------------------
+
+test_that("'sparse_model_matrix_keep_na' keeps rows with NAs, setting them to NA", {
+  data <- data.frame(x = c(1, NA, 3, 4, 5), g = c("a", "b", NA, "a", "b"))
+  ans <- sparse_model_matrix_keep_na(formula = ~ x + g, data = data)
+  expect_identical(nrow(ans), 5L)
+  expect_true(all(is.na(as.matrix(ans[2:3, ]))))
+  expect_false(anyNA(as.matrix(ans[c(1, 4, 5), ])))
+  expect_equal(as.matrix(ans[c(1, 4, 5), ]),
+               as.matrix(Matrix::sparse.model.matrix(~ x + g, data = data[c(1, 4, 5), ])),
+               ignore_attr = TRUE)
+})
+
+test_that("'sparse_model_matrix_keep_na' works with no NAs", {
+  data <- data.frame(x = c(1, 2, 3, 4), g = c("a", "b", "b", "a"))
+  ans_obtained <- sparse_model_matrix_keep_na(formula = ~ x + g, data = data)
+  ans_expected <- Matrix::sparse.model.matrix(~ x + g, data = data)
+  expect_equal(as.matrix(ans_obtained), as.matrix(ans_expected), ignore_attr = TRUE)
+})
+
+test_that("'make_matrix_covariates' keeps rows with NA covariates, and 'rows' selects the right rows", {
+  data <- data.frame(x = c(1, NA, 3, 4, 6), g = c("a", "b", NA, "a", "b"))
+  ans <- make_matrix_covariates(formula = ~ x + g, data = data, rows = NULL)
+  expect_identical(dim(ans), c(5L, 2L))
+  expect_true(all(is.na(as.matrix(ans[2:3, ]))))
+  expect_false(anyNA(as.matrix(ans[c(1, 4, 5), ])))
+  ans_rows <- make_matrix_covariates(formula = ~ x + g, data = data, rows = 3:5)
+  expect_equal(as.matrix(ans_rows), as.matrix(ans[3:5, ]))
+})

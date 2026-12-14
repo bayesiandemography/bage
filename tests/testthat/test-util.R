@@ -1693,3 +1693,23 @@ test_that("'transform_rows' applies functions to rows, skipping NULL", {
   ans <- transform_rows(x = x, transforms = list(exp, NULL, function(y) -y))
   expect_equal(ans, rbind(exp(x[1, ]), x[2, ], -x[3, ]))
 })
+
+
+## 'is_na_any_draw' -----------------------------------------------------------
+
+test_that("'is_na_any_draw' works with rvecs and numeric vectors", {
+  x <- rvec::rvec(matrix(c(1, NA, 3, 4, 5, 6), nr = 3))
+  expect_identical(is_na_any_draw(x), c(FALSE, TRUE, FALSE))
+  expect_identical(is_na_any_draw(c(1, NA)), c(FALSE, TRUE))
+})
+
+
+## NAs in guarded draws -------------------------------------------------------
+
+test_that("'rpois_guarded' and 'rbinom_guarded' return NA, without warnings, for NA inputs", {
+  set.seed(0)
+  expect_no_warning(ans <- rpois_guarded(c(1, NA, 3)))
+  expect_identical(is.na(ans), c(FALSE, TRUE, FALSE))
+  expect_no_warning(ans <- rbinom_guarded(size = c(10, 10, 10), prob = c(0.5, NA, 0.5)))
+  expect_identical(is.na(ans), c(FALSE, TRUE, FALSE))
+})

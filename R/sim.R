@@ -2,6 +2,9 @@
 ## HAS_TESTS
 #' Aggregate Simulation Report for 'augment'
 #'
+#' Rows with NAs, eg because a covariate is missing,
+#' are left out of the averages.
+#'
 #' @param report_aug A tibble
 #'
 #' @returns A tibble
@@ -11,7 +14,7 @@ aggregate_report_aug <- function(report_aug) {
   nms_x <- grep("^\\.observed|^\\.error|^\\.cover|^\\.length",
                 names(report_aug),
                 value = TRUE)
-  ans <- stats::aggregate(report_aug[nms_x], report_aug[".var"], mean)
+  ans <- stats::aggregate(report_aug[nms_x], report_aug[".var"], mean, na.rm = TRUE)
   ans <- tibble::tibble(ans)
   ord <- order(match(ans$.var, report_aug$.var))
   ans <- ans[ord, , drop = FALSE]
@@ -62,6 +65,10 @@ draw_fitted <- function(nm_distn,
                         expected,
                         disp) {
   n <- length(expected)
+  is_na <- is_na_any_draw(expected)
+  has_na <- any(is_na)
+  if (has_na)
+    expected[is_na] <- 0.5 ## placeholder, valid for Poisson and binomial
   if (nm_distn == "pois") {
     shape <- 1 / disp
     rate <- 1 / (disp * expected)
@@ -74,6 +81,8 @@ draw_fitted <- function(nm_distn,
   }
   else
     cli::cli_abort("Internal error: Invalid value for {.var nm_distn}.")
+  if (has_na)
+    ans[is_na] <- NA
   ans
 }
 

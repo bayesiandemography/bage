@@ -101,6 +101,15 @@
   no exposure data model, a binomial model with no undercount data
   model, and a Poisson noise model were already using the weighted
   sum.
+* Rows where a covariate is missing no longer cause errors or
+  misaligned results outside `fit()`. Previously these rows were
+  dropped from the covariate matrix, so `augment()`,
+  `replicate_data()`, and `report_sim()` failed with
+  "non-conformable arrays" errors, or, with `augment(rows = )`,
+  silently matched later rows to the wrong covariate values. Rows
+  with missing covariates are still left out of the likelihood,
+  and now get `NA` values for `.fitted` and `.expected`.
+  `report_sim()` leaves rows with `NA` values out of its averages.
 * With unfitted models, `components()` for `SVD_Lin()` priors now
   reports values of `slope`, `trend`, and `error` that are
   consistent with the SVD coefficients. Previously the SVD

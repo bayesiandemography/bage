@@ -2303,3 +2303,30 @@ test_that("'vals_svd_to_dataframe_one' works", {
                                  .fitted = rvec::rvec(unname(vals_svd)))
   expect_identical(ans_obtained, ans_expected)                                                 
 })
+
+
+## 'draw_fitted' with NAs -----------------------------------------------------
+
+test_that("'draw_fitted' returns NA, without warnings, where 'expected' is NA", {
+  set.seed(0)
+  expected <- rvec::rvec(matrix(c(0.2, NA, 0.3, 0.2, 0.4, 0.3), nr = 3))
+  disp <- rvec::rvec(matrix(c(0.5, 0.5), nr = 1))
+  for (nm_distn in c("pois", "binom")) {
+    expect_no_warning(ans <- draw_fitted(nm_distn = nm_distn, expected = expected, disp = disp))
+    expect_identical(rvec::draws_any(is.na(ans)), c(FALSE, TRUE, FALSE))
+    expect_false(anyNA(as.matrix(ans)[c(1, 3), ]))
+  }
+})
+
+
+test_that("'aggregate_report_aug' leaves out rows with NAs", {
+  report_aug <- tibble::tibble(.var = c(".fitted", ".fitted", ".fitted"),
+                               age = 1:3,
+                               .observed = c(1, NA, 3),
+                               .error = c(0.1, NA, 0.3),
+                               .cover_50 = c(1, NA, 0))
+  ans <- aggregate_report_aug(report_aug)
+  expect_equal(ans[[".observed"]], 2)
+  expect_equal(ans[[".error"]], 0.2)
+  expect_equal(ans[[".cover_50"]], 0.5)
+})

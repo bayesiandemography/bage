@@ -724,7 +724,7 @@ rbinom_guarded <- function(size, prob) {
                     i = "Using deterministic approximation to generate variates for these values."))
   }
   ans <- mean
-  is_lt <- !is_gt
+  is_lt <- !is_gt & !is.na(mean)
   ans[is_lt] <- stats::rbinom(n = sum(is_lt),
                               size = size[is_lt],
                               prob = prob[is_lt])
@@ -734,6 +734,22 @@ rbinom_guarded <- function(size, prob) {
     ans <- rvec::rvec_dbl(ans)
   }
   ans
+}
+
+
+## HAS_TESTS
+#' Identify Elements With Missing Values in Any Draw
+#'
+#' @param x An rvec or a numeric vector
+#'
+#' @returns A logical vector, the same length as 'x'
+#'
+#' @noRd
+is_na_any_draw <- function(x) {
+  if (rvec::is_rvec(x))
+    rvec::draws_any(is.na(x))
+  else
+    is.na(x)
 }
 
 
@@ -760,54 +776,13 @@ rmvnorm_chol <- function(n, mean, CH) {
 
 
 ## HAS_TESTS
-#' Version of 'nbinom' With Upper Limit on Mean
-#'
-#' Negative binomial can have numerical problems
-#' and valgrind errors with very large lambda, so switch
-#' to just setting random variate to lambda, above a
-#' given threshold. Warn the user that this is happening.
-#'
-#' @param lambda Expected values. A numeric vector
-#' or an rvec.
-#'
-#' @returns A numeric vector or an rvec
-#'
-#' @noRd
-rpois_guarded <- function(lambda) {
-  threshold <- 1e8
-  is_rvec <- rvec::is_rvec(lambda)
-  if (is_rvec) {
-    n_val <- length(lambda)
-    n_draw <- rvec::n_draw(lambda)
-    lambda <- as.numeric(lambda)
-  }
-  is_gt <- !is.na(lambda) & (lambda > threshold)
-  n_gt <- sum(is_gt)
-  if (n_gt > 0L) {
-    pc <- 100 * mean(is_gt)
-    pc <- signif(pc, digits = 2)
-    cli::cli_warn(c("Large values for {.arg lambda} used to generate Poisson variates.",
-                    i = "{.val {pc}} percent of values for {.arg lambda} are above {.val {threshold}}.",
-                    i = "Using deterministic approximation to generate variates for these values."))
-  }
-  ans <- lambda
-  is_lt <- !is_gt
-  ans[is_lt] <- stats::rpois(n = sum(is_lt), lambda = lambda[is_lt])
-  if (is_rvec) {
-    ans <- matrix(ans, nrow = n_val, ncol = n_draw)
-    ans <- rvec::rvec_dbl(ans)
-  }
-  ans
-}
-
-
-## HAS_TESTS
 #' Version of 'rpois' With Upper Limit on Lambda
 #'
 #' Poisson can have numerical problems
 #' and valgrind errors with very large lambda, so switch
 #' to just setting random variate to lambda, above a
 #' given threshold. Warn the user that this is happening.
+#' Where 'lambda' is NA, the variate is NA, with no warning.
 #'
 #' @param lambda Expected values. A numeric vector
 #' or an rvec.
@@ -833,7 +808,7 @@ rpois_guarded <- function(lambda) {
                     i = "Using deterministic approximation to generate variates for these values."))
   }
   ans <- lambda
-  is_lt <- !is_gt
+  is_lt <- !is_gt & !is.na(lambda)
   ans[is_lt] <- stats::rpois(n = sum(is_lt), lambda = lambda[is_lt])
   if (is_rvec) {
     ans <- matrix(ans, nrow = n_val, ncol = n_draw)
