@@ -1,6 +1,8 @@
 # Under-coverage of effects in simulation studies: diagnosis
 
 Status: steps 1 and 3 done (step 2 skipped); question answered.
+AR1 with small `s` checked 2026-12-14: same approximation error,
+which here also reaches the effects (see the last section).
 Investigation paused (2026-12-03): effects of the approximation error
 are likely to be application-specific. Follow-up: issue #128
 (simulation studies of forecasts). Work on `dev` (diagnostic scripts only,
@@ -193,3 +195,70 @@ programming error.
 - The simulation, the log density and `report_sim()`'s comparison are
   consistent with an independent implementation; no programming error
   was found.
+
+### AR1 with small `s` (2026-12-14)
+
+Scripts: `dev/coverage/check-tmbstan-ar1.R`, `dev/coverage/ar1-pois.stan`.
+
+**Problem.** The December 2026 bug sweep found, with `report_sim()`,
+that coverage drifts as `s` gets small in an AR1 model.
+
+- Model: `mod_pois(deaths ~ time)`, 50 periods, population 2000,
+  `` `(Intercept)` ~ NFix(sd = 0.01) ``, `time ~ AR1(s = s)`,
+  dispersion with mean 0.01.
+- Rerun on dev with 400 simulations. 50% coverage of the time effect:
+  0.69 (`s = 0.01`), 0.57 (`s = 0.05`), 0.53 (`s = 0.3`). 95%
+  coverage of the hyper-parameters (coefficient and `sd` together):
+  0.86, 0.88, 0.93.
+
+**Method.** As in Step 3: 100 datasets simulated from the prior with
+`s = 0.01`, each fitted with bage and with MCMC (NUTS in rstan, 4
+chains of 2,000 draws after warm-up), using a Stan model written
+independently of bage (non-centred stationary AR1). Three datasets
+where MCMC mixed badly (Rhat above 1.01 or effective sample size for
+`sd` below 400) are excluded; including them changes no figure by
+more than 0.01.
+
+**Results.**
+
+| quantity | method | 50% | 95% |
+|---|---|---|---|
+| `sd` | bage | 0.43 | 0.81 |
+| `sd` | MCMC | 0.49 | 0.97 |
+| coefficient | bage | 0.55 | 0.95 |
+| coefficient | MCMC | 0.54 | 0.99 |
+| effects (all 50 periods) | bage | 0.69 | 0.95 |
+| effects (all 50 periods) | MCMC | 0.51 | 0.96 |
+
+Rank histograms (all 100 datasets, 10 bins): `sd`, bage
+29 9 12 9 13 7 5 11 3 2, MCMC 10 7 10 11 11 11 12 10 8 10; effects at
+periods 1, 25 and 50 pooled, bage 19 17 24 38 49 52 36 30 19 16
+(hump-shaped: intervals too wide), MCMC 28 31 36 36 25 21 30 32 31 30.
+
+Posterior for `sd`, averaged within quarters of the true `sd`:
+
+| true `sd` (mean) | median, bage | median, MCMC | 2.5%, bage | 2.5%, MCMC | 97.5%, bage | 97.5%, MCMC |
+|---|---|---|---|---|---|---|
+| 0.0015 | 0.0094 | 0.0064 | 0.0025 | 0.0003 | 0.037 | 0.021 |
+| 0.0049 | 0.0093 | 0.0063 | 0.0024 | 0.0003 | 0.036 | 0.021 |
+| 0.0084 | 0.0094 | 0.0063 | 0.0024 | 0.0003 | 0.037 | 0.021 |
+| 0.0162 | 0.0111 | 0.0079 | 0.0034 | 0.0006 | 0.038 | 0.023 |
+
+50% coverage of the effects under bage, by quarter of the true `sd`:
+0.96, 0.79, 0.58, 0.42.
+
+**Answer.** Approximation error again, not a programming error, and
+the same error as with the random walk.
+
+- MCMC is calibrated for `sd`, the coefficient, and the effects.
+- bage's posterior for `sd` is shifted upwards, and its lower 2.5%
+  bound is about 8 times MCMC's. The posterior for `sd` barely moves
+  with the true `sd`: the data say little about it, so the posterior
+  is mostly prior, and the normal approximation on the log scale cuts
+  off the long left tail that the prior has on that scale.
+- Unlike the random walk, the error reaches the effects: with `sd`
+  overstated, the effects are allowed to vary too much, so their 50%
+  intervals are too wide (0.96 coverage when the true `sd` is in the
+  lowest quarter). 95% intervals are about right.
+- The coefficient is close to calibrated under bage.
+
