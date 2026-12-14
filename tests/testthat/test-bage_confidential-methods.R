@@ -276,3 +276,43 @@ test_that("'str_call_confidential' works", {
   
   
 
+
+
+test_that("'draw_outcome_obs_given_conf' with rr3 uses candidate nearest the mean when probabilities underflow", {
+  set.seed(0)
+  confidential <- new_bage_confidential_rr3()
+  outcome_conf <- c(0, 0, 3)
+  offset <- c(1000, 1000, 1000)
+  expected_obs <- rvec::rvec(matrix(c(2, 0.001, 0.003,
+                                      2, 0.002, 0.003),
+                                    nrow = 3))
+  ## Poisson with noise data model (Skellam)
+  ans <- draw_outcome_obs_given_conf(confidential = confidential,
+                                     nm_distn = "pois",
+                                     outcome_conf = outcome_conf,
+                                     offset = offset,
+                                     expected_obs = expected_obs,
+                                     disp_obs = NULL,
+                                     sd_obs = rep(3, 3))
+  ans <- as.matrix(ans)
+  expect_identical(ans[1L, ], c(2, 2))
+  expect_true(all(ans >= 0))
+  ## Poisson without data model
+  ans <- draw_outcome_obs_given_conf(confidential = confidential,
+                                     nm_distn = "pois",
+                                     outcome_conf = outcome_conf,
+                                     offset = offset,
+                                     expected_obs = expected_obs,
+                                     disp_obs = NULL,
+                                     sd_obs = NULL)
+  expect_identical(as.matrix(ans)[1L, ], c(2, 2))
+  ## binomial, all candidates far below the mean
+  ans <- draw_outcome_obs_given_conf(confidential = confidential,
+                                     nm_distn = "binom",
+                                     outcome_conf = outcome_conf,
+                                     offset = offset,
+                                     expected_obs = expected_obs / 2,
+                                     disp_obs = NULL,
+                                     sd_obs = NULL)
+  expect_identical(as.matrix(ans)[1L, ], c(2, 2))
+})

@@ -131,7 +131,10 @@ draw_outcome_obs_given_conf.bage_confidential_rr3 <- function(confidential,
     else
       cli::cli_abort("Internal error: Invalid value for {.var nm_distn}.")
   }
-  prob_prior[outcome_true < 0L] <- 0
+  is_allowed <- outcome_true >= 0L
+  if (nm_distn == "binom")
+    is_allowed <- is_allowed & (outcome_true <= offset)
+  prob_prior[!is_allowed] <- 0
   prob_obs_given_true <- c(1/3, 2/3, 1, 2/3, 1/3)
   prob_true <- prob_obs_given_true * prob_prior
   prob_true <- matrix(prob_true,
@@ -140,6 +143,26 @@ draw_outcome_obs_given_conf.bage_confidential_rr3 <- function(confidential,
   outcome_true <- matrix(outcome_true,
                          nrow = n_outcome,
                          ncol = n_val * n_draw)
+  ## When all candidates lie far in one tail of the prior,
+  ## their probabilities can underflow to 0. In the limit,
+  ## the allowed candidate nearest the prior mean has
+  ## all the probability, so use it.
+  is_underflow <- colSums(prob_true > 0, na.rm = TRUE) == 0L &
+    !apply(prob_true, MARGIN = 2L, FUN = anyNA)
+  if (any(is_underflow)) {
+    mean_prior <- matrix(expected_obs * offset,
+                         nrow = n_outcome,
+                         ncol = n_val * n_draw)
+    is_allowed <- matrix(is_allowed,
+                         nrow = n_outcome,
+                         ncol = n_val * n_draw)
+    for (j in which(is_underflow)) {
+      dist <- abs(outcome_true[, j] - mean_prior[1L, j])
+      dist[!is_allowed[, j]] <- Inf
+      prob_true[, j] <- 0
+      prob_true[which.min(dist), j] <- 1
+    }
+  }
   select_i <- function(prob) {
     if (anyNA(prob))
       NA

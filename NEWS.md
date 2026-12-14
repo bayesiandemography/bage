@@ -101,6 +101,13 @@
   no exposure data model, a binomial model with no undercount data
   model, and a Poisson noise model were already using the weighted
   sum.
+* `augment()` and `replicate_data()` no longer fail with "too few
+  positive probabilities" for models with `set_confidential_rr3()`
+  when, in some draws, the expected count is far from the reported
+  count (eg reported counts of 0 with large expected counts). The
+  probabilities of all possible true values underflowed to 0. The
+  value nearest the expected count is now used, which is the limit
+  of the exact calculation.
 * `mod_pois()`, `mod_binom()`, and `mod_norm()` now give an error when
   exposure, size, or weights include infinite values, as they already
   did for the outcome. Previously the model was created, and `fit()`
