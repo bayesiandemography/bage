@@ -4694,3 +4694,12 @@ test_that("'fit' passes 'max_jitter' to inner-outer method", {
                                                    max_jitter, start_oldpar) max_jitter)
   expect_identical(fit(mod, method = "inner-outer", max_jitter = 0.5), 0.5)
 })
+
+
+test_that("'forecast' with quiet = TRUE does not show progress messages", {
+  data <- data.frame(time = 2001:2010, popn = 1000, y = 50:59)
+  mod <- fit(mod_pois(y ~ time, data = data, exposure = popn))
+  local_mocked_bindings(is_not_testing_or_snapshot = function() TRUE)
+  expect_no_message(forecast(mod, labels = 2011, quiet = TRUE))
+  expect_message(forecast(mod, labels = 2011, quiet = FALSE), "for future values")
+})

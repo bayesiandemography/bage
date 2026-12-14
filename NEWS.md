@@ -104,6 +104,7 @@
 * `computations()` now always has a `message` column. Previously
   the column was missing when `fit()` used `optimizer = "BFGS"` or
   `optimizer = "CG"` and the optimizer reported no message.
+* `forecast(quiet = TRUE)` no longer shows progress messages.
 * `augment()` and `replicate_data()` no longer fail with "too few
   positive probabilities" for models with `set_confidential_rr3()`
   when, in some draws, the expected count is far from the reported

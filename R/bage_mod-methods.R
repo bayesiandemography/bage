@@ -1672,7 +1672,7 @@ forecast.bage_mod <- function(object,
     cli::cli_abort(c("Can't forecast when time variable not identified.",
                      i = "Use {.fun set_var_time} to identify time variable?"))
   check_along_is_time(object)
-  if (is_not_testing_or_snapshot())
+  if (!quiet && is_not_testing_or_snapshot())
     cli::cli_progress_message("{.fun components} for past values...") # nocov
   quiet_comp <- quiet || identical(output, "augment")
   comp_est <- components(object, quiet = quiet_comp)
@@ -1700,7 +1700,7 @@ forecast.bage_mod <- function(object,
                                 nm_arg = if (has_newdata) "newdata" else "labels")
   nms_data_forecast <- names(data_forecast)
   seed_forecast_components <- object$seed_forecast_components
-  if (is_not_testing_or_snapshot())
+  if (!quiet && is_not_testing_or_snapshot())
     cli::cli_progress_message("{.fun components} for future values...") # nocov
   seed_restore <- make_seed() ## create randomly-generated seed
   set.seed(seed_forecast_components) ## set pre-determined seed
@@ -1725,7 +1725,7 @@ forecast.bage_mod <- function(object,
                                                     time_only = FALSE)
   if (output == "augment") {
     comp_comb <- vctrs::vec_rbind(comp_est, comp_forecast)
-    if (is_not_testing_or_snapshot())
+    if (!quiet && is_not_testing_or_snapshot())
       cli::cli_progress_message("{.fun augment} for future values...") # nocov
     rows <- make_rows(rows = rows, data = data_forecast)
     linpred_forecast <- make_linpred_from_components(mod = object,
@@ -1746,7 +1746,7 @@ forecast.bage_mod <- function(object,
                             has_newdata = has_newdata)
     set.seed(seed_restore) ## set randomly-generated seed, to restore randomness
     if (include_estimates) {
-      if (is_not_testing_or_snapshot())
+      if (!quiet && is_not_testing_or_snapshot())
         cli::cli_progress_message("{.fun augment} for past values...") # nocov
       augment_est <- augment(x = object, quiet = quiet)
       ans <- vctrs::vec_rbind(augment_est, ans)
