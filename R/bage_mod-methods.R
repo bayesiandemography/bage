@@ -1525,9 +1525,13 @@ generics::forecast
 #' typically created with [mod_pois()],
 #' [mod_binom()], or [mod_norm()].
 #' @param newdata Data frame with data for
-#' future periods.
+#' future periods. The first time period to appear in
+#' `newdata` is treated as one period after the last period
+#' in `data`, the second as two periods, and so on.
 #' @param labels A non-empty vector of distinct, non-missing labels for
 #' future time periods. Labels must not overlap with historical periods.
+#' The first label is treated as one period after the last period
+#' in `data`, the second as two periods, and so on.
 #' @param output Type of output returned.
 #' `"augment"` (the default) or `"components"`.
 #' @param include_estimates Whether to
@@ -1661,6 +1665,10 @@ forecast.bage_mod <- function(object,
                                                labels_forecast = labels)
     labels <- unique(data_forecast[[var_time]])
   }
+  warn_forecast_labels_not_next(labels = labels,
+                                time_est = object$data[[var_time]],
+                                var_time = var_time,
+                                nm_arg = if (has_newdata) "newdata" else "labels")
   nms_data_forecast <- names(data_forecast)
   seed_forecast_components <- object$seed_forecast_components
   if (is_not_testing_or_snapshot())

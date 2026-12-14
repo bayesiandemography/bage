@@ -21,10 +21,14 @@ typically created with \code{\link[=mod_pois]{mod_pois()}},
 \code{\link[=mod_binom]{mod_binom()}}, or \code{\link[=mod_norm]{mod_norm()}}.}
 
 \item{newdata}{Data frame with data for
-future periods.}
+future periods. The first time period to appear in
+\code{newdata} is treated as one period after the last period
+in \code{data}, the second as two periods, and so on.}
 
 \item{labels}{A non-empty vector of distinct, non-missing labels for
-future time periods. Labels must not overlap with historical periods.}
+future time periods. Labels must not overlap with historical periods.
+The first label is treated as one period after the last period
+in \code{data}, the second as two periods, and so on.}
 
 \item{output}{Type of output returned.
 \code{"augment"} (the default) or \code{"components"}.}

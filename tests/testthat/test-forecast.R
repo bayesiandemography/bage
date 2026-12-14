@@ -1806,6 +1806,77 @@ test_that("'forecast_term_drw2' works with n_by = 2, con is 'by'", {
 })
 
 
+## 'warn_forecast_labels_not_next' --------------------------------------------
+
+test_that("'warn_forecast_labels_not_next' is silent when labels follow the data", {
+  expect_no_warning(warn_forecast_labels_not_next(labels = 2011:2013,
+                                                  time_est = rep(2001:2010, 2),
+                                                  var_time = "time",
+                                                  nm_arg = "labels"))
+  expect_no_warning(warn_forecast_labels_not_next(labels = c(2012, 2014),
+                                                  time_est = seq(2000, 2010, by = 2),
+                                                  var_time = "time",
+                                                  nm_arg = "labels"))
+})
+
+test_that("'warn_forecast_labels_not_next' warns when numeric labels are out of order, have gaps, or start late", {
+  time_est <- 2001:2010
+  for (labels in list(c(2012, 2011), c(2011, 2015), 2020)) {
+    expect_warning(warn_forecast_labels_not_next(labels = labels,
+                                                 time_est = time_est,
+                                                 var_time = "time",
+                                                 nm_arg = "labels"),
+                   "`labels` are not the periods that follow the data\\.")
+  }
+  expect_warning(warn_forecast_labels_not_next(labels = c(2012, 2011),
+                                               time_est = time_est,
+                                               var_time = "time",
+                                               nm_arg = "newdata"),
+                 "Times in `newdata` are not the periods that follow the data\\.")
+})
+
+test_that("'warn_forecast_labels_not_next' is silent when the step cannot be worked out", {
+  expect_no_warning(warn_forecast_labels_not_next(labels = 2020,
+                                                  time_est = c(2001, 2002, 2004),
+                                                  var_time = "time",
+                                                  nm_arg = "labels"))
+  expect_no_warning(warn_forecast_labels_not_next(labels = 2020,
+                                                  time_est = c(2001, 2001),
+                                                  var_time = "time",
+                                                  nm_arg = "labels"))
+  expect_no_warning(warn_forecast_labels_not_next(labels = c("b", "a"),
+                                                  time_est = c("x", "y"),
+                                                  var_time = "time",
+                                                  nm_arg = "labels"))
+})
+
+test_that("'warn_forecast_labels_not_next' warns when date labels are not increasing", {
+  time_est <- as.Date(c("2001-01-01", "2002-01-01"))
+  expect_no_warning(warn_forecast_labels_not_next(labels = as.Date(c("2003-01-01", "2004-01-01")),
+                                                  time_est = time_est,
+                                                  var_time = "time",
+                                                  nm_arg = "labels"))
+  expect_warning(warn_forecast_labels_not_next(labels = as.Date(c("2004-01-01", "2003-01-01")),
+                                               time_est = time_est,
+                                               var_time = "time",
+                                               nm_arg = "labels"),
+                 "`labels` are not in increasing order\\.")
+})
+
+test_that("'forecast' warns when labels are not the periods that follow the data", {
+  set.seed(0)
+  data <- expand.grid(age = 0:2, time = 2001:2005)
+  data$popn <- 100
+  data$deaths <- rpois(n = nrow(data), lambda = 10)
+  mod <- mod_pois(deaths ~ age + time, data = data, exposure = popn) |>
+    set_n_draw(n_draw = 10) |>
+    fit()
+  expect_warning(forecast(mod, labels = c(2007, 2006), quiet = TRUE),
+                 "`labels` are not the periods that follow the data\\.")
+  expect_no_warning(forecast(mod, labels = 2006:2007, quiet = TRUE))
+})
+
+
 ## 'make_data_forecast_labels' ------------------------------------------------
 
 test_that("'make_data_forecast_labels' works - no covariates", {

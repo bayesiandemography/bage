@@ -59,6 +59,13 @@
   `weights` arguments of `mod_pois()`, `mod_binom()`, and
   `mod_norm()`. Use the name of a variable in `data`. Passing a
   formula has been an error since version 0.10.6.
+* `forecast()` gives a warning when the future periods supplied
+  through `labels` or `newdata` are probably not the periods that
+  follow the data, for instance when labels are out of order, have
+  gaps, or do not start one period after the last period in the
+  data. `forecast()` treats the first label as one period ahead,
+  the second as two periods ahead, and so on, whatever the values
+  of the labels. The help for `labels` and `newdata` now says so.
 * `mod_pois()`, `mod_binom()`, `mod_norm()`, and `set_var_age()`
   give a warning when the age variable is a character vector whose
   labels, in the order in which they first appear in `data`, are

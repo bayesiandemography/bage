@@ -1604,6 +1604,75 @@ make_data_forecast_labels <- function(mod, labels_forecast) {
 
 
 ## HAS_TESTS
+#' Warn If Forecast Labels Are Not the Periods that Follow the Data
+#'
+#' 'forecast()' treats the first label as one period after the
+#' last period in the data, the second as two periods, and so on,
+#' whatever the values of the labels. This function warns, without
+#' changing anything, when the labels look inconsistent with that:
+#'
+#' - numeric time, where the data have equally spaced periods:
+#'   labels are not 'last + step * (1:n)';
+#' - Date or date-time time: labels are not increasing.
+#'
+#' Character and factor labels are not checked.
+#' Temporary, until 'bage' depends on 'agetime', which
+#' will generate and check future labels.
+#'
+#' @param labels Labels for future periods, in the order
+#' used by the forecast
+#' @param time_est Time variable from the data
+#' @param var_time Name of the time variable
+#' @param nm_arg Name of the argument that supplied the
+#' labels: "labels" or "newdata"
+#'
+#' @returns TRUE, invisibly
+#'
+#' @noRd
+warn_forecast_labels_not_next <- function(labels, time_est, var_time, nm_arg) {
+  bullet_steps <- paste("{.fun forecast} treats the first label as one step after",
+                        "the last period, the second label as two steps, and so on.")
+  if (nm_arg == "labels") {
+    str_labels <- "{.arg labels}"
+    header_numeric <- "{.arg labels} are not the periods that follow the data."
+    header_date <- "{.arg labels} are not in increasing order."
+  }
+  else {
+    str_labels <- "Times in {.arg newdata}"
+    header_numeric <- "Times in {.arg newdata} are not the periods that follow the data."
+    header_date <- "Times in {.arg newdata} are not in increasing order."
+  }
+  if (is.numeric(time_est) && is.numeric(labels)) {
+    periods <- sort(unique(time_est[!is.na(time_est)]))
+    if (length(periods) < 2L)
+      return(invisible(TRUE))
+    steps <- diff(periods)
+    step <- steps[[1L]]
+    if (!isTRUE(all.equal(steps, rep(step, times = length(steps)))))
+      return(invisible(TRUE))
+    last <- periods[[length(periods)]]
+    expected <- last + step * seq_along(labels)
+    if (!isTRUE(all.equal(as.numeric(labels), as.numeric(expected)))) {
+      msg <- c(header_numeric,
+               "*" = "Periods in {.var {var_time}} end at {.val {last}}, with steps of {.val {step}}.",
+               "*" = paste(str_labels, "are {.val {labels}}."),
+               "*" = bullet_steps)
+      if (nm_arg == "labels")
+        msg <- c(msg, i = "Supply {.arg labels} {.val {expected}}?")
+      cli::cli_warn(msg)
+    }
+  }
+  else if (inherits(labels, c("Date", "POSIXt"))) {
+    if (is.unsorted(labels, strictly = TRUE))
+      cli::cli_warn(c(header_date,
+                      "*" = paste(str_labels, "are {.val {as.character(labels)}}."),
+                      "*" = bullet_steps))
+  }
+  invisible(TRUE)
+}
+
+
+## HAS_TESTS
 #' Column-Bind Covariate Values to 'data_forecast' Made From Labels
 #'
 #' Used with 'make_data_forecast_labels()'
