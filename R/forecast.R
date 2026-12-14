@@ -1616,7 +1616,7 @@ make_data_forecast_labels <- function(mod, labels_forecast) {
 #' - Date or date-time time: labels are not increasing.
 #'
 #' Character and factor labels are not checked.
-#' Temporary, until 'bage' depends on 'agetime', which
+#' Temporary, until 'bage' depends on 'agetime' (issue #134), which
 #' will generate and check future labels.
 #'
 #' @param labels Labels for future periods, in the order
