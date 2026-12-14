@@ -465,6 +465,32 @@ get_datamod_rate <- function(datamod, components) {
 
 
 ## HAS_TESTS
+#' Subset the Rows of a Data Model's Outcome Matrices
+#'
+#' Data models map their parameters to rows of 'data'
+#' through matrices named '<param>_matrix_outcome', which have
+#' one row per row of 'data'. When 'augment()' works with a
+#' subset of rows, these matrices must be subset in the
+#' same way, so that values such as 'prob' or 'sd' line up
+#' with the outcome and offset.
+#'
+#' @param datamod Object of class "bage_datamod", or NULL
+#' @param rows Index vector for rows of 'data', or NULL
+#'
+#' @returns A modified version of 'datamod'
+#'
+#' @noRd
+subset_datamod_rows <- function(datamod, rows) {
+  if (is.null(datamod) || is.null(rows))
+    return(datamod)
+  nms <- grep("_matrix_outcome$", names(datamod), value = TRUE)
+  for (nm in nms)
+    datamod[[nm]] <- datamod[[nm]][rows, , drop = FALSE]
+  datamod
+}
+
+
+## HAS_TESTS
 #' Get Values for 'sd' for a Data Model
 #'
 #' @param datamod Object of class "bage_datamod"

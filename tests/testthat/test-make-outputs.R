@@ -407,6 +407,31 @@ test_that("'get_datamod_rate' works", {
 })
 
 
+## 'subset_datamod_rows' ------------------------------------------------------
+
+test_that("'subset_datamod_rows' subsets every outcome matrix", {
+  data <- expand.grid(age = 0:1, sex = c("F", "M"), time = 2001:2002)
+  data$deaths <- 10
+  data$popn <- 100
+  prob <- data.frame(sex = c("F", "M"), mean = c(0.9, 0.5), disp = 0.1)
+  rate <- data.frame(sex = c("F", "M"), mean = c(0.1, 0.2), disp = 0.1)
+  mod <- mod_pois(deaths ~ age + sex + time, data = data, exposure = popn) |>
+    set_datamod_miscount(prob = prob, rate = rate)
+  datamod <- mod$datamod
+  rows <- c(2L, 4L, 5L)
+  ans <- subset_datamod_rows(datamod = datamod, rows = rows)
+  expect_identical(ans$prob_matrix_outcome, datamod$prob_matrix_outcome[rows, , drop = FALSE])
+  expect_identical(ans$rate_matrix_outcome, datamod$rate_matrix_outcome[rows, , drop = FALSE])
+  expect_identical(ans$prob_levels, datamod$prob_levels)
+})
+
+test_that("'subset_datamod_rows' returns input when datamod or rows is NULL", {
+  expect_null(subset_datamod_rows(datamod = NULL, rows = 1:2))
+  datamod <- list(prob_matrix_outcome = Matrix::Matrix(1, nrow = 2, ncol = 1))
+  expect_identical(subset_datamod_rows(datamod = datamod, rows = NULL), datamod)
+})
+
+
 ## 'get_datamod_sd' ---------------------------------------------------------
 
 test_that("'get_datamod_sd' works", {

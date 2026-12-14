@@ -790,6 +790,65 @@ test_that("'draw_vals_augment_fitted' gives message if imputes exposure", {
 })
 
 
+test_that("'augment' with 'rows' lines up data-model parameters with the selected rows", {
+  set.seed(1)
+  data <- expand.grid(age = c("0-19", "20-39", "40-59", "60+"),
+                      sex = c("F", "M"),
+                      time = 2001:2004)
+  data$popn <- 1000
+  data$deaths <- rpois(n = nrow(data), lambda = ifelse(data$sex == "F", 20, 80))
+  data$y <- rnorm(n = nrow(data), mean = ifelse(data$sex == "F", 0, 5))
+  rows <- which(data$sex == "M")
+  prob <- data.frame(sex = c("F", "M"), mean = c(0.95, 0.5), disp = 0.05)
+  cv <- data.frame(sex = c("F", "M"), cv = c(0.01, 0.3))
+  sd <- data.frame(sex = c("F", "M"), sd = c(0.01, 2))
+  mods <- list(
+    undercount = mod_pois(deaths ~ age + sex + time, data = data, exposure = popn) |>
+      set_datamod_undercount(prob = prob),
+    undercount_binom = mod_binom(deaths ~ age + sex + time, data = data, size = popn) |>
+      set_disp(mean = 0) |>
+      set_datamod_undercount(prob = prob),
+    exposure = mod_pois(deaths ~ age + sex + time, data = data, exposure = popn) |>
+      set_disp(mean = 0) |>
+      set_datamod_exposure(cv = cv),
+    noise = mod_norm(y ~ age + sex + time, data = data, weights = 1) |>
+      set_datamod_noise(sd = sd)
+  )
+  nms_var <- c(undercount = ".deaths", undercount_binom = ".deaths",
+               exposure = ".popn", noise = ".y")
+  for (nm in names(mods)) {
+    mod <- mods[[nm]] |>
+      set_n_draw(n_draw = 1000) |>
+      fit()
+    nm_var <- nms_var[[nm]]
+    full <- augment(mod, quiet = TRUE)[rows, ]
+    sub <- augment(mod, rows = rows, quiet = TRUE)
+    expect_identical(nrow(sub), length(rows))
+    med_full <- rvec::draws_median(full[[nm_var]])
+    med_sub <- rvec::draws_median(sub[[nm_var]])
+    sd_full <- rvec::draws_sd(full[[nm_var]])
+    expect_true(all(abs(med_sub - med_full) < 0.2 * sd_full + 0.5),
+                label = nm)
+    sd_sub <- rvec::draws_sd(sub[[nm_var]])
+    expect_true(all(abs(sd_sub / sd_full - 1) < 0.2), label = nm)
+  }
+})
+
+test_that("'augment' with 'rows' works for an unfitted model with a data model", {
+  set.seed(1)
+  data <- expand.grid(age = 0:2, sex = c("F", "M"), time = 2001:2003)
+  data$popn <- 1000
+  data$deaths <- 50
+  prob <- data.frame(sex = c("F", "M"), mean = c(0.95, 0.5), disp = 0.05)
+  mod <- mod_binom(deaths ~ age + sex + time, data = data, size = popn) |>
+    set_disp(mean = 0) |>
+    set_datamod_undercount(prob = prob) |>
+    set_n_draw(n_draw = 20)
+  ans <- augment(mod, rows = 1:5, quiet = TRUE)
+  expect_identical(nrow(ans), 5L)
+  expect_false(anyNA(rvec::draws_median(ans$.deaths)))
+})
+
 ## 'draw_vals_augment_unfitted' -----------------------------------------------
 
 test_that("'draw_vals_augment_unfitted' works with covariates when every outcome is missing", {

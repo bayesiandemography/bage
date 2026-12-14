@@ -94,6 +94,12 @@
   no exposure data model, a binomial model with no undercount data
   model, and a Poisson noise model were already using the weighted
   sum.
+* `augment()` with a value for `rows` now lines up the parameters
+  of a data model with the selected rows. Previously the parameters
+  were taken from the first rows of `data`, so results were wrong
+  when parameters varied across rows (undercount, overcount,
+  miscount, and noise data models), or `augment()` gave an error
+  (binomial undercount, exposure, and models with RR3).
 * The levels of `Date`, `POSIXct`, and `POSIXlt` classifying
   variables, such as time, are now sorted by value, like the levels
   of numeric variables. Previously they followed the order in which

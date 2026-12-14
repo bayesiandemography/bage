@@ -793,6 +793,8 @@ draw_vals_augment_fitted.bage_mod <- function(mod, rows, quiet) {
   if (!is.null(rows)) {
     outcome <- outcome[rows]
     offset <- offset[rows]
+    datamod <- subset_datamod_rows(datamod = datamod, rows = rows)
+    mod$datamod <- datamod
   }
   linpred <- make_linpred_from_components(mod = mod,
                                           components = components,
@@ -912,6 +914,8 @@ draw_vals_augment_fitted.bage_mod_norm <- function(mod, rows, quiet) {
   if (!is.null(rows)) {
     outcome <- outcome[rows]
     offset <- offset[rows]
+    datamod <- subset_datamod_rows(datamod = datamod, rows = rows)
+    mod$datamod <- datamod
   }
   linpred <- make_linpred_from_stored_draws(mod = mod,
                                             point = FALSE,
@@ -1015,6 +1019,8 @@ draw_vals_augment_unfitted.bage_mod <- function(mod, rows, quiet) {
   if (!is.null(rows)) {
     offset <- offset[rows]
     ans <- ans[rows, , drop = FALSE]
+    datamod <- subset_datamod_rows(datamod = datamod, rows = rows)
+    mod$datamod <- datamod
   }
   ## draw values for components
   components <- draw_vals_components_unfitted(mod = mod,
@@ -1137,6 +1143,8 @@ draw_vals_augment_unfitted.bage_mod_norm <- function(mod, rows, quiet) {
   if (!is.null(rows)) {
     offset <- offset[rows]
     ans <- ans[rows, , drop = FALSE]
+    datamod <- subset_datamod_rows(datamod = datamod, rows = rows)
+    mod$datamod <- datamod
   }
   ## draw values for components
   components <- draw_vals_components_unfitted(mod = mod,
