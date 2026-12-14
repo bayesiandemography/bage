@@ -1471,3 +1471,29 @@ test_that("'computations' has a 'message' column whatever the optimizer", {
     expect_true("message" %in% names(comp))
   }
 })
+
+
+test_that("'with_optimizer_error' turns optimizer errors into classed errors", {
+  expect_identical(with_optimizer_error(1 + 1), 2)
+  err <- tryCatch(with_optimizer_error(stop("NA/NaN gradient evaluation")),
+                  error = function(e) e)
+  expect_s3_class(err, "bage_error_optimizer")
+  expect_identical(err[["optimizer_message"]], "NA/NaN gradient evaluation")
+})
+
+test_that("'fit' gives informative error when optimizer fails", {
+  data <- expand.grid(age = c("0-4", "5-9", "10+"), time = 2011:2016)
+  data$y <- 5
+  mod <- mod_norm(y ~ age + time, data = data)
+  expect_error(fit(mod),
+               "Can't find the maximum of the log posterior.")
+  set.seed(1)
+  ages <- c(paste0(seq(0, 55, 5), "-", seq(4, 59, 5)), "60+")
+  data <- expand.grid(age = ages, sex = c("Female", "Male"), time = 2011:2018,
+                      stringsAsFactors = FALSE, KEEP.OUT.ATTRS = FALSE)
+  data$popn <- round(runif(nrow(data), 100, 1000))
+  data$y <- 0
+  mod <- mod_pois(y ~ age * sex + sex * time, data = data, exposure = popn)
+  expect_error(fit(mod, optimizer = "BFGS"),
+               "Can't find the maximum of the log posterior.")
+})

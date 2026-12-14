@@ -1425,24 +1425,36 @@ fit.bage_mod <- function(object,
     cli::cli_abort("{.arg max_jitter} is negative.")
   check_flag(x = start_oldpar, nm_x = "start_oldpar")
   check_has_no_dots(...)
-  if (method == "standard") {
-    aggregate <- can_aggregate(object)
-    fit_default(object,
-                optimizer = optimizer,
-                quiet = quiet,
-                start_oldpar = start_oldpar,
-                max_jitter = max_jitter,
-                aggregate = aggregate)
-  }
-  else if (method == "inner-outer")
-    fit_inner_outer(mod = object,
-                    optimizer = optimizer,
-                    quiet = quiet,
-                    start_oldpar = start_oldpar,
-                    max_jitter = max_jitter,
-                    vars_inner = vars_inner)
-  else
-    cli::cli_abort("Internal error: Unexpected value for {.arg method}.") ## nocov
+  call <- rlang::current_env()
+  tryCatch({
+    if (method == "standard") {
+      aggregate <- can_aggregate(object)
+      fit_default(object,
+                  optimizer = optimizer,
+                  quiet = quiet,
+                  start_oldpar = start_oldpar,
+                  max_jitter = max_jitter,
+                  aggregate = aggregate)
+    }
+    else if (method == "inner-outer")
+      fit_inner_outer(mod = object,
+                      optimizer = optimizer,
+                      quiet = quiet,
+                      start_oldpar = start_oldpar,
+                      max_jitter = max_jitter,
+                      vars_inner = vars_inner)
+    else
+      cli::cli_abort("Internal error: Unexpected value for {.arg method}.") ## nocov
+  },
+  bage_error_optimizer = function(e) {
+    optimizer_message <- e[["optimizer_message"]]
+    cli::cli_abort(c("Can't find the maximum of the log posterior.",
+                     "*" = "The optimizer stopped with an error: {.val {optimizer_message}}.",
+                     "*" = paste("This often happens when the data contain too little",
+                                 "information for the model, eg when all counts are 0,",
+                                 "or when the outcome does not vary.")),
+                   call = call)
+  })
 }
 
 

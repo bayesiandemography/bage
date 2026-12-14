@@ -101,6 +101,10 @@
   no exposure data model, a binomial model with no undercount data
   model, and a Poisson noise model were already using the weighted
   sum.
+* When the optimizer fails inside `fit()`, the error now explains
+  what happened, and includes the optimizer's own message, in place
+  of a bare error from `stats::nlminb()` or `stats::optim()`, such as
+  "NA/NaN gradient evaluation".
 * `computations()` now always has a `message` column. Previously
   the column was missing when `fit()` used `optimizer = "BFGS"` or
   `optimizer = "CG"` and the optimizer reported no message.

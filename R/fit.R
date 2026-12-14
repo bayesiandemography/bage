@@ -595,36 +595,65 @@ optimize_adfun <- function(f,
                            random,
                            map,
                            is_test_nonconv) {
-  if (optimizer == "multi") {
-    out <- optimize_nlminb(f = f, quiet = quiet)
-    if (!out$converged || is_test_nonconv) {
-      iter_old <- out$iter
-      message_old <- if (is.na(out$message)) "<no message>" else out$message
-      f_new <- make_f_new(f_old = f,
-                          data = data,
-                          quiet = quiet,
-                          random = random,
-                          map = map,
-                          optimizer_old = "nlminb",
-                          optimizer_new = "BFGS")
-      out <- optimize_bfgs(f = f_new, quiet = quiet)
-      out$iter <- paste(iter_old, out$iter, sep = " + ")
-      message_new <- if (is.na(out$message)) "<no message>" else out$message
-      out$message <- paste(message_old, message_new, sep = " + ")
-      out$optimizer <- "nlminb + BFGS"
-    }
-  }
-  else if (optimizer == "nlminb")
-    out <- optimize_nlminb(f = f, quiet = quiet)
-  else if (optimizer == "BFGS")
-    out <- optimize_bfgs(f = f, quiet = quiet)
-  else if (optimizer == "CG")
-    out <- optimize_cg(f = f, quiet = quiet)
-  else
+  if (!(optimizer %in% c("multi", "nlminb", "BFGS", "CG")))
     cli::cli_abort("Internal error: {.val {optimizer}} is not a valid value for {.arg optimizer}.")
+  with_optimizer_error({
+    if (optimizer == "multi") {
+      out <- optimize_nlminb(f = f, quiet = quiet)
+      if (!out$converged || is_test_nonconv) {
+        iter_old <- out$iter
+        message_old <- if (is.na(out$message)) "<no message>" else out$message
+        f_new <- make_f_new(f_old = f,
+                            data = data,
+                            quiet = quiet,
+                            random = random,
+                            map = map,
+                            optimizer_old = "nlminb",
+                            optimizer_new = "BFGS")
+        out <- optimize_bfgs(f = f_new, quiet = quiet)
+        out$iter <- paste(iter_old, out$iter, sep = " + ")
+        message_new <- if (is.na(out$message)) "<no message>" else out$message
+        out$message <- paste(message_old, message_new, sep = " + ")
+        out$optimizer <- "nlminb + BFGS"
+      }
+    }
+    else if (optimizer == "nlminb")
+      out <- optimize_nlminb(f = f, quiet = quiet)
+    else if (optimizer == "BFGS")
+      out <- optimize_bfgs(f = f, quiet = quiet)
+    else
+      out <- optimize_cg(f = f, quiet = quiet)
+  })
   if (!out$converged) # nocov
     cli::cli_alert_warning("Optimizer did not converge.") # nocov
   out
+}
+
+
+## HAS_TESTS
+#' Turn Errors from an Optimizer into a Classed Condition
+#'
+#' Errors from 'stats::nlminb()' and 'stats::optim()', such as
+#' "NA/NaN gradient evaluation", are hard for users to interpret.
+#' This function catches them and signals an error of class
+#' 'bage_error_optimizer', holding the optimizer's message,
+#' which 'fit()' turns into a message for users.
+#'
+#' @param expr Expression that runs an optimizer
+#'
+#' @returns The value of 'expr'
+#'
+#' @noRd
+with_optimizer_error <- function(expr) {
+  tryCatch(expr,
+           error = function(e) {
+             if (inherits(e, "bage_error_optimizer"))
+               stop(e)
+             rlang::abort(message = "Optimizer failed.",
+                          class = "bage_error_optimizer",
+                          optimizer_message = conditionMessage(e),
+                          call = NULL)
+           })
 }
 
 
