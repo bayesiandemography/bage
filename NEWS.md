@@ -87,7 +87,9 @@
   and standard deviation, a covariate that was constant over the
   future period was rejected, and a categorical level absent from
   the future rows could change the coding. Forecasts with covariates
-  change.
+  change. Where no cells enter the likelihood, as when every value
+  of the outcome is missing in a model used only for simulation,
+  the calculations use all rows of the data.
 * `AR1()` now requires `-1 < min < max < 1`. Previously `min` and
   `max` could equal `-1` and `1`. The Mathematical Details vignette
   already required the strict inequality, which keeps the

@@ -604,6 +604,35 @@ make_data_processed <- function(mod, aggregate = can_aggregate(mod)) {
 
 
 ## HAS_TESTS
+#' Data Used to Standardize and Code Covariates
+#'
+#' Covariates are standardized, and categorical covariates coded,
+#' using the cells that enter the likelihood, as returned by
+#' `make_data_processed()`. When no cells enter the likelihood,
+#' as when every outcome is missing, the function falls back
+#' to all rows of the data.
+#'
+#' The fallback is needed for simulations and prior predictive
+#' checking, where models are built from data in which the outcome
+#' is entirely missing. Examples are `mod_est` in `report_sim()`,
+#' and `augment()` and `components()` with unfitted models. Without
+#' it, covariate matrices would be built from a data frame with
+#' no rows.
+#'
+#' @param mod Object of class 'bage_mod'
+#'
+#' @returns A data frame
+#'
+#' @noRd
+make_data_covariates_est <- function(mod) {
+  ans <- make_data_processed(mod)
+  if (nrow(ans) == 0L)
+    ans <- tibble::tibble(mod[["data"]])
+  ans
+}
+
+
+## HAS_TESTS
 #' Aggregate a Filtered Data Frame
 #'
 #' Grouping variables are the classifying variables in the model

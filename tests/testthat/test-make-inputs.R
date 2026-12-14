@@ -705,6 +705,38 @@ test_that("'make_data_processed' drops rows that are absent from the likelihood"
   expect_identical(ans$income, c(0, 10))
 })
 
+test_that("'make_data_covariates_est' uses cells in the likelihood when there are some", {
+  data <- data.frame(age = c(0, 1, 1),
+                     sex = c("F", "F", "M"),
+                     time = c(2000, 2000, 2001),
+                     popn = c(10, 10, 10),
+                     deaths = c(NA, 1, 2),
+                     income = c(100, 0, 10))
+  mod <- mod_pois(deaths ~ age + sex + time,
+                  data = data,
+                  exposure = popn)
+  mod <- set_covariates(mod, ~ income)
+  ans_obtained <- make_data_covariates_est(mod)
+  ans_expected <- make_data_processed(mod)
+  expect_identical(ans_obtained, ans_expected)
+})
+
+test_that("'make_data_covariates_est' uses all rows when no cells are in the likelihood", {
+  data <- data.frame(age = c(0, 1, 1),
+                     sex = c("F", "F", "M"),
+                     time = c(2000, 2000, 2001),
+                     popn = c(10, 10, 10),
+                     deaths = NA,
+                     income = c(100, 0, 10))
+  mod <- mod_pois(deaths ~ age + sex + time,
+                  data = data,
+                  exposure = popn)
+  mod <- set_covariates(mod, ~ income)
+  ans <- make_data_covariates_est(mod)
+  expect_identical(nrow(ans), 3L)
+  expect_identical(ans[["income"]], c(100, 0, 10))
+})
+
 test_that("'make_norm_scale' uses the aggregated processed cells", {
   data <- data.frame(age = c(1, 1, 2, 2),
                      income = c(0, 2, 100, 50),

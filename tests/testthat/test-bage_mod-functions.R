@@ -132,6 +132,19 @@ test_that("'set_covariates' takes category levels from cells in the likelihood",
 })
 
 
+test_that("'set_covariates' uses all rows when every outcome is missing", {
+  data <- expand.grid(age = 0:2, time = 2000:2001, sex = c("F", "M"))
+  data$popn <- seq_len(nrow(data))
+  data$deaths <- NA
+  data$income <- rnorm(n = nrow(data))
+  data$is_male <- data$sex == "M"
+  mod <- mod_pois(deaths ~ age:sex + time,
+                  data = data,
+                  exposure = popn)
+  mod <- set_covariates(mod, ~ income + is_male)
+  expect_identical(mod[["covariates_nms"]], c("income", "is_maleTRUE"))
+})
+
 ## 'set_datamod_exposure' -----------------------------------------------------
 
 test_that("'set_datamod_exposure' works with 2 by variables", {

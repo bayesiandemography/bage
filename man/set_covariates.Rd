@@ -43,7 +43,9 @@ adding it to the model. The mean, standard deviation, and
 category levels are calculated from the cells that enter the
 likelihood. Rows with missing values are removed. Where the
 model aggregates duplicate cells, the calculations use the
-aggregated cells.
+aggregated cells. Where no cells enter the likelihood, as when
+every value of the outcome is missing in a model used only for
+simulation, the calculations use all rows of the data.
 \itemize{
 \item All numeric variables are standardized, using
 \code{x <- scale(x)}.

@@ -792,6 +792,23 @@ test_that("'draw_vals_augment_fitted' gives message if imputes exposure", {
 
 ## 'draw_vals_augment_unfitted' -----------------------------------------------
 
+test_that("'draw_vals_augment_unfitted' works with covariates when every outcome is missing", {
+  set.seed(0)
+  data <- expand.grid(age = 0:2, time = 2000:2001, sex = c("F", "M"))
+  data$popn <- seq_len(nrow(data))
+  data$deaths <- NA
+  data$income <- rnorm(n = nrow(data))
+  data$is_male <- data$sex == "M"
+  mod <- mod_pois(deaths ~ age:sex + time,
+                  data = data,
+                  exposure = popn) |>
+    set_covariates(~ income + is_male) |>
+    set_n_draw(n_draw = 10)
+  ans <- draw_vals_augment_unfitted(mod, rows = NULL, quiet = TRUE)
+  expect_identical(nrow(ans), nrow(data))
+  expect_true(all(is.finite(rvec::draws_min(ans[[".fitted"]]))))
+})
+
 test_that("'draw_vals_augment_unfitted' works with 'bage_mod_pois' - has disp, no exposure, rows NULL", {
   set.seed(0)
   data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))

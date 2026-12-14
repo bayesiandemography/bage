@@ -103,7 +103,9 @@ set_confidential_rr3 <- function(mod) {
 #' category levels are calculated from the cells that enter the
 #' likelihood. Rows with missing values are removed. Where the
 #' model aggregates duplicate cells, the calculations use the
-#' aggregated cells.
+#' aggregated cells. Where no cells enter the likelihood, as when
+#' every value of the outcome is missing in a model used only for
+#' simulation, the calculations use all rows of the data.
 #' - All numeric variables are standardized, using
 #'   `x <- scale(x)`.
 #'   A numeric variable must have positive standard deviation.
@@ -156,7 +158,7 @@ set_covariates <- function(mod, formula) {
   check_covariates_formula(formula = formula, mod = mod)
   mod_processed <- mod
   mod_processed$formula_covariates <- formula
-  data_processed <- make_data_processed(mod_processed)
+  data_processed <- make_data_covariates_est(mod_processed)
   matrix_covariates <- make_matrix_covariates(formula = formula,
                                               data = data_processed,
                                               rows = NULL)
