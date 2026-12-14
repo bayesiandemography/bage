@@ -405,6 +405,39 @@ check_datamod_val <- function(x, nm_x, measure_vars) {
 
 
 ## HAS_TESTS
+#' Signal That TMB Returned NA Posterior Means or Variances
+#'
+#' Called by 'check_est()' and 'check_var_prec()', with
+#' 'call = NULL', and by 'fit()', which catches the error
+#' (class 'bage_error_posterior_na') and signals it again
+#' with 'fit()' as the call.
+#'
+#' @param what "mean" or "variance"
+#' @param nm_term Names of terms with NAs
+#' @param call Call to report in the error
+#'
+#' @returns Does not return
+#'
+#' @noRd
+abort_posterior_na <- function(what, nm_term, call) {
+  nm_term <- unique(nm_term)
+  if (what == "mean")
+    msg <- c("Can't estimate posterior means.",
+             "*" = "Estimates for {cli::qty(nm_term)}term{?s} {.val {nm_term}} are NA.")
+  else if (what == "variance")
+    msg <- c("Can't estimate posterior variances.",
+             "*" = "Variances for {cli::qty(nm_term)}term{?s} {.val {nm_term}} are NA.")
+  else
+    cli::cli_abort("Invalid value for {.arg what}.", .internal = TRUE)
+  cli::cli_abort(msg,
+                 class = "bage_error_posterior_na",
+                 what = what,
+                 nm_term = nm_term,
+                 call = call)
+}
+
+
+## HAS_TESTS
 #' Check that 'est' Object Returned by TMB has No NAs
 #'
 #' @param est Named list
@@ -417,9 +450,7 @@ check_est <- function(est) {
   if (any(is_na)) {
     index_term <- which(is_na)
     nm_term <- get_term_from_est(est = est, index_term = index_term)
-    cli::cli_abort(c("Problem deriving posterior distribution.",
-                     i = "Estimation of posterior mean for {.val {nm_term}} term{?s} failed.",
-                     i = "You may need to change the specification of your model."))
+    abort_posterior_na(what = "mean", nm_term = nm_term, call = NULL)
   }
   invisible(TRUE)
 }
@@ -1601,9 +1632,7 @@ check_var_prec <- function(x, est) {
   if (any(has_na)) {
     index_term <- which(has_na)
     nm_term <- get_term_from_est(est = est, index_term = index_term)
-    cli::cli_abort(c("Problem deriving posterior distribution.",
-                     i = "Estimation of posterior variance for {.val {nm_term}} term{?s} failed.",
-                     i = "You may need to change the specification of your model."))
+    abort_posterior_na(what = "variance", nm_term = nm_term, call = NULL)
   }
   invisible(TRUE)
 }

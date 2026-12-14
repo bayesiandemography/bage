@@ -1458,6 +1458,9 @@ fit.bage_mod <- function(object,
   },
   bage_error_chol = function(e) {
     abort_chol_failed(max_jitter = e[["max_jitter"]], call = call)
+  },
+  bage_error_posterior_na = function(e) {
+    abort_posterior_na(what = e[["what"]], nm_term = e[["nm_term"]], call = call)
   })
 }
 

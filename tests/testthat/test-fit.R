@@ -1509,3 +1509,15 @@ test_that("'fit' reports Cholesky failure as coming from 'fit'", {
   expect_identical(err[["max_jitter"]], 0.01)
   expect_identical(deparse(err[["call"]][[1L]]), "fit")
 })
+
+
+test_that("'fit' reports NA posterior means as coming from 'fit'", {
+  data <- data.frame(time = 2001:2010, popn = 1000, y = 50:59)
+  mod <- mod_pois(y ~ time, data = data, exposure = popn)
+  local_mocked_bindings(check_est = function(est)
+    abort_posterior_na(what = "mean", nm_term = "time", call = NULL))
+  err <- tryCatch(fit(mod), error = function(e) e)
+  expect_s3_class(err, "bage_error_posterior_na")
+  expect_identical(deparse(err[["call"]][[1L]]), "fit")
+  expect_match(conditionMessage(err), "Estimates for term \"time\" are NA.", fixed = TRUE)
+})

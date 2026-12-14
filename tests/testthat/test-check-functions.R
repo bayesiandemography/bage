@@ -476,7 +476,8 @@ test_that("'check_est' returns correct error message with one NA", {
               hyperrandfree = double(),
               log_disp = c(disp = 3))
   expect_error(check_est(est),
-               "Problem deriving posterior distribution.")
+               "Can't estimate posterior means.",
+               class = "bage_error_posterior_na")
 })
 
 test_that("'check_est' returns correct error message with multiple NAs", {
@@ -485,7 +486,8 @@ test_that("'check_est' returns correct error message with multiple NAs", {
               hyperrandfree = double(),
               log_disp = c(disp = NA))
   expect_error(check_est(est),
-               "Problem deriving posterior distribution.")
+               "Can't estimate posterior means.",
+               class = "bage_error_posterior_na")
 })
 
 
@@ -1715,7 +1717,8 @@ test_that("'check_var_prec' throws correct error message with single NA", {
               hyperrandfree = double(),
               log_disp = c(disp = 3))
   expect_error(check_var_prec(x = x, est = est),
-               "Problem deriving posterior distribution.")
+               "Can't estimate posterior variances.",
+               class = "bage_error_posterior_na")
 })
 
 test_that("'check_var_prec' throws correct error message with multiple NAs", {
@@ -1730,7 +1733,8 @@ test_that("'check_var_prec' throws correct error message with multiple NAs", {
               hyperrandfree = double(),
               log_disp = c(disp = 3))
   expect_error(check_var_prec(x = x, est = est),
-               "Problem deriving posterior distribution.")
+               "Can't estimate posterior variances.",
+               class = "bage_error_posterior_na")
 })
 
 
@@ -1856,4 +1860,20 @@ test_that("'mod_pois' warns about NAs in variables in formula", {
   data$time[2] <- NA
   expect_warning(mod_pois(y ~ age + time, data = data, exposure = popn),
                  "`time` has 1 NA.")
+})
+
+
+## 'abort_posterior_na' -------------------------------------------------------
+
+test_that("'abort_posterior_na' gives correct messages", {
+  err <- tryCatch(abort_posterior_na(what = "mean", nm_term = c("age", "age"), call = NULL),
+                  error = function(e) e)
+  expect_s3_class(err, "bage_error_posterior_na")
+  expect_match(conditionMessage(err), "Estimates for term \"age\" are NA.", fixed = TRUE)
+  err <- tryCatch(abort_posterior_na(what = "variance", nm_term = c("age", "time"), call = NULL),
+                  error = function(e) e)
+  expect_match(conditionMessage(err), "Can't estimate posterior variances.", fixed = TRUE)
+  expect_match(conditionMessage(err), "Variances for terms \"age\" and \"time\" are NA.", fixed = TRUE)
+  expect_error(abort_posterior_na(what = "wrong", nm_term = "age", call = NULL),
+               "Invalid value for `what`.")
 })
