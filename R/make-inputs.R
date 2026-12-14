@@ -1219,6 +1219,8 @@ make_matrices_effectfree_effect <- function(mod) {
 #' Numeric columns use the mean and standard deviation of
 #' 'data_est'. Categorical columns use the treatment coding
 #' of 'data_est', including levels that do not appear in 'data'.
+#' Logical columns always have levels 'FALSE' and 'TRUE', as in
+#' 'model.matrix()', even when 'data_est' has only one value.
 #'
 #' @param formula One-sided formula describing covariates
 #' @param data Data frame to be standardized
@@ -1256,7 +1258,9 @@ align_covariates_to_estimation <- function(formula, data, data_est) {
         stats::contrasts(x) <- ctr
       }
       data[[nm]] <- x
-    } else if (is.character(x_est) || is.logical(x_est)) {
+    } else if (is.logical(x_est)) {
+      data[[nm]] <- factor(data[[nm]], levels = c(FALSE, TRUE), ordered = FALSE)
+    } else if (is.character(x_est)) {
       lv <- levels(factor(x_est))
       data[[nm]] <- factor(data[[nm]], levels = lv, ordered = FALSE)
     }

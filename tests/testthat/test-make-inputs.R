@@ -1654,6 +1654,28 @@ test_that("'make_matrix_covariates' standardizes future rows with estimation con
 })
 
 
+test_that("'make_matrix_covariates' codes a logical that is constant in data_est as in the default", {
+  data_est <- data.frame(income = c(1, 2, 3, 4),
+                         is_covid = FALSE)
+  data_future <- data.frame(income = c(4, 1),
+                            is_covid = c(TRUE, FALSE))
+  formula <- ~ income + is_covid
+  ans_est <- make_matrix_covariates(formula = formula,
+                                    data = data_est,
+                                    rows = NULL)
+  ans_aligned <- make_matrix_covariates(formula = formula,
+                                        data = data_est,
+                                        rows = NULL,
+                                        data_est = data_est)
+  ans_future <- make_matrix_covariates(formula = formula,
+                                       data = data_future,
+                                       rows = NULL,
+                                       data_est = data_est)
+  expect_equal(ans_aligned, ans_est)
+  expect_identical(colnames(ans_future), c("income", "is_covidTRUE"))
+  expect_equal(as.numeric(ans_future[, "is_covidTRUE"]), c(1, 0))
+})
+
 ## 'make_offset' --------------------------------------------------------------
 
 test_that("'make_offset' works with valid inputs - no NA", {
