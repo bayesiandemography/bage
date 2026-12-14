@@ -520,6 +520,7 @@ make_fit_random <- function(mod) {
   has_hyper <- any(make_lengths_hyper(mod) > 0L)
   has_hyperrandfree <- any(vapply(priors, has_hyperrandfree, FALSE))
   has_covariates <- has_covariates(mod)
+  is_coef_fixed <- !is.null(mod[["coef_fixed"]])
   has_datamod_param <- has_datamod_param(mod)
   if (has_hyper)
     ans <- "effectfree"
@@ -527,7 +528,7 @@ make_fit_random <- function(mod) {
     ans <- NULL
   if (has_hyperrandfree)
     ans <- c(ans, "hyperrandfree")
-  if (has_covariates)
+  if (has_covariates && !is_coef_fixed)
     ans <- c(ans, "coef_covariates")
   if (has_datamod_param)
     ans <- c(ans, "datamod_param")
