@@ -101,6 +101,10 @@
   no exposure data model, a binomial model with no undercount data
   model, and a Poisson noise model were already using the weighted
   sum.
+* `set_covariates()` and `report_sim()` no longer fail with "no rows
+  to aggregate" when every outcome is missing and the model
+  aggregates cells (normal models, and Poisson and binomial models
+  with dispersion set to 0).
 * `forecast()` with `newdata` now accepts values of numeric
   covariates that do not appear in `data`. Previously it raised an
   error unless every future value of a numeric covariate had

@@ -588,6 +588,9 @@ make_data_df <- function(mod) {
 #' The default for `aggregate` is `can_aggregate(mod)`, which is
 #' the choice made by the standard `fit()` method. The returned
 #' frame is the one used to standardize covariates.
+#' When no rows enter the likelihood (eg every outcome is
+#' missing), the data are not aggregated, since
+#' 'stats::aggregate()' fails with no rows.
 #'
 #' @param mod Object of class 'bage_mod'
 #' @param aggregate Logical. Whether to aggregate cells.
@@ -597,7 +600,7 @@ make_data_df <- function(mod) {
 #' @noRd
 make_data_processed <- function(mod, aggregate = can_aggregate(mod)) {
   data_df <- make_data_df(mod)
-  if (!aggregate)
+  if (!aggregate || nrow(data_df) == 0L)
     return(data_df)
   aggregate_data_df(data_df, mod)
 }

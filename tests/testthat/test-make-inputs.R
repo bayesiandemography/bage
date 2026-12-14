@@ -2897,3 +2897,19 @@ test_that("'make_matrix_covariates' keeps rows with NA covariates, and 'rows' se
   ans_rows <- make_matrix_covariates(formula = ~ x + g, data = data, rows = 3:5)
   expect_equal(as.matrix(ans_rows), as.matrix(ans[3:5, ]))
 })
+
+
+test_that("'make_data_processed' and covariates work when every outcome is missing and the model aggregates", {
+  set.seed(1)
+  data <- expand.grid(age = c("0-4", "5-9", "10+"), time = 2011:2016,
+                      stringsAsFactors = FALSE)
+  data$popn <- 500
+  data$y <- NA_real_
+  data$x <- rnorm(nrow(data))
+  mod <- mod_pois(y ~ age + time, data = data, exposure = popn)
+  mod <- set_disp(mod, mean = 0)
+  expect_identical(nrow(make_data_processed(mod)), 0L)
+  expect_no_error(mod <- set_covariates(mod, ~ x))
+  mod_norm <- mod_norm(y ~ age + time, data = data, weights = 1)
+  expect_no_error(set_covariates(mod_norm, ~ x))
+})
