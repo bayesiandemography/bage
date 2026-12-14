@@ -1461,3 +1461,13 @@ test_that("'fit' with method 'inner-outer' works with binomial model with covari
   expect_true(is_fitted(ans))
   expect_identical(computations(ans)[["model"]], c("inner", "outer", "coef", "disp"))
 })
+
+
+test_that("'computations' has a 'message' column whatever the optimizer", {
+  data <- data.frame(time = 2001:2010, popn = 1000, y = 50:59)
+  mod <- mod_pois(y ~ time, data = data, exposure = popn)
+  for (optimizer in c("nlminb", "BFGS", "CG", "multi")) {
+    comp <- computations(fit(mod, optimizer = optimizer))
+    expect_true("message" %in% names(comp))
+  }
+})

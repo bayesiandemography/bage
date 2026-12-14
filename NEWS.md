@@ -101,6 +101,9 @@
   no exposure data model, a binomial model with no undercount data
   model, and a Poisson noise model were already using the weighted
   sum.
+* `computations()` now always has a `message` column. Previously
+  the column was missing when `fit()` used `optimizer = "BFGS"` or
+  `optimizer = "CG"` and the optimizer reported no message.
 * `augment()` and `replicate_data()` no longer fail with "too few
   positive probabilities" for models with `set_confidential_rr3()`
   when, in some draws, the expected count is far from the reported

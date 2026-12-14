@@ -599,7 +599,7 @@ optimize_adfun <- function(f,
     out <- optimize_nlminb(f = f, quiet = quiet)
     if (!out$converged || is_test_nonconv) {
       iter_old <- out$iter
-      message_old <- if (is.null(out$message)) "<no message>" else out$message
+      message_old <- if (is.na(out$message)) "<no message>" else out$message
       f_new <- make_f_new(f_old = f,
                           data = data,
                           quiet = quiet,
@@ -609,7 +609,7 @@ optimize_adfun <- function(f,
                           optimizer_new = "BFGS")
       out <- optimize_bfgs(f = f_new, quiet = quiet)
       out$iter <- paste(iter_old, out$iter, sep = " + ")
-      message_new <- if (is.null(out$message)) "<no message>" else out$message
+      message_new <- if (is.na(out$message)) "<no message>" else out$message
       out$message <- paste(message_old, message_new, sep = " + ")
       out$optimizer <- "nlminb + BFGS"
     }
@@ -663,6 +663,8 @@ optimize_bfgs <- function(f, quiet) {
   }
   iter <- out$counts[["gradient"]]
   message <- out$message
+  if (is.null(message))
+    message <- NA_character_
   converged <- identical(out$convergence, 0L)
   optimizer <- "BFGS"
   list(f = f,
@@ -708,6 +710,8 @@ optimize_cg <- function(f, quiet) {
   }
   iter <- out$counts[["gradient"]]
   message <- out$message
+  if (is.null(message))
+    message <- NA_character_
   converged <- identical(out$convergence, 0L)
   optimizer <- "CG"
   list(f = f,
