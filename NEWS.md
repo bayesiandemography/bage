@@ -101,6 +101,11 @@
   no exposure data model, a binomial model with no undercount data
   model, and a Poisson noise model were already using the weighted
   sum.
+* `components()`, `augment()`, and `report_sim()` no longer fail
+  with unfitted models that use `RW_Seas()` or `RW2_Seas()` without
+  `con = "by"`, or `Lin()`, `Lin_AR()`, or `Lin_AR1()` with
+  `con = "by"`. Unfitted models now label these hyper-parameters
+  in the same way as fitted models.
 * When a Poisson or binomial outcome is so large that bage uses a
   deterministic approximation to generate it, the generated values
   are now rounded to integers. Previously they could be fractions,

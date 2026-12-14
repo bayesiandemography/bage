@@ -2183,8 +2183,7 @@ test_that("'vals_hyperrand_to_dataframe_one' works with bage_prior_lin", {
                                         var_age = var_age,
                                         n_sim = n_sim)
   ans_obtained <- vals_hyperrand_to_dataframe_one(prior = prior,
-                                                  dimnames_term = list(time = 2001:2010,
-                                                                       region = 1:3),
+                                                  dimnames_term = dimnames_term,
                                                   var_age = "age",
                                                   var_time = "time",
                                                   vals_hyperrand = vals_hyperrand,
@@ -2329,4 +2328,27 @@ test_that("'aggregate_report_aug' leaves out rows with NAs", {
   expect_equal(ans[[".observed"]], 2)
   expect_equal(ans[[".error"]], 0.2)
   expect_equal(ans[[".cover_50"]], 0.5)
+})
+
+
+test_that("unfitted and fitted components have the same levels for seasonal and Lin priors", {
+  set.seed(1)
+  data <- expand.grid(age = c("0-4", "5-9", "10+"),
+                      sex = c("Female", "Male"),
+                      time = 2011:2018)
+  data$popn <- 500
+  data$y <- rpois(nrow(data), 50)
+  specs <- list(time ~ RW_Seas(n_seas = 2, s_seas = 0),
+                time ~ RW2_Seas(n_seas = 2, s_seas = 1),
+                sex:time ~ Lin(con = "by"),
+                sex:time ~ Lin_AR1(con = "by"))
+  for (spec in specs) {
+    mod <- mod_pois(y ~ age + sex * time, data = data, exposure = popn)
+    mod <- set_prior(mod, spec)
+    mod <- set_n_draw(mod, n_draw = 5)
+    comp_unfitted <- components(mod, quiet = TRUE)
+    comp_fitted <- components(fit(mod), quiet = TRUE)
+    expect_identical(comp_unfitted[c("term", "component", "level")],
+                     comp_fitted[c("term", "component", "level")])
+  }
 })

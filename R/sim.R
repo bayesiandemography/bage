@@ -2558,14 +2558,14 @@ vals_hyperrand_to_dataframe_one <- function(prior,
                               var_age = var_age,
                               var_time = var_time,
                               var_sexgender = var_sexgender)
-  if (nrow(vals) > 0L) {
-    level <- lapply(vals_hyperrand, rownames)
-    no_rownames <- vapply(level, is.null, FALSE)
-    level[no_rownames] <- names(vals_hyperrand[no_rownames])
-    level <- unlist(level, use.names = FALSE)
-  }
-  else
-    level <- character()
+  level <- levels_hyperrand(prior = prior,
+                             dimnames_term = dimnames_term,
+                             var_age = var_age,
+                             var_time = var_time,
+                             var_sexgender = var_sexgender)
+  if (length(level) != nrow(vals))
+    cli::cli_abort("{.var level} and {.var vals} have different lengths.",
+                   .internal = TRUE)
   .fitted <- rvec::rvec(vals)
   tibble::tibble(term = term,
                  component = component,
