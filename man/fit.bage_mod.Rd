@@ -135,9 +135,18 @@ version 0.9.9, \code{fit()}
 only aggregates across cells with identical
 values if no data model is used,
 and if the model is Poisson or binomial with
-dispersion set to 0, or is normal.
+dispersion set to 0.
 A model with a confidentialization procedure
-is not aggregated.
+is not aggregated. Normal models are not
+aggregated, since aggregation discards
+information on variation within cells,
+which is needed to estimate dispersion.
+(Up to version 0.10.11, normal models
+without a data model or confidentialization
+were aggregated.) With \code{method = "inner-outer"},
+the inner model of a normal model is aggregated,
+using a weighted mean of the outcome, since
+the inner model's estimate of dispersion is not used.
 Note that this change in behavior has no effect
 on most models, since most models include all
 variables used to classify outcomes.

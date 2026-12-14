@@ -48,7 +48,7 @@ A row is removed when any of the following holds.
 - A classifying variable in the model formula is missing.
 - A variable in the covariate formula is missing.
 
-Aggregation is then applied to a Poisson or binomial model with dispersion set to 0, no data model, and no confidentialization, and to a normal model with no data model and no confidentialization. A model that includes a data model or a confidentialization procedure is not aggregated.
+Aggregation is then applied to a Poisson or binomial model with dispersion set to 0, no data model, and no confidentialization. A model that includes a data model or a confidentialization procedure is not aggregated. A normal model is never aggregated, since aggregation would discard the variation among rows within a cell, which is information about the dispersion.
 
 Rows are aggregated when they have the same value of every classifying variable in the model formula and every variable in the covariate formula. Those variables are unchanged by the aggregation. Within a group of $D$ such rows, the outcome and the exposure, size, or weight are combined as follows.
 
@@ -66,13 +66,6 @@ In a binomial model,
 \begin{align}
   y^{\text{new}} &= \sum_{i=1}^D y_i^{\text{old}}, \\
   w^{\text{new}} &= \sum_{i=1}^D w_i^{\text{old}}.
-\end{align}
-
-In a normal model,
-
-\begin{align}
-  y^{\text{new}} &= \frac{1}{D}\sum_{i=1}^D y_i^{\text{old}}, \\
-  w^{\text{new}} &= \frac{D^2}{\sum_{i=1}^D (w_i^{\text{old}})^{-1}}.
 \end{align}
 
 # Models 
@@ -2036,7 +2029,7 @@ Select the variables to be used in the inner model. By default, these are whiche
 
 In Poisson and binomial models we set dispersion $\xi$ to 0.
 
-We aggregate the data using the classification formed by the inner variables. A model with a confidentialization procedure is not aggregated. The Poisson and binomial inner models have dispersion set to 0, so a model that is not aggregated in Section \@ref(sec:data-proc) because its dispersion is positive is aggregated in this step. In a Poisson or binomial model, the outcome and the exposure or size are combined as in that section; the formulas are repeated here for this grouping. In a normal model, the outcome and the weight are standardized with the constants of the original model, from Section \@ref(sec:norm), and the standardized values are then aggregated. We identify any rows in the data where there are duplicated combinations of the inner variables. For instance, if the inner variables are `age` and `sex`, and we have two rows where `age` is `"20-24"` and sex is `"Female"`, then these rows would count as duplicated combinations. We aggregate offset and outcome variables across these duplicates. Let $D$ be the number of times a particular combination is duplicated. 
+We aggregate the data using the classification formed by the inner variables. A model with a confidentialization procedure is not aggregated. The Poisson and binomial inner models have dispersion set to 0, so a model that is not aggregated in Section \@ref(sec:data-proc) because its dispersion is positive is aggregated in this step. In a Poisson or binomial model, the outcome and the exposure or size are combined as in that section; the formulas are repeated here for this grouping. In a normal model, the outcome and the weight are standardized with the constants of the original model, from Section \@ref(sec:norm), and the standardized values are then aggregated, even though a normal model is not aggregated in Section \@ref(sec:data-proc): the dispersion estimated by the inner model is not used. We identify any rows in the data where there are duplicated combinations of the inner variables. For instance, if the inner variables are `age` and `sex`, and we have two rows where `age` is `"20-24"` and sex is `"Female"`, then these rows would count as duplicated combinations. We aggregate offset and outcome variables across these duplicates. Let $D$ be the number of times a particular combination is duplicated. 
 
 With Poisson models, the aggregation formula for outcomes is
 \begin{equation}
@@ -2063,13 +2056,13 @@ With normal models, on each original row set
 \begin{equation}
   y_i^{\text{std}} = \frac{y_i - \bar{y}}{s}, \qquad w_i^{\text{std}} = \frac{w_i}{\bar{w}}.
 \end{equation}
-The aggregation formula for the standardized outcome is
+The aggregation formula for the standardized outcome is the weighted mean
 \begin{equation}
-  y^{\text{new}} = \frac{\sum_{i=1}^D y_i^{\text{std}}}{D},
+  y^{\text{new}} = \frac{\sum_{i=1}^D w_i^{\text{std}} y_i^{\text{std}}}{\sum_{i=1}^D w_i^{\text{std}}},
 \end{equation}
 and the aggregation formula for the standardized weight is
 \begin{equation}
-  w^{\text{new}} = \frac{D^2}{\sum_{i=1}^D \frac{1}{w_i^{\text{std}}}}.
+  w^{\text{new}} = \sum_{i=1}^D w_i^{\text{std}}.
 \end{equation}
 
 We remove all terms not involving 'inner' variables, other than the intercept term, from the model. We fit the resulting model.
@@ -2092,7 +2085,7 @@ Standardize the outcome and the weight using the constants of Section \@ref(sec:
 \begin{equation}
   y_i^{\text{out}} = \frac{y_i - \bar{y}}{s} - \hat{\mu}_i^{\text{in}}
 \end{equation}
-and $w_i^{\text{out}} = w_i/\bar{w}$. Remove all terms involving the 'inner' variables, plus the intercept, from the model. Unless the model includes a confidentialization procedure, aggregate using the classification formed by the outer variables and any covariates, applying the normal aggregation formulas of Section \@ref(sec:data-proc) to these standardized values. The original dispersion term is retained. Fit the model.
+and $w_i^{\text{out}} = w_i/\bar{w}$. Remove all terms involving the 'inner' variables, plus the intercept, from the model. The data are not aggregated. The original dispersion term is retained. Fit the model.
 
 ### Step 3: Re-estimate the intercept and covariate coefficients
 

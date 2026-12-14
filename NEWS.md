@@ -315,6 +315,22 @@
 * Corrected reconstruction of trend and AR-error components for
   `RW2_AR()` and `RW2_AR1()` priors with `con = "by"`.
 
+## Changes to internal calculations
+
+* `fit()` no longer aggregates normal models across rows with
+  identical values for the variables in the formula and covariate
+  formula. Aggregation discarded variation within cells, which is
+  information about dispersion, and, with unequal weights, used an
+  unweighted mean. Results change only for normal models whose
+  data have more than one row for some combination of predictor
+  variables. In such models, estimates of dispersion are now more
+  precise. With `method = "inner-outer"`, the inner model of a
+  normal model is still aggregated, since its estimate of
+  dispersion is not used, but now with a weighted mean of the
+  outcome and the sum of the weights. The outer model is no longer
+  aggregated, which makes inner-outer fits of normal models with
+  repeated cells slower.
+
 ## Maintenance
 
 * Replaced deprecated `poputils::check_n()` calls with an internal

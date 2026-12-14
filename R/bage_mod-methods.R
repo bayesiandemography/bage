@@ -193,7 +193,30 @@ can_aggregate.bage_mod_binom <- function(mod) {
 ## HAS_TESTS
 #' @export
 can_aggregate.bage_mod_norm <- function(mod) {
-  !has_datamod(mod) && !has_confidential(mod)
+  FALSE
+}
+
+
+## HAS_TESTS
+#' Test Whether the Inner Model of an Inner-Outer Fit
+#' Can Be Aggregated
+#'
+#' Same as 'can_aggregate()', except that normal models
+#' without a data model or confidentialization are
+#' aggregated. The dispersion estimated by the inner
+#' model is not used, so aggregation loses nothing
+#' that the fit keeps.
+#'
+#' @param mod The inner model. Object of class 'bage_mod'
+#'
+#' @returns TRUE or FALSE
+#'
+#' @noRd
+can_aggregate_inner <- function(mod) {
+  if (inherits(mod, "bage_mod_norm"))
+    !has_datamod(mod) && !has_confidential(mod)
+  else
+    can_aggregate(mod)
 }
 
 
@@ -1318,9 +1341,18 @@ generics::fit
 #' only aggregates across cells with identical
 #' values if no data model is used,
 #' and if the model is Poisson or binomial with
-#' dispersion set to 0, or is normal.
+#' dispersion set to 0.
 #' A model with a confidentialization procedure
-#' is not aggregated.
+#' is not aggregated. Normal models are not
+#' aggregated, since aggregation discards
+#' information on variation within cells,
+#' which is needed to estimate dispersion.
+#' (Up to version 0.10.11, normal models
+#' without a data model or confidentialization
+#' were aggregated.) With `method = "inner-outer"`,
+#' the inner model of a normal model is aggregated,
+#' using a weighted mean of the outcome, since
+#' the inner model's estimate of dispersion is not used.
 #' Note that this change in behavior has no effect
 #' on most models, since most models include all
 #' variables used to classify outcomes. 
@@ -2031,12 +2063,12 @@ get_fun_ag_offset.bage_mod_binom <- function(mod) {
   sum
 }
 
-
 ## HAS_TESTS
 #' @export
 get_fun_ag_offset.bage_mod_norm <- function(mod) {
-  function(x) (length(x)^2) / sum(1 / x)
+  sum
 }
+
 
 
 ## 'get_fun_ag_outcome' --------------------------------------------------------
@@ -2059,7 +2091,9 @@ get_fun_ag_outcome.bage_mod <- function(mod) sum
 
 ## HAS_TESTS
 #' @export
-get_fun_ag_outcome.bage_mod_norm <- function(mod) mean
+get_fun_ag_outcome.bage_mod_norm <- function(mod) {
+  cli::cli_abort("Normal outcomes are aggregated with a weighted mean.", .internal = TRUE)
+}
 
 
 ## 'get_fun_inv_transform' ----------------------------------------------------

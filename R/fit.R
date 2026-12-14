@@ -179,22 +179,23 @@ fit_inner_outer <- function(mod,
                             vars_inner = vars_inner)
   mod_inner <- make_mod_inner(mod = mod,
                               use_term = use_term)
-  aggregate <- can_aggregate(mod_inner)
+  aggregate_inner <- can_aggregate_inner(mod_inner)
   mod_inner <- fit_default(mod = mod_inner,
                            optimizer = optimizer,
                            quiet = quiet,
                            start_oldpar = start_oldpar,
                            max_jitter = max_jitter,
-                           aggregate = aggregate)
+                           aggregate = aggregate_inner)
   mod_outer <- make_mod_outer(mod = mod,
                               mod_inner = mod_inner,
                               use_term = use_term)
+  aggregate_outer <- can_aggregate(mod_outer)
   mod_outer <- fit_default(mod = mod_outer,
                            optimizer = optimizer,
                            quiet = quiet,
                            start_oldpar = start_oldpar,
                            max_jitter = max_jitter,
-                           aggregate = aggregate)
+                           aggregate = aggregate_outer)
   computations <- rbind(inner = mod_inner$computations,
                         outer = mod_outer$computations)
   mod <- combine_stored_draws_point_inner_outer(mod = mod,

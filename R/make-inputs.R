@@ -1494,16 +1494,27 @@ make_outcome_offset_est <- function(mod, aggregate) {
   has_covariates <- has_covariates(mod)
   data_df <- make_data_df(mod)
   if (aggregate) {
-    fun_ag_outcome <- get_fun_ag_outcome(mod)
     vars <- all.vars(mod$formula[-2L])
     if (has_covariates) {
       vars_covariates <- all.vars(mod$formula_covariates)
       vars <- union(vars, vars_covariates)
     }
-    outcome_df <- stats::aggregate(data_df[nm_outcome_data],
-                                   data_df[vars],
-                                   fun_ag_outcome)
-    outcome <- outcome_df[[nm_outcome_data]]
+    if (inherits(mod, "bage_mod_norm")) {
+      if (user_specified_offset)
+        weight <- data_df[[nm_offset_data]]
+      else
+        weight <- rep.int(1, times = nrow(data_df))
+      outcome <- aggregate_outcome_norm(outcome = data_df[[nm_outcome_data]],
+                                        weight = weight,
+                                        by = data_df[vars])
+    }
+    else {
+      fun_ag_outcome <- get_fun_ag_outcome(mod)
+      outcome_df <- stats::aggregate(data_df[nm_outcome_data],
+                                     data_df[vars],
+                                     fun_ag_outcome)
+      outcome <- outcome_df[[nm_outcome_data]]
+    }
     data_df <- aggregate_data_df(data_df, mod)
     if (user_specified_offset)
       offset <- data_df[[nm_offset_data]]
@@ -1520,6 +1531,28 @@ make_outcome_offset_est <- function(mod, aggregate) {
   list(outcome = outcome,
        offset = offset,
        data_df = data_df)
+}
+
+
+## HAS_TESTS
+#' Aggregate a Normal Outcome Using a Weighted Mean
+#'
+#' The outcome for each group is the mean of the
+#' outcomes, weighted by 'weight'. Groups appear in
+#' the order used by 'stats::aggregate()', which
+#' matches 'aggregate_data_df()'.
+#'
+#' @param outcome Numeric vector
+#' @param weight Numeric vector, same length as 'outcome'
+#' @param by Data frame with grouping variables
+#'
+#' @returns A numeric vector
+#'
+#' @noRd
+aggregate_outcome_norm <- function(outcome, weight, by) {
+  num <- stats::aggregate(outcome * weight, by, sum)
+  den <- stats::aggregate(weight, by, sum)
+  num[[length(num)]] / den[[length(den)]]
 }
 
 

@@ -319,12 +319,6 @@ test_that("'can_aggregate' works with bage_mod_norm", {
   mod <- mod_norm(formula = formula,
                   data = data,
                   weights = wt)
-  expect_true(can_aggregate(mod))
-  mod_conf <- mod
-  mod_conf$confidential <- new_bage_confidential_rr3()
-  expect_false(can_aggregate(mod_conf))
-  mod <- mod |>
-    set_datamod_noise(sd = 1)
   expect_false(can_aggregate(mod))
 })
 
@@ -3064,34 +3058,30 @@ test_that("'get_fun_ag_offset' works with binom", {
   expect_identical(ans_obtained, ans_expected)
 })
 
-test_that("'get_fun_ag_offset' works with norm, varying offset", {
-  set.seed(0)
-  data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
-  data$wt <- rpois(n = nrow(data), lambda = 1000)
-  data$income <- rnorm(n = nrow(data))
-  formula <- income ~ age + sex
-  mod <- mod_norm(formula = formula,
-                  data = data,
-                  weights = wt)
-  f <- get_fun_ag_offset(mod)
-  ans_obtained <- f(mod$offset)
-  n <- length(mod$offset)
-  ans_expected <- (n^2) / sum(1 / mod$offset)
-  expect_identical(ans_obtained, ans_expected)
+test_that("'get_fun_ag_offset' sums weights with norm, and 'get_fun_ag_outcome' gives internal error", {
+  data <- data.frame(age = 1:3, y = 1:3)
+  mod <- mod_norm(y ~ age, data = data, weights = 1)
+  expect_identical(get_fun_ag_offset(mod), sum)
+  expect_error(get_fun_ag_outcome(mod), "Normal outcomes are aggregated with a weighted mean.")
 })
 
-test_that("'get_fun_ag_offset' works with norm, offset = 1", {
-  set.seed(0)
-  data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
-  data$income <- rnorm(n = nrow(data))
-  formula <- income ~ age + sex
-  mod <- mod_norm(formula = formula,
-                  data = data)
-  f <- get_fun_ag_offset(mod)
-  ans_obtained <- f(mod$offset)
-  n <- length(mod$offset)
-  ans_expected <- (n^2) / n
-  expect_identical(ans_obtained, ans_expected)
+
+## 'can_aggregate_inner' -------------------------------------------------------
+
+test_that("'can_aggregate_inner' is TRUE for normal models, and otherwise matches 'can_aggregate'", {
+  data <- expand.grid(age = 0:2, time = 2001:2003)
+  data$y <- rnorm(nrow(data))
+  data$popn <- 100
+  data$deaths <- 5
+  mod_norm <- mod_norm(y ~ age + time, data = data, weights = 1)
+  expect_false(can_aggregate(mod_norm))
+  expect_true(can_aggregate_inner(mod_norm))
+  mod_norm_dm <- set_datamod_noise(mod_norm, sd = 1)
+  expect_false(can_aggregate_inner(mod_norm_dm))
+  mod_pois <- mod_pois(deaths ~ age + time, data = data, exposure = popn)
+  expect_identical(can_aggregate_inner(mod_pois), can_aggregate(mod_pois))
+  mod_pois <- set_disp(mod_pois, mean = 0)
+  expect_identical(can_aggregate_inner(mod_pois), can_aggregate(mod_pois))
 })
 
 
@@ -3109,21 +3099,6 @@ test_that("'get_fun_ag_outcome' works with binom", {
   f <- get_fun_ag_outcome(mod)
   ans_obtained <- f(mod$outcome)
   ans_expected <- sum(mod$outcome)
-  expect_identical(ans_obtained, ans_expected)
-})
-
-test_that("'get_fun_ag_outcome' works with norm", {
-  set.seed(0)
-  data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
-  data$wt <- rpois(n = nrow(data), lambda = 1000)
-  data$income <- rnorm(n = nrow(data))
-  formula <- income ~ age + sex + time
-  mod <- mod_norm(formula = formula,
-                  data = data,
-                  weights = wt)
-  f <- get_fun_ag_outcome(mod)
-  ans_obtained <- f(mod$outcome)
-  ans_expected <- mean(mod$outcome)
   expect_identical(ans_obtained, ans_expected)
 })
 
@@ -4737,4 +4712,17 @@ test_that("Poisson models give NA, without warnings, in 'replicate_data' for row
   expect_no_warning(rep <- replicate_data(mod, n = 2))
   y_rep <- rep$y[rep$.replicate != "Original"]
   expect_identical(which(is.na(y_rep)), c(2L, nrow(data) + 2L))
+})
+
+
+test_that("'fit' does not aggregate normal models with repeated cells", {
+  set.seed(0)
+  data <- expand.grid(rep = 1:3, age = c("a", "b"), time = 2001:2003)
+  data$wt <- rep(c(1, 10), length.out = nrow(data))
+  data$y <- rnorm(nrow(data))
+  mod <- mod_norm(y ~ age + time, data = data, weights = wt)
+  expect_identical(nrow(make_data_processed(mod)), nrow(data))
+  mod <- fit(mod)
+  aug <- augment(mod, quiet = TRUE)
+  expect_identical(nrow(aug), nrow(data))
 })

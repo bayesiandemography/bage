@@ -737,7 +737,7 @@ test_that("'make_data_covariates_est' uses all rows when no cells are in the lik
   expect_identical(ans[["income"]], c(100, 0, 10))
 })
 
-test_that("'make_norm_scale' uses the aggregated processed cells", {
+test_that("'make_norm_scale' uses the processed rows, without aggregating", {
   data <- data.frame(age = c(1, 1, 2, 2),
                      income = c(0, 2, 100, 50),
                      x = c(1, 1, 3, NA),
@@ -747,15 +747,13 @@ test_that("'make_norm_scale' uses the aggregated processed cells", {
                   weights = wt)
   mod <- set_covariates(mod, ~ x)
   scale <- make_norm_scale(mod)
-  expect_equal(scale$outcome_mean, mean(c(1, 100)))
-  expect_equal(scale$outcome_sd, stats::sd(c(1, 100)))
-  expect_equal(scale$offset_mean, mean(c(2, 1)))
-  expect_identical(mod$outcome, c(0, 2, 100, 50))
-  matrices <- make_outcome_offset_matrices(mod, aggregate = TRUE)
-  outcome_std <- (c(1, 100) - scale$outcome_mean) / scale$outcome_sd
-  offset_std <- c(2, 1) / scale$offset_mean
+  expect_equal(scale$outcome_mean, mean(c(0, 2, 100)))
+  expect_equal(scale$outcome_sd, stats::sd(c(0, 2, 100)))
+  expect_equal(scale$offset_mean, 1)
+  matrices <- make_outcome_offset_matrices(mod, aggregate = FALSE)
+  outcome_std <- (c(0, 2, 100) - scale$outcome_mean) / scale$outcome_sd
   expect_equal(matrices$outcome, outcome_std)
-  expect_equal(matrices$offset, offset_std)
+  expect_equal(matrices$offset, c(1, 1, 1))
 })
 
 test_that("'make_norm_scale' uses filtered rows when the model has a data model", {
@@ -2932,4 +2930,29 @@ test_that("model constructors reject infinite exposure, size, and weights", {
                "`popn` has infinite value.")
   expect_error(mod_norm(y ~ age + time, data = data, weights = popn),
                "`popn` has infinite value.")
+})
+
+
+## 'aggregate_outcome_norm' ----------------------------------------------------
+
+test_that("'aggregate_outcome_norm' gives weighted means, in 'stats::aggregate' order", {
+  by <- data.frame(age = c("b", "a", "b", "a"), sex = "F")
+  outcome <- c(1, 2, 3, 4)
+  weight <- c(1, 1, 3, 3)
+  ans <- aggregate_outcome_norm(outcome = outcome, weight = weight, by = by)
+  expect_equal(ans, c((2 + 12) / 4, (1 + 9) / 4))
+})
+
+test_that("'make_outcome_offset_est' aggregates normal models with weighted mean and summed weights", {
+  data <- data.frame(age = c(1, 1, 2, 2),
+                     y = c(0, 2, 100, 50),
+                     wt = c(1, 3, 1, 1))
+  mod <- mod_norm(y ~ age, data = data, weights = wt)
+  ans <- make_outcome_offset_est(mod, aggregate = TRUE)
+  expect_equal(ans$outcome, c(1.5, 75))
+  expect_equal(ans$offset, c(4, 2))
+  mod1 <- mod_norm(y ~ age, data = data, weights = 1)
+  ans1 <- make_outcome_offset_est(mod1, aggregate = TRUE)
+  expect_equal(ans1$outcome, c(1, 75))
+  expect_equal(ans1$offset, c(2, 2))
 })
