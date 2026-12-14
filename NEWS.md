@@ -101,6 +101,10 @@
   no exposure data model, a binomial model with no undercount data
   model, and a Poisson noise model were already using the weighted
   sum.
+* `mod_pois()`, `mod_binom()`, and `mod_norm()` now give an error when
+  exposure, size, or weights include infinite values, as they already
+  did for the outcome. Previously the model was created, and `fit()`
+  failed with "NA/NaN gradient evaluation".
 * `set_disp()` now gives an error when dispersion is set above 0 in a
   Poisson model with an exposure or noise data model. Previously the
   setting was accepted, and `fit()` failed with an internal error.

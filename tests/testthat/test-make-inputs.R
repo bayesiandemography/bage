@@ -2913,3 +2913,23 @@ test_that("'make_data_processed' and covariates work when every outcome is missi
   mod_norm <- mod_norm(y ~ age + time, data = data, weights = 1)
   expect_no_error(set_covariates(mod_norm, ~ x))
 })
+
+
+test_that("'make_offset' rejects infinite values", {
+  data <- data.frame(popn = c(1, Inf, 3))
+  expect_error(make_offset(nm_offset_data = "popn", data = data),
+               "`popn` has infinite value.")
+})
+
+test_that("model constructors reject infinite exposure, size, and weights", {
+  data <- expand.grid(age = 0:2, time = 2001:2003)
+  data$popn <- 500
+  data$popn[1] <- Inf
+  data$y <- 10
+  expect_error(mod_pois(y ~ age + time, data = data, exposure = popn),
+               "`popn` has infinite value.")
+  expect_error(mod_binom(y ~ age + time, data = data, size = popn),
+               "`popn` has infinite value.")
+  expect_error(mod_norm(y ~ age + time, data = data, weights = popn),
+               "`popn` has infinite value.")
+})

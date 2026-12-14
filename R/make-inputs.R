@@ -1374,6 +1374,8 @@ make_matrix_covariates <- function(formula, data, rows, data_est = NULL) {
 ## HAS_TESTS
 #' Make vector holding offset variable
 #'
+#' Infinite values are rejected, as they are for the outcome.
+#'
 #' @param nm_offset_data Name of the offset variable.
 #' @param data A data frame
 #'
@@ -1383,6 +1385,7 @@ make_matrix_covariates <- function(formula, data, rows, data_est = NULL) {
 make_offset <- function(nm_offset_data, data) {
   ans <- data[[nm_offset_data]]
   ans <- as.double(ans)
+  check_inf(x = ans, nm_x = nm_offset_data)
   ans
 }
 
