@@ -85,6 +85,16 @@ values for dispersion are calculated.
 Steps 1 and 2 are always carried out.
 Steps 3 and 4 are carried out only when the model
 has covariates or a dispersion term.
+
+In Poisson and binomial models, Steps 1 and 2 are
+carried out with dispersion set to 0. When the model
+has a dispersion term, the \code{"inner-outer"} method
+therefore understates uncertainty about expected
+values (column \code{.expected} in the results from \code{\link[=augment]{augment()}})
+and about the terms returned by \code{\link[=components]{components()}},
+sometimes severely. Uncertainty about rates
+and probabilities (column \code{.fitted}) is approximately
+correct. Normal models are not affected.
 }
 
 \section{Optimizer}{

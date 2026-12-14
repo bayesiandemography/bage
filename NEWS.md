@@ -331,6 +331,13 @@
   aggregated, which makes inner-outer fits of normal models with
   repeated cells slower.
 
+## Documentation
+
+* The help for `fit()` now says that, in Poisson and binomial
+  models with dispersion, `method = "inner-outer"` understates
+  uncertainty about expected values and about the terms returned
+  by `components()`.
+
 ## Maintenance
 
 * Replaced deprecated `poputils::check_n()` calls with an internal
