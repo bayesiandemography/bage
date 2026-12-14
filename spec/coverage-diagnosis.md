@@ -262,3 +262,55 @@ the same error as with the random walk.
   lowest quarter). 95% intervals are about right.
 - The coefficient is close to calibrated under bage.
 
+### Grid correction for one hyper-parameter (2026-12-14)
+
+Scripts: `dev/hyper-grid/`.
+
+**Motivation.** Held-back forecasts from the user's covid excess-deaths
+models (`../multi-covid-model`) over-cover, increasingly with the
+horizon (90% intervals: 90.3% at 1 year, 96.1% at 6). Variance
+decompositions in that project show that the time main effect
+(`RW2_AR`) accounts for most of the forecast variation, and its RW2
+`sd` (`sd_rw`) drives growth with the horizon.
+
+**Method.** `fit_grid_hyper()` evaluates the Laplace marginal posterior
+of one hyper-parameter on a grid of 25 values of its log, holding it
+fixed with TMB `map` at each value and integrating the other
+hyper-parameters with a Laplace approximation. Draws are a mixture of
+bage's conditional draws at each grid value, weighted by the marginal.
+
+**Synthetic test** (`check-forecast-rw2.R`): `mod_pois(deaths ~ time)`,
+`RW2(s = 0.01, sd_slope = 0.02)`, population 2000, dispersion mean
+0.001; 100 datasets of 26 periods simulated from the prior; fit to 20
+periods; forecast 6. Five datasets where MCMC mixed badly excluded.
+
+| horizon | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| 90% width, standard | 0.126 | 0.174 | 0.230 | 0.293 | 0.363 | 0.438 |
+| 90% width, grid | 0.123 | 0.167 | 0.218 | 0.276 | 0.338 | 0.407 |
+| 90% width, MCMC | 0.124 | 0.168 | 0.219 | 0.276 | 0.339 | 0.406 |
+| 90% coverage, standard | 0.92 | 0.93 | 0.93 | 0.94 | 0.93 | 0.95 |
+| 90% coverage, grid | 0.86 | 0.89 | 0.89 | 0.88 | 0.91 | 0.91 |
+| 90% coverage, MCMC | 0.88 | 0.91 | 0.91 | 0.89 | 0.88 | 0.89 |
+
+The grid correction reproduces MCMC's forecast widths to within 0.001
+at every horizon; the standard fit is up to 8% too wide. Rank
+histograms for `sd`: standard 14 5 15 11 8 8 10 14 9 1, grid
+9 7 8 6 14 13 4 15 13 6, MCMC 8 8 10 7 13 10 10 11 11 7. The grid
+took about 1 second (standard fit 0.06 seconds).
+
+**Covid model** (AUS, `strong_strong`, 20-year window from 1960):
+the grid marginal for `sd_rw` is close to bage's normal approximation
+(2.5%, 50%, 97.5%: standard 0.0031, 0.0064, 0.0142; grid 0.0030,
+0.0060, 0.0164). There is no long left tail: the data identify
+`sd_rw` well. The correction would slightly widen forecasts, so it
+does not explain the over-coverage in this case. 25 fits took 20
+minutes, with another job competing for the CPU (about 7 seconds
+each otherwise).
+
+**Conclusion so far.** The grid correction works where the
+approximation is poor (prior-dominated sds), but in the one covid fit
+checked, `sd_rw` is not prior-dominated. The covid over-coverage may
+come from other hyper-parameters, or from the model rather than the
+approximation.
+
