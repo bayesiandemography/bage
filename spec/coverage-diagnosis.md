@@ -314,3 +314,37 @@ checked, `sd_rw` is not prior-dominated. The covid over-coverage may
 come from other hyper-parameters, or from the model rather than the
 approximation.
 
+
+**Covid model, data simulated from the fitted model**
+(`check-covid-sim.R`, `strong_strong`, 20-year window from 1960).
+The posterior draws from one fit are treated as true worlds. For
+each of 100 draws: Poisson deaths are simulated for the fitted
+years, the true deaths for the forecast years are taken from the
+matching forecast draw, the model is refitted, and the forecast
+yearly totals are compared with the truth. Because the truths are
+posterior draws rather than prior draws, calibration is approximate.
+There were no failed fits.
+
+| horizon | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| AUS 50% coverage | 0.45 | 0.46 | 0.47 | 0.47 | 0.45 | 0.47 |
+| AUS 90% coverage | 0.87 | 0.88 | 0.88 | 0.89 | 0.86 | 0.92 |
+| AUS 90% width, % of truth | 9.2 | 11.0 | 15.8 | 19.8 | 25.1 | 30.4 |
+| ISL 50% coverage | 0.50 | 0.46 | 0.49 | 0.46 | 0.45 | 0.43 |
+| ISL 90% coverage | 0.89 | 0.92 | 0.90 | 0.85 | 0.85 | 0.84 |
+| ISL 90% width, % of truth | 17.9 | 21.9 | 27.1 | 33.6 | 41.6 | 50.6 |
+
+For comparison, here is the real held-back coverage for all windows
+and models. AUS 90%: 0.95, 0.94, 1.00, 0.97, 1.00, 1.00; AUS 50%:
+0.57–0.77. ISL 90%: 0.94, 0.92, 0.99, 0.99, 1.00, 1.00; ISL 50%:
+0.50–0.68.
+
+Both simulations are close to nominal, or slightly under it. Over-
+coverage does not appear in either. In Iceland at horizons 4–6, the
+truth lies above the 95% quantile 10–13% of the time. True forecast
+draws have a heavy upper tail: a few have Poisson means above 1e8.
+Refits are narrower than that tail. So bage's approximation does
+not cause over-coverage in these models, even in a small country.
+The real-data over-coverage comes from the model. Mortality stays
+closer to trend than the model allows, which points to the prior
+on `sd_rw`.
