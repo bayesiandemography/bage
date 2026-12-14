@@ -2083,6 +2083,36 @@ perform_comp <- function(est,
 
 
 ## HAS_TESTS
+#' Extract Simulated Observed Offsets for 'report_sim()'
+#'
+#' When the simulation model has a data model for the offset
+#' (eg 'set_datamod_exposure()'), 'augment()' on the unfitted
+#' simulation model returns the observed offset as an rvec,
+#' with one simulated value per draw. Each estimation model in
+#' 'report_sim()' should be fitted to the corresponding draw,
+#' in the same way that it is fitted to the corresponding draw
+#' of the outcome. Otherwise the offset in 'augment()' is the
+#' offset from the data, and NULL is returned.
+#'
+#' @param mod_sim Unfitted simulation model
+#' @param aug_sim Output of 'augment()' on 'mod_sim'
+#'
+#' @returns A matrix with one row per row of data and one
+#' column per draw, or NULL
+#'
+#' @noRd
+make_offset_obs_sim <- function(mod_sim, aug_sim) {
+  nm_offset_data <- get_nm_offset_data(mod_sim)
+  if (is.null(nm_offset_data))
+    return(NULL)
+  offset <- aug_sim[[nm_offset_data]]
+  if (!inherits(offset, "rvec"))
+    return(NULL)
+  as.matrix(offset)
+}
+
+
+## HAS_TESTS
 #' Give the Estimation Model the Simulation Model's Scale
 #'
 #' Used by 'report_sim()'. A normal model standardizes its
@@ -2223,6 +2253,8 @@ report_sim <- function(mod_est,
   nm_outcome_obs <- get_nm_outcome_data(mod_sim)
   outcome_obs_sim <- aug_sim[[nm_outcome_obs]]
   outcome_obs_sim <- as.matrix(outcome_obs_sim)
+  offset_obs_sim <- make_offset_obs_sim(mod_sim = mod_sim, aug_sim = aug_sim)
+  has_offset_obs_sim <- !is.null(offset_obs_sim)
   prior_class_est <- make_prior_class(mod_est)
   prior_class_sim <- make_prior_class(mod_sim)
   mod_est <- set_scale_est_from_sim(mod_est = mod_est, mod_sim = mod_sim)
@@ -2235,6 +2267,8 @@ report_sim <- function(mod_est,
     perform_aug <- utils::getFromNamespace("perform_aug", ns = "bage")
     outcome <- outcome_obs_sim[, i_sim]
     mod_est$outcome <- outcome
+    if (has_offset_obs_sim)
+      mod_est$offset <- offset_obs_sim[, i_sim]
     mod_est <- set_seeds(mod_est)
     mod_est <- fit(mod_est, method = method, vars_inner = vars_inner)
     comp_est <- components(mod_est, quiet = TRUE)

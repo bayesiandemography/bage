@@ -101,6 +101,12 @@
   no exposure data model, a binomial model with no undercount data
   model, and a Poisson noise model were already using the weighted
   sum.
+* `report_sim()` with an exposure data model
+  (`set_datamod_exposure()`) now fits each simulated data set
+  using the simulated observed exposure. Previously it used the
+  true exposure as if it were the observed exposure, so the model
+  allowed for measurement error that was not there, and intervals
+  were too wide.
 * `report_sim()` with a normal model (`mod_norm()`) now fits each
   simulated data set on the scale used to simulate it. Previously
   each fit standardized the simulated outcome using its own mean

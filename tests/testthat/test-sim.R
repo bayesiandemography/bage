@@ -1766,6 +1766,56 @@ test_that("'perform_comp' works with valid inputs - models different", {
 })
 
 
+## 'make_offset_obs_sim' ------------------------------------------------------
+
+test_that("'make_offset_obs_sim' returns simulated offsets when there is an exposure data model", {
+  set.seed(0)
+  data <- expand.grid(age = 0:2, time = 2001:2003)
+  data$deaths <- NA
+  data$popn <- 100
+  mod <- mod_pois(deaths ~ age + time, data = data, exposure = popn) |>
+    set_disp(mean = 0) |>
+    set_n_draw(n_draw = 5)
+  aug <- augment(mod, quiet = TRUE)
+  expect_null(make_offset_obs_sim(mod_sim = mod, aug_sim = aug))
+  mod_dm <- set_datamod_exposure(mod, cv = 0.1)
+  aug_dm <- augment(mod_dm, quiet = TRUE)
+  ans <- make_offset_obs_sim(mod_sim = mod_dm, aug_sim = aug_dm)
+  expect_identical(dim(ans), c(nrow(data), 5L))
+  expect_equal(unname(ans), unname(as.matrix(aug_dm$popn)))
+})
+
+test_that("'make_offset_obs_sim' returns NULL when the model has no offset", {
+  data <- expand.grid(age = 0:2, time = 2001:2003)
+  data$deaths <- NA
+  mod <- mod_pois(deaths ~ age + time, data = data, exposure = NULL) |>
+    set_n_draw(n_draw = 5)
+  aug <- augment(mod, quiet = TRUE)
+  expect_null(make_offset_obs_sim(mod_sim = mod, aug_sim = aug))
+})
+
+test_that("'report_sim' fits each simulation to its simulated observed exposure", {
+  set.seed(0)
+  data <- expand.grid(age = 0:2, sex = c("F", "M"), time = 2001:2003)
+  data$deaths <- NA
+  data$popn <- 1000
+  mod <- mod_pois(deaths ~ age + sex + time, data = data, exposure = popn) |>
+    set_disp(mean = 0) |>
+    set_datamod_exposure(cv = 0.1) |>
+    set_n_draw(n_draw = 20)
+  offsets <- list()
+  trace_fit <- function(object, ...) {
+    offsets[[length(offsets) + 1L]] <<- object$offset
+    fit.bage_mod(object, ...)
+  }
+  local_mocked_bindings(fit = trace_fit)
+  suppressMessages(report_sim(mod, n_sim = 2))
+  expect_length(offsets, 2L)
+  expect_false(isTRUE(all.equal(offsets[[1L]], data$popn)))
+  expect_false(isTRUE(all.equal(offsets[[1L]], offsets[[2L]])))
+})
+
+
 ## 'set_scale_est_from_sim' ---------------------------------------------------
 
 test_that("'set_scale_est_from_sim' gives a normal estimation model the simulation model's scale", {
