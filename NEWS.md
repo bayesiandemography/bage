@@ -106,6 +106,8 @@
   no exposure data model, a binomial model with no undercount data
   model, and a Poisson noise model were already using the weighted
   sum.
+* The error from `fit()` when the outcome variable is not in `data`
+  now lists the variables in `data`. Previously the list was empty.
 * In normal models, rows with a weight of 0 now give `NA` values in
   `augment()` (unfitted models) and `replicate_data()`, without
   warnings. A weight of 0 means the observation carries no

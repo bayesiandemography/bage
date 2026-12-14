@@ -1887,7 +1887,9 @@ test_that("'fit' raises error when outcome variable not present", {
                     data = data,
                     exposure = popn)
     expect_error(fit(mod),
-                 "Model cannot be fitted if outcome variable not in `data`.")
+                 "Outcome variable `deaths` is not in `data`.")
+    err <- tryCatch(fit(mod), error = function(e) conditionMessage(e))
+    expect_match(err, "Variables in `data`: `age`, `time`, `sex`, and `popn`.", fixed = TRUE)
 })
 
 test_that("'fit' works with SVD", {

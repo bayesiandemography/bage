@@ -1411,10 +1411,11 @@ fit.bage_mod <- function(object,
   if (!is_outcome_in_data(object)) {
     formula <- object$formula
     nm_outcome_data <- get_nm_outcome_data(object)
-    cli::cli_abort(c("Model cannot be fitted if outcome variable not in {.arg data}.",
-                     i = "Formula: {.code {deparse(formula)}}.",
-                     i = "Outcome variable: {.var {nm_outcome_data}}.",
-                     i = "Variables in {.arg data}: {.var {names(data)}}."))
+    nms_data <- names(object[["data"]])
+    cli::cli_abort(c("Outcome variable {.var {nm_outcome_data}} is not in {.arg data}.",
+                     "*" = "A model can only be fitted if {.arg data} includes the outcome.",
+                     "*" = "Formula: {.code {deparse1(formula)}}.",
+                     "*" = "Variables in {.arg data}: {.var {nms_data}}."))
   }
   check_mod_has_obs(object)
   method <- match.arg(method)
