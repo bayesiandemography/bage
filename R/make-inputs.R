@@ -1236,7 +1236,7 @@ align_covariates_to_estimation <- function(formula, data, data_est) {
   nms_numeric <- intersect(var_names, names(data_est)[is_in_formula & is_numeric])
   for (nm in nms_numeric) {
     x_est <- data_est[[nm]]
-    s <- stats::sd(x_est)
+    s <- stats::sd(x_est, na.rm = TRUE)
     if (isTRUE(s == 0))
       cli::cli_abort(c("{.arg formula} includes numeric variable with standard deviation 0.",
                        i = "Variable: {.var {nm}}.",

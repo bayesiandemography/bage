@@ -101,6 +101,12 @@
   no exposure data model, a binomial model with no undercount data
   model, and a Poisson noise model were already using the weighted
   sum.
+* `forecast()` with `newdata` now accepts values of numeric
+  covariates that do not appear in `data`. Previously it raised an
+  error unless every future value of a numeric covariate had
+  already occurred in `data`. Categorical covariates must still use
+  categories found in `data`. Rows of `newdata` with missing
+  covariate values give `NA` forecasts.
 * `components()`, `augment()`, and `report_sim()` no longer fail
   with unfitted models that use `RW_Seas()` or `RW2_Seas()` without
   `con = "by"`, or `Lin()`, `Lin_AR()`, or `Lin_AR1()` with

@@ -1718,6 +1718,36 @@ make_data_forecast_labels_covariates <- function(mod, data_forecast) {
   
 
 ## HAS_TESTS
+#' Check that a Categorical Covariate in 'newdata'
+#' Only Uses Categories Found in 'data'
+#'
+#' Numeric covariates can take any value, and
+#' missing values are allowed (they give NA forecasts).
+#'
+#' @param var_data Covariate from 'data'
+#' @param var_newdata Covariate from 'newdata'
+#' @param nm Name of covariate
+#'
+#' @returns TRUE, invisibly
+#'
+#' @noRd
+check_newdata_covariate_categories <- function(var_data, var_newdata, nm) {
+  if (is.numeric(var_data))
+    return(invisible(TRUE))
+  vals_newdata <- unique(var_newdata[!is.na(var_newdata)])
+  is_in_data <- as.character(vals_newdata) %in% as.character(unique(var_data))
+  i_not_in_data <- match(FALSE, is_in_data, nomatch = 0L)
+  if (i_not_in_data > 0L) {
+    val <- as.character(vals_newdata[[i_not_in_data]])
+    cli::cli_abort(c("Covariate {.var {nm}} in {.arg newdata} has a category not found in {.arg data}.",
+                     "*" = "Category: {.val {val}}.",
+                     "*" = "Forecasts can only use categories that appear in {.arg data}."))
+  }
+  invisible(TRUE)
+}
+
+
+## HAS_TESTS
 #' Construct 'data_forecast' from 'newdata' Argument to 'forecast'
 #'
 #' Checks for overlap with historical data.
@@ -1734,9 +1764,11 @@ make_data_forecast_newdata <- function(mod, newdata) {
   data <- mod$data
   var_time <- mod$var_time
   nms_model <- all.vars(formula[-2L])
+  nms_covariates <- character()
   if (has_covariates(mod)) {
     formula_covariates <- mod$formula_covariates
-    nms_model <- c(nms_model, all.vars(formula_covariates))
+    nms_covariates <- setdiff(all.vars(formula_covariates), nms_model)
+    nms_model <- c(nms_model, nms_covariates)
   }
   nms_newdata <- names(newdata)
   not_in_newdata <- !(nms_model %in% nms_newdata)
@@ -1744,7 +1776,11 @@ make_data_forecast_newdata <- function(mod, newdata) {
   if (n_not_in_newdata > 0L)
     cli::cli_abort(paste("Variable{?s} in model but not in {.arg newdata}:",
                          "{.val {nms_model[not_in_newdata]}}."))
-  nms_model_nontime <- setdiff(nms_model, var_time)
+  nms_model_nontime <- setdiff(nms_model, c(var_time, nms_covariates))
+  for (nm in nms_covariates)
+    check_newdata_covariate_categories(var_data = data[[nm]],
+                                       var_newdata = newdata[[nm]],
+                                       nm = nm)
   for (nm in nms_model_nontime) {
     var_data <- data[[nm]]
     var_newdata <- newdata[[nm]]

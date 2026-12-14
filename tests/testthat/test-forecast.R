@@ -2363,3 +2363,56 @@ test_that("'make_term_level_final_time_svd' works", {
 
 
 
+
+
+## 'check_newdata_covariate_categories' ---------------------------------------
+
+test_that("'check_newdata_covariate_categories' accepts numeric values, NAs, and known categories", {
+  expect_true(check_newdata_covariate_categories(var_data = c(1, 2),
+                                                 var_newdata = c(3, NA),
+                                                 nm = "x"))
+  expect_true(check_newdata_covariate_categories(var_data = c("a", "b"),
+                                                 var_newdata = c("b", NA),
+                                                 nm = "x"))
+  expect_true(check_newdata_covariate_categories(var_data = factor(c("a", "b")),
+                                                 var_newdata = c("a", "a"),
+                                                 nm = "x"))
+})
+
+test_that("'check_newdata_covariate_categories' rejects new categories", {
+  expect_error(check_newdata_covariate_categories(var_data = c("a", "b"),
+                                                  var_newdata = c("a", "z"),
+                                                  nm = "x"),
+               "Covariate `x` in `newdata` has a category not found in `data`.")
+})
+
+test_that("'forecast' works with new values for numeric covariates, and NA covariates", {
+  set.seed(1)
+  data <- expand.grid(age = c("0-19", "20-39", "40-59", "60+"),
+                      sex = c("F", "M"),
+                      time = 2001:2006,
+                      stringsAsFactors = FALSE)
+  data$popn <- 1000
+  data$income <- round(rnorm(nrow(data)), 2)
+  data$grp <- sample(c("a", "b"), nrow(data), replace = TRUE)
+  data$deaths <- rpois(nrow(data), 50)
+  mod <- mod_pois(deaths ~ age + sex + time, data = data, exposure = popn)
+  mod <- set_covariates(mod, ~ income + grp)
+  mod <- set_n_draw(mod, n_draw = 10)
+  mod <- fit(mod)
+  newdata <- expand.grid(age = c("0-19", "20-39", "40-59", "60+"),
+                         sex = c("F", "M"),
+                         time = 2007:2008,
+                         stringsAsFactors = FALSE)
+  newdata$popn <- 1000
+  newdata$income <- seq(-1, 1, length.out = nrow(newdata))
+  newdata$grp <- "a"
+  newdata$income[3] <- NA
+  newdata$grp[5] <- NA
+  ans <- forecast(mod, newdata = newdata, quiet = TRUE)
+  expect_identical(nrow(ans), nrow(newdata))
+  expect_identical(which(rvec::draws_any(is.na(ans$.fitted))), c(3L, 5L))
+  newdata$grp[1] <- "z"
+  expect_error(forecast(mod, newdata = newdata, quiet = TRUE),
+               "has a category not found")
+})
