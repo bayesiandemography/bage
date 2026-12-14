@@ -1662,6 +1662,30 @@ test_that("'to_factor' orders non-numeric non-factor by order of appearance", {
 })
 
 
+test_that("'to_factor' orders dates and date-times by value", {
+  x <- as.Date(c("2003-01-01", "2001-01-01", "2002-01-01", "2001-01-01"))
+  ans <- to_factor(x)
+  expect_identical(levels(ans), c("2001-01-01", "2002-01-01", "2003-01-01"))
+  expect_identical(as.character(ans), as.character(x))
+  x_ct <- as.POSIXct(x, tz = "UTC")
+  expect_identical(levels(to_factor(x_ct)), levels(factor(sort(unique(x_ct)))))
+  expect_identical(levels(to_factor(as.POSIXlt(x_ct))), levels(factor(sort(unique(x_ct)))))
+})
+
+
+## 'order_age_labels' ---------------------------------------------------------
+
+test_that("'order_age_labels' puts parseable labels in age order", {
+  labels <- c("0-4", "10-14", "15+", "5-9")
+  expect_identical(order_age_labels(labels), c("0-4", "5-9", "10-14", "15+"))
+  expect_identical(order_age_labels(c("5-9", "0", "1-4")), c("0", "1-4", "5-9"))
+})
+
+test_that("'order_age_labels' returns NULL when labels cannot be parsed", {
+  expect_null(order_age_labels(c("young", "old")))
+  expect_null(order_age_labels(c("10+", "10-14")))
+})
+
 ## 'transform_rows' -----------------------------------------------------------
 
 test_that("'transform_rows' applies functions to rows, skipping NULL", {

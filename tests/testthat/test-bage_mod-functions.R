@@ -958,6 +958,18 @@ test_that("'set_var_age' works with valid inputs - no existing age var", {
     expect_s3_class(mod$priors[["oldness"]], "bage_prior_rwrandom")
 })
 
+test_that("'set_var_age' warns when the new age variable has labels out of age order", {
+  data <- expand.grid(oldness = c("0-4", "10-14", "5-9"), time = 2000:2001,
+                      stringsAsFactors = FALSE)
+  data$popn <- 10
+  data$deaths <- 1
+  mod <- mod_pois(deaths ~ oldness + time,
+                  data = data,
+                  exposure = popn)
+  expect_warning(set_var_age(mod, name = "oldness"),
+                 "Age labels in `oldness` are not in age order\\.")
+})
+
 test_that("'set_var_age' works with valid inputs - has existing age var", {
     data <- expand.grid(age = 0:2, time = 2000:2001, sex = 1:2, oldness = 1:3)
     data$popn <- seq_len(nrow(data))

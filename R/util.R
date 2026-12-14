@@ -1196,8 +1196,9 @@ symmetry_grade <- function(Q,
 #' Function Used to Convert Variables in Data to Factors
 #'
 #' If a variable is already a factor, leave it unchanged.
-#' If a variable is numeric, order levels by value.
-#' Otherwise, order levels by first appearance.
+#' If a variable is numeric, a date, or a date-time,
+#' order levels by value. Otherwise, order levels by
+#' first appearance.
 #'
 #' @param x A vector
 #'
@@ -1207,10 +1208,31 @@ symmetry_grade <- function(Q,
 to_factor <- function(x) {
   if (is.factor(x))
     x
-  else if (is.numeric(x))
+  else if (is.numeric(x) || inherits(x, c("Date", "POSIXt")))
     factor(x)
   else
     factor(x, levels = unique(x))
+}
+
+
+## HAS_TESTS
+#' Put Age Labels in Age Order
+#'
+#' Temporary helper, until 'bage' depends on 'agetime',
+#' which will supply the parsing and ordering of age labels.
+#'
+#' @param labels A character vector of distinct age labels
+#'
+#' @returns 'labels', in age order, or NULL if the labels
+#' cannot be parsed as a set of age groups
+#'
+#' @noRd
+order_age_labels <- function(labels) {
+  age <- tryCatch(poputils::reformat_age(labels, factor = TRUE),
+                  error = function(e) NULL)
+  if (is.null(age))
+    return(NULL)
+  labels[order(as.integer(age))]
 }
 
 

@@ -109,6 +109,45 @@ check_prior_intercept <- function(prior, nm) {
 
 
 ## HAS_TESTS
+#' Warn If Character Age Labels Are Not in Age Order
+#'
+#' The levels of a character variable follow the order in which
+#' labels first appear in 'data' (see 'to_factor()'). For an age
+#' variable, that order may not be age order, eg after the rows
+#' of 'data' have been sorted alphabetically. Priors such as
+#' 'RW()' would then treat non-adjacent age groups as neighbours.
+#' Gives a warning, without changing the order, if the age
+#' variable is a character vector, its labels can be parsed
+#' as age groups, and their order of first appearance differs
+#' from age order.
+#'
+#' @param data A data frame
+#' @param var_age Name of the age variable, or NULL
+#'
+#' @returns TRUE, invisibly
+#'
+#' @noRd
+warn_age_labels_not_ordered <- function(data, var_age) {
+  if (is.null(var_age) || !(var_age %in% names(data)))
+    return(invisible(TRUE))
+  age <- data[[var_age]]
+  if (!is.character(age))
+    return(invisible(TRUE))
+  labels <- unique(age[!is.na(age)])
+  labels_ordered <- order_age_labels(labels)
+  if (!is.null(labels_ordered) && !identical(labels, labels_ordered))
+    cli::cli_warn(c("Age labels in {.var {var_age}} are not in age order.",
+                    "*" = paste("{.var {var_age}} is a character vector, so its levels follow",
+                                "the order in which labels first appear in {.arg data}:",
+                                "{.val {labels}}."),
+                    "*" = paste("Priors such as {.fun RW} and {.fun AR} treat neighbouring",
+                                "levels as neighbouring age groups."),
+                    "*" = "Convert {.var {var_age}} to a factor with levels in age order?"))
+  invisible(TRUE)
+}
+
+
+## HAS_TESTS
 #' Check that Categorical Covariates Have At Least Two Categories
 #'
 #' Applies to character variables, factors (including ordered

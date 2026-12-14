@@ -1680,9 +1680,11 @@ set_seeds <- function(mod, new_seeds = NULL) {
 #'   set_var_age(name = "age_last_birthday")
 #' @export
 set_var_age <- function(mod, name) {
-    set_var_inner(mod = mod,
-                  name = name,
-                  var = "age")
+  ans <- set_var_inner(mod = mod,
+                       name = name,
+                       var = "age")
+  warn_age_labels_not_ordered(data = ans$data, var_age = ans$var_age)
+  ans
 }
 
 

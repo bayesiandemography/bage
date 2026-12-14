@@ -23,7 +23,24 @@
 #'   the number `1`, in which case a pure "counts" model
 #'   is also produced (though this option is deprecated,
 #'   and will eventially be removed).
-#' 
+#'
+#' @section Order of levels:
+#'
+#' The levels of a classifying variable, such as age or time,
+#' determine which elements of a term are neighbours in priors
+#' such as [RW()] and [AR()]. Levels are ordered as follows:
+#'
+#' - factors: the levels of the factor;
+#' - numeric variables, dates, and date-times: increasing value;
+#' - all other variables, including character vectors: the order
+#'   in which values first appear in `data`.
+#'
+#' When the age variable is a character vector, and the order
+#' in which its labels first appear in `data` is not age order
+#' (eg because the rows have been sorted alphabetically),
+#' the function gives a warning. To control the order of levels,
+#' supply a factor.
+#'
 #' @section Mathematical details:
 #'
 #' The likelihood is
@@ -186,6 +203,8 @@ mod_pois <- function(formula,
 #' which depend on the type of term (eg an intercept, an age main effect,
 #' or an age-time interaction.)
 #'
+#' @inheritSection mod_pois Order of levels
+#'
 #' @section Mathematical details:
 #'
 #' The likelihood is
@@ -343,6 +362,8 @@ mod_binom <- function(formula, data, size) {
 #' `weights` is the name of a variable in `data`,
 #' quoted or unquoted, or `NULL`. Use `NULL` for
 #' an unweighted model.
+#'
+#' @inheritSection mod_pois Order of levels
 #'
 #' @section Mathematical details:
 #'
@@ -503,6 +524,7 @@ mod_helper <- function(formula, data, n_draw) {
   outcome <- make_outcome(formula = formula,
                           data = data)
   var_age <- infer_var_age(formula)
+  warn_age_labels_not_ordered(data = data, var_age = var_age)
   var_sexgender <- infer_var_sexgender(formula)
   var_time <- infer_var_time(formula)
   lengths_effect <- make_lengths_effect(dimnames_terms)

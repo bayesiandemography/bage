@@ -97,6 +97,27 @@ test_that("'check_prior_intercept' throws correct error with invalid inputs", {
 })
 
 
+## 'warn_age_labels_not_ordered' ----------------------------------------------
+
+test_that("'warn_age_labels_not_ordered' warns when character labels are out of age order", {
+  data <- data.frame(age = c("0-4", "10-14", "15+", "5-9", "0-4"))
+  expect_warning(warn_age_labels_not_ordered(data = data, var_age = "age"),
+                 "Age labels in `age` are not in age order\\.")
+})
+
+test_that("'warn_age_labels_not_ordered' is silent when there is nothing to warn about", {
+  ordered <- data.frame(age = c("0-4", "5-9", NA, "10-14", "0-4"))
+  factor_age <- data.frame(age = factor(c("0-4", "10-14", "5-9")))
+  numeric_age <- data.frame(age = c(10, 0, 5))
+  unparseable <- data.frame(age = c("old", "young"))
+  expect_no_warning(warn_age_labels_not_ordered(data = ordered, var_age = "age"))
+  expect_no_warning(warn_age_labels_not_ordered(data = factor_age, var_age = "age"))
+  expect_no_warning(warn_age_labels_not_ordered(data = numeric_age, var_age = "age"))
+  expect_no_warning(warn_age_labels_not_ordered(data = unparseable, var_age = "age"))
+  expect_true(warn_age_labels_not_ordered(data = ordered, var_age = NULL))
+})
+
+
 ## 'check_covariates_n_category' ----------------------------------------------
 
 test_that("'check_covariates_n_category' returns TRUE with valid inputs", {

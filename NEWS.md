@@ -59,6 +59,14 @@
   `weights` arguments of `mod_pois()`, `mod_binom()`, and
   `mod_norm()`. Use the name of a variable in `data`. Passing a
   formula has been an error since version 0.10.6.
+* `mod_pois()`, `mod_binom()`, `mod_norm()`, and `set_var_age()`
+  give a warning when the age variable is a character vector whose
+  labels, in the order in which they first appear in `data`, are
+  not in age order, for instance after the rows of `data` have been
+  sorted alphabetically. The levels of a character variable follow
+  that order, so priors such as `RW()` would treat age groups that
+  are not adjacent as neighbours. A new section in the help for
+  `mod_pois()` describes how levels are ordered.
 * `set_covariates()` gives an informative error when a categorical
   covariate has fewer than two categories in the cells that enter
   the likelihood. Previously the error came from `contrasts()`.
@@ -86,6 +94,12 @@
   no exposure data model, a binomial model with no undercount data
   model, and a Poisson noise model were already using the weighted
   sum.
+* The levels of `Date`, `POSIXct`, and `POSIXlt` classifying
+  variables, such as time, are now sorted by value, like the levels
+  of numeric variables. Previously they followed the order in which
+  values first appeared in `data`, so, when the rows of `data` were
+  not sorted by time, priors such as `RW()` ran along time in row
+  order. Estimates change for such data.
 * `forecast()` now builds future covariate rows with the mean,
   standard deviation, and treatment coding from the cells that
   enter the likelihood. Previously it recalculated these from the

@@ -46,6 +46,26 @@ and will eventially be removed).
 }
 }
 
+\section{Order of levels}{
+
+
+The levels of a classifying variable, such as age or time,
+determine which elements of a term are neighbours in priors
+such as \code{\link[=RW]{RW()}} and \code{\link[=AR]{AR()}}. Levels are ordered as follows:
+\itemize{
+\item factors: the levels of the factor;
+\item numeric variables, dates, and date-times: increasing value;
+\item all other variables, including character vectors: the order
+in which values first appear in \code{data}.
+}
+
+When the age variable is a character vector, and the order
+in which its labels first appear in \code{data} is not age order
+(eg because the rows have been sorted alphabetically),
+the function gives a warning. To control the order of levels,
+supply a factor.
+}
+
 \section{Mathematical details}{
 
 

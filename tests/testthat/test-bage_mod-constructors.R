@@ -219,6 +219,27 @@ test_that("'mod_norm' works with no values for outcome variable", {
 
 ## 'mod_helper' ---------------------------------------------------------------
 
+test_that("'mod_pois' warns when character age labels are out of age order", {
+  data <- expand.grid(age = c("0-4", "5-9", "10-14"), time = 2001:2003,
+                      stringsAsFactors = FALSE)
+  data$popn <- 10
+  data$deaths <- 1
+  expect_no_warning(mod_pois(deaths ~ age + time, data = data, exposure = popn))
+  data_sorted <- data[order(data$age), ]
+  expect_warning(mod_pois(deaths ~ age + time, data = data_sorted, exposure = popn),
+                 "Age labels in `age` are not in age order\\.")
+})
+
+test_that("'mod_pois' orders Date time levels by value, whatever the row order", {
+  data <- expand.grid(age = 0:2, time = as.Date(c("2001-01-01", "2002-01-01", "2003-01-01")))
+  data$popn <- 10
+  data$deaths <- 1
+  data <- data[c(9:1), ]
+  mod <- mod_pois(deaths ~ age + time, data = data, exposure = popn)
+  expect_identical(mod$dimnames_terms[["time"]][["time"]],
+                   c("2001-01-01", "2002-01-01", "2003-01-01"))
+})
+
 test_that("'mod_helper' works with valid inputs", {
   data <- expand.grid(age = 0:2, time = 2000:2001, sex = 1:2)
   data$popn <- seq_len(nrow(data))
