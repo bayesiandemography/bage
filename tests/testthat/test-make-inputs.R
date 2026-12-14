@@ -1676,6 +1676,20 @@ test_that("'make_matrix_covariates' codes a logical that is constant in data_est
   expect_equal(as.numeric(ans_future[, "is_covidTRUE"]), c(1, 0))
 })
 
+test_that("'make_matrix_covariates' rejects a one-category covariate in data_est", {
+  data_est <- data.frame(reg = c("a", "a"))
+  data_future <- data.frame(reg = c("a", "b"))
+  expect_error(make_matrix_covariates(formula = ~ reg,
+                                      data = data_future,
+                                      rows = NULL,
+                                      data_est = data_est),
+               "Covariate `reg` has 1 category\\.")
+  expect_error(make_matrix_covariates(formula = ~ reg,
+                                      data = data_est,
+                                      rows = NULL),
+               "Covariate `reg` has 1 category\\.")
+})
+
 ## 'make_offset' --------------------------------------------------------------
 
 test_that("'make_offset' works with valid inputs - no NA", {

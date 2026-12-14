@@ -1292,6 +1292,7 @@ make_matrix_covariates <- function(formula, data, rows, data_est = NULL) {
   has_intercept <- attr(term_formula, "intercept")
   var_names <- all.vars(formula)
   if (is.null(data_est)) {
+    check_covariates_n_category(formula = formula, data = data)
     is_in_formula <- names(data) %in% var_names
     is_numeric <- vapply(data, is.numeric, logical(1L))
     is_standardize <- is_in_formula & is_numeric
@@ -1310,6 +1311,7 @@ make_matrix_covariates <- function(formula, data, rows, data_est = NULL) {
     data[is_convert] <- lapply(data[is_convert],
                                function(x) factor(x, levels = levels(x), ordered = FALSE))
   } else {
+    check_covariates_n_category(formula = formula, data = data_est)
     data <- align_covariates_to_estimation(formula = formula,
                                            data = data,
                                            data_est = data_est)

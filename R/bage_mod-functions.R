@@ -116,6 +116,7 @@ set_confidential_rr3 <- function(mod) {
 #'   `"high"`, `"medium"`, and `"low"`,
 #'   is converted into two indicator variables, one called `xmedium` and one
 #'   called `xlow`.
+#'   A categorical variable must have at least two categories.
 #'
 #' @section Mathematical details:
 #'

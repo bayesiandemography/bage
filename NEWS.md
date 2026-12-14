@@ -59,6 +59,9 @@
   `weights` arguments of `mod_pois()`, `mod_binom()`, and
   `mod_norm()`. Use the name of a variable in `data`. Passing a
   formula has been an error since version 0.10.6.
+* `set_covariates()` gives an informative error when a categorical
+  covariate has fewer than two categories in the cells that enter
+  the likelihood. Previously the error came from `contrasts()`.
 
 ## Bug fixes
 

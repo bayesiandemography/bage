@@ -97,6 +97,43 @@ test_that("'check_prior_intercept' throws correct error with invalid inputs", {
 })
 
 
+## 'check_covariates_n_category' ----------------------------------------------
+
+test_that("'check_covariates_n_category' returns TRUE with valid inputs", {
+  data <- data.frame(income = c(1, 1, 1),
+                     reg = c("a", "b", NA),
+                     region = factor(c("x", "x", "x"), levels = c("x", "y")),
+                     is_covid = c(FALSE, FALSE, FALSE),
+                     other = c("a", "a", "a"))
+  expect_true(check_covariates_n_category(formula = ~ income + reg + region + is_covid,
+                                          data = data))
+})
+
+test_that("'check_covariates_n_category' throws expected error with one-category character", {
+  data <- data.frame(reg = c("a", "a", NA))
+  expect_error(check_covariates_n_category(formula = ~ reg, data = data),
+               "Covariate `reg` has 1 category\\.")
+})
+
+test_that("'check_covariates_n_category' throws expected error with one-level factor", {
+  data <- data.frame(reg = factor(c("a", "a")))
+  expect_error(check_covariates_n_category(formula = ~ reg, data = data),
+               "Covariate `reg` has 1 category\\.")
+})
+
+test_that("'check_covariates_n_category' throws expected error with one-level ordered factor", {
+  data <- data.frame(educ = ordered(c("low", "low")))
+  expect_error(check_covariates_n_category(formula = ~ educ, data = data),
+               "Covariate `educ` has 1 category\\.")
+})
+
+test_that("'check_covariates_n_category' throws expected error with all-missing character", {
+  data <- data.frame(reg = c(NA_character_, NA_character_))
+  expect_error(check_covariates_n_category(formula = ~ reg, data = data),
+               "Covariate `reg` has 0 categories\\.")
+})
+
+
 ## 'check_covariates_formula' -------------------------------------------------
 
 test_that("'check_covariates_formula' works with valid inputs", {

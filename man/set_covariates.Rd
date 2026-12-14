@@ -57,6 +57,7 @@ For instance, variable \code{x} with categories
 \code{"high"}, \code{"medium"}, and \code{"low"},
 is converted into two indicator variables, one called \code{xmedium} and one
 called \code{xlow}.
+A categorical variable must have at least two categories.
 }
 }
 

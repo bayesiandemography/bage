@@ -109,6 +109,43 @@ check_prior_intercept <- function(prior, nm) {
 
 
 ## HAS_TESTS
+#' Check that Categorical Covariates Have At Least Two Categories
+#'
+#' Applies to character variables and factors (including ordered
+#' factors) used in the covariate formula. A factor's categories
+#' are its levels. A character variable's categories are its
+#' distinct non-missing values. Logical variables always have two
+#' categories ('FALSE' and 'TRUE'), and are not checked.
+#'
+#' @param formula One-sided formula describing covariates
+#' @param data Data frame used to code the covariates
+#'
+#' @returns TRUE, invisibly
+#'
+#' @noRd
+check_covariates_n_category <- function(formula, data) {
+  nms <- intersect(all.vars(formula), names(data))
+  for (nm in nms) {
+    x <- data[[nm]]
+    if (is.factor(x))
+      categories <- levels(x)
+    else if (is.character(x))
+      categories <- unique(x[!is.na(x)])
+    else
+      next
+    n <- length(categories)
+    if (n < 2L) {
+      cli::cli_abort(c("Covariate {.var {nm}} has {n} categor{?y/ies}.",
+                       "*" = "A categorical covariate needs at least two categories.",
+                       "*" = "Formula: {.code {deparse1(formula)}}.",
+                       i = "Remove {.var {nm}} from {.arg formula}?"))
+    }
+  }
+  invisible(TRUE)
+}
+
+
+## HAS_TESTS
 #' Check Formula Used When Creating Covariates
 #'
 #' @param formula One-sided formula describing covariates
