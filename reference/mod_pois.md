@@ -52,6 +52,34 @@ The `exposure` argument can take three forms:
   is also produced (though this option is deprecated, and will
   eventially be removed).
 
+## Order of levels
+
+The levels of a classifying variable, such as age or time, determine
+which elements of a term are neighbours in priors such as
+[`RW()`](https://bayesiandemography.github.io/bage/reference/RW.md) and
+[`AR()`](https://bayesiandemography.github.io/bage/reference/AR.md).
+Levels are ordered as follows:
+
+- factors: the levels of the factor;
+
+- numeric variables, dates, and date-times: increasing value;
+
+- all other variables, including character vectors: the order in which
+  values first appear in `data`.
+
+When the age variable is a character vector, and the order in which its
+labels first appear in `data` is not age order (eg because the rows have
+been sorted alphabetically), the function gives a warning. To control
+the order of levels, supply a factor.
+
+## Missing values
+
+Rows of `data` where the outcome, the exposure, size, or weights, or a
+variable on the right-hand side of `formula` is `NA` are left out of the
+likelihood. When a variable on the right-hand side of `formula`, such as
+age or time, has `NA`s, the function gives a warning, since this is
+often a mistake in the data.
+
 ## Mathematical details
 
 The likelihood is
@@ -72,9 +100,10 @@ where
 In some applications, there is no obvious population at risk. In these
 cases, exposure \\w_i\\ can be set to 1 for all \\i\\.
 
-The rates \\\gamma_i\\ are assumed to be drawn a gamma distribution
+The rates \\\gamma_i\\ are assumed to be drawn from a gamma distribution
+with a shape-rate parameterization
 
-\$\$y_i \sim \text{Gamma}(\xi^{-1}, (\xi \mu_i)^{-1})\$\$
+\$\$\gamma_i \sim \text{Gamma}(\xi^{-1}, (\xi \mu_i)^{-1})\$\$
 
 where
 

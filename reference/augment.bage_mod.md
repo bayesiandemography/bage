@@ -50,7 +50,7 @@ with the original data plus one or more of the following columns:
 - `.fitted` Draws of rates, probabilities, or means.
 
 - `.expected` Draws of expected values for rates or probabilities (in
-  Poisson that include exposure, or in binomial models.)
+  Poisson and binomial models that have a dispersion term.)
 
 Uncertain quantities are represented using
 [rvecs](https://bayesiandemography.github.io/rvec/reference/rvec.html).
@@ -71,9 +71,15 @@ for rates, probabilities, or means.
 
 [`augment()`](https://generics.r-lib.org/reference/augment.html) can,
 however, be called on an unfitted model. In this case, the modeled
-values are draws from the joint prior distribution. In other words, the
-modeled values are informed by model priors, and by values for
-`exposure`, `size`, or `weights`, but not by observed outcomes.
+values are draws from the joint prior distribution, and the outcome
+column is replaced by the simulated outcome. Exposure, size, or weights
+enter the Poisson or binomial draw. In a normal model, the simulated
+mean and standard deviation also use the mean and standard deviation of
+the outcome, and the mean of the weights, already stored in the model.
+Where a data model or confidentialization is present, the outcome column
+holds the simulated observed or confidentialized value, and `.<outcome>`
+holds the true value. An exposure data model replaces the exposure with
+the simulated observed exposure and retains the true exposure.
 
 ## Imputed values for outcome variable
 

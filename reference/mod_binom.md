@@ -43,24 +43,23 @@ intercept, an age main effect, or an age-time interaction.)
 
 The likelihood is
 
-\$\$y_i \sim \text{binomial}(\gamma_i; w_i)\$\$
+\$\$y_i \sim \text{Binomial}(w_i, \gamma_i)\$\$
 
 where
 
-- subscript \\i\\ identifies some combination of the the classifying
+- subscript \\i\\ identifies some combination of the classifying
   variables, such as age, sex, and time;
 
-- \\y_i\\ is a count, such of number of births, such as age, sex, and
-  region;
+- \\y_i\\ is a count, such as the number of births;
 
 - \\\gamma_i\\ is a probability of 'success'; and
 
 - \\w_i\\ is the number of trials.
 
-The probabilities \\\gamma_i\\ are assumed to be drawn a beta
+The probabilities \\\gamma_i\\ are assumed to be drawn from a beta
 distribution
 
-\$\$y_i \sim \text{Beta}(\xi^{-1} \mu_i, \xi^{-1} (1 - \mu_i))\$\$
+\$\$\gamma_i \sim \text{Beta}(\xi^{-1} \mu_i, \xi^{-1} (1 - \mu_i))\$\$
 
 where
 
@@ -92,6 +91,34 @@ mean can be specified with
 
 The model for \\\mu_i\\ can also include covariates, as described in
 [`set_covariates()`](https://bayesiandemography.github.io/bage/reference/set_covariates.md).
+
+## Order of levels
+
+The levels of a classifying variable, such as age or time, determine
+which elements of a term are neighbours in priors such as
+[`RW()`](https://bayesiandemography.github.io/bage/reference/RW.md) and
+[`AR()`](https://bayesiandemography.github.io/bage/reference/AR.md).
+Levels are ordered as follows:
+
+- factors: the levels of the factor;
+
+- numeric variables, dates, and date-times: increasing value;
+
+- all other variables, including character vectors: the order in which
+  values first appear in `data`.
+
+When the age variable is a character vector, and the order in which its
+labels first appear in `data` is not age order (eg because the rows have
+been sorted alphabetically), the function gives a warning. To control
+the order of levels, supply a factor.
+
+## Missing values
+
+Rows of `data` where the outcome, the exposure, size, or weights, or a
+variable on the right-hand side of `formula` is `NA` are left out of the
+likelihood. When a variable on the right-hand side of `formula`, such as
+age or time, has `NA`s, the function gives a warning, since this is
+often a mistake in the data.
 
 ## See also
 

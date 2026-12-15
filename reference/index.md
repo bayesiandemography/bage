@@ -106,6 +106,7 @@
   [`generate(`*`<bage_prior_rwzero>`*`)`](https://bayesiandemography.github.io/bage/reference/generate.bage_prior_ar.md)
   [`generate(`*`<bage_prior_rwzeroseasfix>`*`)`](https://bayesiandemography.github.io/bage/reference/generate.bage_prior_ar.md)
   [`generate(`*`<bage_prior_rwzeroseasvary>`*`)`](https://bayesiandemography.github.io/bage/reference/generate.bage_prior_ar.md)
+  [`generate(`*`<bage_prior_rw2infant>`*`)`](https://bayesiandemography.github.io/bage/reference/generate.bage_prior_ar.md)
   [`generate(`*`<bage_prior_rw2random>`*`)`](https://bayesiandemography.github.io/bage/reference/generate.bage_prior_ar.md)
   [`generate(`*`<bage_prior_rw2randomar>`*`)`](https://bayesiandemography.github.io/bage/reference/generate.bage_prior_ar.md)
   [`generate(`*`<bage_prior_rw2randomseasfix>`*`)`](https://bayesiandemography.github.io/bage/reference/generate.bage_prior_ar.md)
@@ -173,7 +174,7 @@
 - [`set_datamod_noise()`](https://bayesiandemography.github.io/bage/reference/set_datamod_noise.md)
   : Specify Noise Data Model
 - [`set_datamod_outcome_rr3()`](https://bayesiandemography.github.io/bage/reference/set_datamod_outcome_rr3.md)
-  : Specify RR3 Data Model
+  **\[defunct\]** : Specify RR3 Data Model
 - [`set_datamod_overcount()`](https://bayesiandemography.github.io/bage/reference/set_datamod_overcount.md)
   : Specify Overcount Data Model
 - [`set_datamod_undercount()`](https://bayesiandemography.github.io/bage/reference/set_datamod_undercount.md)

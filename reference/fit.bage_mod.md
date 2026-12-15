@@ -35,13 +35,17 @@ fit(
 
 - vars_inner:
 
-  Names of variables to use for inner model when `method` is
-  `"inner-outer". If `NULL`(the default)`vars_inner\` is the
+  Names of variables to use for the inner model when `method` is
+  `"inner-outer"`. If `NULL` (the default), `vars_inner` is whichever of
+  the
   [age](https://bayesiandemography.github.io/bage/reference/set_var_age.md),
   [sex/gender](https://bayesiandemography.github.io/bage/reference/set_var_sexgender.md),
   and
   [time](https://bayesiandemography.github.io/bage/reference/set_var_time.md)
-  variables.
+  variables are present. When fewer than three of these variables are
+  present, the fit reports the variables it is using. The fit stops when
+  none of them are present, when the selected variables form no term, or
+  when they form every term.
 
 - optimizer:
 
@@ -81,8 +85,22 @@ When `method` is `"inner-outer"`, estimation is carried out in multiple
 steps, which, in large models, can sometimes reduce computation times.
 In Step 1, a model only using the `inner` variables is fitted to the
 data. In Step 2, a model only using the `outer` variables is fitted to
-the data. In Step 3, values for dispersion are calculated. Parameter
-estimates from steps 1, 2, and 3 are then combined.
+the data. In Step 3, when the model has covariates, the intercept and
+the covariate coefficients are re-estimated, with the other parameters
+held at their point estimates. In Step 4, when the model has a
+dispersion term, values for dispersion are calculated. Steps 1 and 2 are
+always carried out. Steps 3 and 4 are carried out only when the model
+has covariates or a dispersion term.
+
+In Poisson and binomial models, Steps 1 and 2 are carried out with
+dispersion set to 0. When the model has a dispersion term, the
+`"inner-outer"` method therefore understates uncertainty about expected
+values (column `.expected` in the results from
+[`augment()`](https://generics.r-lib.org/reference/augment.html)) and
+about the terms returned by
+[`components()`](https://generics.r-lib.org/reference/components.html),
+sometimes severely. Uncertainty about rates and probabilities (column
+`.fitted`) is approximately correct. Normal models are not affected.
 
 ## Optimizer
 
@@ -97,7 +115,7 @@ The choices for the `optimizer` argument are:
 - `"BFGS"` [`stats::optim()`](https://rdrr.io/r/stats/optim.html) using
   method `"BFGS"`.
 
-- `"GC"` [`stats::optim()`](https://rdrr.io/r/stats/optim.html) using
+- `"CG"` [`stats::optim()`](https://rdrr.io/r/stats/optim.html) using
   method `"CG"` (conjugate gradient).
 
 ## Cholesky factorization and `max_jitter`
@@ -110,8 +128,7 @@ numerical problems, while potentially reducing accuracy. If the Cholesky
 factorization initially fails, `bage` will try again with progressively
 larger quantities added to the diagonal, up to the maximum set by
 `max_jitter`. Increasing the value of `max_jitter` can help suppress
-numerical problems. A safer strategy, however, is to simplify the model,
-or to use more informative priors.
+numerical problems, at some cost in accuracy.
 
 ## Aggregation
 
@@ -126,9 +143,16 @@ deaths and population within each age category before fitting the model.
 From version 0.9.9,
 [`fit()`](https://generics.r-lib.org/reference/fit.html) only aggregates
 across cells with identical values if no data model is used, and if the
-model is Poisson with dispersion set to 0 or is normal. Note that this
-change in behavior has no effect on most models, since most models
-include all variables used to classify outcomes.
+model is Poisson or binomial with dispersion set to 0. A model with a
+confidentialization procedure is not aggregated. Normal models are not
+aggregated, since aggregation discards information on variation within
+cells, which is needed to estimate dispersion. (Up to version 0.10.11,
+normal models without a data model or confidentialization were
+aggregated.) With `method = "inner-outer"`, the inner model of a normal
+model is aggregated, using a weighted mean of the outcome, since the
+inner model's estimate of dispersion is not used. Note that this change
+in behavior has no effect on most models, since most models include all
+variables used to classify outcomes.
 
 ## See also
 
@@ -222,8 +246,8 @@ mod
 #>  n_draw var_time var_age var_sexgender optimizer
 #>    1000     year     age           sex    nlminb
 #> 
-#>  time_total time_max time_draw iter converged                    message
-#>        0.50     0.21      0.25   12      TRUE   relative convergence (4)
+#>  time_total time_max time_draw iter converged
+#>        0.23     0.10      0.11   12      TRUE
 #> 
 
 ## extract rates

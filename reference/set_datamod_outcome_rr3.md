@@ -1,6 +1,6 @@
 # Specify RR3 Data Model
 
-\#' \`r lifecycle::badge('deprecated')
+**\[defunct\]**
 
 ## Usage
 
@@ -13,19 +13,18 @@ set_datamod_outcome_rr3(mod)
 - mod:
 
   An object of class `"bage_mod"`, created with
-  [`mod_pois()`](https://bayesiandemography.github.io/bage/reference/mod_pois.md),
-  [`mod_binom()`](https://bayesiandemography.github.io/bage/reference/mod_binom.md),
+  [`mod_pois()`](https://bayesiandemography.github.io/bage/reference/mod_pois.md)
   or
-  [`mod_norm()`](https://bayesiandemography.github.io/bage/reference/mod_norm.md).
+  [`mod_binom()`](https://bayesiandemography.github.io/bage/reference/mod_binom.md).
 
 ## Value
 
-A revised version of `mod`.
+An error. The function no longer returns a model.
 
 ## Details
 
-This function has been deprecated, and will be removed from future
-versions of `bage`. Please used function
+`set_datamod_outcome_rr3()` was deprecated in version 0.9.4 and is now
+defunct. Please use
 [`set_confidential_rr3()`](https://bayesiandemography.github.io/bage/reference/set_confidential_rr3.md)
 instead.
 

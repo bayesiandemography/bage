@@ -26,12 +26,13 @@ AR(
 
 - s:
 
-  Scale for the prior for the innovations. Default is `1`.
+  Scale for the prior for the marginal standard deviation of the AR
+  process. Default is `1`. Must be positive.
 
 - shape1, shape2:
 
-  Parameters for beta-distribution prior for coefficients. Defaults are
-  `5` and `5`.
+  Parameters for beta-distribution prior for partial autocorrelations.
+  Defaults are `5` and `5`. Must be positive.
 
 - along:
 
@@ -56,8 +57,8 @@ constructed along the 'along' variable, within each combination of the
 By default, the autoregressive processes have order 2. Alternative
 choices can be specified through the `n_coef` argument.
 
-Argument `s` controls the size of innovations. Smaller values for `s`
-tend to give smoother estimates.
+Argument `s` controls the amount of variation. Smaller values for `s`
+tend to shrink the series towards zero.
 
 ## Mathematical details
 
@@ -90,10 +91,22 @@ element of \\\beta\\ a marginal variance of \\\tau^2\\. Parameter
 
 \$\$\tau \sim \text{N}^+(0, \mathtt{s}^2).\$\$
 
-The correlation coefficients \\\phi_1, \cdots,
-\phi\_{\mathtt{n\\coef}}\\ each have prior
+The AR coefficients \\\phi_1, \cdots, \phi\_{\mathtt{n\\coef}}\\ are
+derived from partial autocorrelations \\r_1, \cdots,
+r\_{\mathtt{n\\coef}}\\ (with \\r_1 = \phi_1\\ when \\\mathtt{n\\coef} =
+1\\). Partial autocorrelation \\r_k\\ is the correlation between values
+\\k\\ steps apart, after removing the effect of the values in between.
+Any set of partial autocorrelations between \\-1\\ and \\1\\ gives a
+stationary AR process, and every stationary AR process has exactly one
+such set. Each partial autocorrelation has prior
 
-\$\$\phi_k \sim \text{Beta}(\mathtt{shape1}, \mathtt{shape2}).\$\$
+\$\$\frac{r_k + 1}{2} \sim \text{Beta}(\mathtt{shape1},
+\mathtt{shape2}).\$\$
+
+Function
+[`components()`](https://generics.r-lib.org/reference/components.html)
+reports the AR coefficients \\\phi_k\\, not the partial
+autocorrelations.
 
 ## Constraints
 
@@ -110,7 +123,9 @@ Current options for `con` are:
 
 - `"by"` Only used in interaction terms that include 'along' and 'by'
   dimensions. Within each value of the 'along' dimension, terms across
-  each 'by' dimension are constrained to sum to 0.
+  each 'by' dimension are constrained to sum to 0. When the term is the
+  sum of two series, such as a random walk and a seasonal effect, or a
+  random walk and an AR series, each series sums to zero as well.
 
 ## References
 

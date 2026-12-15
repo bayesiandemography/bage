@@ -56,6 +56,9 @@ generate(x, n_along = 20, n_by = 1, n_draw = 25, ...)
 # S3 method for class 'bage_prior_rwzeroseasvary'
 generate(x, n_along = 20, n_by = 1, n_draw = 25, ...)
 
+# S3 method for class 'bage_prior_rw2infant'
+generate(x, n_along = 20, n_by = 1, n_draw = 25, ...)
+
 # S3 method for class 'bage_prior_rw2random'
 generate(x, n_along = 20, n_by = 1, n_draw = 25, ...)
 
@@ -211,16 +214,16 @@ generate(x, n_along = 5, n_by = 2)
 #> # A tibble: 11,000 × 5
 #>    draw   by    along age    value
 #>    <fct>  <fct> <int> <fct>  <dbl>
-#>  1 Draw 1 By 1      1 12    -11.9 
-#>  2 Draw 1 By 1      1 13     -9.78
-#>  3 Draw 1 By 1      1 14     -7.91
-#>  4 Draw 1 By 1      1 15     -6.31
-#>  5 Draw 1 By 1      1 16     -4.97
-#>  6 Draw 1 By 1      1 17     -4.03
-#>  7 Draw 1 By 1      1 18     -3.36
-#>  8 Draw 1 By 1      1 19     -2.88
-#>  9 Draw 1 By 1      1 20     -2.59
-#> 10 Draw 1 By 1      1 21     -2.40
+#>  1 Draw 1 By 1      1 12    -10.5 
+#>  2 Draw 1 By 1      1 13     -9.52
+#>  3 Draw 1 By 1      1 14     -7.63
+#>  4 Draw 1 By 1      1 15     -6.06
+#>  5 Draw 1 By 1      1 16     -4.79
+#>  6 Draw 1 By 1      1 17     -3.91
+#>  7 Draw 1 By 1      1 18     -3.28
+#>  8 Draw 1 By 1      1 19     -2.82
+#>  9 Draw 1 By 1      1 20     -2.54
+#> 10 Draw 1 By 1      1 21     -2.35
 #> # ℹ 10,990 more rows
 
 ## SVD() does not
@@ -229,15 +232,15 @@ generate(x, n_element = 10)
 #> # A tibble: 11,000 × 4
 #>    draw   element age    value
 #>    <fct>    <int> <fct>  <dbl>
-#>  1 Draw 1       1 12    -12.8 
-#>  2 Draw 1       1 13    -10.6 
-#>  3 Draw 1       1 14     -9.02
-#>  4 Draw 1       1 15     -7.38
-#>  5 Draw 1       1 16     -5.94
-#>  6 Draw 1       1 17     -4.90
-#>  7 Draw 1       1 18     -4.14
-#>  8 Draw 1       1 19     -3.55
-#>  9 Draw 1       1 20     -3.17
-#> 10 Draw 1       1 21     -2.91
+#>  1 Draw 1       1 12    -11.7 
+#>  2 Draw 1       1 13    -10.5 
+#>  3 Draw 1       1 14     -8.23
+#>  4 Draw 1       1 15     -6.42
+#>  5 Draw 1       1 16     -5.00
+#>  6 Draw 1       1 17     -4.02
+#>  7 Draw 1       1 18     -3.32
+#>  8 Draw 1       1 19     -2.84
+#>  9 Draw 1       1 20     -2.56
+#> 10 Draw 1       1 21     -2.38
 #> # ℹ 10,990 more rows
 ```

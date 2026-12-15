@@ -21,7 +21,8 @@ Lin(s = 1, mean_slope = 0, sd_slope = 1, along = NULL, con = c("none", "by"))
 
 - sd_slope:
 
-  Standard deviation in prior for slope of line. Default is 1.
+  Standard deviation in prior for slope of line. Default is 1. Must be
+  positive.
 
 - along:
 
@@ -87,7 +88,7 @@ When \\\mathtt{s} = 0\\, the model reduces to
 
 or
 
-\$\$\beta\_{u,v} = (v = (V + 1)/2) \eta_u\$\$ \$\$\eta_u \sim
+\$\$\beta\_{u,v} = (v - (V + 1)/2) \eta_u\$\$ \$\$\eta_u \sim
 \text{N}(\mathtt{mean\\slope}, \mathtt{sd\\slope}^2)\$\$.
 
 ## Constraints
@@ -105,7 +106,9 @@ Current options for `con` are:
 
 - `"by"` Only used in interaction terms that include 'along' and 'by'
   dimensions. Within each value of the 'along' dimension, terms across
-  each 'by' dimension are constrained to sum to 0.
+  each 'by' dimension are constrained to sum to 0. When the term is the
+  sum of two series, such as a random walk and a seasonal effect, or a
+  random walk and an AR series, each series sums to zero as well.
 
 ## See also
 

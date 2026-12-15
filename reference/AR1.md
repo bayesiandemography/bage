@@ -22,17 +22,19 @@ AR1(
 
 - s:
 
-  Scale for the prior for the innovations. Default is `1`.
+  Scale for the prior for the marginal standard deviation of the AR
+  process. Default is `1`. Must be positive.
 
 - shape1, shape2:
 
-  Parameters for beta-distribution prior for coefficients. Defaults are
-  `5` and `5`.
+  Parameters for beta-distribution prior for the AR coefficient.
+  Defaults are `5` and `5`. Must be positive.
 
 - min, max:
 
   Minimum and maximum values for autocorrelation coefficient. Defaults
-  are `0.8` and `0.98`.
+  are `0.8` and `0.98`. Must lie between `-1` and `1`. The coefficient
+  lies strictly between these values.
 
 - along:
 
@@ -50,15 +52,15 @@ An object of class `"bage_prior_ar"`.
 
 ## Details
 
-If [`AR()`](https://bayesiandemography.github.io/bage/reference/AR.md)
-is used with an interaction, separate AR processes are constructed along
-the 'along' variable, within each combination of the 'by' variables.
+If `AR1()` is used with an interaction, separate AR processes are
+constructed along the 'along' variable, within each combination of the
+'by' variables.
 
 Arguments `min` and `max` can be used to specify the permissible range
 for autocorrelation.
 
-Argument `s` controls the size of innovations. Smaller values for `s`
-tend to give smoother estimates.
+Argument `s` controls the amount of variation. Smaller values for `s`
+tend to shrink the series towards zero.
 
 ## Mathematical details
 
@@ -88,10 +90,10 @@ element of \\\beta\\ a marginal variance of \\\tau^2\\. Parameter
 \\\tau\\ has a half-normal prior \$\$\tau \sim \text{N}^+(0,
 \mathtt{s}^2),\$\$ where `s` is provided by the user.
 
-Coefficient \\\phi\\ is constrained to lie between `min` and `max`. Its
-prior distribution is
+Coefficient \\\phi\\ is constrained to lie strictly between `min` and
+`max`. Its prior distribution is
 
-\$\$\phi = (\mathtt{max} - \mathtt{min}) \phi' - \mathtt{min}\$\$
+\$\$\phi = (\mathtt{max} - \mathtt{min}) \phi' + \mathtt{min}\$\$
 
 where
 
@@ -112,7 +114,9 @@ Current options for `con` are:
 
 - `"by"` Only used in interaction terms that include 'along' and 'by'
   dimensions. Within each value of the 'along' dimension, terms across
-  each 'by' dimension are constrained to sum to 0.
+  each 'by' dimension are constrained to sum to 0. When the term is the
+  sum of two series, such as a random walk and a seasonal effect, or a
+  random walk and an AR series, each series sums to zero as well.
 
 ## References
 
@@ -157,13 +161,13 @@ AR1()
 #>        max: 0.98
 #>      along: NULL
 #>        con: none
-AR1(min = 0, max = 1, s = 2.4)
-#>   AR1(s=2.4,min=0,max=1) 
+AR1(min = 0, max = 0.95, s = 2.4)
+#>   AR1(s=2.4,min=0,max=0.95) 
 #>          s: 2.4
 #>     shape1: 5
 #>     shape2: 5
 #>        min: 0
-#>        max: 1
+#>        max: 0.95
 #>      along: NULL
 #>        con: none
 AR1(along = "cohort")

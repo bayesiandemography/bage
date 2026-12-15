@@ -35,7 +35,14 @@ with the following variables:
 
 - `iter` Number of iterations required for optimization.
 
-- `message` Message about convergence returned by optimizer.
+- `converged` Whether the optimizer converged.
+
+- `message` Message about convergence returned by the optimizer. With
+  [`stats::nlminb()`](https://rdrr.io/r/stats/nlminb.html), a message
+  such as `"relative convergence (4)"` or `"X-convergence (3)"`
+  indicates successful convergence. Messages such as
+  `"false convergence (8)"` or `"iteration limit reached"` indicate
+  problems. Printing a model does not show `message`.
 
 ## See also
 
@@ -65,5 +72,5 @@ computations(mod)
 #> # A tibble: 1 × 6
 #>   time_total time_max time_draw  iter converged message                 
 #>        <dbl>    <dbl>     <dbl> <int> <lgl>     <chr>                   
-#> 1      0.215    0.101    0.0928    13 TRUE      relative convergence (4)
+#> 1      0.101   0.0480    0.0416    13 TRUE      relative convergence (4)
 ```

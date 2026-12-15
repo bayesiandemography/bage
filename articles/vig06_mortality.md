@@ -291,8 +291,8 @@ mod_base
 #>  n_draw var_time var_age var_sexgender optimizer
 #>    1000     time     age           sex    nlminb
 #> 
-#>  time_total time_max time_draw iter converged                    message
-#>        3.15     1.50      1.45   14      TRUE   relative convergence (4)
+#>  time_total time_max time_draw iter converged
+#>        1.65     0.79      0.76   14      TRUE
 ```
 
 ### 3.4 Extracting rates
@@ -513,15 +513,15 @@ mod_hmd
 #>         term    prior along n_par n_par_free std_dev
 #>  (Intercept)   NFix()     -     1          1       -
 #>         time     RW()  time    25         25    0.10
-#>      age:sex SVD(HMD)     -   212          6    2.79
+#>      age:sex SVD(HMD)     -   212          6    2.84
 #> 
 #>  disp: mean = 1
 #> 
 #>  n_draw var_time var_age var_sexgender optimizer
 #>    1000     time     age           sex    nlminb
 #> 
-#>  time_total time_max time_draw iter converged                    message
-#>        2.88     1.37      1.33    9      TRUE   relative convergence (4)
+#>  time_total time_max time_draw iter converged
+#>        1.52     0.72      0.71    9      TRUE
 ```
 
 ``` r

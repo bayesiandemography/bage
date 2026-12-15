@@ -4,11 +4,11 @@ Specify a data model for the exposure variable in a Poisson model. The
 data model assumes that, within each cell, observed exposure is drawn
 from an Inverse-Gamma distribution. In this model,
 
-E\[ expected exposure \| true exposure \] = true exposure
+E\[ observed exposure \| true exposure \] = true exposure
 
 and
 
-sd\[ expected exposure \| true exposure \] = `cv` \\\times\\ true
+sd\[ observed exposure \| true exposure \] = `cv` \\\times\\ true
 exposure
 
 where `cv` is a coefficient of variation parameter.
@@ -58,9 +58,8 @@ though `set_datamod_exposure()` will also do so.
 ## The `cv` argument
 
 `cv` can be a single number, in which case the same value is used for
-all cells. `cv` can also be a data frame with a with a variable called
-`"cv"` and one or more columns with 'by' variables. For instance, a `cv`
-of
+all cells. `cv` can also be a data frame with a variable called `"cv"`
+and one or more columns with 'by' variables. For instance, a `cv` of
 
     data.frame(sex = c("Female", "Male"),
                cv = c(0.01, 0.012))
@@ -148,8 +147,8 @@ mod
 #>  n_draw var_time var_age var_sexgender optimizer
 #>    1000     year     age           sex    nlminb
 #> 
-#>  time_total time_max time_draw iter converged                    message
-#>        0.52     0.22      0.25   12      TRUE   relative convergence (4)
+#>  time_total time_max time_draw iter converged
+#>        0.25     0.12      0.11   12      TRUE
 #> 
 
 ## examine results - note the new variable

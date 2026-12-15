@@ -16,7 +16,7 @@ NFix(sd = 1)
 
 - sd:
 
-  Standard deviation. Default is `1`.
+  Standard deviation. Default is `1`. Must be positive.
 
 ## Value
 

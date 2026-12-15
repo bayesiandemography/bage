@@ -16,7 +16,8 @@ DRW(
   min = 0.8,
   max = 0.98,
   along = NULL,
-  con = c("none", "by")
+  con = c("none", "by"),
+  df = NULL
 )
 ```
 
@@ -24,7 +25,8 @@ DRW(
 
 - s:
 
-  Scale for the prior for the innovations. Default is `1`.
+  Scale for the prior for the innovations. Default is `1`. Must be
+  positive.
 
 - sd:
 
@@ -33,12 +35,13 @@ DRW(
 - shape1, shape2:
 
   Parameters for beta-distribution prior for damping coefficient.
-  Defaults are `5` and `5`.
+  Defaults are `5` and `5`. Must be positive.
 
 - min, max:
 
   Minimum and maximum values for damping coefficient. Defaults are `0.8`
-  and `0.98`.
+  and `0.98`. Must lie between `-1` and `1`. The coefficient lies
+  strictly between these values.
 
 - along:
 
@@ -49,6 +52,13 @@ DRW(
 
   Constraints on parameters. Current choices are `"none"` and `"by"`.
   Default is `"none"`. See below for details.
+
+- df:
+
+  Degrees of freedom for innovations. If `NULL` (the default),
+  innovations are normally distributed. If a positive number, possibly
+  `Inf`, innovations have a t distribution with `df` degrees of freedom.
+  See below for details.
 
 ## Value
 
@@ -93,10 +103,10 @@ where
 
 - \\v\\ denotes position within the 'along' variable of the interaction.
 
-Coefficient \\\phi\\ is constrained to lie between `min` and `max`. Its
-prior distribution is
+Coefficient \\\phi\\ is constrained to lie strictly between `min` and
+`max`. Its prior distribution is
 
-\$\$\phi = (\mathtt{max} - \mathtt{min}) \phi' - \mathtt{min}\$\$
+\$\$\phi = (\mathtt{max} - \mathtt{min}) \phi' + \mathtt{min}\$\$
 
 where
 
@@ -113,6 +123,29 @@ but in
 \\\tau\\ controls the marginal variance of each \\\beta_j\\ or
 \\\beta\_{u,v}\\.
 
+## t-distributed innovations
+
+By default, innovations in the random walk are normally distributed.
+Supplying a value for `df` replaces the normal distribution with a t
+distribution: each term of the form \\\text{N}(m, \tau^2)\\ in the model
+for innovations becomes \\\text{t}\_{\mathtt{df}}(m, \tau^2)\\. Other
+parts of the model, such as initial values, are unaffected.
+
+With t-distributed innovations, most steps in the random walk are
+similar in size to steps with normal innovations, but occasional steps
+are much larger. Setting `df` to small values (especially values of 2 or
+less) can cause
+[fit()](https://bayesiandemography.github.io/bage/reference/fit.bage_mod.md)
+to fail.
+
+When `df` is supplied, \\\tau\\ is a scale parameter, rather than a
+standard deviation, and is labelled `"scale"` rather than `"sd"` in the
+output of
+[components()](https://bayesiandemography.github.io/bage/reference/components.bage_mod.md).
+When `df` is greater than 2, the standard deviation of the innovations
+is \\\tau \sqrt{\mathtt{df} / (\mathtt{df} - 2)}\\. Otherwise it is
+infinite.
+
 ## Constraints
 
 With some combinations of terms and priors, the values of the intercept,
@@ -128,7 +161,9 @@ Current options for `con` are:
 
 - `"by"` Only used in interaction terms that include 'along' and 'by'
   dimensions. Within each value of the 'along' dimension, terms across
-  each 'by' dimension are constrained to sum to 0.
+  each 'by' dimension are constrained to sum to 0. When the term is the
+  sum of two series, such as a random walk and a seasonal effect, or a
+  random walk and an AR series, each series sums to zero as well.
 
 ## See also
 
@@ -179,14 +214,14 @@ DRW()
 #>        max: 0.98
 #>      along: NULL
 #>        con: none
-DRW(min = 0, max = 1)
-#>   DRW(min=0,max=1) 
+DRW(min = 0, max = 0.95)
+#>   DRW(min=0,max=0.95) 
 #>          s: 1
 #>         sd: 1
 #>     shape1: 5
 #>     shape2: 5
 #>        min: 0
-#>        max: 1
+#>        max: 0.95
 #>      along: NULL
 #>        con: none
 DRW(sd = 0)
@@ -199,4 +234,17 @@ DRW(sd = 0)
 #>        max: 0.98
 #>      along: NULL
 #>        con: none
+
+## t-distributed innovations
+DRW(df = 4)
+#>   DRW(df=4) 
+#>          s: 1
+#>         sd: 1
+#>     shape1: 5
+#>     shape2: 5
+#>        min: 0.8
+#>        max: 0.98
+#>      along: NULL
+#>        con: none
+#>         df: 4
 ```

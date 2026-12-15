@@ -18,7 +18,7 @@ SVD(ssvd, v = NULL, n_comp = 3, indep = TRUE)
 
 - v:
 
-  Version of scaled SVD components to use. If no value is suppled, the
+  Version of scaled SVD components to use. If no value is supplied, the
   most recent version is used.
 
 - n_comp:
@@ -72,11 +72,17 @@ Two possible ways of extracting patterns from age-sex-specific data are
     sex/gender.
 
 Option 1 is more flexible. Option 2 is more robust to sampling or
-measurement errors. Option 1 is obtained by setting the `joint` argument
-to `FALSE`. Option 1 is obtained by setting the `indep` argument to
-`TRUE`. The default is `TRUE`.
+measurement errors. Option 1 is obtained by setting the `indep` argument
+to `TRUE`. Option 2 is obtained by setting the `indep` argument to
+`FALSE`. The default is `TRUE`.
 
 ## Mathematical details
+
+In the formulas below, \\n\\ is the number of SVD components used by the
+prior. \\\pmb{F}\\ or \\\pmb{F}\_s\\ is formed from the first \\n\\
+components. \\\pmb{g}\\ or \\\pmb{g}\_s\\ is the offset calculated from
+those same \\n\\ components. The scaled SVD stores a separate offset for
+every component count, and the prior uses the one for \\n\\.
 
 **Case 1: Term involving age and no other variables**
 
@@ -86,7 +92,7 @@ When `SVD()` is used with an age main effect,
 
 where
 
-- \\\pmb{\beta}\\ is a main effect or interaction involving age;
+- \\\pmb{\beta}\\ is an age main effect;
 
 - \\J\\ is the number of elements of \\\pmb{\beta}\\;
 
@@ -98,10 +104,12 @@ where
 
 \\\pmb{F}\\ and \\\pmb{g}\\ are constructed from a large database of
 age-specific demographic estimates by performing an SVD and
-standardizing.
+standardizing. Standardizing uses the means and sample standard
+deviations of the \\n\\ components in use, and \\\pmb{g}\\ is the
+resulting offset for those components.
 
-The elements of \\\pmb{\alpha}\\ have prior \$\$\alpha_k \sim
-\text{N}(0, 1), \quad k = 1, \cdots, K.\$\$
+\\\pmb{\alpha}\\ has prior \$\$\pmb{\alpha} \sim \text{N}(\pmb{0},
+I_n),\$\$ where \\I_n\\ is an \\n \times n\\ identity matrix.
 
 **Case 2: Term involving age and non-sex, non-gender variable(s)**
 
@@ -122,6 +130,9 @@ where
 - \\\pmb{F}\\ is a known matrix with dimension \\V \times n\\; and
 
 - \\\pmb{g}\\ is a known vector with \\V\\ elements.
+
+\\\pmb{\alpha}\_u\\ has prior \$\$\pmb{\alpha}\_u \sim \text{N}(\pmb{0},
+I_n),\$\$ where \\I_n\\ is an \\n \times n\\ identity matrix.
 
 **Case 3: Term involving age, sex/gender, and no other variables**
 
@@ -161,8 +172,9 @@ where
 - \\\pmb{g}\\ is a known vector with \\J\\ elements, with values for all
   sexes/genders.
 
-The elements of \\\pmb{\alpha}\_s\\ and \\\pmb{\alpha}\\ have prior
-\$\$\alpha_k \sim \text{N}(0, 1).\$\$
+\\\pmb{\alpha}\_s\\ and \\\pmb{\alpha}\\ have prior \$\$\pmb{\alpha}\_s
+\sim \text{N}(\pmb{0}, I_n)\$\$ \$\$\pmb{\alpha} \sim \text{N}(\pmb{0},
+I_n),\$\$ where \\I_n\\ is an \\n \times n\\ identity matrix.
 
 **Case 4: Term involving age, sex/gender, and other variable(s)**
 
@@ -181,7 +193,8 @@ and when `indep` is `FALSE`,
 
 where
 
-- \\\pmb{\beta}\\ is an interaction involving sex/gender;
+- \\\pmb{\beta}\\ is an interaction involving age, sex/gender, and other
+  variables;
 
 - \\\pmb{\beta}\_{u,s}\\ is a subvector of \\\pmb{\beta}\\, holding
   values for sex/gender \\s\\ for the \\u\\th combination of the other
@@ -205,6 +218,11 @@ where
 - \\\pmb{g}\\ is a known vector with \\V\\ elements, with values for all
   sexes/genders.
 
+\\\pmb{\alpha}\_{u,s}\\ and \\\pmb{\alpha}\_u\\ have prior
+\$\$\pmb{\alpha}\_{u,s} \sim \text{N}(\pmb{0}, I_n)\$\$
+\$\$\pmb{\alpha}\_u \sim \text{N}(\pmb{0}, I_n),\$\$ where \\I_n\\ is an
+\\n \times n\\ identity matrix.
+
 ## Scaled SVDs of demographic databases in bage
 
 - [`HMD`](https://bayesiandemography.github.io/bage/reference/HMD.md)
@@ -216,12 +234,12 @@ where
   Database](https://www.humanfertility.org).
 
 - [`LFP`](https://bayesiandemography.github.io/bage/reference/LFP.md)
-  Labor forcce participation rates from the
+  Labor force participation rates from the
   [OECD](https://data-explorer.oecd.org).
 
 ## References
 
-- For details of the construction of scaled SVDS see the [Mathematical
+- For details of the construction of scaled SVDs see the [Mathematical
   Details](https://bayesiandemography.github.io/bage/articles/vig02_math.html)
   vignette
 
@@ -231,7 +249,7 @@ where
   [`SVD_AR1()`](https://bayesiandemography.github.io/bage/reference/SVD_AR.md),
   [`SVD_RW()`](https://bayesiandemography.github.io/bage/reference/SVD_AR.md),
   [`SVD_RW2()`](https://bayesiandemography.github.io/bage/reference/SVD_AR.md)
-  SVD priors for for time-varying age profiles;
+  SVD priors for time-varying age profiles;
 
 - [`RW()`](https://bayesiandemography.github.io/bage/reference/RW.md)
   Smoothing via random walk

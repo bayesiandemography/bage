@@ -151,7 +151,7 @@ mod
 #>  n_draw var_time var_age var_sexgender optimizer
 #>    1000     year     age           sex    nlminb
 #> 
-#>  time_total time_max time_draw iter converged                    message
-#>        0.49     0.21      0.24   12      TRUE   relative convergence (4)
+#>  time_total time_max time_draw iter converged
+#>        0.23     0.10      0.11   12      TRUE
 #> 
 ```

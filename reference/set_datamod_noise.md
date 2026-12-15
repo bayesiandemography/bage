@@ -70,9 +70,9 @@ has a \\\text{Skellam}(\mu_1, \mu_2)\\ distribution. If \\\mu_1 =
 ## The `sd` argument
 
 `sd` can be a single number, in which case the same standard deviation
-is used for all cells. `sd` can also be a data frame with a with a
-variable called `"sd"` and one or more columns with 'by' variables. For
-instance, a `sd` of
+is used for all cells. `sd` can also be a data frame with a variable
+called `"sd"` and one or more columns with 'by' variables. For instance,
+a `sd` of
 
     data.frame(sex = c("Female", "Male"),
                sd = c(330, 240))
@@ -167,11 +167,11 @@ mod
 #>  n_draw var_time var_age optimizer
 #>    1000     year     age    nlminb
 #> 
-#>  time_total time_max time_draw iter converged                    message
-#>        0.40     0.15      0.21   20      TRUE   relative convergence (4)
+#>  time_total time_max time_draw iter converged
+#>        0.18     0.06      0.09   20      TRUE
 #> 
 
-## create new aggregated diagnositic
+## create new aggregated diagnostic
 ## group variable
 library(dplyr, warn.conflicts = FALSE)
 spend <- spend |>

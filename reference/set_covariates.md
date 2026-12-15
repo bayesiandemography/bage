@@ -46,15 +46,26 @@ or
 [`mod_norm()`](https://bayesiandemography.github.io/bage/reference/mod_norm.md).
 
 `set_covariates()` processes the covariate data before adding it to the
-model:
+model. The mean, standard deviation, and category levels are calculated
+from the cells that enter the likelihood. Rows with missing values are
+removed. Where the model aggregates duplicate cells, the calculations
+use the aggregated cells. Where no cells enter the likelihood, as when
+every value of the outcome is missing in a model used only for
+simulation, the calculations use all rows of the data.
 
-- All numeric variables are standardized, using `x <- scale(x)`.
+- All numeric variables are standardized, using `x <- scale(x)`. A
+  numeric variable must have positive standard deviation.
 
-- Categorical variables are converted to sets of indicator variables,
-  using [treatment](https://rdrr.io/r/stats/contrast.html) contrasts.
-  For instance, variable `x` with categories `"high"`, `"medium"`, and
+- Categorical variables, including ordered factors, are converted to
+  sets of indicator variables, using
+  [treatment](https://rdrr.io/r/stats/contrast.html) contrasts. For
+  instance, variable `x` with categories `"high"`, `"medium"`, and
   `"low"`, is converted into two indicator variables, one called
-  `xmedium` and one called `xlow`.
+  `xmedium` and one called `xlow`. A categorical variable must have at
+  least two categories.
+
+- Logical variables are converted to indicator variables for `TRUE`. A
+  logical variable must take both values, `TRUE` and `FALSE`.
 
 ## Mathematical details
 

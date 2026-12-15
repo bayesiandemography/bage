@@ -27,12 +27,13 @@ Lin_AR(
 
 - s:
 
-  Scale for the innovations in the AR process. Default is `1`.
+  Scale for the prior for the marginal standard deviation of the AR
+  process. Default is `1`. Must be positive.
 
 - shape1, shape2:
 
-  Parameters for beta-distribution prior for coefficients in the AR
-  process. Defaults are `5` and `5`.
+  Parameters for beta-distribution prior for partial autocorrelations in
+  the AR process. Defaults are `5` and `5`. Must be positive.
 
 - mean_slope:
 
@@ -41,7 +42,7 @@ Lin_AR(
 - sd_slope:
 
   Standard deviation in the prior for the slope of the line. Larger
-  values imply steeper slopes. Default is 1.
+  values imply steeper slopes. Default is 1. Must be positive.
 
 - along:
 
@@ -66,8 +67,10 @@ constructed along the 'along' variable, within each combination of the
 The order of the autoregressive errors is controlled by the `n_coef`
 argument. The default is 2.
 
-Argument `s` controls the size of the innovations. Smaller values tend
-to give smoother estimates.
+The 'along' dimension must have length at least `n_coef + 1`.
+
+Argument `s` controls the amount of variation. Smaller values for `s`
+tend to shrink the series towards zero.
 
 Argument `sd_slope` controls the slopes of the lines. Larger values can
 give more steeply sloped lines.
@@ -109,11 +112,21 @@ Internally, `Lin_AR()` derives a value for \\\omega\\ that gives
 Parameter \\\tau\\ has a half-normal prior \$\$\tau \sim \text{N}^+(0,
 \mathtt{s}^2).\$\$
 
-The correlation coefficients \\\phi_1, \cdots,
-\phi\_{\mathtt{n\\coef}}\\ each have prior
+The AR coefficients \\\phi_1, \cdots, \phi\_{\mathtt{n\\coef}}\\ are
+derived from partial autocorrelations \\r_1, \cdots,
+r\_{\mathtt{n\\coef}}\\. Partial autocorrelation \\r_k\\ is the
+correlation between values \\k\\ steps apart, after removing the effect
+of the values in between. Any set of partial autocorrelations between
+\\-1\\ and \\1\\ gives a stationary AR process, and every stationary AR
+process has exactly one such set. Each partial autocorrelation has prior
 
-\$\$0.5 \phi_k - 0.5 \sim \text{Beta}(\mathtt{shape1},
+\$\$\frac{r_k + 1}{2} \sim \text{Beta}(\mathtt{shape1},
 \mathtt{shape2}).\$\$
+
+Function
+[`components()`](https://generics.r-lib.org/reference/components.html)
+reports the AR coefficients \\\phi_k\\, not the partial
+autocorrelations.
 
 ## Constraints
 
@@ -130,7 +143,9 @@ Current options for `con` are:
 
 - `"by"` Only used in interaction terms that include 'along' and 'by'
   dimensions. Within each value of the 'along' dimension, terms across
-  each 'by' dimension are constrained to sum to 0.
+  each 'by' dimension are constrained to sum to 0. When the term is the
+  sum of two series, such as a random walk and a seasonal effect, or a
+  random walk and an AR series, each series sums to zero as well.
 
 ## See also
 

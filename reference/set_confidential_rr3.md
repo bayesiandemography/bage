@@ -14,10 +14,9 @@ set_confidential_rr3(mod)
 - mod:
 
   An object of class `"bage_mod"`, created with
-  [`mod_pois()`](https://bayesiandemography.github.io/bage/reference/mod_pois.md),
-  [`mod_binom()`](https://bayesiandemography.github.io/bage/reference/mod_binom.md),
+  [`mod_pois()`](https://bayesiandemography.github.io/bage/reference/mod_pois.md)
   or
-  [`mod_norm()`](https://bayesiandemography.github.io/bage/reference/mod_norm.md).
+  [`mod_binom()`](https://bayesiandemography.github.io/bage/reference/mod_binom.md).
 
 ## Value
 
@@ -41,7 +40,7 @@ randomly-rounding an integer value \\n\\ is as follows:
   (subtract 1) with probability 2/3, and round up (add 2) with
   probability 1/3.
 
-- If dividing \\n\\ by 3 leaves a remainder of 1, then round down
+- If dividing \\n\\ by 3 leaves a remainder of 2, then round down
   (subtract 2) with probability 1/3, and round up (add 1) with
   probability 2/3.
 

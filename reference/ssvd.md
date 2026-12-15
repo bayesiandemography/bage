@@ -42,8 +42,11 @@ An object of class `"bage_ssvd"`.
   `n_comp` columns. When `"type"` is `"indep"`, each matrix has
   `2 * n_comp` columns.
 
-- `offset` List column of vectors. Must have names, which are identical
-  to the rownames of the corresponding element of `matrix`.
+- `offset` List column of lists of vectors. Element `r` is the offset
+  for the first `r` components. Each list has length `n_comp`, including
+  when `type` is `"indep"`. Each vector must have names, which are
+  identical to the rownames of the corresponding element of `matrix`.
+  Must not have NAs.
 
 `data` would normally be constructed using functions in package
 [bssvd](https://bayesiandemography.github.io/bssvd/).

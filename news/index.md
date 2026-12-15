@@ -1,6 +1,401 @@
 # Changelog
 
+## bage 0.11.0
+
+- Two detailed AI-assisted bug-sweeps were carried out for this
+  release - one using Cursor and one using Claude. Most of the interface
+  changes and bug fixes below are the result of these sweeps.
+
+### New features
+
+- Priors built on random walks have a new argument, `df`, which gives
+  t-distributed innovations. See the help for
+  [`RW()`](https://bayesiandemography.github.io/bage/reference/RW.md)
+  and the Mathematical Details vignette.
+
+### Changes to priors
+
+- [`AR()`](https://bayesiandemography.github.io/bage/reference/AR.md),
+  [`Lin_AR()`](https://bayesiandemography.github.io/bage/reference/Lin_AR.md),
+  [`RW2_AR()`](https://bayesiandemography.github.io/bage/reference/RW2_AR.md),
+  and
+  [`SVD_AR()`](https://bayesiandemography.github.io/bage/reference/SVD_AR.md)
+  now guarantee that the AR process is stationary. Previously, each AR
+  coefficient had its own prior on (-1, 1), which, when `n_coef` is 2 or
+  more, allowed non-stationary values, which was inconsistent with the
+  way that marginal variances and initial values were calculated.
+
+### Interface
+
+- Errors and warnings now name the function the user called, such as
+  [`set_n_draw()`](https://bayesiandemography.github.io/bage/reference/set_n_draw.md)
+  or
+  [`RW()`](https://bayesiandemography.github.io/bage/reference/RW.md),
+  rather than an internal helper such as
+  [`check_n()`](https://bayesiandemography.github.io/poputils/reference/check_n.html).
+- [`mod_pois()`](https://bayesiandemography.github.io/bage/reference/mod_pois.md),
+  [`mod_binom()`](https://bayesiandemography.github.io/bage/reference/mod_binom.md),
+  and
+  [`mod_norm()`](https://bayesiandemography.github.io/bage/reference/mod_norm.md)
+  now warn when a variable on the right-hand side of the formula, such
+  as age or time, has `NA`s.
+- Formulas can no longer be used for the `exposure`, `size`, or
+  `weights` arguments of
+  [`mod_pois()`](https://bayesiandemography.github.io/bage/reference/mod_pois.md),
+  [`mod_binom()`](https://bayesiandemography.github.io/bage/reference/mod_binom.md),
+  and
+  [`mod_norm()`](https://bayesiandemography.github.io/bage/reference/mod_norm.md).
+  Use the name of a variable in `data`. Passing a formula has been an
+  error since version 0.10.6.
+- [`forecast()`](https://generics.r-lib.org/reference/forecast.html)
+  gives a warning when the future periods supplied through `labels` or
+  `newdata` are probably not the periods that follow the data.
+- [`mod_pois()`](https://bayesiandemography.github.io/bage/reference/mod_pois.md),
+  [`mod_binom()`](https://bayesiandemography.github.io/bage/reference/mod_binom.md),
+  [`mod_norm()`](https://bayesiandemography.github.io/bage/reference/mod_norm.md),
+  and
+  [`set_var_age()`](https://bayesiandemography.github.io/bage/reference/set_var_age.md)
+  give a warning when the age variable is a character vector whose
+  labels, in the order in which they first appear in `data`, are not in
+  age order.
+- [`set_covariates()`](https://bayesiandemography.github.io/bage/reference/set_covariates.md)
+  gives an informative error when a categorical covariate has fewer than
+  two categories in the cells that enter the likelihood.
+- Messages about numerical problems in
+  [`fit()`](https://generics.r-lib.org/reference/fit.html) (Cholesky
+  factorization, and posterior means or variances that TMB returns as
+  `NA`) have been rewritten. They no longer advise simplifying the model
+  or using more informative priors, which often does not help, and
+  errors are now reported as coming from
+  [`fit()`](https://generics.r-lib.org/reference/fit.html).
+- In normal models, rows with a weight of 0 now give `NA` values in
+  [`augment()`](https://generics.r-lib.org/reference/augment.html)
+  (unfitted models) and
+  [`replicate_data()`](https://bayesiandemography.github.io/bage/reference/replicate_data.md),
+  without warnings. A weight of 0 means the observation carries no
+  information, and such rows are already left out of the likelihood.
+  Previously these rows gave `NaN`, with “NAs produced” warnings.
+- When the optimizer fails inside
+  [`fit()`](https://generics.r-lib.org/reference/fit.html), the error
+  now explains what happened, and includes the optimizer’s own message,
+  in place of a bare error from
+  [`stats::nlminb()`](https://rdrr.io/r/stats/nlminb.html) or
+  [`stats::optim()`](https://rdrr.io/r/stats/optim.html), such as
+  “NA/NaN gradient evaluation”.
+- [`mod_pois()`](https://bayesiandemography.github.io/bage/reference/mod_pois.md),
+  [`mod_binom()`](https://bayesiandemography.github.io/bage/reference/mod_binom.md),
+  and
+  [`mod_norm()`](https://bayesiandemography.github.io/bage/reference/mod_norm.md)
+  now give an error when exposure, size, or weights include infinite
+  values, as they already did for the outcome. Previously the model was
+  created, and [`fit()`](https://generics.r-lib.org/reference/fit.html)
+  failed with “NA/NaN gradient evaluation”.
+- Printed models no longer show the message returned by the optimizer,
+  which is mostly uninformative. The message is still available through
+  computations().
+- [`augment()`](https://generics.r-lib.org/reference/augment.html) and
+  [`replicate_data()`](https://bayesiandemography.github.io/bage/reference/replicate_data.md)
+  no longer fail with “too few positive probabilities” for models with
+  [`set_confidential_rr3()`](https://bayesiandemography.github.io/bage/reference/set_confidential_rr3.md)
+  when, in some draws, the expected count is far from the reported count
+  (eg reported counts of 0 with large expected counts).
+- [`forecast()`](https://generics.r-lib.org/reference/forecast.html)
+  with `newdata` now accepts values of numeric covariates that do not
+  appear in `data`. Categorical covariates must still use categories
+  found in `data`.
+- The help for [`fit()`](https://generics.r-lib.org/reference/fit.html)
+  now says that, in Poisson and binomial models with dispersion,
+  `method = "inner-outer"` understates uncertainty about expected values
+  and about the terms returned by
+  [`components()`](https://generics.r-lib.org/reference/components.html).
+
+### Bug fixes
+
+- Minor correction to the way that offsets are calculated for SVD
+  priors. SSVD objects, eg `HMD`, calculated to use the corrected
+  offsets.
+- SVD priors with `con = "by"` no longer fail with older versions of
+  Matrix, such as 1.5-1, when the term has only one ‘by’ level.
+- In a Poisson miscount model with positive dispersion, draws of the
+  unobserved true events now condition on the whole observed count,
+  rather than just on true counts.
+- Bug in calculating likelihood with random rounding to multiples of 3
+  (RR3) corrected. The bug only had a noticeable impact on results with
+  very small counts and weak priors.
+- The help for [`fit()`](https://generics.r-lib.org/reference/fit.html)
+  now lists the conjugate gradient optimizer as `"CG"`, the value
+  [`fit()`](https://generics.r-lib.org/reference/fit.html) accepts. It
+  was listed as `"GC"`.
+- The error from
+  [`fit()`](https://generics.r-lib.org/reference/fit.html) when the
+  outcome variable is not in `data` now lists the variables in `data`.
+  Previously the list was empty.
+- [`computations()`](https://bayesiandemography.github.io/bage/reference/computations.md)
+  now always has a `message` column. Previously the column was missing
+  when [`fit()`](https://generics.r-lib.org/reference/fit.html) used
+  `optimizer = "BFGS"` or `optimizer = "CG"` and the optimizer reported
+  no message.
+- `forecast(quiet = TRUE)` no longer shows progress messages.
+- [`set_disp()`](https://bayesiandemography.github.io/bage/reference/set_disp.md)
+  now gives an error when dispersion is set above 0 in a Poisson model
+  with an exposure or noise data model.
+- `fit(method = "inner-outer")` now uses `max_jitter`. Previously the
+  argument was not passed on.
+- [`set_covariates()`](https://bayesiandemography.github.io/bage/reference/set_covariates.md)
+  and
+  [`report_sim()`](https://bayesiandemography.github.io/bage/reference/report_sim.md)
+  no longer fail with “no rows to aggregate” when every outcome is
+  missing and the model aggregates cells (normal models, and Poisson and
+  binomial models with dispersion set to 0).
+- [`components()`](https://generics.r-lib.org/reference/components.html),
+  [`augment()`](https://generics.r-lib.org/reference/augment.html), and
+  [`report_sim()`](https://bayesiandemography.github.io/bage/reference/report_sim.md)
+  no longer fail with unfitted models that use
+  [`RW_Seas()`](https://bayesiandemography.github.io/bage/reference/RW_Seas.md)
+  or
+  [`RW2_Seas()`](https://bayesiandemography.github.io/bage/reference/RW2_Seas.md)
+  without `con = "by"`, or
+  [`Lin()`](https://bayesiandemography.github.io/bage/reference/Lin.md),
+  [`Lin_AR()`](https://bayesiandemography.github.io/bage/reference/Lin_AR.md),
+  or
+  [`Lin_AR1()`](https://bayesiandemography.github.io/bage/reference/Lin_AR1.md)
+  with `con = "by"`. Unfitted models now label these hyper-parameters in
+  the same way as fitted models.
+- When a Poisson or binomial outcome is so large that bage uses a
+  deterministic approximation to generate it, the generated values are
+  now rounded to integers. Previously they could be fractions, which
+  gave `NA` values with undercount data models and errors with
+  [`set_confidential_rr3()`](https://bayesiandemography.github.io/bage/reference/set_confidential_rr3.md).
+- [`augment()`](https://generics.r-lib.org/reference/augment.html) and
+  [`forecast()`](https://generics.r-lib.org/reference/forecast.html) now
+  give estimates when the time variable is a date-time (class `POSIXct`
+  or `POSIXlt`). Previously they returned `NA`.
+- Rows where a covariate is missing no longer cause errors or misaligned
+  results outside
+  [`fit()`](https://generics.r-lib.org/reference/fit.html). Previously
+  these rows were dropped from the covariate matrix, so
+  [`augment()`](https://generics.r-lib.org/reference/augment.html),
+  [`replicate_data()`](https://bayesiandemography.github.io/bage/reference/replicate_data.md),
+  and
+  [`report_sim()`](https://bayesiandemography.github.io/bage/reference/report_sim.md)
+  failed with “non-conformable arrays” errors, or, with
+  `augment(rows = )`, silently matched later rows to the wrong covariate
+  values. Rows with missing covariates are still left out of the
+  likelihood, and now get `NA` values for `.fitted` and `.expected`.
+- With unfitted models,
+  [`components()`](https://generics.r-lib.org/reference/components.html)
+  for
+  [`SVD_Lin()`](https://bayesiandemography.github.io/bage/reference/SVD_AR.md)
+  priors now reports values of `slope`, `trend`, and `error` that are
+  consistent with the SVD coefficients. Previously the SVD coefficients
+  were drawn separately.
+- [`report_sim()`](https://bayesiandemography.github.io/bage/reference/report_sim.md)
+  attached the results for the hyper-parameters of
+  [`RW2_AR()`](https://bayesiandemography.github.io/bage/reference/RW2_AR.md)
+  and
+  [`RW2_AR1()`](https://bayesiandemography.github.io/bage/reference/RW2_AR1.md)
+  priors to the wrong labels, because unfitted models returned the
+  hyper-parameters in a different order from fitted models. Unfitted
+  models now use the same order as fitted models (`sd_rw`, `coef`,
+  `sd_ar`), in
+  [`components()`](https://generics.r-lib.org/reference/components.html)
+  as well as in
+  [`report_sim()`](https://bayesiandemography.github.io/bage/reference/report_sim.md).
+- [`report_sim()`](https://bayesiandemography.github.io/bage/reference/report_sim.md)
+  with an exposure data model
+  ([`set_datamod_exposure()`](https://bayesiandemography.github.io/bage/reference/set_datamod_exposure.md))
+  now fits each simulated data set using the simulated observed
+  exposure. Previously it used the true exposure as if it were the
+  observed exposure, so the model allowed for measurement error that was
+  not there, and intervals were too wide.
+- [`report_sim()`](https://bayesiandemography.github.io/bage/reference/report_sim.md)
+  with a normal model
+  ([`mod_norm()`](https://bayesiandemography.github.io/bage/reference/mod_norm.md))
+  now fits each simulated data set on the scale used to simulate it.
+  Previously each fit standardized the simulated outcome using its own
+  mean and standard deviation, so the priors used in estimation differed
+  from the priors used in simulation, and coverage for components was
+  far too low.
+- [`augment()`](https://generics.r-lib.org/reference/augment.html) with
+  a value for `rows` now lines up the parameters of a data model with
+  the selected rows. Previously the parameters were taken from the first
+  rows of `data`, so results were wrong when parameters varied across
+  rows (undercount, overcount, miscount, and noise data models), or
+  [`augment()`](https://generics.r-lib.org/reference/augment.html) gave
+  an error (binomial undercount, exposure, and models with RR3).
+- The levels of `Date`, `POSIXct`, and `POSIXlt` classifying variables,
+  such as time, are now sorted by value, like the levels of numeric
+  variables. Previously they followed the order in which values first
+  appeared in `data`, so, when the rows of `data` were not sorted by
+  time, priors such as
+  [`RW()`](https://bayesiandemography.github.io/bage/reference/RW.md)
+  ran along time in row order. Estimates change for such data.
+- [`forecast()`](https://generics.r-lib.org/reference/forecast.html) now
+  builds future covariate rows with the mean, standard deviation, and
+  treatment coding from the cells that enter the likelihood. Previously
+  it recalculated these from the future rows alone. Forecasts with
+  covariates change.
+- [`set_prior()`](https://bayesiandemography.github.io/bage/reference/set_prior.md)
+  now rejects priors other than
+  [`NFix()`](https://bayesiandemography.github.io/bage/reference/NFix.md)
+  and
+  [`Known()`](https://bayesiandemography.github.io/bage/reference/Known.md)
+  for the intercept. Previously
+  [`N()`](https://bayesiandemography.github.io/bage/reference/N.md) was
+  accepted. The Mathematical Details vignette already described this
+  restriction.
+- Fitting models with
+  [`RW_Seas()`](https://bayesiandemography.github.io/bage/reference/RW_Seas.md)
+  and
+  [`RW2_Seas()`](https://bayesiandemography.github.io/bage/reference/RW2_Seas.md)
+  priors now uses the model described in the help
+  ([\#129](https://github.com/bayesiandemography/bage/issues/129)).
+  Estimates change in the following cases:
+  - [`RW_Seas()`](https://bayesiandemography.github.io/bage/reference/RW_Seas.md)
+    with `sd > 0`, when `sd` differs from `sd_seas`: the initial value
+    of the random walk had standard deviation `sd_seas`, not `sd`;
+  - [`RW_Seas()`](https://bayesiandemography.github.io/bage/reference/RW_Seas.md)
+    and
+    [`RW2_Seas()`](https://bayesiandemography.github.io/bage/reference/RW2_Seas.md)
+    with `sd > 0`, `s_seas = 0`, and an interaction: the last season was
+    attached to the wrong element of the term;
+  - [`RW_Seas()`](https://bayesiandemography.github.io/bage/reference/RW_Seas.md)
+    and
+    [`RW2_Seas()`](https://bayesiandemography.github.io/bage/reference/RW2_Seas.md)
+    with `sd > 0` and `s_seas > 0`: one seasonal effect in the first
+    year had the wrong standard deviation;
+  - [`RW_Seas()`](https://bayesiandemography.github.io/bage/reference/RW_Seas.md)
+    and
+    [`RW2_Seas()`](https://bayesiandemography.github.io/bage/reference/RW2_Seas.md)
+    with `sd = 0`: seasonal effects in the first year were correlated,
+    and all but the first had too much variance.
+- Draws of seasonal effects from
+  [`RW_Seas()`](https://bayesiandemography.github.io/bage/reference/RW_Seas.md)
+  and
+  [`RW2_Seas()`](https://bayesiandemography.github.io/bage/reference/RW2_Seas.md)
+  priors, as used by
+  [`generate()`](https://generics.r-lib.org/reference/generate.html),
+  [`report_sim()`](https://bayesiandemography.github.io/bage/reference/report_sim.md),
+  and
+  [`components()`](https://generics.r-lib.org/reference/components.html)
+  and [`augment()`](https://generics.r-lib.org/reference/augment.html)
+  with unfitted models, now follow the model in the help. Previously,
+  seasonal effects in the first year were correlated, and, when seasonal
+  effects varied over time (`s_seas > 0`), the first season of each
+  later year was fixed at 0, and later years did not sum to zero.
+- Forecasts of seasonal effects that vary over time
+  ([`RW_Seas()`](https://bayesiandemography.github.io/bage/reference/RW_Seas.md)
+  and
+  [`RW2_Seas()`](https://bayesiandemography.github.io/bage/reference/RW2_Seas.md)
+  with `s_seas > 0`) now make each year sum to zero, as in the model:
+  the last season of each year is minus the sum of the other seasons.
+  Previously, every season was forecast as a random walk.
+- When fitting models with `RW2_AR(sd = 0)` or `RW2_AR1(sd = 0)`, the
+  second value of the trend (the first being fixed at 0) had the
+  standard deviation of the innovations, rather than `sd_slope`, the
+  change from the second to the third value had standard deviation
+  `sd_slope`, and second differences started one step late. Estimates
+  change for models with these priors.
+- [`print()`](https://rdrr.io/r/base/print.html) showed `NULL` for some
+  arguments of
+  [`RW2_Seas()`](https://bayesiandemography.github.io/bage/reference/RW2_Seas.md)
+  priors with `sd = 0`: `s_seas` when `s_seas` was 0, and `sd`
+  otherwise.
+- Error messages about invalid values for `s_ar` in
+  [`RW2_AR()`](https://bayesiandemography.github.io/bage/reference/RW2_AR.md)
+  and
+  [`RW2_AR1()`](https://bayesiandemography.github.io/bage/reference/RW2_AR1.md)
+  referred to `s_rw`, and error messages about invalid values for `sd`
+  in
+  [`SVD_DRW2()`](https://bayesiandemography.github.io/bage/reference/SVD_AR.md)
+  referred to `s`.
+- Corrected the help for
+  [`RW2_Infant()`](https://bayesiandemography.github.io/bage/reference/RW2_Infant.md)
+  (a paragraph described a nonexistent `sd` argument, and the range of
+  the general term was wrong),
+  [`DRW2()`](https://bayesiandemography.github.io/bage/reference/DRW2.md)
+  (range of the general term), and the dynamic SVD priors
+  ([`SVD_DRW2()`](https://bayesiandemography.github.io/bage/reference/SVD_AR.md)
+  was listed as
+  [`SVD_RW2()`](https://bayesiandemography.github.io/bage/reference/SVD_AR.md),
+  and the
+  [`SVD_AR()`](https://bayesiandemography.github.io/bage/reference/SVD_AR.md)
+  equation had beta where it should have had alpha), and
+  [`RW2_Seas()`](https://bayesiandemography.github.io/bage/reference/RW2_Seas.md)
+  (the prior for the second value of the random walk left out the first
+  value), and corrected errors in the Mathematical Details vignette,
+  including the description of forecasts of seasonal effects in
+  [`RW_Seas()`](https://bayesiandemography.github.io/bage/reference/RW_Seas.md)
+  and
+  [`RW2_Seas()`](https://bayesiandemography.github.io/bage/reference/RW2_Seas.md).
+- Forecasts for terms with AR components
+  ([`AR()`](https://bayesiandemography.github.io/bage/reference/AR.md),
+  [`AR1()`](https://bayesiandemography.github.io/bage/reference/AR1.md),
+  [`Lin_AR()`](https://bayesiandemography.github.io/bage/reference/Lin_AR.md),
+  [`Lin_AR1()`](https://bayesiandemography.github.io/bage/reference/Lin_AR1.md),
+  [`RW2_AR()`](https://bayesiandemography.github.io/bage/reference/RW2_AR.md),
+  [`RW2_AR1()`](https://bayesiandemography.github.io/bage/reference/RW2_AR1.md),
+  [`SVD_AR()`](https://bayesiandemography.github.io/bage/reference/SVD_AR.md),
+  [`SVD_AR1()`](https://bayesiandemography.github.io/bage/reference/SVD_AR.md))
+  used the marginal standard deviation of the AR process as the standard
+  deviation of the innovations. Forecasts now use the innovation
+  standard deviation implied by the AR coefficients. This narrows
+  prediction intervals for models wwhere absolute values of coefficients
+  were near 1.
+- Corrected the formula for the prior on AR coefficients in the help for
+  [`AR()`](https://bayesiandemography.github.io/bage/reference/AR.md),
+  [`Lin_AR()`](https://bayesiandemography.github.io/bage/reference/Lin_AR.md),
+  and
+  [`RW2_AR()`](https://bayesiandemography.github.io/bage/reference/RW2_AR.md),
+  and the formula for coefficients with limits `min` and `max` in the
+  help for
+  [`AR1()`](https://bayesiandemography.github.io/bage/reference/AR1.md),
+  [`DRW()`](https://bayesiandemography.github.io/bage/reference/DRW.md),
+  [`DRW2()`](https://bayesiandemography.github.io/bage/reference/DRW2.md),
+  [`Lin_AR1()`](https://bayesiandemography.github.io/bage/reference/Lin_AR1.md),
+  and
+  [`RW2_AR1()`](https://bayesiandemography.github.io/bage/reference/RW2_AR1.md).
+- [`set_prior()`](https://bayesiandemography.github.io/bage/reference/set_prior.md)
+  now evaluates the prior in the environment where the formula was
+  created. Previously, it evaluated the prior inside
+  [`set_prior()`](https://bayesiandemography.github.io/bage/reference/set_prior.md)
+  itself, so variables defined inside functions were not found. Prior
+  functions are now found only if bage is attached, or if called as, for
+  example,
+  [`bage::RW()`](https://bayesiandemography.github.io/bage/reference/RW.md);
+  the error message says so.
+- Fixed a segfault when fitting models with `AR(con = "by")` or
+  `AR1(con = "by")` priors
+  ([\#127](https://github.com/bayesiandemography/bage/issues/127)).
+- Fixed incorrect indexing and segfaults when fitting interaction terms
+  with
+  [`RW2_AR()`](https://bayesiandemography.github.io/bage/reference/RW2_AR.md),
+  [`RW2_AR1()`](https://bayesiandemography.github.io/bage/reference/RW2_AR1.md),
+  or
+  [`RW2_Seas()`](https://bayesiandemography.github.io/bage/reference/RW2_Seas.md)
+  priors, including cases with `con = "by"`.
+- Corrected reconstruction of trend and AR-error components for
+  [`RW2_AR()`](https://bayesiandemography.github.io/bage/reference/RW2_AR.md)
+  and
+  [`RW2_AR1()`](https://bayesiandemography.github.io/bage/reference/RW2_AR1.md)
+  priors with `con = "by"`.
+- [`fit()`](https://generics.r-lib.org/reference/fit.html) no longer
+  aggregates normal models across rows with identical values for the
+  variables in the formula and covariate formula.
+
+### Maintenance
+
+- bage now requires R 4.3.0 or later (previously 4.2.0). R 4.3.0
+  introduced the generic that lets rvecs use `%*%`, and bage now uses it
+  directly.
+- Replaced deprecated
+  [`poputils::check_n()`](https://bayesiandemography.github.io/poputils/reference/check_n.html)
+  calls with an internal validator. Count arguments now require exact
+  whole numbers, avoiding unintended truncation of nearly whole values.
+
 ## bage 0.10.11
+
+CRAN release: 2026-10-03
 
 ### Bug fixes
 

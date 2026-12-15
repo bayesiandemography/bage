@@ -45,8 +45,8 @@ instance, a `rate` of
                disp = c(0.1, 0.15))
 
 implies that the reported value for the outcome is expected to overstate
-the true value by about 5% for females, and about 3% for females, with
-greater unceratinty for males than females.
+the true value by about 5% for females, and about 3% for males, with
+greater uncertainty for males than females.
 
 ## Mathematical details
 
@@ -62,7 +62,7 @@ where
 
 - \\y_i^{\text{true}}\\ is the true outcome for cell \\i\\;
 
-- \\\epsilon_i\\ overcount in cell \\i\\;
+- \\\epsilon_i\\ is the overcount in cell \\i\\;
 
 - \\\gamma_i\\ is the rate for cell \\i\\;
 
@@ -73,7 +73,7 @@ where
 - \\m_g\\ is the expected value for \\\kappa_g\\ (specified via `rate`);
   and
 
-- \\d_g\\ is disperson for \\\kappa_g\\ (specified via `rate`).
+- \\d_g\\ is dispersion for \\\kappa_g\\ (specified via `rate`).
 
 ## See also
 
@@ -166,8 +166,8 @@ mod
 #>  n_draw var_time var_age var_sexgender optimizer
 #>    1000     time     age           sex    nlminb
 #> 
-#>  time_total time_max time_draw iter converged                    message
-#>        0.32     0.16      0.14   17      TRUE   relative convergence (4)
+#>  time_total time_max time_draw iter converged
+#>        0.14     0.07      0.06   17      TRUE
 #> 
 
 ## original data, plus imputed values for outcome
@@ -179,13 +179,13 @@ mod |>
 #>    <fct> <chr>  <int>    <dbl> <rdbl<1000>>      <dbl>     <dbl>
 #>  1 15-19 Female  2011        0     0 (0, 0)     154460 0        
 #>  2 15-19 Female  2012        6     6 (4, 6)     153060 0.0000392
-#>  3 15-19 Female  2013        3     3 (2, 3)     152250 0.0000197
+#>  3 15-19 Female  2013        3     3 (1, 3)     152250 0.0000197
 #>  4 15-19 Female  2014        3     3 (2, 3)     152020 0.0000197
-#>  5 15-19 Female  2015        3     3 (2, 3)     152970 0.0000196
-#>  6 15-19 Female  2016        3     3 (2, 3)     154170 0.0000195
+#>  5 15-19 Female  2015        3     3 (1, 3)     152970 0.0000196
+#>  6 15-19 Female  2016        3     3 (1, 3)     154170 0.0000195
 #>  7 15-19 Female  2017        6     6 (4, 6)     154450 0.0000388
 #>  8 15-19 Female  2018        0     0 (0, 0)     154170 0        
-#>  9 15-19 Female  2019        3     3 (2, 3)     154760 0.0000194
+#>  9 15-19 Female  2019        3     3 (1, 3)     154760 0.0000194
 #> 10 15-19 Female  2020        0     0 (0, 0)     154480 0        
 #> # ℹ 232 more rows
 #> # ℹ 2 more variables: .fitted <rdbl<1000>>, .expected <rdbl<1000>>
@@ -222,8 +222,8 @@ mod
 #> 
 #>         term  prior along n_par n_par_free std_dev
 #>  (Intercept) NFix()     -     1          1       -
-#>          age   RW()   age    11         11    1.93
-#>          sex NFix()     -     2          2    0.32
+#>          age   RW()   age    11         11    1.95
+#>          sex NFix()     -     2          2    0.31
 #>         time   RW()  time    11         11    0.13
 #>      age:sex   RW()   age    22         22    0.30
 #> 
@@ -232,7 +232,7 @@ mod
 #>  n_draw var_time var_age var_sexgender optimizer
 #>    1000     time     age           sex    nlminb
 #> 
-#>  time_total time_max time_draw iter converged                    message
-#>        0.75     0.40      0.31   19      TRUE   relative convergence (4)
+#>  time_total time_max time_draw iter converged
+#>        0.34     0.17      0.15   17      TRUE
 #> 
 ```

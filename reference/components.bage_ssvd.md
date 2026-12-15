@@ -25,7 +25,7 @@ components(
 
 - v:
 
-  Version of scaled SVD components to use. If no value is suppled, the
+  Version of scaled SVD components to use. If no value is supplied, the
   most recent version is used.
 
 - n_comp:
@@ -64,7 +64,7 @@ A tibble with the offset and components.
   Database](https://www.humanfertility.org).
 
 - [`LFP`](https://bayesiandemography.github.io/bage/reference/LFP.md)
-  Labor forcce participation rates from the
+  Labor force participation rates from the
   [OECD](https://data-explorer.oecd.org).
 
 ## See also
@@ -93,16 +93,16 @@ components(LFP, n_comp = 3)
 #> # A tibble: 104 × 4
 #>    component sex    age     value
 #>    <fct>     <chr>  <chr>   <dbl>
-#>  1 Offset    Female 15-19 -1.02  
-#>  2 Offset    Female 20-24  0.470 
-#>  3 Offset    Female 25-29  0.949 
-#>  4 Offset    Female 30-34  0.924 
+#>  1 Offset    Female 15-19 -1.01  
+#>  2 Offset    Female 20-24  0.458 
+#>  3 Offset    Female 25-29  0.929 
+#>  4 Offset    Female 30-34  0.914 
 #>  5 Offset    Female 35-39  1.02  
-#>  6 Offset    Female 40-44  1.12  
-#>  7 Offset    Female 45-49  1.05  
-#>  8 Offset    Female 50-54  0.729 
-#>  9 Offset    Female 55-59  0.0967
-#> 10 Offset    Female 60-64 -0.947 
+#>  6 Offset    Female 40-44  1.14  
+#>  7 Offset    Female 45-49  1.08  
+#>  8 Offset    Female 50-54  0.754 
+#>  9 Offset    Female 55-59  0.0972
+#> 10 Offset    Female 60-64 -0.980 
 #> # ℹ 94 more rows
 
 ## joint model for females and males
@@ -110,11 +110,11 @@ components(LFP, indep = FALSE, n_comp = 3)
 #> # A tibble: 104 × 4
 #>    component sex    age    value
 #>    <fct>     <chr>  <chr>  <dbl>
-#>  1 Offset    Female 15-19 -1.03 
-#>  2 Offset    Female 20-24  0.496
-#>  3 Offset    Female 25-29  0.936
-#>  4 Offset    Female 30-34  0.895
-#>  5 Offset    Female 35-39  1.00 
+#>  1 Offset    Female 15-19 -1.04 
+#>  2 Offset    Female 20-24  0.493
+#>  3 Offset    Female 25-29  0.935
+#>  4 Offset    Female 30-34  0.894
+#>  5 Offset    Female 35-39  0.999
 #>  6 Offset    Female 40-44  1.12 
 #>  7 Offset    Female 45-49  1.06 
 #>  8 Offset    Female 50-54  0.740
@@ -127,16 +127,16 @@ components(LFP, indep = NA, n_comp = 3)
 #> # A tibble: 52 × 3
 #>    component age    value
 #>    <fct>     <chr>  <dbl>
-#>  1 Offset    15-19 -0.839
-#>  2 Offset    20-24  0.774
-#>  3 Offset    25-29  1.48 
-#>  4 Offset    30-34  1.58 
-#>  5 Offset    35-39  1.66 
+#>  1 Offset    15-19 -0.824
+#>  2 Offset    20-24  0.753
+#>  3 Offset    25-29  1.45 
+#>  4 Offset    30-34  1.55 
+#>  5 Offset    35-39  1.64 
 #>  6 Offset    40-44  1.70 
-#>  7 Offset    45-49  1.59 
-#>  8 Offset    50-54  1.26 
-#>  9 Offset    55-59  0.632
-#> 10 Offset    60-64 -0.434
+#>  7 Offset    45-49  1.61 
+#>  8 Offset    50-54  1.28 
+#>  9 Offset    55-59  0.664
+#> 10 Offset    60-64 -0.422
 #> # ℹ 42 more rows
 
 ## specify age groups
@@ -145,15 +145,15 @@ components(LFP, age_labels = labels)
 #> # A tibble: 72 × 4
 #>    component sex    age    value
 #>    <fct>     <chr>  <chr>  <dbl>
-#>  1 Offset    Female 15-19 -1.16 
-#>  2 Offset    Female 20-24  0.475
-#>  3 Offset    Female 25-29  0.986
-#>  4 Offset    Female 30-34  1.00 
-#>  5 Offset    Female 35-39  1.10 
+#>  1 Offset    Female 15-19 -1.13 
+#>  2 Offset    Female 20-24  0.409
+#>  3 Offset    Female 25-29  0.992
+#>  4 Offset    Female 30-34  1.05 
+#>  5 Offset    Female 35-39  1.12 
 #>  6 Offset    Female 40-44  1.18 
-#>  7 Offset    Female 45-49  1.09 
-#>  8 Offset    Female 50-54  0.765
-#>  9 Offset    Female 55-59  0.122
-#> 10 Offset    Male   15-19 -0.888
+#>  7 Offset    Female 45-49  1.08 
+#>  8 Offset    Female 50-54  0.752
+#>  9 Offset    Female 55-59  0.116
+#> 10 Offset    Male   15-19 -0.883
 #> # ℹ 62 more rows
 ```

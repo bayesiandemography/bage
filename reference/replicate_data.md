@@ -72,7 +72,7 @@ the default), there are two options for constructing replicate data.
   then (ii) conditional on these hyper-parameters, drawing values for
   the rates or probabilities, and finally (iii) conditional on these
   rates or probabilities, drawing values for the outcome variable. The
-  \`"expected" option is only possible in Poisson and binomial models,
+  `"expected"` option is only possible in Poisson and binomial models,
   and only when dispersion is non-zero.
 
 The default for `condition_on` is `"expected"`, in cases where it is
@@ -80,16 +80,26 @@ feasible. The `"expected"` option provides a more severe test for a
 model than the `"fitted"` option, since "fitted" values are weighted
 averages of the "expected" values and the original data.
 
-## Data models for outcomes
+With no dispersion term, `condition_on = "expected"` is rejected and the
+outcome is drawn from \\\mu_i\\. A normal model uses one replicate
+distribution, and a supplied value for `condition_on` is unused. The
+outcome is drawn on the original scale, with mean \\\bar{y} + s\mu_i\\
+and variance \\\bar{w} s^2 \xi^2 / w_i\\.
+
+## Data models and confidentialization
 
 If a [data
 model](https://bayesiandemography.github.io/bage/reference/datamods.md)
-has been provided for the outcome variable, then creation of replicate
-data will include a step where errors are added to outcomes. For
-instance, if a
-[rr3](https://bayesiandemography.github.io/bage/reference/set_confidential_rr3.md)
-data model is used, then `replicate_data()` rounds the outcomes to base
-3.
+has been provided for the outcome variable, `replicate_data()` draws the
+observed outcome from the true replicate outcome.
+[Confidentialization](https://bayesiandemography.github.io/bage/reference/set_confidential_rr3.md)
+is then applied to that observed outcome. With random rounding to base
+3, the replicate outcomes are rounded to a multiple of 3.
+
+An exposure data model is available for a Poisson model and requires
+dispersion 0. The replicate outcome is drawn using a posterior draw of
+the true exposure. The exposure column in the returned data remains the
+original observed exposure.
 
 ## See also
 
@@ -147,36 +157,34 @@ rep_data |>
 #>    .replicate       n
 #>    <fct>        <dbl>
 #>  1 Original     21588
-#>  2 Replicate 1  20775
-#>  3 Replicate 2  21340
-#>  4 Replicate 3  21287
-#>  5 Replicate 4  20494
-#>  6 Replicate 5  20740
-#>  7 Replicate 6  20702
-#>  8 Replicate 7  21396
-#>  9 Replicate 8  21271
-#> 10 Replicate 9  20884
-#> 11 Replicate 10 21508
-#> 12 Replicate 11 21046
-#> 13 Replicate 12 20887
-#> 14 Replicate 13 22049
-#> 15 Replicate 14 20578
-#> 16 Replicate 15 21337
-#> 17 Replicate 16 20824
-#> 18 Replicate 17 21247
-#> 19 Replicate 18 20690
-#> 20 Replicate 19 20588
+#>  2 Replicate 1  20850
+#>  3 Replicate 2  20635
+#>  4 Replicate 3  20268
+#>  5 Replicate 4  21354
+#>  6 Replicate 5  22139
+#>  7 Replicate 6  21198
+#>  8 Replicate 7  20884
+#>  9 Replicate 8  21624
+#> 10 Replicate 9  20668
+#> 11 Replicate 10 21753
+#> 12 Replicate 11 20681
+#> 13 Replicate 12 21791
+#> 14 Replicate 13 21106
+#> 15 Replicate 14 21314
+#> 16 Replicate 15 20586
+#> 17 Replicate 16 21549
+#> 18 Replicate 17 22396
+#> 19 Replicate 18 21780
+#> 20 Replicate 19 20792
 
-## when the overall model includes an rr3 data model,
+## when the overall model includes RR3 confidentialization,
 ## replicate data are rounded to base 3
 mod_pois(injuries ~ age:sex + ethnicity + year,
          data = nzl_injuries,
          exposure = popn) |>
-  set_datamod_outcome_rr3() |>
+  set_confidential_rr3() |>
   fit() |>
   replicate_data()
-#> Warning: `set_datamod_outcome_rr3()` was deprecated in bage 0.9.4.
-#> ℹ Please use `set_confidential_rr3()` instead.
 #> Building log-posterior function...
 #> Finding maximum...
 #> Drawing values for hyper-parameters...

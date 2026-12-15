@@ -9,14 +9,22 @@ where there are sustained trends upward or downward.
 ## Usage
 
 ``` r
-RW2(s = 1, sd = 1, sd_slope = 1, along = NULL, con = c("none", "by"))
+RW2(
+  s = 1,
+  sd = 1,
+  sd_slope = 1,
+  along = NULL,
+  con = c("none", "by"),
+  df = NULL
+)
 ```
 
 ## Arguments
 
 - s:
 
-  Scale for the prior for the innovations. Default is `1`.
+  Scale for the prior for the innovations. Default is `1`. Must be
+  positive.
 
 - sd:
 
@@ -24,7 +32,7 @@ RW2(s = 1, sd = 1, sd_slope = 1, along = NULL, con = c("none", "by"))
 
 - sd_slope:
 
-  Standard deviation of initial slope. Default is `1`.
+  Standard deviation of initial slope. Default is `1`. Must be positive.
 
 - along:
 
@@ -35,6 +43,13 @@ RW2(s = 1, sd = 1, sd_slope = 1, along = NULL, con = c("none", "by"))
 
   Constraints on parameters. Current choices are `"none"` and `"by"`.
   Default is `"none"`. See below for details.
+
+- df:
+
+  Degrees of freedom for innovations. If `NULL` (the default),
+  innovations are normally distributed. If a positive number, possibly
+  `Inf`, innovations have a t distribution with `df` degrees of freedom.
+  See below for details.
 
 ## Value
 
@@ -59,7 +74,7 @@ When `RW2()` is used with a main effect,
 
 \$\$\beta_1 \sim \text{N}(0, \mathtt{sd}^2)\$\$ \$\$\beta_2 \sim
 \text{N}(\beta_1, \mathtt{sd\\slope}^2)\$\$ \$\$\beta_j \sim \text{N}(2
-\beta\_{j-1} - \beta\_{j-2}, \tau^2), \quad j = 2, \cdots, J\$\$
+\beta\_{j-1} - \beta\_{j-2}, \tau^2), \quad j = 3, \cdots, J\$\$
 
 and when it is used with an interaction,
 
@@ -80,7 +95,30 @@ where
 - \\u\\ denotes position within the 'by' variable(s) of the interaction.
 
 Parameter \\\tau\\ has a half-normal prior \$\$\tau \sim \text{N}^+(0,
-\mathtt{s}^2)\$\$.
+\mathtt{s}^2).\$\$
+
+## t-distributed innovations
+
+By default, innovations in the random walk are normally distributed.
+Supplying a value for `df` replaces the normal distribution with a t
+distribution: each term of the form \\\text{N}(m, \tau^2)\\ in the model
+for innovations becomes \\\text{t}\_{\mathtt{df}}(m, \tau^2)\\. Other
+parts of the model, such as initial values, are unaffected.
+
+With t-distributed innovations, most steps in the random walk are
+similar in size to steps with normal innovations, but occasional steps
+are much larger. Setting `df` to small values (especially values of 2 or
+less) can cause
+[fit()](https://bayesiandemography.github.io/bage/reference/fit.bage_mod.md)
+to fail.
+
+When `df` is supplied, \\\tau\\ is a scale parameter, rather than a
+standard deviation, and is labelled `"scale"` rather than `"sd"` in the
+output of
+[components()](https://bayesiandemography.github.io/bage/reference/components.bage_mod.md).
+When `df` is greater than 2, the standard deviation of the innovations
+is \\\tau \sqrt{\mathtt{df} / (\mathtt{df} - 2)}\\. Otherwise it is
+infinite.
 
 ## Constraints
 
@@ -97,7 +135,9 @@ Current options for `con` are:
 
 - `"by"` Only used in interaction terms that include 'along' and 'by'
   dimensions. Within each value of the 'along' dimension, terms across
-  each 'by' dimension are constrained to sum to 0.
+  each 'by' dimension are constrained to sum to 0. When the term is the
+  sum of two series, such as a random walk and a seasonal effect, or a
+  random walk and an AR series, each series sums to zero as well.
 
 ## See also
 
@@ -146,4 +186,14 @@ RW2(s = 0.5)
 #>   sd_slope: 1
 #>      along: NULL
 #>        con: none
+
+## t-distributed innovations
+RW2(df = 4)
+#>   RW2(df=4) 
+#>          s: 1
+#>         sd: 1
+#>   sd_slope: 1
+#>      along: NULL
+#>        con: none
+#>         df: 4
 ```

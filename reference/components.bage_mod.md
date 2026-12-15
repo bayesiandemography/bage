@@ -73,9 +73,11 @@ distribution for the hyper-parameters in the model.
 
 [`components()`](https://generics.r-lib.org/reference/components.html)
 can, however, be called on an unfitted model. In this case, the values
-returned are draws from the joint *prior* distribution. In other words,
-the values incorporate model priors, and any `exposure`, `size`, or
-`weights` argument, but not observed outcomes.
+returned are draws from the joint *prior* distribution. These draws do
+not use the exposure, size, weights, or observed outcome. In a normal
+model, `original_scale = TRUE` then rescales the reported intercept,
+effect, trend, season, error, and dispersion using the outcome and
+weights stored in the model.
 
 ## Scaling and Normal models
 

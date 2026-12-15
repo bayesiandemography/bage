@@ -70,7 +70,7 @@ A tibble
   Database](https://www.humanfertility.org).
 
 - [`LFP`](https://bayesiandemography.github.io/bage/reference/LFP.md)
-  Labor forcce participation rates from the
+  Labor force participation rates from the
   [OECD](https://data-explorer.oecd.org).
 
 ## See also
@@ -98,16 +98,16 @@ generate(HMD)
 #> # A tibble: 4,440 × 4
 #>    draw   sex   age   value
 #>    <fct>  <fct> <fct> <dbl>
-#>  1 Draw 1 Male  0     -3.60
-#>  2 Draw 1 Male  1     -5.67
-#>  3 Draw 1 Male  2     -6.17
-#>  4 Draw 1 Male  3     -6.44
-#>  5 Draw 1 Male  4     -6.63
-#>  6 Draw 1 Male  5     -6.78
-#>  7 Draw 1 Male  6     -6.88
-#>  8 Draw 1 Male  7     -6.96
-#>  9 Draw 1 Male  8     -7.04
-#> 10 Draw 1 Male  9     -7.10
+#>  1 Draw 1 Male  0     -5.10
+#>  2 Draw 1 Male  1     -7.74
+#>  3 Draw 1 Male  2     -7.93
+#>  4 Draw 1 Male  3     -8.01
+#>  5 Draw 1 Male  4     -7.94
+#>  6 Draw 1 Male  5     -7.93
+#>  7 Draw 1 Male  6     -7.92
+#>  8 Draw 1 Male  7     -7.82
+#>  9 Draw 1 Male  8     -7.74
+#> 10 Draw 1 Male  9     -7.71
 #> # ℹ 4,430 more rows
 
 ## joint model for females and males
@@ -115,16 +115,16 @@ generate(HMD, indep = FALSE)
 #> # A tibble: 4,440 × 4
 #>    draw   sex    age   value
 #>    <fct>  <fct>  <fct> <dbl>
-#>  1 Draw 1 Female 0     -4.10
-#>  2 Draw 1 Female 1     -6.37
-#>  3 Draw 1 Female 2     -6.90
-#>  4 Draw 1 Female 3     -7.14
-#>  5 Draw 1 Female 4     -7.31
-#>  6 Draw 1 Female 5     -7.44
-#>  7 Draw 1 Female 6     -7.54
-#>  8 Draw 1 Female 7     -7.62
-#>  9 Draw 1 Female 8     -7.68
-#> 10 Draw 1 Female 9     -7.75
+#>  1 Draw 1 Female 0     -3.06
+#>  2 Draw 1 Female 1     -4.51
+#>  3 Draw 1 Female 2     -5.19
+#>  4 Draw 1 Female 3     -5.65
+#>  5 Draw 1 Female 4     -5.97
+#>  6 Draw 1 Female 5     -6.20
+#>  7 Draw 1 Female 6     -6.37
+#>  8 Draw 1 Female 7     -6.55
+#>  9 Draw 1 Female 8     -6.73
+#> 10 Draw 1 Female 9     -6.83
 #> # ℹ 4,430 more rows
 
 ## SVD for females and males combined
@@ -132,16 +132,16 @@ generate(HMD, indep = NA)
 #> # A tibble: 2,220 × 3
 #>    draw   age   value
 #>    <fct>  <fct> <dbl>
-#>  1 Draw 1 0     -3.61
-#>  2 Draw 1 1     -5.50
-#>  3 Draw 1 2     -6.06
-#>  4 Draw 1 3     -6.39
-#>  5 Draw 1 4     -6.62
-#>  6 Draw 1 5     -6.78
-#>  7 Draw 1 6     -6.91
-#>  8 Draw 1 7     -7.04
-#>  9 Draw 1 8     -7.14
-#> 10 Draw 1 9     -7.22
+#>  1 Draw 1 0     -4.16
+#>  2 Draw 1 1     -6.35
+#>  3 Draw 1 2     -6.95
+#>  4 Draw 1 3     -7.29
+#>  5 Draw 1 4     -7.50
+#>  6 Draw 1 5     -7.67
+#>  7 Draw 1 6     -7.80
+#>  8 Draw 1 7     -7.92
+#>  9 Draw 1 8     -8.01
+#> 10 Draw 1 9     -8.09
 #> # ℹ 2,210 more rows
 
 ## specify age groups
@@ -150,15 +150,15 @@ generate(HMD, age_labels = labels)
 #> # A tibble: 560 × 4
 #>    draw   sex    age   value
 #>    <fct>  <fct>  <fct> <dbl>
-#>  1 Draw 1 Female 0     -2.57
-#>  2 Draw 1 Female 1-4   -4.91
-#>  3 Draw 1 Female 5-9   -6.34
-#>  4 Draw 1 Female 10-14 -6.78
-#>  5 Draw 1 Female 15-19 -6.41
-#>  6 Draw 1 Female 20-24 -6.16
-#>  7 Draw 1 Female 25-29 -6.02
-#>  8 Draw 1 Female 30-34 -5.87
-#>  9 Draw 1 Female 35-39 -5.68
-#> 10 Draw 1 Female 40-44 -5.48
+#>  1 Draw 1 Female 0     -4.38
+#>  2 Draw 1 Female 1-4   -7.49
+#>  3 Draw 1 Female 5-9   -8.69
+#>  4 Draw 1 Female 10-14 -8.95
+#>  5 Draw 1 Female 15-19 -8.33
+#>  6 Draw 1 Female 20-24 -8.08
+#>  7 Draw 1 Female 25-29 -7.88
+#>  8 Draw 1 Female 30-34 -7.58
+#>  9 Draw 1 Female 35-39 -7.20
+#> 10 Draw 1 Female 40-44 -6.80
 #> # ℹ 550 more rows
 ```

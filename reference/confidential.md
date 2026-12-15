@@ -5,12 +5,12 @@ The models for rates, probabilities, or means created with functions
 [`mod_binom()`](https://bayesiandemography.github.io/bage/reference/mod_binom.md),
 and
 [`mod_norm()`](https://bayesiandemography.github.io/bage/reference/mod_norm.md)
-can be extended by adding descriptions of confidentalization procedures
+can be extended by adding descriptions of confidentialization procedures
 applied to the outcome variable.
 
 ## Details
 
-**Data models for outcome variable**
+**Confidentialization procedures**
 
 |  |  |  |  |  |
 |----|----|----|----|----|

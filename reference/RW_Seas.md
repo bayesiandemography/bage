@@ -14,7 +14,8 @@ RW_Seas(
   sd = 1,
   sd_seas = 1,
   along = NULL,
-  con = c("none", "by")
+  con = c("none", "by"),
+  df = NULL
 )
 ```
 
@@ -31,7 +32,8 @@ RW_Seas(
 
 - s:
 
-  Scale for prior for innovations in random walk. Default is `1`.
+  Scale for prior for innovations in random walk. Default is `1`. Must
+  be positive.
 
 - sd:
 
@@ -40,7 +42,7 @@ RW_Seas(
 - sd_seas:
 
   Standard deviation for initial values of seasonal effects. Default is
-  `1`.
+  `1`. Must be positive.
 
 - along:
 
@@ -52,6 +54,13 @@ RW_Seas(
   Constraints on parameters. Current choices are `"none"` and `"by"`.
   Default is `"none"`. See below for details.
 
+- df:
+
+  Degrees of freedom for innovations. If `NULL` (the default),
+  innovations are normally distributed. If a positive number, possibly
+  `Inf`, innovations have a t distribution with `df` degrees of freedom.
+  See below for details.
+
 ## Value
 
 Object of class `"bage_prior_rwrandomseasvary"`,
@@ -62,6 +71,9 @@ Object of class `"bage_prior_rwrandomseasvary"`,
 
 If `RW_Seas()` is used with an interaction, a separate series is
 constructed within each combination of the 'by' variables.
+
+The 'along' dimension must have length at least the larger of `n_seas`
+and 2.
 
 Argument `s` controls the size of innovations in the random walk.
 Smaller values for `s` tend to produce smoother series.
@@ -75,6 +87,10 @@ data, for instance, `n_seas` should be `4`.
 Setting `s_seas` to `0` produces seasonal effects that are the same each
 year. Setting `s_seas` to a value greater than `0` produces seasonal
 effects that evolve over time.
+
+Supplying a value for `df` gives the random walk t-distributed
+innovations. Seasonal effects are not affected: their innovations stay
+normal. See the section on t-distributed innovations below.
 
 ## Mathematical details
 
@@ -125,6 +141,29 @@ Parameter \\\omega\\ has a half-normal prior \$\$\omega \sim
 Parameter \\\tau\\ has a half-normal prior \$\$\tau \sim \text{N}^+(0,
 \mathtt{s}^2).\$\$
 
+## t-distributed innovations
+
+By default, innovations in the random walk are normally distributed.
+Supplying a value for `df` replaces the normal distribution with a t
+distribution: each term of the form \\\text{N}(m, \tau^2)\\ in the model
+for innovations becomes \\\text{t}\_{\mathtt{df}}(m, \tau^2)\\. Other
+parts of the model, such as initial values, are unaffected.
+
+With t-distributed innovations, most steps in the random walk are
+similar in size to steps with normal innovations, but occasional steps
+are much larger. Setting `df` to small values (especially values of 2 or
+less) can cause
+[fit()](https://bayesiandemography.github.io/bage/reference/fit.bage_mod.md)
+to fail.
+
+When `df` is supplied, \\\tau\\ is a scale parameter, rather than a
+standard deviation, and is labelled `"scale"` rather than `"sd"` in the
+output of
+[components()](https://bayesiandemography.github.io/bage/reference/components.bage_mod.md).
+When `df` is greater than 2, the standard deviation of the innovations
+is \\\tau \sqrt{\mathtt{df} / (\mathtt{df} - 2)}\\. Otherwise it is
+infinite.
+
 ## Constraints
 
 With some combinations of terms and priors, the values of the intercept,
@@ -140,7 +179,9 @@ Current options for `con` are:
 
 - `"by"` Only used in interaction terms that include 'along' and 'by'
   dimensions. Within each value of the 'along' dimension, terms across
-  each 'by' dimension are constrained to sum to 0.
+  each 'by' dimension are constrained to sum to 0. When the term is the
+  sum of two series, such as a random walk and a seasonal effect, or a
+  random walk and an AR series, each series sums to zero as well.
 
 ## See also
 
@@ -186,7 +227,7 @@ RW_Seas(n_seas = 4, s_seas = 1)
 #>        con: none
 
 ## first term in random walk fixed at 0
-RW_Seas(n_seas = 4, s_seas = 1, sd = 0)       
+RW_Seas(n_seas = 4, s_seas = 1, sd = 0)
 #>   RW_Seas(n_seas=4,s_seas=1,sd=0) 
 #>     n_seas: 4
 #>     s_seas: 1
@@ -195,4 +236,16 @@ RW_Seas(n_seas = 4, s_seas = 1, sd = 0)
 #>    sd_seas: 1
 #>      along: NULL
 #>        con: none
+
+## t-distributed innovations in random walk
+RW_Seas(n_seas = 4, s_seas = 1, df = 4)
+#>   RW_Seas(n_seas=4,s_seas=1,df=4) 
+#>     n_seas: 4
+#>     s_seas: 1
+#>          s: 1
+#>         sd: 1
+#>    sd_seas: 1
+#>      along: NULL
+#>        con: none
+#>         df: 4
 ```

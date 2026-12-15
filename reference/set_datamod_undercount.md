@@ -21,7 +21,7 @@ set_datamod_undercount(mod, prob)
 - prob:
 
   The prior for the probability that a person or event in the target
-  population will correctly enumerated. A data frame with a variable
+  population will be correctly enumerated. A data frame with a variable
   called `"mean"`, a variable called `"disp"`, and, optionally, one or
   more 'by' variables.
 
@@ -36,6 +36,12 @@ variable understate the true values, because the reported values miss
 some people or events in the target population. In other words, the
 probability that any given unit in the target population will be
 included in the reported outcome is less than 1.
+
+If `set_datamod_undercount()` is used with a binomial model, then the
+dispersion term for the probabilities must be set to zero. This can be
+done using
+[`set_disp()`](https://bayesiandemography.github.io/bage/reference/set_disp.md),
+though `set_datamod_undercount()` will also do so.
 
 ## The `prob` argument
 
@@ -73,7 +79,7 @@ where
 - \\m_g\\ is the expected value for \\\pi_g\\ (specified via `prob`);
   and
 
-- \\d_g\\ is disperson for \\\pi_g\\ (specified via `prob`).
+- \\d_g\\ is dispersion for \\\pi_g\\ (specified via `prob`).
 
 ## See also
 
@@ -169,8 +175,8 @@ mod
 #>  n_draw var_time var_age var_sexgender optimizer
 #>    1000     time     age           sex    nlminb
 #> 
-#>  time_total time_max time_draw iter converged                    message
-#>        0.33     0.17      0.14   17      TRUE   relative convergence (4)
+#>  time_total time_max time_draw iter converged
+#>        0.14     0.07      0.06   17      TRUE
 #> 
 
 ## original data, plus imputed values for outcome
@@ -183,7 +189,7 @@ mod |>
 #>  1 15-19 Female  2011        0     0 (0, 1)     154460 0        
 #>  2 15-19 Female  2012        6     6 (6, 7)     153060 0.0000392
 #>  3 15-19 Female  2013        3     3 (3, 4)     152250 0.0000197
-#>  4 15-19 Female  2014        3     3 (3, 5)     152020 0.0000197
+#>  4 15-19 Female  2014        3     3 (3, 4)     152020 0.0000197
 #>  5 15-19 Female  2015        3     3 (3, 4)     152970 0.0000196
 #>  6 15-19 Female  2016        3     3 (3, 4)     154170 0.0000195
 #>  7 15-19 Female  2017        6     6 (6, 7)     154450 0.0000388
@@ -225,8 +231,8 @@ mod
 #> 
 #>         term  prior along n_par n_par_free std_dev
 #>  (Intercept) NFix()     -     1          1       -
-#>          age   RW()   age    11         11    1.94
-#>          sex NFix()     -     2          2    0.32
+#>          age   RW()   age    11         11    1.95
+#>          sex NFix()     -     2          2    0.31
 #>         time   RW()  time    11         11    0.13
 #>      age:sex   RW()   age    22         22    0.30
 #> 
@@ -235,7 +241,7 @@ mod
 #>  n_draw var_time var_age var_sexgender optimizer
 #>    1000     time     age           sex    nlminb
 #> 
-#>  time_total time_max time_draw iter converged                    message
-#>        0.73     0.37      0.31   19      TRUE   relative convergence (4)
+#>  time_total time_max time_draw iter converged
+#>        0.33     0.17      0.14   19      TRUE
 #> 
 ```

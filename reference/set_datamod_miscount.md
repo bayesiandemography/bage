@@ -19,7 +19,7 @@ set_datamod_miscount(mod, prob, rate)
 - prob:
 
   The prior for the probability that a person or event in the target
-  population will correctly enumerated. A data frame with a variable
+  population will be correctly enumerated. A data frame with a variable
   called `"mean"`, a variable called `"disp"`, and, optionally, one or
   more 'by' variables.
 
@@ -118,12 +118,12 @@ where
 - \\m_g^{(\pi)}\\ is the expected value for \\\pi_g\\ (specified via
   `prob`);
 
-- \\d_g^{(\pi)}\\ is disperson for \\\pi_g\\ (specified via `prob`);
+- \\d_g^{(\pi)}\\ is dispersion for \\\pi_g\\ (specified via `prob`);
 
 - \\m_h^{(\kappa)}\\ is the expected value for \\\kappa_h\\ (specified
   via `rate`); and
 
-- \\d_h^{(\kappa)}\\ is disperson for \\\kappa_h\\ (specified via
+- \\d_h^{(\kappa)}\\ is dispersion for \\\kappa_h\\ (specified via
   `rate`).
 
 ## See also
@@ -218,8 +218,8 @@ mod
 #>  n_draw var_time var_age var_sexgender optimizer
 #>    1000     time     age           sex    nlminb
 #> 
-#>  time_total time_max time_draw iter converged                    message
-#>        0.40     0.21      0.16   17      TRUE   relative convergence (4)
+#>  time_total time_max time_draw iter converged
+#>        0.17     0.09      0.06   17      TRUE
 #> 
 
 ## original data, plus imputed values for outcome
@@ -276,8 +276,8 @@ mod
 #> 
 #>         term  prior along n_par n_par_free std_dev
 #>  (Intercept) NFix()     -     1          1       -
-#>          age   RW()   age    11         11    1.94
-#>          sex NFix()     -     2          2    0.32
+#>          age   RW()   age    11         11    1.95
+#>          sex NFix()     -     2          2    0.31
 #>         time   RW()  time    11         11    0.13
 #>      age:sex   RW()   age    22         22    0.30
 #> 
@@ -286,7 +286,7 @@ mod
 #>  n_draw var_time var_age var_sexgender optimizer
 #>    1000     time     age           sex    nlminb
 #> 
-#>  time_total time_max time_draw iter converged                    message
-#>        0.83     0.44      0.35   17      TRUE   relative convergence (4)
+#>  time_total time_max time_draw iter converged
+#>        0.38     0.20      0.16   17      TRUE
 #> 
 ```

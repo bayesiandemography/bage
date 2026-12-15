@@ -16,7 +16,8 @@ RW2_AR(
   shape1 = 5,
   shape2 = 5,
   along = NULL,
-  con = c("none", "by")
+  con = c("none", "by"),
+  df = NULL
 )
 ```
 
@@ -24,7 +25,8 @@ RW2_AR(
 
 - s_rw:
 
-  Scale for the innovations in the RW2 process. Default is `1`.
+  Scale for the innovations in the RW2 process. Default is `1`. Must be
+  positive.
 
 - sd:
 
@@ -34,7 +36,8 @@ RW2_AR(
 - sd_slope:
 
   Standard deviation in the prior for the initial slope of the RW2
-  process. Larger values imply steeper slopes. Default is 1.
+  process. Larger values imply steeper slopes. Default is 1. Must be
+  positive.
 
 - n_coef:
 
@@ -43,12 +46,13 @@ RW2_AR(
 
 - s_ar:
 
-  Scale for the innovations in the AR process. Default is `1`.
+  Scale for the prior for the marginal standard deviation of the AR
+  process. Default is `1`. Must be positive.
 
 - shape1, shape2:
 
-  Parameters for beta-distribution prior for coefficients. Defaults are
-  `5` and `5`.
+  Parameters for beta-distribution prior for partial autocorrelations.
+  Defaults are `5` and `5`. Must be positive.
 
 - along:
 
@@ -59,6 +63,13 @@ RW2_AR(
 
   Constraints on parameters. Current choices are `"none"` and `"by"`.
   Default is `"none"`. See below for details.
+
+- df:
+
+  Degrees of freedom for innovations. If `NULL` (the default),
+  innovations are normally distributed. If a positive number, possibly
+  `Inf`, innovations have a t distribution with `df` degrees of freedom.
+  See below for details.
 
 ## Value
 
@@ -71,6 +82,9 @@ If `RW2_AR()` is used with an interaction, separate random walks are
 constructed along the 'along' variable, within each combination of the
 'by' variables.
 
+The 'along' dimension must have length at least the larger of 3 and
+`n_coef + 1`.
+
 Parameters controlling the RW2 process:
 
 - `s_rw`
@@ -78,6 +92,15 @@ Parameters controlling the RW2 process:
 - `sd`
 
 - `sd_slope`
+
+- `df`
+
+Supplying a value for `df` gives the random walk t-distributed
+innovations. The AR process is not affected: its innovations stay
+normal. With `df`, the scale of the random walk's innovations is
+labelled `"scale_rw"` rather than `"sd_rw"` in the output of
+[components()](https://bayesiandemography.github.io/bage/reference/components.bage_mod.md).
+See the section on t-distributed innovations below.
 
 Parameters controlling the AR process:
 
@@ -127,15 +150,48 @@ The \\\tau\\ parameter in the random walk has prior \$\$\tau \sim
 \text{N}^+(0, \mathtt{s\\rw}^2)\$\$
 
 Internally, `RW2_AR()` derives a value for \\\omega\\ that gives
-\\\epsilon_j\\ or \\\epsilon\_{u,v}\\ a marginal variance of \\\nu^2\\.
-Parameter \\\nu\\ has a half-normal prior \$\$\nu \sim \text{N}^+(0,
-\mathtt{s\\ar}^2).\$\$
+\\\epsilon_j\\ or \\\epsilon\_{u,v}\\ a marginal variance of
+\\\tilde{\tau}^2\\. Parameter \\\tilde{\tau}\\ has a half-normal prior
+\$\$\tilde{\tau} \sim \text{N}^+(0, \mathtt{s\\ar}^2).\$\$
 
-The correlation coefficients \\\phi_1, \cdots,
-\phi\_{\mathtt{n\\coef}}\\ each have prior
+The AR coefficients \\\phi_1, \cdots, \phi\_{\mathtt{n\\coef}}\\ are
+derived from partial autocorrelations \\r_1, \cdots,
+r\_{\mathtt{n\\coef}}\\. Partial autocorrelation \\r_k\\ is the
+correlation between values \\k\\ steps apart, after removing the effect
+of the values in between. Any set of partial autocorrelations between
+\\-1\\ and \\1\\ gives a stationary AR process, and every stationary AR
+process has exactly one such set. Each partial autocorrelation has prior
 
-\$\$0.5 \phi_k - 0.5 \sim \text{Beta}(\mathtt{shape1},
+\$\$\frac{r_k + 1}{2} \sim \text{Beta}(\mathtt{shape1},
 \mathtt{shape2}).\$\$
+
+Function
+[`components()`](https://generics.r-lib.org/reference/components.html)
+reports the AR coefficients \\\phi_k\\, not the partial
+autocorrelations.
+
+## t-distributed innovations
+
+By default, innovations in the random walk are normally distributed.
+Supplying a value for `df` replaces the normal distribution with a t
+distribution: each term of the form \\\text{N}(m, \tau^2)\\ in the model
+for innovations becomes \\\text{t}\_{\mathtt{df}}(m, \tau^2)\\. Other
+parts of the model, such as initial values, are unaffected.
+
+With t-distributed innovations, most steps in the random walk are
+similar in size to steps with normal innovations, but occasional steps
+are much larger. Setting `df` to small values (especially values of 2 or
+less) can cause
+[fit()](https://bayesiandemography.github.io/bage/reference/fit.bage_mod.md)
+to fail.
+
+When `df` is supplied, \\\tau\\ is a scale parameter, rather than a
+standard deviation, and is labelled `"scale"` rather than `"sd"` in the
+output of
+[components()](https://bayesiandemography.github.io/bage/reference/components.bage_mod.md).
+When `df` is greater than 2, the standard deviation of the innovations
+is \\\tau \sqrt{\mathtt{df} / (\mathtt{df} - 2)}\\. Otherwise it is
+infinite.
 
 ## Constraints
 
@@ -152,7 +208,9 @@ Current options for `con` are:
 
 - `"by"` Only used in interaction terms that include 'along' and 'by'
   dimensions. Within each value of the 'along' dimension, terms across
-  each 'by' dimension are constrained to sum to 0.
+  each 'by' dimension are constrained to sum to 0. When the term is the
+  sum of two series, such as a random walk and a seasonal effect, or a
+  random walk and an AR series, each series sums to zero as well.
 
 ## See also
 
@@ -200,4 +258,18 @@ RW2_AR(sd_slope = 2, n_coef = 3, s_ar = 0.5)
 #>     shape2: 5
 #>      along: NULL
 #>        con: none
+
+## t-distributed innovations in random walk
+RW2_AR(df = 4)
+#>   RW2_AR(df=4) 
+#>       s_rw: 1
+#>         sd: 1
+#>   sd_slope: 1
+#>     n_coef: 2
+#>       s_ar: 1
+#>     shape1: 5
+#>     shape2: 5
+#>      along: NULL
+#>        con: none
+#>         df: 4
 ```

@@ -14,7 +14,7 @@ N(s = 1)
 
 - s:
 
-  Scale for the standard deviation. Default is `1`.
+  Scale for the standard deviation. Default is `1`. Must be positive.
 
 ## Value
 

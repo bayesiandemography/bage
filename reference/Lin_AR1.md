@@ -23,17 +23,19 @@ Lin_AR1(
 
 - s:
 
-  Scale for the innovations in the AR process. Default is `1`.
+  Scale for the prior for the marginal standard deviation of the AR
+  process. Default is `1`. Must be positive.
 
 - shape1, shape2:
 
-  Parameters for beta-distribution prior for coefficients in the AR
-  process. Defaults are `5` and `5`.
+  Parameters for beta-distribution prior for the AR coefficient.
+  Defaults are `5` and `5`. Must be positive.
 
 - min, max:
 
   Minimum and maximum values for autocorrelation coefficient in the AR
-  process. Defaults are `0.8` and `0.98`.
+  process. Defaults are `0.8` and `0.98`. Must lie between `-1` and `1`.
+  The coefficient lies strictly between these values.
 
 - mean_slope:
 
@@ -42,7 +44,7 @@ Lin_AR1(
 - sd_slope:
 
   Standard deviation in the prior for the slope of the line. Larger
-  values imply steeper slopes. Default is 1.
+  values imply steeper slopes. Default is 1. Must be positive.
 
 - along:
 
@@ -64,11 +66,13 @@ If `Lin_AR1()` is used with an interaction, separate lines are
 constructed along the 'along' variable, within each combination of the
 'by' variables.
 
+The 'along' dimension must have length at least 2.
+
 Arguments `min` and `max` can be used to specify the permissible range
 for autocorrelation.
 
-Argument `s` controls the size of the innovations. Smaller values tend
-to give smoother estimates.
+Argument `s` controls the amount of variation. Smaller values for `s`
+tend to shrink the series towards zero.
 
 Argument `sd_slope` controls the slopes of the lines. Larger values can
 give more steeply sloped lines.
@@ -79,7 +83,7 @@ When `Lin_AR1()` is being used with a main effect,
 
 \$\$\beta_j = \alpha_j + \epsilon_j\$\$ \$\$\alpha_j = (j - (J+1)/2)
 \eta\$\$ \$\$\epsilon_j = \phi \epsilon\_{j-1} + \varepsilon_j\$\$
-\$\$\varepsilon \sim \text{N}(0, \omega^2),\$\$
+\$\$\varepsilon_j \sim \text{N}(0, \omega^2),\$\$
 
 and when it is used with an interaction,
 
@@ -108,10 +112,10 @@ Internally, `Lin_AR1()` derives a value for \\\omega\\ that gives
 Parameter \\\tau\\ has a half-normal prior \$\$\tau \sim \text{N}^+(0,
 \mathtt{s}^2),\$\$ where a value for `s` is provided by the user.
 
-Coefficient \\\phi\\ is constrained to lie between `min` and `max`. Its
-prior distribution is \$\$\phi = (\mathtt{max} - \mathtt{min}) \phi' -
-\mathtt{min}\$\$ where \$\$\phi' \sim \text{Beta}(\mathtt{shape1},
-\mathtt{shape2}).\$\$
+Coefficient \\\phi\\ is constrained to lie strictly between `min` and
+`max`. Its prior distribution is \$\$\phi = (\mathtt{max} -
+\mathtt{min}) \phi' + \mathtt{min}\$\$ where \$\$\phi' \sim
+\text{Beta}(\mathtt{shape1}, \mathtt{shape2}).\$\$
 
 ## Constraints
 
@@ -128,7 +132,9 @@ Current options for `con` are:
 
 - `"by"` Only used in interaction terms that include 'along' and 'by'
   dimensions. Within each value of the 'along' dimension, terms across
-  each 'by' dimension are constrained to sum to 0.
+  each 'by' dimension are constrained to sum to 0. When the term is the
+  sum of two series, such as a random walk and a seasonal effect, or a
+  random walk and an AR series, each series sums to zero as well.
 
 ## References
 
