@@ -162,7 +162,7 @@ mod_gdp_dens
 #>    1000     time     age    nlminb
 #> 
 #>  time_total time_max time_draw iter converged
-#>        0.79     0.30      0.27   30      TRUE
+#>        0.81     0.32      0.27   30      TRUE
 ```
 
 To obtain estimates of the coefficients (ie estimates of the
@@ -275,7 +275,7 @@ mod_dragon_age
 #>    1000     time     age    nlminb
 #> 
 #>  time_total time_max time_draw iter converged
-#>        0.61     0.20      0.38   22      TRUE
+#>        0.43     0.20      0.21   22      TRUE
 ```
 
 Rather than a single dragon-year coefficient, we have a coefficient for

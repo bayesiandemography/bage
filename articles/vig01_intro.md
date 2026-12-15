@@ -206,7 +206,7 @@ mod
 #>    1000     year     age           sex    nlminb
 #> 
 #>  time_total time_max time_draw iter converged
-#>        0.41     0.16      0.20   11      TRUE
+#>        0.42     0.17      0.20   11      TRUE
 ```
 
 Among other things, a new row appears at the bottom of the printout,
@@ -542,7 +542,7 @@ mod_births
 #>    1000     time     age    nlminb
 #> 
 #>  time_total time_max time_draw iter converged
-#>        1.26     0.70      0.49   23      TRUE
+#>        1.28     0.73      0.47   23      TRUE
 ```
 
 ## 7 Covariates

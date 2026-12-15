@@ -219,7 +219,7 @@ mod
 #>    1000     time     age           sex    nlminb
 #> 
 #>  time_total time_max time_draw iter converged
-#>        0.17     0.09      0.06   17      TRUE
+#>        0.17     0.09      0.07   17      TRUE
 #> 
 
 ## original data, plus imputed values for outcome
@@ -287,6 +287,6 @@ mod
 #>    1000     time     age           sex    nlminb
 #> 
 #>  time_total time_max time_draw iter converged
-#>        0.38     0.20      0.16   17      TRUE
+#>        0.39     0.19      0.18   17      TRUE
 #> 
 ```

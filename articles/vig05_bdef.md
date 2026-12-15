@@ -161,7 +161,7 @@ mod
 #>    1000     time    nlminb
 #> 
 #>  time_total time_max time_draw iter converged
-#>        0.29     0.15      0.10   14      TRUE
+#>        0.30     0.16      0.11   14      TRUE
 ```
 
 ### 2.3 Extracting parameter estimates
