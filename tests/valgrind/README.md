@@ -78,8 +78,7 @@ three jobs, in parallel. It runs only when triggered by hand. Either:
   gh run watch -R bayesiandemography/bage
   ```
 
-A run takes one to two hours. Most of the time in the sanitizer jobs
-goes on compiling bage's dependencies from source.
+A run takes about 15 minutes.
 
 ### Valgrind
 
