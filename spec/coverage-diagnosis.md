@@ -462,3 +462,50 @@ up within the windows and one 20-year slope misses it. So RW2_AR is
 too wide and `Lin_AR` too narrow. The truth lies between φ = 0 and
 φ = 1, and the slope needs to adapt locally, as a mean-reverting
 slope would.
+
+### Prototype of a mean-reverting slope (2026-12-16)
+
+Script: `dev/coverage/check-covid-phi.R`. The proposed prior replaces
+the RW2 slope α_t = τ_t − τ_{t−1} of `RW2_AR`'s trend with an AR1
+around a long-run slope D: α_t − D = φ(α_{t−1} − D) + ε_t. The
+prototype does not implement the prior. It works as follows:
+
+1. Fit `RW2_AR`.
+2. For each posterior draw of the trend and each fixed φ, draw D and
+   the innovation sd from their posterior given that draw (flat
+   priors).
+3. Forecast the trend.
+4. Rescale expected yearly deaths by exp(τ_new − τ_old), which is
+   exact because the year main effect is common to all cells in a
+   year. Draw Poisson deaths.
+
+The trend was estimated under the RW2 prior, and the other terms are
+not refitted. On one window, φ = 1 reproduces the standard forecast.
+The run covered all 35 countries, with 20-year windows starting
+every fourth year (288 windows), `strong_strong`, and no errors.
+
+| φ | 90% coverage h1–h6 | 50% coverage h1–h6 | 90% width h6 | abs error h6 | pooled 90% | pooled 50% | pooled abs error |
+|---|---|---|---|---|---|---|---|
+| standard | 0.88–0.95, rising | 0.49–0.58 | 35.2 | 6.5 | 0.922 | 0.536 | 4.32 |
+| 0 | 0.87–0.78, falling | 0.46–0.38 | 16.9 | 5.5 | 0.817 | 0.430 | 3.81 |
+| 0.5 | 0.87–0.82 | 0.49–0.42 | 19.0 | 5.4 | 0.843 | 0.466 | 3.74 |
+| 0.75 | 0.87–0.90, flat | 0.48–0.51, flat | 23.9 | 5.7 | 0.881 | 0.499 | 3.90 |
+| 0.9 | 0.88–0.92 | 0.49–0.57 | 30.4 | 6.3 | 0.908 | 0.531 | 4.24 |
+| 1 | 0.87–0.93, rising | 0.48–0.56 | 32.2 | 6.6 | 0.911 | 0.528 | 4.35 |
+
+- At φ = 0.75, coverage is about flat across horizons and close to
+  nominal at both levels. Six-year intervals are a third narrower
+  than the standard ones.
+- Lower φ also gives more accurate point forecasts. Mean absolute
+  error at h6 is 5.4–5.7% for φ ≤ 0.75 against 6.5% for the standard
+  forecast. Reverting to the long-run slope beats extrapolating the
+  recent slope.
+- In the Baltics and GRC, 90% coverage is 0.83 at φ = 0.75 against
+  0.85 for the standard forecast. In the other countries it is 0.89
+  against 0.93.
+- As φ → 1, D's posterior sd grows like 1/(1 − φ). With flat priors a
+  few draws exploded (Poisson means above 1e8 at φ = 0.95). The real
+  prior needs a proper prior on D.
+- In the real prior, φ is estimated, not fixed. These results suggest
+  centring its prior near 0.75. With 20 years of data, φ will be
+  weakly identified, so the prior will matter.
