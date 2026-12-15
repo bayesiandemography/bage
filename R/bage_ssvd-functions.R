@@ -46,8 +46,9 @@ get_matrix_or_offset_svd <- function(ssvd,
         msg_valid <- "Valid values for {.var v} with {.arg {nm_ssvd}} are: {.val {versions}}."
       else
         msg_valid <- "Only valid value for {.var v} with {.arg {nm_ssvd}} is {.val {versions}}."
-      cli::cli_abort(c("Invalid value for version parameter {.var v}.",
-                       i = msg_valid))
+      abort_msg(c("Invalid value for version parameter {.var v}.",
+                  i = msg_valid),
+                call = user_frame())
     }
   }
   is_version <- data[["version"]] == v
@@ -62,7 +63,7 @@ get_matrix_or_offset_svd <- function(ssvd,
     val <- get(nm)
     is_dup <- duplicated(val)
     if (any(is_dup))
-      cli::cli_abort("Internal error: {.arg {nm}} has duplicates.")
+      abort_msg("{.arg {nm}} has duplicates.", .internal = TRUE)
   }
   ## determine type of SVD required
   if (agesex %in% c("age", "age:other"))
@@ -72,42 +73,46 @@ get_matrix_or_offset_svd <- function(ssvd,
     type_req <- if (joint) "joint" else "indep"
   }
   else
-    cli::cli_abort("Internal error: unexpected value for {.var agesex}.") ## nocov
+    abort_msg("unexpected value for {.var agesex}.", .internal = TRUE) ## nocov
   ## find matched age labels
   is_type_req <- type == type_req
   labels_age_type <- labels_age[is_type_req]
   labels_age_clean <- tryCatch(poputils::reformat_age(levels_age, factor = FALSE),
                                error = function(e) e)
   if (inherits(labels_age_clean, "error"))
-    cli::cli_abort(c("Unable to parse age labels when processing SVD prior.",
-                     i = labels_age_clean[["message"]]))
+    abort_msg(c("Unable to parse age labels when processing SVD prior.",
+                i = labels_age_clean[["message"]]),
+              call = user_frame())
   is_matched <- vapply(labels_age_type,
                        setequal,
                        TRUE,
                        y = labels_age_clean)
   if (!any(is_matched))
-    cli::cli_abort(c(paste("Unable to align age labels from {.arg data} with",
-                           "age labels from {.arg ssvd}."),
-                     i = "Age labels from {.arg data} before re-formatting: {levels_age}.",
-                     i = "Age labels from {.arg data} after re-formatting: {labels_age_clean}."))
+    abort_msg(c(paste("Unable to align age labels from {.arg data} with",
+                      "age labels from {.arg ssvd}."),
+                i = "Age labels from {.arg data} before re-formatting: {levels_age}.",
+                i = "Age labels from {.arg data} after re-formatting: {labels_age_clean}."),
+              call = user_frame())
   i_matched <- which(is_matched)
   ## if sex/gender present, make sure that sex/gender labels match
   if (type_req %in% c("joint", "indep")) {
     labels_sexgender_clean <- tryCatch(poputils::reformat_sex(levels_sexgender, factor = FALSE),
                                        error = function(e) e)
     if (inherits(labels_sexgender_clean, "error"))
-      cli::cli_abort(c("Unable to parse sex/gender labels when processing SVD prior.",
-                       i = labels_sexgender_clean[["message"]]))
+      abort_msg(c("Unable to parse sex/gender labels when processing SVD prior.",
+                  i = labels_sexgender_clean[["message"]]),
+                call = user_frame())
     labels_sexgender_type <- labels_sexgender[is_type_req][[i_matched]]
     if (!setequal(labels_sexgender_type, labels_sexgender_clean))
-      cli::cli_abort(c(paste("Unable to align sex/gender labels from {.arg data} with",
-                             "sex/gender labels from {.arg ssvd}."),
-                       i = paste("Sex/gender labels from {.arg data} before re-formatting:",
-                                 "{levels_sexgender}."),
-                       i = paste("Sex/gender labels from {.arg data} after re-formatting:",
-                                 "{labels_sexgender_clean}."),
-                       i = paste("Sex/gender labels from {.arg ssvd}:",
-                                 "{unique(labels_sexgender_type)}.")))
+      abort_msg(c(paste("Unable to align sex/gender labels from {.arg data} with",
+                        "sex/gender labels from {.arg ssvd}."),
+                  i = paste("Sex/gender labels from {.arg data} before re-formatting:",
+                            "{levels_sexgender}."),
+                  i = paste("Sex/gender labels from {.arg data} after re-formatting:",
+                            "{labels_sexgender_clean}."),
+                  i = paste("Sex/gender labels from {.arg ssvd}:",
+                            "{unique(labels_sexgender_type)}.")),
+                call = user_frame())
   }
   ## extract matrix or offset
   if (get_matrix) {
@@ -173,7 +178,7 @@ get_n_comp <- function(ssvd) {
   if (i == 0L)
     i <- match("joint", type, nomatch = 0L)
   if (i == 0L)
-    cli::cli_abort("Internal error: Object does not have 'total' or 'joint'.")
+    abort_msg("Object does not have 'total' or 'joint'.", .internal = TRUE)
   matrix_total <- matrix[[i]]
   n_col(matrix_total)
 }

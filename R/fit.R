@@ -91,7 +91,8 @@ fit_default <- function(mod,
     if (is_fitted(mod))
       oldpar <- mod[["oldpar"]]
     else
-      cli::cli_abort("{.arg start_oldpar} is {.val {start_oldpar}} but model has not been fitted.")
+      abort_msg("{.arg start_oldpar} is {.val {start_oldpar}} but model has not been fitted.",
+                call = user_frame())
   }
   mod <- unfit(mod)
   data <- make_fit_data(mod = mod, aggregate = aggregate)
@@ -168,9 +169,11 @@ fit_inner_outer <- function(mod,
                             max_jitter,
                             start_oldpar) {
   if (start_oldpar)
-    cli::cli_abort("{.arg start_oldpar} must be {.val {FALSE}} when using \"inner-outer\" method.")
+    abort_msg("{.arg start_oldpar} must be {.val {FALSE}} when using \"inner-outer\" method.",
+              call = user_frame())
   if (has_datamod(mod))
-    cli::cli_abort("\"inner-outer\" method cannot be used with models that include a data model.")
+    abort_msg("\"inner-outer\" method cannot be used with models that include a data model.",
+              call = user_frame())
   if (is.null(vars_inner))
     vars_inner <- make_vars_inner(mod)
   else
@@ -597,7 +600,7 @@ optimize_adfun <- function(f,
                            map,
                            is_test_nonconv) {
   if (!(optimizer %in% c("multi", "nlminb", "BFGS", "CG")))
-    cli::cli_abort("Internal error: {.val {optimizer}} is not a valid value for {.arg optimizer}.")
+    abort_msg("{.val {optimizer}} is not a valid value for {.arg optimizer}.", .internal = TRUE)
   with_optimizer_error({
     if (optimizer == "multi") {
       out <- optimize_nlminb(f = f, quiet = quiet)
@@ -650,10 +653,10 @@ with_optimizer_error <- function(expr) {
            error = function(e) {
              if (inherits(e, "bage_error_optimizer"))
                stop(e)
-             rlang::abort(message = "Optimizer failed.",
-                          class = "bage_error_optimizer",
-                          optimizer_message = conditionMessage(e),
-                          call = NULL)
+             abort_msg(message = "Optimizer failed.",
+                       class = "bage_error_optimizer",
+                       optimizer_message = conditionMessage(e),
+                       call = NULL)
            })
 }
 

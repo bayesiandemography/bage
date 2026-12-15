@@ -1453,10 +1453,11 @@ fit.bage_mod <- function(object,
     formula <- object[["formula"]]
     nm_outcome_data <- get_nm_outcome_data(object)
     nms_data <- names(object[["data"]])
-    cli::cli_abort(c("Outcome variable {.var {nm_outcome_data}} is not in {.arg data}.",
-                     "*" = "A model can only be fitted if {.arg data} includes the outcome.",
-                     "*" = "Formula: {.code {deparse1(formula)}}.",
-                     "*" = "Variables in {.arg data}: {.var {nms_data}}."))
+    abort_msg(c("Outcome variable {.var {nm_outcome_data}} is not in {.arg data}.",
+                "*" = "A model can only be fitted if {.arg data} includes the outcome.",
+                "*" = "Formula: {.code {deparse1(formula)}}.",
+                "*" = "Variables in {.arg data}: {.var {nms_data}}."),
+              call = user_frame())
   }
   check_mod_has_obs(object)
   method <- match.arg(method)
@@ -1464,7 +1465,8 @@ fit.bage_mod <- function(object,
   check_flag(x = quiet, nm_x = "quiet")
   check_number(x = max_jitter, nm_x = "max_jitter")
   if (max_jitter < 0)
-    cli::cli_abort("{.arg max_jitter} is negative.")
+    abort_msg("{.arg max_jitter} is negative.",
+              call = user_frame())
   check_flag(x = start_oldpar, nm_x = "start_oldpar")
   check_has_no_dots(...)
   call <- rlang::current_env()
@@ -1486,16 +1488,16 @@ fit.bage_mod <- function(object,
                       max_jitter = max_jitter,
                       vars_inner = vars_inner)
     else
-      cli::cli_abort("Internal error: Unexpected value for {.arg method}.") ## nocov
+      abort_msg("Unexpected value for {.arg method}.", .internal = TRUE) ## nocov
   },
   bage_error_optimizer = function(e) {
     optimizer_message <- e[["optimizer_message"]]
-    cli::cli_abort(c("Can't find the maximum of the log posterior.",
-                     "*" = "The optimizer stopped with an error: {.val {optimizer_message}}.",
-                     "*" = paste("This often happens when the data contain too little",
-                                 "information for the model, eg when all counts are 0,",
-                                 "or when the outcome does not vary.")),
-                   call = call)
+    abort_msg(c("Can't find the maximum of the log posterior.",
+                "*" = "The optimizer stopped with an error: {.val {optimizer_message}}.",
+                "*" = paste("This often happens when the data contain too little",
+                            "information for the model, eg when all counts are 0,",
+                            "or when the outcome does not vary.")),
+              call = call)
   },
   bage_error_chol = function(e) {
     abort_chol_failed(max_jitter = e[["max_jitter"]], call = call)
@@ -1729,8 +1731,9 @@ forecast.bage_mod <- function(object,
                       output = output,
                       include_estimates = include_estimates)
   if (is.null(var_time))
-    cli::cli_abort(c("Can't forecast when time variable not identified.",
-                     i = "Use {.fun set_var_time} to identify time variable?"))
+    abort_msg(c("Can't forecast when time variable not identified.",
+                i = "Use {.fun set_var_time} to identify time variable?"),
+              call = user_frame())
   check_along_is_time(object)
   if (!quiet && is_not_testing_or_snapshot())
     cli::cli_progress_message("{.fun components} for past values...") # nocov
@@ -1739,11 +1742,13 @@ forecast.bage_mod <- function(object,
   has_newdata <- !is.null(newdata)
   has_labels <- !is.null(labels)
   if (has_newdata && has_labels)
-    cli::cli_abort(c("Values supplied for {.arg newdata} and for {.arg labels}.",
-                     i = paste("Please supply a value for {.arg newdata}",
-                               "or for {.arg labels} but not for both.")))
+    abort_msg(c("Values supplied for {.arg newdata} and for {.arg labels}.",
+                i = paste("Please supply a value for {.arg newdata}",
+                          "or for {.arg labels} but not for both.")),
+              call = user_frame())
   if (!has_newdata && !has_labels)
-    cli::cli_abort("No value supplied for {.arg newdata} or for {.arg labels}.")
+    abort_msg("No value supplied for {.arg newdata} or for {.arg labels}.",
+              call = user_frame())
   if (has_newdata) {
     data_forecast <- make_data_forecast_newdata(mod = object,
                                                 newdata = newdata)
@@ -1820,7 +1825,7 @@ forecast.bage_mod <- function(object,
     }
   }
   else
-    cli::cli_abort("Internal error: Unexpected value for {.arg output}.") ## nocov
+    abort_msg("Unexpected value for {.arg output}.", .internal = TRUE) ## nocov
   ans
 }
 
@@ -2102,7 +2107,7 @@ get_fun_ag_outcome.bage_mod <- function(mod) sum
 ## HAS_TESTS
 #' @export
 get_fun_ag_outcome.bage_mod_norm <- function(mod) {
-  cli::cli_abort("Normal outcomes are aggregated with a weighted mean.", .internal = TRUE)
+  abort_msg("Normal outcomes are aggregated with a weighted mean.", .internal = TRUE)
 }
 
 
@@ -2626,8 +2631,8 @@ make_expected_obs.bage_mod_pois <- function(mod, components, expected) {
                                           expected = expected)
     }
     else {
-      cli::cli_abort(paste("Internal error: Can't handle data model",
-                           "with class {.cls {class(datamod)}}"))
+      abort_msg(paste("Can't handle data model",
+                      "with class {.cls {class(datamod)}}."), .internal = TRUE)
     }
   }
   ans
@@ -2646,8 +2651,8 @@ make_expected_obs.bage_mod_binom <- function(mod, components, expected) {
                                  expected = expected)
   }
   else {
-    cli::cli_abort(paste("Internal error: Can't handle data model",
-                         "with class {.cls {class(datamod)}}"))
+    abort_msg(paste("Can't handle data model",
+                    "with class {.cls {class(datamod)}}."), .internal = TRUE)
   }
 }
 
@@ -3465,7 +3470,7 @@ replicate_data.bage_mod_pois <- function(x, condition_on = NULL, n = 19) {
                           expected = expected,
                           disp = disp)
   else
-    cli::cli_abort("Internal error: Invalid value for 'condition_on'.") ## nocov
+    abort_msg("Invalid value for 'condition_on'.", .internal = TRUE) ## nocov
   if (has_datamod_offset) { ## implies 'has_disp' is FALSE
     offset <- draw_offset_true_given_obs(datamod = datamod,
                                          nm_distn = nm_distn,
@@ -3539,7 +3544,7 @@ replicate_data.bage_mod_binom <- function(x, condition_on = NULL, n = 19) {
                           expected = expected,
                           disp = disp)
   else
-    cli::cli_abort("Internal error: Invalid value for 'condition_on'.") ## nocov
+    abort_msg("Invalid value for 'condition_on'.", .internal = TRUE) ## nocov
   y_rep <- rbinom_guarded(size = offset, prob = fitted)
   if (has_datamod) {
     y_rep <- draw_outcome_obs_given_true(datamod = datamod,
@@ -3564,9 +3569,10 @@ replicate_data.bage_mod_binom <- function(x, condition_on = NULL, n = 19) {
 replicate_data.bage_mod_norm <- function(x, condition_on = NULL, n = 19) {
   check_old_version(x = x, nm_x = "x")
   if (!is.null(condition_on))
-    cli::cli_warn(c("Ignoring value for {.arg condition_on}.",
-                    i = paste("No need to choose which values to condition on",
-                              "when {.arg x} created with {.fun mod_norm}.")))
+    warn_msg(c("Ignoring value for {.arg condition_on}.",
+               i = paste("No need to choose which values to condition on",
+                         "when {.arg x} created with {.fun mod_norm}.")),
+             call = user_frame())
   check_n(n = n, nm_n = "n")
   check_is_fitted(x = x, nm_x = "x")
   data <- x[["data"]]

@@ -2992,10 +2992,11 @@ forecast_term.bage_prior <- function(prior,
                                      components,
                                      labels_forecast) {
   nm <- dimnames_to_nm(dimnames_term)
-  cli::cli_abort(c("Can't forecast term {.val {nm}}.",
-                   i = "Term {.val {nm}} has a {.val {str_nm_prior(prior)}} prior.",
-                   i = "Terms with a {.val {str_nm_prior(prior)}} prior cannot be forecasted.",
-                   i = "For a list of priors that can be forecasted, see {.topic bage::priors}."))
+  abort_msg(c("Can't forecast term {.val {nm}}.",
+              i = "Term {.val {nm}} has a {.val {str_nm_prior(prior)}} prior.",
+              i = "Terms with a {.val {str_nm_prior(prior)}} prior cannot be forecasted.",
+              i = "For a list of priors that can be forecasted, see {.topic bage::priors}."),
+            call = user_frame())
 }
 
 ## HAS_TESTS
@@ -6667,9 +6668,10 @@ is_prior_ok_for_term.bage_prior_known <- function(prior,
   length_effect <- prod(lengths(dimnames_term))
   if (n_values != length_effect) {
     str <- str_call_prior(prior)
-    cli::cli_abort(c("{.var {str}} prior for {.var {nm}} term invalid.",
-                     i = "Prior specifies {n_values} element{?s}.",
-                     i = "{.var {nm}} has {length_effect} element{?s}."))
+    abort_msg(c("{.var {str}} prior for {.var {nm}} term invalid.",
+                i = "Prior specifies {n_values} element{?s}.",
+                i = "{.var {nm}} has {length_effect} element{?s}."),
+              call = user_frame())
   }
   invisible(TRUE)
 }

@@ -753,10 +753,11 @@ make_dimnames_terms <- function(formula, data) {
       if (i_length_1 > 0L) {
         nm <- nms_vars_term[[i_length_1]]
         val <- data[[nm]][[1L]]
-        cli::cli_abort(c("{.arg formula} includes variable with single value.",
-                         i = "Variable: {.var {nm}}.",
-                         i = "Value: {.val {val}}.",
-                         i = "Formula: {.code {deparse1(formula)}}."))
+        abort_msg(c("{.arg formula} includes variable with single value.",
+                    i = "Variable: {.var {nm}}.",
+                    i = "Value: {.val {val}}.",
+                    i = "Formula: {.code {deparse1(formula)}}."),
+                  call = user_frame())
       }
       ans_terms[[i_term]] <- dimnames
     }
@@ -1241,9 +1242,10 @@ align_covariates_to_estimation <- function(formula, data, data_est) {
     x_est <- data_est[[nm]]
     s <- stats::sd(x_est, na.rm = TRUE)
     if (isTRUE(s == 0))
-      cli::cli_abort(c("{.arg formula} includes numeric variable with standard deviation 0.",
-                       i = "Variable: {.var {nm}}.",
-                       i = "Formula: {.code {deparse1(formula)}}."))
+      abort_msg(c("{.arg formula} includes numeric variable with standard deviation 0.",
+                  i = "Variable: {.var {nm}}.",
+                  i = "Formula: {.code {deparse1(formula)}}."),
+                call = user_frame())
     x_scaled <- scale(x_est)
     center <- attr(x_scaled, "scaled:center")
     sc <- attr(x_scaled, "scaled:scale")
@@ -1331,9 +1333,10 @@ make_matrix_covariates <- function(formula, data, rows, data_est = NULL) {
     for (nm in nms_numeric) {
       s <- stats::sd(data[[nm]], na.rm = TRUE)
       if (isTRUE(s == 0))
-        cli::cli_abort(c("{.arg formula} includes numeric variable with standard deviation 0.",
-                         i = "Variable: {.var {nm}}.",
-                         i = "Formula: {.code {deparse1(formula)}}."))
+        abort_msg(c("{.arg formula} includes numeric variable with standard deviation 0.",
+                    i = "Variable: {.var {nm}}.",
+                    i = "Formula: {.code {deparse1(formula)}}."),
+                  call = user_frame())
     }
     standardize <- function(x) as.numeric(scale(x))
     data[is_standardize] <- lapply(data[is_standardize], standardize)
@@ -1359,7 +1362,7 @@ make_matrix_covariates <- function(formula, data, rows, data_est = NULL) {
       formula <- stats::update(formula, ~ . + 1)
     ans <- sparse_model_matrix_keep_na(formula = formula, data = data)
     if (!identical(colnames(ans)[[1L]], "(Intercept)"))
-      cli::cli_abort("Internal error: First column is not intercept.")  # nocov
+      abort_msg("First column is not intercept.", .internal = TRUE)  # nocov
     ans <- ans[, -1L, drop = FALSE]
   }
   if (!is.null(rows))
@@ -1789,11 +1792,13 @@ make_rows <- function(data, rows) {
   }
   x <- rlang::eval_tidy(rows, data = data)
   if (!is.atomic(x) || !is.null(dim(x))) {
-    cli::cli_abort("{.arg rows} must evaluate to an atomic vector.")
+    abort_msg("{.arg rows} must evaluate to an atomic vector.",
+              call = user_frame())
   }
   ## no NAs
   if (anyNA(x))
-    cli::cli_abort("{.arg rows} has {.val {NA}}.")
+    abort_msg("{.arg rows} has {.val {NA}}.",
+              call = user_frame())
   # logical selector
   if (is.logical(x)) {
     x <- vctrs::vec_recycle(x, n, x_arg = "rows")
@@ -1805,24 +1810,28 @@ make_rows <- function(data, rows) {
     x <- vctrs::vec_cast(x, integer(), x_arg = "rows")
     # disallow 0
     if (any(x == 0L)) {
-      cli::cli_abort("{.arg rows} must not contain 0.")
+      abort_msg("{.arg rows} must not contain 0.",
+                call = user_frame())
     }
     # disallow mixing positive/negative
     has_pos <- any(x > 0L)
     has_neg <- any(x < 0L)
     if (has_pos && has_neg) {
-      cli::cli_abort("{.arg rows} mixes positive and negative row numbers.")
+      abort_msg("{.arg rows} mixes positive and negative row numbers.",
+                call = user_frame())
     }
     # out-of-bounds is an error (strict)
     if (any(x < -n | x > n)) {
-      cli::cli_abort(c("{.arg rows} has invalid row numbers.",
-                       i = "Valid row numbers are between 1 and {n}."))
+      abort_msg(c("{.arg rows} has invalid row numbers.",
+                  i = "Valid row numbers are between 1 and {n}."),
+                call = user_frame())
     }
     # disallow duplicates
     is_dup <- duplicated(abs(x))
     if (any(is_dup)) {
-      cli::cli_abort(c("{.arg rows} must not contain duplicated indices.",
-                       i = "Duplicates: {toString(unique(abs(x)[is_dup]))}."))
+      abort_msg(c("{.arg rows} must not contain duplicated indices.",
+                  i = "Duplicates: {toString(unique(abs(x)[is_dup]))}."),
+                call = user_frame())
     }
     if (has_pos) {
       return(x)
@@ -1832,8 +1841,9 @@ make_rows <- function(data, rows) {
     keep <- setdiff(seq_len(n), drop)
     return(keep)
   }
-  cli::cli_abort(c("{.arg rows} must evaluate to a logical vector or a numeric index vector.",
-                   i = "{.arg rows} evaluates to {.type {vctrs::vec_ptype_full(x)}}."))
+  abort_msg(c("{.arg rows} must evaluate to a logical vector or a numeric index vector.",
+              i = "{.arg rows} evaluates to {.type {vctrs::vec_ptype_full(x)}}."),
+            call = user_frame())
 }
 
 
@@ -2013,22 +2023,25 @@ make_use_term <- function(mod, vars_inner) {
   in_vars <- vars_inner %in% vars
   n_not_in_mod <- sum(!in_vars)
   if (n_not_in_mod > 0L) {
-    cli::cli_abort(c(paste("{.arg vars_inner} has {cli::qty(n_not_in_mod)} variable{?s}",
-                           "not found in model."),
-                     i = "{.arg vars_inner}: {.val {vars_inner}}.",
-                     i = "Variables in model: {.val {vars}}."))
+    abort_msg(c(paste("{.arg vars_inner} has {cli::qty(n_not_in_mod)} variable{?s}",
+                      "not found in model."),
+                i = "{.arg vars_inner}: {.val {vars_inner}}.",
+                i = "Variables in model: {.val {vars}}."),
+              call = user_frame())
   }
   ans <- apply(factors > 0, 2L, function(i) all(vars[i] %in% vars_inner))
   terms_model <- setdiff(nms_priors, "(Intercept)")
   if (!any(ans))
-    cli::cli_abort(c("No terms in model can be formed from {.arg vars_inner}.",
-                     i = "Terms in model: {.val {terms_model}}.",
-                     i = "{.arg var_inner}: {.val {vars_inner}}."))
+    abort_msg(c("No terms in model can be formed from {.arg vars_inner}.",
+                i = "Terms in model: {.val {terms_model}}.",
+                i = "{.arg var_inner}: {.val {vars_inner}}."),
+              call = user_frame())
   if (all(ans))
-    cli::cli_abort(c("All terms in model can be formed from {.arg vars_inner}.",
-                     i = "No terms left over to use in 'outer' model.",
-                     i = "Terms in model: {.val {terms_model}}.",
-                     i = "{.arg var_inner}: {.val {vars_inner}}."))
+    abort_msg(c("All terms in model can be formed from {.arg vars_inner}.",
+                i = "No terms left over to use in 'outer' model.",
+                i = "Terms in model: {.val {terms_model}}.",
+                i = "{.arg var_inner}: {.val {vars_inner}}."),
+              call = user_frame())
   has_intercept <- attr(terms_formula, "intercept")
   if (has_intercept)
     ans <- c(TRUE, ans)
@@ -2129,12 +2142,13 @@ make_vars_inner <- function(mod) {
            var_time)
   if (is.null(ans)) {
     nms_terms <- names(dimnames_terms)
-    cli::cli_abort(c("Unable to infer {.arg vars_inner}.",
-                     i = "Model term{?s}: {.val {nms_terms}}.",
-                     i = paste("Use {.fun set_var_age}, {.fun set_var_sexgender}",
-                               "{.fun set_var_time} to specify age, sex/gender,",
-                               "and time variables?"),
-                     i = "Or use other variables?"))
+    abort_msg(c("Unable to infer {.arg vars_inner}.",
+                i = "Model term{?s}: {.val {nms_terms}}.",
+                i = paste("Use {.fun set_var_age}, {.fun set_var_sexgender}",
+                          "{.fun set_var_time} to specify age, sex/gender,",
+                          "and time variables?"),
+                i = "Or use other variables?"),
+              call = user_frame())
   }
   if (length(ans) < 3L)
     cli::cli_alert("Setting {.arg vars_inner} to {.val {ans}}.")

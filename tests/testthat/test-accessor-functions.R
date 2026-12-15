@@ -13,7 +13,7 @@ test_that("'get_from_comp_coef' works", {
                    components[[".fitted"]][[7]])
   expect_error(get_from_comp_coef(components = components,
                                   term = "sex"),
-               "Internal error")
+               "internal error")
 })
 
 ## 'get_from_comp_effect' -----------------------------------------------------
@@ -30,7 +30,7 @@ test_that("'get_from_comp_effect' works", {
                    components[[".fitted"]][1:5])
   expect_error(get_from_comp_effect(components = components,
                                     term = "sex"),
-               "Internal error")
+               "internal error")
 })
 
 ## 'get_from_comp_error' -----------------------------------------------------
@@ -47,7 +47,7 @@ test_that("'get_from_comp_error' works", {
                    components[[".fitted"]][1:5])
   expect_error(get_from_comp_error(components = components,
                                    term = "sex"),
-               "Internal error")
+               "internal error")
 })
 
 ## 'get_from_comp_sd' ---------------------------------------------------------
@@ -105,7 +105,7 @@ test_that("'get_from_comp_sd_ar' works", {
                    components[[".fitted"]][[7]])
   expect_error(get_from_comp_sd_ar(components = components,
                                    term = "sex"),
-               "Internal error")
+               "internal error")
 })
 
 ## 'get_from_comp_sd_rw' ----------------------------------------------------
@@ -155,7 +155,7 @@ test_that("'get_from_comp_sd_seas' works", {
                    components[[".fitted"]][[7]])
   expect_error(get_from_comp_sd_seas(components = components,
                                      term = "sex"),
-               "Internal error")
+               "internal error")
 })
 
 test_that("'get_from_comp_season' works", {
@@ -170,7 +170,7 @@ test_that("'get_from_comp_season' works", {
                    components[[".fitted"]][6:10])
   expect_error(get_from_comp_season(components = components,
                                     term = "sex"),
-               "Internal error")
+               "internal error")
 })
 
 test_that("'get_from_comp_slope' works", {
@@ -185,7 +185,7 @@ test_that("'get_from_comp_slope' works", {
                    components[[".fitted"]][7])
   expect_error(get_from_comp_slope(components = components,
                                    term = "sex"),
-               "Internal error")
+               "internal error")
 })
 
 test_that("'get_from_comp_svd' works", {
@@ -200,7 +200,7 @@ test_that("'get_from_comp_svd' works", {
                    components[[".fitted"]][6:8])
   expect_error(get_from_comp_svd(components = components,
                                  term = "sex"),
-               "Internal error")
+               "internal error")
 })
 
 test_that("'get_from_comp_trend' works", {
@@ -215,7 +215,7 @@ test_that("'get_from_comp_trend' works", {
                    components[[".fitted"]][11:15])
   expect_error(get_from_comp_trend(components = components,
                                     term = "sex"),
-               "Internal error")
+               "internal error")
 })
 
 

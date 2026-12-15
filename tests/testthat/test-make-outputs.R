@@ -639,7 +639,7 @@ test_that("'impute_outcome_true' raises error with invalid nm_distn", {
                                    offset = offset,
                                    expected = expected,
                                    disp = disp),
-               "Internal error: Invalid value")
+               "Invalid value")
 })
 
 
@@ -1961,7 +1961,7 @@ test_that("'make_levels_svd_by' throws error when prior does not have along dime
                                      var_time = var_time,
                                      var_age = var_age,
                                   var_sexgender = var_sexgender),
-               "Internal error: Prior does not")
+               "Prior does not")
 })
 
 
@@ -2882,7 +2882,7 @@ test_that("'make_point_est_effects' throws correct error when not fitted", {
                   data = data,
                   exposure = popn)
   expect_error(make_point_est_effects(mod),
-               "Internal error: Model not fitted.")
+               "Model not fitted.")
 })
 
 
@@ -3296,7 +3296,7 @@ test_that("'rescale_components' raises correct error if mod not normal", {
   components <- components(mod, quiet = TRUE)
   expect_error(rescale_components(components = components,
                                   mod = mod),
-               "Internal error: `mod` has class")
+               "`mod` has class")
 })  
 
 
@@ -3351,13 +3351,13 @@ test_that("'sort_components' raises correct effor with invalid component", {
                                 "time",         "season", "2000",
                                 "sex",          "wrong",    "sd")
   expect_error(sort_components(components, mod = mod),
-               "Internal error: \"wrong\" not a valid value for `component`.")
+               "\"wrong\" not a valid value for `component`.")
   components <- tibble::tribble(~term,         ~component, ~level,
                                 "(Intercept)", "effect",   "(Intercept)",
                                 "time",         "season", "2000",
                                 "wrong",          "effect",    "sd")
   expect_error(sort_components(components, mod = mod),
-               "Internal error: \"wrong\" not a valid value for `term`.")
+               "\"wrong\" not a valid value for `term`.")
 })
 
 

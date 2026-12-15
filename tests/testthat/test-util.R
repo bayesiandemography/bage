@@ -1040,7 +1040,7 @@ test_that("'rbinom_guarded' throws error when size, prob different lengths", {
   prob <- rvec::rvec_dbl(matrix(runif(n = 200), nrow = 10))
   size <- rpois(n = 9, lambda = 10)
   expect_error(rbinom_guarded(size = size, prob = prob),
-               "Internal error")
+               "internal error")
 })
 
 
@@ -1135,7 +1135,7 @@ test_that("rmvn_from_sparse_CH throws error with invalid CH", {
   mu     <- seq_len(n) * 0.1
   n_draw <- 200L
   expect_error(rmvn_from_sparse_CH(CH = "wrong", mu = mu, n_draw = n_draw, prec = Q),
-               "Internal error")
+               "internal error")
 })
 
 
@@ -1315,7 +1315,7 @@ test_that("'safe_chol_prec' - severe asymmetry aborts with cli error", {
   S_sev[1, 2] <- S_sev[1, 2] + 1e-3  # large antisymmetric mismatch
   expect_error(
     safe_chol_prec(S_sev, max_jitter = 1e-6),
-    "Internal error: precision matrix estimated by TMB is severely asymmetric",
+    "precision matrix estimated by TMB is severely asymmetric",
   )
 })
 
@@ -1533,7 +1533,7 @@ test_that("'split_matrix_rows' throws expected error", {
   m <- matrix(1:12, nrow = 1)
   nrows <- 2L
   expect_error(split_matrix_rows(m = m, nrows = nrows),
-               "Internal error")
+               "internal error")
 })
 
 
@@ -1551,7 +1551,7 @@ test_that("'split_vector_lengths' throws expected error", {
   v <- 2:13
   lengths <- c(3, 1, 9)
   expect_error(split_vector_lengths(v = v, lengths = lengths),
-               "Internal error")
+               "internal error")
 })
 
 

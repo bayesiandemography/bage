@@ -55,6 +55,10 @@
 
 ## Interface
 
+* Errors and warnings now name the function the user called, such
+  as `set_n_draw()` or `RW()`, rather than an internal helper such
+  as `check_n()`. Internal errors now say that they are internal
+  errors, and where to report them.
 * `mod_pois()`, `mod_binom()`, and `mod_norm()` now warn when a
   variable on the right-hand side of the formula, such as age or
   time, has `NA`s. Rows with these `NA`s are left out of the model,

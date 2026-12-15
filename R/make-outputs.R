@@ -257,8 +257,9 @@ generate_ssvd_helper <- function(ssvd,
         msg_valid <- "Valid values for {.var v} with {.arg {nm_ssvd}} are: {.val {versions}}."
       else
         msg_valid <- "Only valid value for {.var v} with {.arg {nm_ssvd}} is {.val {versions}}."
-      cli::cli_abort(c("Invalid value for version parameter {.var v}.",
-                       i = msg_valid))
+      abort_msg(c("Invalid value for version parameter {.var v}.",
+                  i = msg_valid),
+                call = user_frame())
     }
   }
   uses_along_by <- missing(n_element)
@@ -276,9 +277,10 @@ generate_ssvd_helper <- function(ssvd,
   else {
     check_n(n = n_comp, nm_n = "n_comp")
     if (n_comp > n_comp_ssvd)
-      cli::cli_abort(c("{.arg n_comp} larger than number of components of {.arg x}.",
-                       i = "{.arg n_comp}: {.val {n_comp}}.",
-                       i = "Number of components: {.val {n_comp_ssvd}}."))
+      abort_msg(c("{.arg n_comp} larger than number of components of {.arg x}.",
+                  i = "{.arg n_comp}: {.val {n_comp}}.",
+                  i = "Number of components: {.val {n_comp_ssvd}}."),
+                call = user_frame())
   }
   n_comp <- as.integer(n_comp)
   has_indep_arg <- !is.null(indep)
@@ -288,14 +290,16 @@ generate_ssvd_helper <- function(ssvd,
       if (has_total)
         type <- "total"
       else
-        cli::cli_abort(paste("{.arg indep} is {.val {NA}} but {.arg x}",
-                             "does not have results for total population."))
+        abort_msg(paste("{.arg indep} is {.val {NA}} but {.arg x}",
+                        "does not have results for total population."),
+                  call = user_frame())
     }
     else {
       check_flag(x = indep, nm_x = "indep")
       if (!has_sexgender(ssvd))
-        cli::cli_abort(paste("Value supplied for {.arg indep}, but {.arg x}",
-                             "does not have a sex/gender dimension."))
+        abort_msg(paste("Value supplied for {.arg indep}, but {.arg x}",
+                        "does not have a sex/gender dimension."),
+                  call = user_frame())
       type <- if (indep) "indep" else "joint"
     }
   }
@@ -311,8 +315,9 @@ generate_ssvd_helper <- function(ssvd,
     age_labels <- tryCatch(poputils::reformat_age(age_labels, factor = FALSE),
                            error = function(e) e)
     if (inherits(age_labels, "error"))
-      cli::cli_abort(c("Problem with {.arg age_labels}.",
-                       i = age_labels[["message"]]))
+      abort_msg(c("Problem with {.arg age_labels}.",
+                  i = age_labels[["message"]]),
+                call = user_frame())
   }
   is_type <- data[["type"]] == type
   is_version <- data[["version"]] == v
@@ -320,7 +325,8 @@ generate_ssvd_helper <- function(ssvd,
   if (has_age) {
     is_matched <- vapply(data_type_version[["labels_age"]], setequal, TRUE, y = age_labels)
     if (!any(is_matched))
-      cli::cli_abort("Can't find labels from {.arg age_labels} in {.arg x}.")
+      abort_msg("Can't find labels from {.arg age_labels} in {.arg x}.",
+                call = user_frame())
     i_matched <- which(is_matched)
   }
   else {
@@ -641,7 +647,7 @@ impute_outcome_true <- function(nm_distn,
       ans_impute <- stats::rnorm(n = n_impute, mean = mean, sd = sd)
     }
     else
-      cli::cli_abort("Internal error: Invalid value for {.var nm_distn}.")
+      abort_msg("Invalid value for {.var nm_distn}.", .internal = TRUE)
     ans[is_impute] <- ans_impute
   }
   ans <- matrix(ans, nrow = n_val, ncol = n_draw)
@@ -1713,7 +1719,7 @@ make_levels_svd_by <- function(prior,
                                var_age,
                                var_sexgender) {
   if (!uses_along(prior))
-    cli::cli_abort("Internal error: Prior does not have 'along' dimension.")
+    abort_msg("Prior does not have 'along' dimension.", .internal = TRUE)
   con <- prior[["specific"]][["con"]]
   labels_svd <- get_labels_svd(prior = prior,
                                dimnames_term = dimnames_term,
@@ -2004,7 +2010,7 @@ make_linpred_from_stored_draws_effects <- function(mod, point, rows) {
 #' @noRd
 make_point_est_effects <- function(mod) {
   if (!is_fitted(mod))
-    cli::cli_abort("Internal error: Model not fitted.")
+    abort_msg("Model not fitted.", .internal = TRUE)
   point_effectfree <- mod[["point_effectfree"]]
   dimnames_terms <- mod[["dimnames_terms"]]
   terms_effects <- make_terms_effects(dimnames_terms)
@@ -2208,7 +2214,7 @@ rescale_components <- function(components, mod) {
                     "disp")
   is_norm <- inherits(mod, "bage_mod_norm")
   if (!is_norm)
-    cli::cli_abort("Internal error: {.arg mod} has class {.cls {class(mod)}}.")
+    abort_msg("{.arg mod} has class {.cls {class(mod)}}.", .internal = TRUE)
   scale <- make_norm_scale(mod)
   outcome_mean <- scale[["outcome_mean"]]
   outcome_sd <- scale[["outcome_sd"]]
@@ -2423,13 +2429,13 @@ sort_components <- function(components, mod) {
   i_invalid_term <- match(0L, i_term, nomatch = 0L)
   if (i_invalid_term > 0L) {
     val <- components[["term"]][[i_invalid_term]]
-    cli::cli_abort("Internal error: {.val {val}} not a valid value for {.var term}.")  ## nocov
+    abort_msg("{.val {val}} not a valid value for {.var term}.", .internal = TRUE)  ## nocov
   }
   i_comp <- match(components[["component"]], levels_component, nomatch = 0L)
   i_invalid_comp <- match(0L, i_comp, nomatch = 0L)
   if (i_invalid_comp > 0L) {
     val <- components[["component"]][[i_invalid_comp]]
-    cli::cli_abort("Internal error: {.val {val}} not a valid value for {.var component}.")  ## nocov
+    abort_msg("{.val {val}} not a valid value for {.var component}.", .internal = TRUE)  ## nocov
   }
   ord <- order(i_term, i_comp)
   components[ord, , drop = FALSE]

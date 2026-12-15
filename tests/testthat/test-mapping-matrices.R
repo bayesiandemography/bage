@@ -249,7 +249,7 @@ test_that("'make_i_along_inner' throws correct error when 'along' has length 2",
                                   dimnames_term = dimnames_term,
                                   var_time = var_time,
                                   var_age = var_age),
-               "Internal error: `along` does not have length 1.")
+               "`along` does not have length 1.")
 })
 
 test_that("'make_i_along_inner' throws correct error when 'along' has length 2", {
@@ -263,7 +263,7 @@ test_that("'make_i_along_inner' throws correct error when 'along' has length 2",
                                   dimnames_term = dimnames_term,
                                   var_time = var_time,
                                   var_age = var_age),
-               "Internal error: `along` does not have length 1.")
+               "`along` does not have length 1.")
 })
 
 test_that("'make_i_along_inner' works when 'along' supplied", {

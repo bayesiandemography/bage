@@ -1535,14 +1535,18 @@ make_data_forecast_labels <- function(mod, labels_forecast) {
         || is.factor(labels_forecast)
         || inherits(labels_forecast, c("Date", "POSIXt")))
       || !is.null(dim(labels_forecast)))
-    cli::cli_abort("{.arg labels} must be a numeric, character, factor, Date, or date-time vector.")
+    abort_msg("{.arg labels} must be a numeric, character, factor, Date, or date-time vector.",
+              call = user_frame())
   if (length(labels_forecast) == 0L)
-    cli::cli_abort("{.arg labels} must contain at least one value.")
+    abort_msg("{.arg labels} must contain at least one value.",
+              call = user_frame())
   if (anyNA(labels_forecast))
-    cli::cli_abort("{.arg labels} must not contain missing values.")
+    abort_msg("{.arg labels} must not contain missing values.",
+              call = user_frame())
   if ((is.numeric(labels_forecast) || inherits(labels_forecast, c("Date", "POSIXt")))
       && any(!is.finite(as.numeric(labels_forecast))))
-    cli::cli_abort("{.arg labels} must not contain infinite values.")
+    abort_msg("{.arg labels} must not contain infinite values.",
+              call = user_frame())
   if (is.factor(time_est)) {
     labels_forecast <- factor(labels_forecast)
   }
@@ -1553,7 +1557,8 @@ make_data_forecast_labels <- function(mod, labels_forecast) {
     can_convert <- !any(is_na_new)
     if (can_convert) {
       if (any(!is.finite(labels_forecast_tmp)))
-        cli::cli_abort("{.arg labels} must not contain infinite values.")
+        abort_msg("{.arg labels} must not contain infinite values.",
+                  call = user_frame())
       labels_forecast <- labels_forecast_tmp
       is_est_inc <- is.integer(time_est)
       can_lab_be_inc <- all(labels_forecast >= -.Machine[["integer.max"]]
@@ -1572,12 +1577,14 @@ make_data_forecast_labels <- function(mod, labels_forecast) {
     labels_forecast <- as.character(labels_forecast)
   }
   if (vctrs::vec_duplicate_any(labels_forecast))
-    cli::cli_abort("{.arg labels} must not contain duplicated values.")
+    abort_msg("{.arg labels} must not contain duplicated values.",
+              call = user_frame())
   is_dup <- labels_forecast %in% time_est
   i_dup <- match(TRUE, is_dup, nomatch = 0L)
   if (i_dup > 0L)
-    cli::cli_abort(c("{.arg labels} has value already present in {.var {var_time}}.",
-                     i = "Value: {.val {labels_forecast[[i_dup]]}}."))
+    abort_msg(c("{.arg labels} has value already present in {.var {var_time}}.",
+                i = "Value: {.val {labels_forecast[[i_dup]]}}."),
+              call = user_frame())
   data[[var_time]] <- time_est
   if (length(vars) > 1L) {
     ans <- data[vars]
@@ -1659,14 +1666,16 @@ warn_forecast_labels_not_next <- function(labels, time_est, var_time, nm_arg) {
                "*" = bullet_steps)
       if (nm_arg == "labels")
         msg <- c(msg, i = "Supply {.arg labels} {.val {expected}}?")
-      cli::cli_warn(msg)
+      warn_msg(msg,
+               call = user_frame())
     }
   }
   else if (inherits(labels, c("Date", "POSIXt"))) {
     if (is.unsorted(labels, strictly = TRUE))
-      cli::cli_warn(c(header_date,
-                      "*" = paste(str_labels, "are {.val {as.character(labels)}}."),
-                      "*" = bullet_steps))
+      warn_msg(c(header_date,
+                 "*" = paste(str_labels, "are {.val {as.character(labels)}}."),
+                 "*" = bullet_steps),
+               call = user_frame())
   }
   invisible(TRUE)
 }
@@ -1692,18 +1701,20 @@ make_data_forecast_labels_covariates <- function(mod, data_forecast) {
   vars <- all.vars(formula[-2L])
   vars_covariates <- all.vars(formula_covariates)
   if (identical(length(vars), 1L))
-    cli::cli_abort(c("Unable to derive covariate values for forecasted periods.",
-                     i = paste("Can't predict values for covariates when only",
-                               "variable is time variable ({.var {var_time}}).")))
+    abort_msg(c("Unable to derive covariate values for forecasted periods.",
+                i = paste("Can't predict values for covariates when only",
+                          "variable is time variable ({.var {var_time}}).")),
+              call = user_frame())
   vars_no_time <- setdiff(vars, var_time)
   map_vars_cov <- vctrs::vec_split(data[vars_covariates], data[vars_no_time])
   map_vars_cov[["val"]] <- lapply(map_vars_cov[["val"]], unique)
   nrow <- vapply(map_vars_cov[["val"]], nrow, 1L)
   i_gt_1 <- match(TRUE, nrow > 1L, nomatch = 0L)
   if (i_gt_1 > 0L) {
-    cli::cli_abort(c("Unable to derive covariate values for forecasted periods.",
-                     i = paste("Can't predict values for covariates",
-                               "based only on {.var {vars_no_time}}.")))
+    abort_msg(c("Unable to derive covariate values for forecasted periods.",
+                i = paste("Can't predict values for covariates",
+                          "based only on {.var {vars_no_time}}.")),
+              call = user_frame())
   }
   key_data <- paste_key(data_forecast[vars_no_time])
   key_covariates <- paste_key(map_vars_cov[["key"]])
@@ -1739,9 +1750,10 @@ check_newdata_covariate_categories <- function(var_data, var_newdata, nm) {
   i_not_in_data <- match(FALSE, is_in_data, nomatch = 0L)
   if (i_not_in_data > 0L) {
     val <- as.character(vals_newdata[[i_not_in_data]])
-    cli::cli_abort(c("Covariate {.var {nm}} in {.arg newdata} has a category not found in {.arg data}.",
-                     "*" = "Category: {.val {val}}.",
-                     "*" = "Forecasts can only use categories that appear in {.arg data}."))
+    abort_msg(c("Covariate {.var {nm}} in {.arg newdata} has a category not found in {.arg data}.",
+                "*" = "Category: {.val {val}}.",
+                "*" = "Forecasts can only use categories that appear in {.arg data}."),
+              call = user_frame())
   }
   invisible(TRUE)
 }
@@ -1774,8 +1786,9 @@ make_data_forecast_newdata <- function(mod, newdata) {
   not_in_newdata <- !(nms_model %in% nms_newdata)
   n_not_in_newdata <- sum(not_in_newdata)
   if (n_not_in_newdata > 0L)
-    cli::cli_abort(paste("Variable{?s} in model but not in {.arg newdata}:",
-                         "{.val {nms_model[not_in_newdata]}}."))
+    abort_msg(paste("Variable{?s} in model but not in {.arg newdata}:",
+                    "{.val {nms_model[not_in_newdata]}}."),
+              call = user_frame())
   nms_model_nontime <- setdiff(nms_model, c(var_time, nms_covariates))
   for (nm in nms_covariates)
     check_newdata_covariate_categories(var_data = data[[nm]],
@@ -1790,9 +1803,10 @@ make_data_forecast_newdata <- function(mod, newdata) {
     i_not_in_data <- match(FALSE, is_in_data, nomatch = 0L)
     if (i_not_in_data > 0L) {
       val_not_in_data <- levels_newdata[[i_not_in_data]]
-      cli::cli_abort(c("{.arg newdata} contains value not found in {.arg data}.",
-                       i = paste("Value not found: {.val {val_not_in_data}}",
-                                 "in variable {.var {nm}}.")))                          
+      abort_msg(c("{.arg newdata} contains value not found in {.arg data}.",
+                  i = paste("Value not found: {.val {val_not_in_data}}",
+                            "in variable {.var {nm}}.")),
+                call = user_frame())                          
     }
   }
   labels_new <- unique(newdata[[var_time]])
@@ -1803,10 +1817,11 @@ make_data_forecast_newdata <- function(mod, newdata) {
     duplicates <- labels_est[i_dup]
     if (inherits(duplicates, "Date"))
       duplicates <- format(duplicates, "%Y-%m-%d")
-    cli::cli_abort(c("Times in {.arg newdata} and {.arg data} overlap.",
-                     i = "Times in {.arg newdata}: {.val {labels_new}}.",
-                     i = "Times in {.arg data}: {.val {labels_est}}.",
-                     i = "Overlap: {.val {duplicates}}."))
+    abort_msg(c("Times in {.arg newdata} and {.arg data} overlap.",
+                i = "Times in {.arg newdata}: {.val {labels_new}}.",
+                i = "Times in {.arg data}: {.val {labels_est}}.",
+                i = "Overlap: {.val {duplicates}}."),
+              call = user_frame())
   }
   ans <- vctrs::vec_rbind(data, newdata)
   i_original <- seq_len(nrow(data))

@@ -9,7 +9,8 @@ test_that("no '$' is used in R/ or tests/", {
   files <- c(list.files(dir_r, pattern = "\\.[Rr]$", full.names = TRUE),
              list.files(file.path(dir_pkg, "tests"), pattern = "\\.[Rr]$",
                         recursive = TRUE, full.names = TRUE))
-  files <- files[!grepl("_problems", files)]
+  ## standalone files are copied verbatim from bdtools, so are exempt
+  files <- files[!grepl("_problems|import-standalone-", files)]
   uses_dollar <- vapply(files,
                         function(file) {
                           exprs <- parse(file, keep.source = TRUE, encoding = "UTF-8")

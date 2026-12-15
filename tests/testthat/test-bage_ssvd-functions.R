@@ -164,7 +164,7 @@ test_that("'get_matrix_or_offset_svd' returns expected error when 'levels_age' h
                                         agesex = "age:sex",
                                         get_matrix = TRUE,
                                         n_comp = 5),
-               "Internal error: `levels_age` has duplicates.")
+               "`levels_age` has duplicates.")
 })
 
 test_that("'get_matrix_or_offset_svd' returns expected error when 'levels_sexgender' has duplicates", {
@@ -178,7 +178,7 @@ test_that("'get_matrix_or_offset_svd' returns expected error when 'levels_sexgen
                                         agesex = "age:sex",
                                         get_matrix = TRUE,
                                         n_comp = 5),
-               "Internal error: `levels_sexgender` has duplicates.")
+               "`levels_sexgender` has duplicates.")
 })
 
 
@@ -193,7 +193,7 @@ test_that("'get_matrix_or_offset_svd' returns expected error with illegal value 
                                         agesex = "other",
                                         get_matrix = TRUE,
                                         n_comp = 5),
-               "Internal error: unexpected value for `agesex`.")
+               "unexpected value for `agesex`.")
 })
 
 test_that("'get_matrix_or_offset_svd' returns expected error with illegal value for age label", {
@@ -288,7 +288,7 @@ test_that("'get_n_comp' throws error - total and joint not present", {
   ssvd <- sim_ssvd()
   ssvd[["data"]][["type"]] <- "indep"
   expect_error(get_n_comp(ssvd),
-               "Internal error: Object does not have 'total' or 'joint'.")
+               "Object does not have 'total' or 'joint'.")
 })
 
 

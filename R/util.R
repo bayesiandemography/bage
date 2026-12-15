@@ -618,7 +618,8 @@ make_scaled_eigen <- function(prec) {
     vecs <- eigen[["vectors"]]
     min_valid_val <- -tolerance * abs(vals[[1L]]) ## based on MASS::mvrnorm
     if (any(vals < min_valid_val))
-        cli::cli_abort("Estimated precision matrix not positive definite.")  ## nocov
+        abort_msg("Estimated precision matrix not positive definite.",
+                  call = user_frame())  ## nocov
     vals <- pmax(vals, abs(min_valid_val))
     sqrt_inv_vals <- sqrt(1 / vals)
     vecs %*% diag(sqrt_inv_vals)
@@ -713,7 +714,7 @@ paste_key <- function(x) {
 rbinom_guarded <- function(size, prob) {
   threshold <- 1e8
   if (!identical(length(size), length(prob)))
-    cli::cli_abort("Internal error: size and prob have different lengths.")
+    abort_msg("size and prob have different lengths.", .internal = TRUE)
   is_rvec_size <- rvec::is_rvec(size)
   is_rvec_prob <- rvec::is_rvec(prob)
   has_rvec <- is_rvec_size || is_rvec_prob
@@ -741,9 +742,10 @@ rbinom_guarded <- function(size, prob) {
   if (n_gt > 0L) {
     pc <- 100 * mean(is_gt)
     pc <- signif(pc, digits = 2)
-    cli::cli_warn(c("Large values for {.arg size} * {.arg prob} used to generate binomial variates.",
-                    i = "{.val {pc}} percent of values exceed {.val {threshold}}.",
-                    i = "Using deterministic approximation to generate variates for these values."))
+    warn_msg(c("Large values for {.arg size} * {.arg prob} used to generate binomial variates.",
+               i = "{.val {pc}} percent of values exceed {.val {threshold}}.",
+               i = "Using deterministic approximation to generate variates for these values."),
+             call = user_frame())
   }
   ans <- round(mean)
   is_lt <- !is_gt & !is.na(mean)
@@ -826,9 +828,10 @@ rpois_guarded <- function(lambda) {
   if (n_gt > 0L) {
     pc <- 100 * mean(is_gt)
     pc <- signif(pc, digits = 2)
-    cli::cli_warn(c("Large values for {.arg lambda} used to generate Poisson variates.",
-                    i = "{.val {pc}} percent of values for {.arg lambda} are above {.val {threshold}}.",
-                    i = "Using deterministic approximation to generate variates for these values."))
+    warn_msg(c("Large values for {.arg lambda} used to generate Poisson variates.",
+               i = "{.val {pc}} percent of values for {.arg lambda} are above {.val {threshold}}.",
+               i = "Using deterministic approximation to generate variates for these values."),
+             call = user_frame())
   }
   ans <- round(lambda)
   is_lt <- !is_gt & !is.na(lambda)
@@ -852,7 +855,7 @@ rpois_guarded <- function(lambda) {
 #' @noRd
 rmvn_from_sparse_CH <- function(CH, mu, n_draw, prec) {
   if (!inherits(CH, "CHMfactor"))
-    cli::cli_abort("Internal error: {.arg CH} has class {.cls {class(CH)}}.")
+    abort_msg("{.arg CH} has class {.cls {class(CH)}}.", .internal = TRUE)
   ## try LL-tr with original CH
   t_ans <- try(
     sparseMVN::rmvn.sparse(n = n_draw, mu = mu, CH = CH, prec = TRUE),
@@ -917,11 +920,12 @@ safe_chol_prec <- function(Q, max_jitter) {
   jitter0 <- 1e-12
   symmetry_grade <- symmetry_grade(Q)
   if (symmetry_grade == "severe") {
-    cli::cli_abort("Internal error: precision matrix estimated by TMB is severely asymmetric.")
+    abort_msg("precision matrix estimated by TMB is severely asymmetric.", .internal = TRUE)
   }
   if (symmetry_grade == "moderate") {
-    cli::cli_warn(c("Precision matrix returned by TMB is moderately asymmetric.",
-                    "*" = "The matrix was made symmetric before drawing from the posterior."))
+    warn_msg(c("Precision matrix returned by TMB is moderately asymmetric.",
+               "*" = "The matrix was made symmetric before drawing from the posterior."),
+             call = user_frame())
   }
   ## drop upper triangle and force symmetry
   Q <- Matrix::forceSymmetric(Q, uplo = "L")
@@ -946,11 +950,12 @@ safe_chol_prec <- function(Q, max_jitter) {
     if (succeeded) {
       if (jitter > 0) {
         jitter_str <- sprintf("%.1e", jitter)
-        cli::cli_warn(c(paste("Cholesky factorization of the precision matrix needed",
-                              "a quantity added to the diagonal."),
-                        "*" = "Quantity added: {jitter_str}.",
-                        "*" = paste("Adding to the diagonal reduces the accuracy",
-                                    "of draws from the posterior.")))
+        warn_msg(c(paste("Cholesky factorization of the precision matrix needed",
+                         "a quantity added to the diagonal."),
+                   "*" = "Quantity added: {jitter_str}.",
+                   "*" = paste("Adding to the diagonal reduces the accuracy",
+                               "of draws from the posterior.")),
+                 call = user_frame())
       }
       return(ans)
     }
@@ -976,13 +981,13 @@ safe_chol_prec <- function(Q, max_jitter) {
 #'
 #' @noRd
 abort_chol_failed <- function(max_jitter, call) {
-  cli::cli_abort(c("Can't do Cholesky factorization of the precision matrix.",
-                   "*" = paste("Factorization failed even after adding {.val {max_jitter}}",
-                               "(the value of {.arg max_jitter}) to the diagonal."),
-                   i = "Increase {.arg max_jitter}, at some cost in accuracy?"),
-                 class = "bage_error_chol",
-                 max_jitter = max_jitter,
-                 call = call)
+  abort_msg(c("Can't do Cholesky factorization of the precision matrix.",
+              "*" = paste("Factorization failed even after adding {.val {max_jitter}}",
+                          "(the value of {.arg max_jitter}) to the diagonal."),
+              i = "Increase {.arg max_jitter}, at some cost in accuracy?"),
+            class = "bage_error_chol",
+            max_jitter = max_jitter,
+            call = call)
 }
 
 
@@ -1100,7 +1105,7 @@ sample_post_binom_betabinom_inner <- function(n, y, mu, xi, pi) {
 #' @noRd
 split_matrix_rows <- function(m, nrows) {
   if (sum(nrows) != nrow(m))
-    cli::cli_abort("Internal error: sum(nrows) != nrow(m)")
+    abort_msg("sum(nrows) != nrow(m).", .internal = TRUE)
   ends <- cumsum(nrows)
   n <- length(ends)
   starts <- c(1L, ends[-n] + 1L)
@@ -1121,7 +1126,7 @@ split_matrix_rows <- function(m, nrows) {
 #' @noRd
 split_vector_lengths <- function(v, lengths) {
   if (sum(lengths) != length(v))
-    cli::cli_abort("Internal error: sum(lengths) != length(v)")
+    abort_msg("sum(lengths) != length(v).", .internal = TRUE)
   ends <- cumsum(lengths)
   n <- length(ends)
   starts <- c(1L, ends[-n] + 1L)

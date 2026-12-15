@@ -37,10 +37,11 @@ check_along_is_time <- function(mod) {
       str_cor <- sprintf("%s ~ %s",
                          nm_prior,
                          str_call_prior(corrected_prior))
-      cli::cli_abort(c("Unable to forecast term {.val {nm_prior}}.",
-                       i = paste("{.val {nm_prior}} includes {.val {var_time}},",
-                                 "but uses {.val {along}} as the \"along\" dimension."),
-                       i = "Change specification of prior to {.code {str_cor}}?"))
+      abort_msg(c("Unable to forecast term {.val {nm_prior}}.",
+                  i = paste("{.val {nm_prior}} includes {.val {var_time}},",
+                            "but uses {.val {along}} as the \"along\" dimension."),
+                  i = "Change specification of prior to {.code {str_cor}}?"),
+                call = user_frame())
     }
   }
   invisible(TRUE)
@@ -58,10 +59,11 @@ check_along_is_time <- function(mod) {
 #' @noRd
 check_bage_mod <- function(x, nm_x) {
     if (!inherits(x, "bage_mod"))
-        cli::cli_abort(c("{.arg {nm_x}} does not have class {.cls bage_mod}.",
-                         i = "{.arg {nm_x}} has class {.cls {class(x)}}.",
-                         i = paste("{.arg {nm_x}} should be created by a function",
-                                   "such as {.fun bage::mod_pois}.")))
+        abort_msg(c("{.arg {nm_x}} does not have class {.cls bage_mod}.",
+                    i = "{.arg {nm_x}} has class {.cls {class(x)}}.",
+                    i = paste("{.arg {nm_x}} should be created by a function",
+                              "such as {.fun bage::mod_pois}.")),
+                  call = user_frame())
     invisible(TRUE)
 }
 
@@ -77,9 +79,10 @@ check_bage_mod <- function(x, nm_x) {
 #' @noRd
 check_con_n_by <- function(con, n_by, nm) {
   if ((con == "by") && (n_by == 1L))
-    cli::cli_abort(c("{.arg con} is {.val {con}} but {.var {nm}} term is a main effect.",
-                     i = paste("{.arg con} should only equal {.val {con}}",
-                               "in a prior for an interaction.")))
+    abort_msg(c("{.arg con} is {.val {con}} but {.var {nm}} term is a main effect.",
+                i = paste("{.arg con} should only equal {.val {con}}",
+                          "in a prior for an interaction.")),
+              call = user_frame())
   invisible(TRUE)
 }
 
@@ -101,8 +104,9 @@ check_prior_intercept <- function(prior, nm) {
     inherits(prior, "bage_prior_known")
   if (!is_ok) {
     str <- str_call_prior(prior)
-    cli::cli_abort(c("Prior for {.var {nm}} must be {.fun NFix} or {.fun Known}.",
-                     i = "Prior supplied: {.val {str}}."))
+    abort_msg(c("Prior for {.var {nm}} must be {.fun NFix} or {.fun Known}.",
+                i = "Prior supplied: {.val {str}}."),
+              call = user_frame())
   }
   invisible(TRUE)
 }
@@ -134,17 +138,19 @@ warn_formula_vars_na <- function(formula, data) {
   if (n_var == 1L) {
     n <- n_na[[1L]]
     nm <- nms[[1L]]
-    cli::cli_warn(c("{.var {nm}} has {n} NA{?s}.",
-                    msg_rows))
+    warn_msg(c("{.var {nm}} has {n} NA{?s}.",
+               msg_rows),
+             call = user_frame())
   }
   else {
     msg_vars <- vapply(seq_len(n_var),
                        function(i) cli::format_inline("{.var {nms[[i]]}} has {n_na[[i]]} NA{?s}."),
                        "")
     names(msg_vars) <- rep("*", times = n_var)
-    cli::cli_warn(c("{.var {nms}} have NAs.",
-                    msg_vars,
-                    msg_rows))
+    warn_msg(c("{.var {nms}} have NAs.",
+               msg_vars,
+               msg_rows),
+             call = user_frame())
   }
   invisible(TRUE)
 }
@@ -178,13 +184,14 @@ warn_age_labels_not_ordered <- function(data, var_age) {
   labels <- unique(age[!is.na(age)])
   labels_ordered <- order_age_labels(labels)
   if (!is.null(labels_ordered) && !identical(labels, labels_ordered))
-    cli::cli_warn(c("Age labels in {.var {var_age}} are not in age order.",
-                    "*" = paste("{.var {var_age}} is a character vector, so its levels follow",
-                                "the order in which labels first appear in {.arg data}:",
-                                "{.val {labels}}."),
-                    "*" = paste("Priors such as {.fun RW} and {.fun AR} treat neighbouring",
-                                "levels as neighbouring age groups."),
-                    "*" = "Convert {.var {var_age}} to a factor with levels in age order?"))
+    warn_msg(c("Age labels in {.var {var_age}} are not in age order.",
+               "*" = paste("{.var {var_age}} is a character vector, so its levels follow",
+                           "the order in which labels first appear in {.arg data}:",
+                           "{.val {labels}}."),
+               "*" = paste("Priors such as {.fun RW} and {.fun AR} treat neighbouring",
+                           "levels as neighbouring age groups."),
+               "*" = "Convert {.var {var_age}} to a factor with levels in age order?"),
+             call = user_frame())
   invisible(TRUE)
 }
 
@@ -219,16 +226,18 @@ check_covariates_n_category <- function(formula, data) {
       next
     n <- length(categories)
     if (is.logical(x) && n == 1L) {
-      cli::cli_abort(c("Covariate {.var {nm}} is always {.val {categories}}.",
-                       "*" = "A logical covariate needs both {.val {TRUE}} and {.val {FALSE}} values.",
-                       "*" = "Formula: {.code {deparse1(formula)}}.",
-                       i = "Remove {.var {nm}} from {.arg formula}?"))
+      abort_msg(c("Covariate {.var {nm}} is always {.val {categories}}.",
+                  "*" = "A logical covariate needs both {.val {TRUE}} and {.val {FALSE}} values.",
+                  "*" = "Formula: {.code {deparse1(formula)}}.",
+                  i = "Remove {.var {nm}} from {.arg formula}?"),
+                call = user_frame())
     }
     if (n < 2L) {
-      cli::cli_abort(c("Covariate {.var {nm}} has {n} categor{?y/ies}.",
-                       "*" = "A categorical covariate needs at least two categories.",
-                       "*" = "Formula: {.code {deparse1(formula)}}.",
-                       i = "Remove {.var {nm}} from {.arg formula}?"))
+      abort_msg(c("Covariate {.var {nm}} has {n} categor{?y/ies}.",
+                  "*" = "A categorical covariate needs at least two categories.",
+                  "*" = "Formula: {.code {deparse1(formula)}}.",
+                  i = "Remove {.var {nm}} from {.arg formula}?"),
+                call = user_frame())
     }
   }
   invisible(TRUE)
@@ -253,42 +262,48 @@ check_covariates_formula <- function(formula, mod) {
   nms_data <- names(data)
   ## 'formula' is formula
   if (!inherits(formula, "formula"))
-    cli::cli_abort(c("{.arg formula} is not a formula.",
-                     i = "{.arg formula} has class {.class {class(formula)}}."))
+    abort_msg(c("{.arg formula} is not a formula.",
+                i = "{.arg formula} has class {.class {class(formula)}}."),
+              call = user_frame())
   ## 'formula' does not include response
   terms_formula <- stats::terms(formula)
   has_response <- attr(terms_formula, "response")
   if (has_response)
-    cli::cli_abort(c("{.arg formula} includes a response variable.",
-                     i = "{.arg formula}: {.code {deparse1(formula)}}."))
+    abort_msg(c("{.arg formula} includes a response variable.",
+                i = "{.arg formula}: {.code {deparse1(formula)}}."),
+              call = user_frame())
   ## 'formula' does not use any variables already used by main model
   nms_vars_formula <- rownames(attr(terms_formula, "factors"))
   nm_response <- rownames(attr(terms_formula_mod, "factors"))[[1L]]
   nms_vars_mod <- rownames(attr(terms_formula_mod, "factors"))[-1L]
   if (nm_response %in% nms_vars_formula)
-    cli::cli_abort(c("{.arg formula} includes response from {.arg mod}.",
-                     i = "{.arg formula}: {deparse(formula)}.",
-                     i = "response: {.val {nm_response}}."))
+    abort_msg(c("{.arg formula} includes response from {.arg mod}.",
+                i = "{.arg formula}: {deparse(formula)}.",
+                i = "response: {.val {nm_response}}."),
+              call = user_frame())
   if (any(nms_vars_mod %in% nms_vars_formula)) {
     in_mod <- intersect(nms_vars_formula, nms_vars_mod)
     n <- length(in_mod)
-    cli::cli_abort(c("{.arg formula} includes {cli::qty(n)} variable{?s} from {.arg mod}.",
-                     i = "{.arg formula}: {deparse(formula)}.",
-                     i = "variable{?s} from {.arg mod}: {.val {in_mod}}."))
+    abort_msg(c("{.arg formula} includes {cli::qty(n)} variable{?s} from {.arg mod}.",
+                i = "{.arg formula}: {deparse(formula)}.",
+                i = "variable{?s} from {.arg mod}: {.val {in_mod}}."),
+              call = user_frame())
   }
   is_offset_specified <- !is.null(nm_offset_data)
   if (is_offset_specified && (nm_offset_data %in% nms_vars_formula))
-    cli::cli_abort(c("{.arg formula} includes {nm_offset_mod} from {.arg mod}.",
-                     i = "{.arg formula}: {deparse(formula)}.",
-                     i = "{nm_offset_mod}: {.val {nm_offset_data}}."))
+    abort_msg(c("{.arg formula} includes {nm_offset_mod} from {.arg mod}.",
+                i = "{.arg formula}: {deparse(formula)}.",
+                i = "{nm_offset_mod}: {.val {nm_offset_data}}."),
+              call = user_frame())
   ## all variables used in 'formula' are present in 'data'
   is_in_data <- nms_vars_formula %in% nms_data
   i_not_in_data <- match(FALSE, is_in_data, nomatch = 0L)
   if (i_not_in_data > 0L) {
     nm_not_found <- nms_vars_formula[[i_not_in_data]]
-    cli::cli_abort(c("variable {.var {nm_not_found}} from {.arg formula} not found in data.",
-                     i = "{.arg formula}: {deparse(formula)}.",
-                     i = "variable{?s} in data: {.val {nms_data}}."))
+    abort_msg(c("variable {.var {nm_not_found}} from {.arg formula} not found in data.",
+                i = "{.arg formula}: {deparse(formula)}.",
+                i = "variable{?s} in data: {.val {nms_data}}."),
+              call = user_frame())
   }
   invisible(TRUE)
 }
@@ -313,8 +328,9 @@ check_datamod_by_val <- function(by_val, data, nm_val, nm_data) {
   i_not_in_data <- match(FALSE, nm_in_data, nomatch = 0L)
   if (i_not_in_data > 0L) {
     nm_nomatch <- nms_by[[i_not_in_data]]
-    cli::cli_abort(paste("Variable {.var {nm_nomatch}} from {.arg {nm_val}}",
-                         "not found in {.arg {nm_data}}."))
+    abort_msg(paste("Variable {.var {nm_nomatch}} from {.arg {nm_val}}",
+                    "not found in {.arg {nm_data}}."),
+              call = user_frame())
   }
   key_by <- paste_key(by_val)
   key_data <- paste_key(data[nms_by])
@@ -326,15 +342,17 @@ check_datamod_by_val <- function(by_val, data, nm_val, nm_data) {
     levels <- paste(levels, collapse = ", ")
     n_by <- length(nms_by)
     if (n_by > 1L)
-      cli::cli_abort(c(paste("{.arg {nm_val}} does not include all",
-                             "combinations of 'by' variables."),
-                       i = paste0("{.arg {nm_data}} has ", levels,
-                                  ", but {.arg {nm_val}} does not.")))
+      abort_msg(c(paste("{.arg {nm_val}} does not include all",
+                        "combinations of 'by' variables."),
+                  i = paste0("{.arg {nm_data}} has ", levels,
+                             ", but {.arg {nm_val}} does not.")),
+                call = user_frame())
     else
-      cli::cli_abort(c(paste("{.arg {nm_val}} does not include all",
-                             "levels of 'by' variable."),
-                       i = paste0("{.arg {nm_data}} has ", levels,
-                                  ", but {.arg {nm_val}} does not.")))
+      abort_msg(c(paste("{.arg {nm_val}} does not include all",
+                        "levels of 'by' variable."),
+                  i = paste0("{.arg {nm_data}} has ", levels,
+                             ", but {.arg {nm_val}} does not.")),
+                call = user_frame())
   }
   invisible(TRUE)
 }
@@ -356,33 +374,39 @@ check_datamod_val <- function(x, nm_x, measure_vars) {
   ## no duplicate variables
   i_dup <- match(TRUE, duplicated(nms), nomatch = 0L)
   if (i_dup > 0L)
-    cli::cli_abort(paste("{.arg {nm_x}} has more than one variable",
-                         "called {.val {nms[[i_dup]]}}."))
+    abort_msg(paste("{.arg {nm_x}} has more than one variable",
+                    "called {.val {nms[[i_dup]]}}."),
+              call = user_frame())
   ## check measure variables
   for (var in measure_vars) {
     i_var <- match(var, nms, nomatch = 0L)
     if (i_var == 0L)
-      cli::cli_abort(paste("{.arg {nm_x}} does not have a variable",
-                           "called {.val {var}}."))
+      abort_msg(paste("{.arg {nm_x}} does not have a variable",
+                      "called {.val {var}}."),
+                call = user_frame())
     if (!is.numeric(x[[i_var]])) {
       cls <- class(x[[i_var]])
-      cli::cli_abort(c("Variable {.var {var}} in {.arg {nm_x}} is non-numeric.",
-                       i = "{.var {var}} has class {.cls {cls}}."))
+      abort_msg(c("Variable {.var {var}} in {.arg {nm_x}} is non-numeric.",
+                  i = "{.var {var}} has class {.cls {cls}}."),
+                call = user_frame())
     }
     n_na <- sum(is.na(x[[i_var]]))
     if (n_na > 0L)
-      cli::cli_abort(paste("Variable {.var {var}} in {.arg {nm_x}}",
-                           "has {cli::qty(n_na)} NA{?s}."))
+      abort_msg(paste("Variable {.var {var}} in {.arg {nm_x}}",
+                      "has {cli::qty(n_na)} NA{?s}."),
+                call = user_frame())
     n_inf <- sum(is.infinite(x[[i_var]]))
     if (n_inf > 0L)
-      cli::cli_abort(paste("Variable {.var {var}} in {.arg {nm_x}}",
-                           "has {cli::qty(n_na)} non-finite value{?s}."))
+      abort_msg(paste("Variable {.var {var}} in {.arg {nm_x}}",
+                      "has {cli::qty(n_na)} non-finite value{?s}."),
+                call = user_frame())
   }
   ## check by variables
   nms_by <- setdiff(nms, measure_vars)
   if ((length(nms_by) == 0L) && nrow(x) > 1L)
-    cli::cli_abort(paste("{.arg {nm_x}} has more than one row,",
-                         "but does not have any 'by' variables."))
+    abort_msg(paste("{.arg {nm_x}} has more than one row,",
+                    "but does not have any 'by' variables."),
+              call = user_frame())
   by_val <- x[nms_by]
   i_dup <- match(TRUE, duplicated(by_val), nomatch = 0L)
   if (i_dup > 0L) {
@@ -391,13 +415,15 @@ check_datamod_val <- function(x, nm_x, measure_vars) {
     levels <- paste(levels, collapse = ", ")
     n_by <- length(nms_by)
     if (n_by > 1L) {
-      cli::cli_abort(c(paste("{.arg {nm_x}} has duplicated combinations",
-                             "of 'by' variables."),
-                       i = paste0("Two rows with ", levels, ".")))
+      abort_msg(c(paste("{.arg {nm_x}} has duplicated combinations",
+                        "of 'by' variables."),
+                  i = paste0("Two rows with ", levels, ".")),
+                call = user_frame())
     }
     else {
-      cli::cli_abort(c("{.arg {nm_x}} has duplicated levels for 'by' variable.",
-                       i = paste0("Two rows with ", levels, ".")))
+      abort_msg(c("{.arg {nm_x}} has duplicated levels for 'by' variable.",
+                  i = paste0("Two rows with ", levels, ".")),
+                call = user_frame())
     }
   }
   invisible(TRUE)
@@ -428,12 +454,12 @@ abort_posterior_na <- function(what, nm_term, call) {
     msg <- c("Can't estimate posterior variances.",
              "*" = "Variances for {cli::qty(nm_term)}term{?s} {.val {nm_term}} are NA.")
   else
-    cli::cli_abort("Invalid value for {.arg what}.", .internal = TRUE)
-  cli::cli_abort(msg,
-                 class = "bage_error_posterior_na",
-                 what = what,
-                 nm_term = nm_term,
-                 call = call)
+    abort_msg("Invalid value for {.arg what}.", .internal = TRUE)
+  abort_msg(msg,
+            class = "bage_error_posterior_na",
+            what = what,
+            nm_term = nm_term,
+            call = call)
 }
 
 
@@ -467,13 +493,16 @@ check_est <- function(est) {
 #' @noRd
 check_flag <- function(x, nm_x) {
     if (!identical(length(x), 1L))
-        cli::cli_abort(c("{.arg {nm_x}} does not have length {.val {1}}.",
-                         i = "{.arg {nm_x}} has length {.val {length(x)}}."))
+        abort_msg(c("{.arg {nm_x}} does not have length {.val {1}}.",
+                    i = "{.arg {nm_x}} has length {.val {length(x)}}."),
+                  call = user_frame())
     if (!is.logical(x))
-        cli::cli_abort(c("{.arg {nm_x}} does not have class {.cls logical}.",
-                         i = "{.arg {nm_x}} has class {.cls {class(x)}}"))
+        abort_msg(c("{.arg {nm_x}} does not have class {.cls logical}.",
+                    i = "{.arg {nm_x}} has class {.cls {class(x)}}"),
+                  call = user_frame())
     if (is.na(x))
-        cli::cli_abort("{.arg {nm_x}} is {.val {NA}}")
+        abort_msg("{.arg {nm_x}} is {.val {NA}}",
+                  call = user_frame())
     invisible(TRUE)
 }
 
@@ -495,12 +524,14 @@ check_format_prior_formula <- function(formula) {
         else
             info <- "{.arg formula} has class {.cls {class(formula)}}."
         msg <- c(msg, i = info)
-        cli::cli_abort(msg)
+        abort_msg(msg,
+                  call = user_frame())
     }
     n <- length(formula)
     if (n < 3L)
-        cli::cli_abort(c("{.arg formula} has too few elements.",
-                         i = "{.arg formula} should have format {.code <term> ~ <prior>}."))
+        abort_msg(c("{.arg formula} has too few elements.",
+                    i = "{.arg formula} should have format {.code <term> ~ <prior>}."),
+                  call = user_frame())
     invisible(TRUE)
 }
 
@@ -516,8 +547,9 @@ check_format_prior_formula <- function(formula) {
 check_formula_has_intercept <- function(formula) {
     has_intercept <- attr(stats::terms(formula), "intercept")
     if (!has_intercept)
-        cli::cli_abort(c("{.arg formula} does not include an intercept.",
-                         i = "{.arg formula}: {.code {deparse1(formula)}}."))
+        abort_msg(c("{.arg formula} does not include an intercept.",
+                    i = "{.arg formula}: {.code {deparse1(formula)}}."),
+                  call = user_frame())
     invisible(TRUE)
 }
 
@@ -533,8 +565,9 @@ check_formula_has_intercept <- function(formula) {
 check_formula_has_response <- function(formula) {
     has_response <- attr(stats::terms(formula), "response")
     if (!has_response)
-        cli::cli_abort(c("{.arg formula} does not include a response variable.",
-                         i = "{.arg formula}: {.code {deparse1(formula)}}."))
+        abort_msg(c("{.arg formula} does not include a response variable.",
+                    i = "{.arg formula}: {.code {deparse1(formula)}}."),
+                  call = user_frame())
     invisible(TRUE)
 }
 
@@ -554,8 +587,9 @@ check_formula_has_response <- function(formula) {
 check_formula_has_variable <- function(name, formula) {
   vars <- all.vars(formula[-2L])
   if (!(name %in% vars))
-    cli::cli_abort(c("{.arg formula} does not have variable {.val {name}}.",
-                     i = "{.arg formula}: {deparse1(formula)}"))
+    abort_msg(c("{.arg formula} does not have variable {.val {name}}.",
+                i = "{.arg formula}: {deparse1(formula)}"),
+              call = user_frame())
   invisible(TRUE)
 }
 
@@ -579,8 +613,9 @@ check_formula_vnames_in_data <- function(formula, data) {
   i_not_in_data <- match(FALSE, is_in_data, nomatch = 0L)
   if (i_not_in_data > 0L) {
     nm_var <- nms_formula_no_resp[[i_not_in_data]]
-    cli::cli_abort(c("Variable {.var {nm_var}} from {.arg formula} not found in {.arg data}.",
-                     i = "{.arg formula}: {.code {deparse(formula)}}."))
+    abort_msg(c("Variable {.var {nm_var}} from {.arg formula} not found in {.arg data}.",
+                i = "{.arg formula}: {.code {deparse(formula)}}."),
+              call = user_frame())
   }
   invisible(TRUE)
 }
@@ -599,9 +634,10 @@ check_has_disp_if_condition_on_expected <- function(x) {
     if (!has_disp(x)) {
         val_expected <- "expected"
         val_fitted <- "fitted"
-        cli::cli_abort(c(paste("{.arg condition_on} is {.val {val_expected}} but model",
-                               "has no dispersion term."),
-                         i = "Use {.code condition_on = {.val {val_fitted}}} instead?"))
+        abort_msg(c(paste("{.arg condition_on} is {.val {val_expected}} but model",
+                          "has no dispersion term."),
+                    i = "Use {.code condition_on = {.val {val_fitted}}} instead?"),
+                  call = user_frame())
     }
     invisible(TRUE)
 }
@@ -622,13 +658,16 @@ check_has_no_dots <- function(...) {
     nms <- names(dots)
     if (is.null(nms)) {
       if (n_dot == 1L)
-        cli::cli_abort("Invalid unnamed argument.")
+        abort_msg("Invalid unnamed argument.",
+                  call = user_frame())
       else
-        cli::cli_abort("{n_dot} invalid unnamed arguments.")
+        abort_msg("{n_dot} invalid unnamed arguments.",
+                  call = user_frame())
     }
     else {
       i_nonblank <- match(TRUE, nzchar(nms))
-      cli::cli_abort("{.arg {nms[i_nonblank]}} is not a valid argument.")
+      abort_msg("{.arg {nms[i_nonblank]}} is not a valid argument.",
+                call = user_frame())
     }
   }
   invisible(TRUE)
@@ -647,7 +686,8 @@ check_has_no_dots <- function(...) {
 check_inf <- function(x, nm_x) {
   n_inf <- sum(is.infinite(x))
   if (n_inf > 0L)
-    cli::cli_abort("{.arg {nm_x}} has infinite {cli::qty(n_inf)} value{?s}.")
+    abort_msg("{.arg {nm_x}} has infinite {cli::qty(n_inf)} value{?s}.",
+              call = user_frame())
   invisible(TRUE)
 }
 
@@ -663,8 +703,9 @@ check_inf <- function(x, nm_x) {
 #' @noRd
 check_is_dataframe <- function(x, nm_x) {
   if (!is.data.frame(x))
-    cli::cli_abort(c("{.arg {nm_x}} is not a data frame.",
-                     i = "{.arg {nm_x}} has class {.cls {class(x)}}."))
+    abort_msg(c("{.arg {nm_x}} is not a data frame.",
+                i = "{.arg {nm_x}} has class {.cls {class(x)}}."),
+              call = user_frame())
   invisible(TRUE)
 }
 
@@ -680,8 +721,9 @@ check_is_dataframe <- function(x, nm_x) {
 #' @noRd
 check_is_fitted <- function(x, nm_x) {
     if (!is_fitted(x))
-        cli::cli_abort(c("{.arg {nm_x}} has not been fitted.",
-                         i = "Call function {.fun bage::fit} on {.arg {nm_x}}?"))
+        abort_msg(c("{.arg {nm_x}} has not been fitted.",
+                    i = "Call function {.fun bage::fit} on {.arg {nm_x}}?"),
+                  call = user_frame())
     invisible(TRUE)
 }
 
@@ -696,8 +738,9 @@ check_is_fitted <- function(x, nm_x) {
 #' @noRd
 check_is_formula <- function(formula) {
   if (!inherits(formula, "formula"))
-    cli::cli_abort(c("{.arg formula} is not an R formula.",
-                     i = "{.arg formula} has class {.cls {class(formula)}}."))
+    abort_msg(c("{.arg formula} is not an R formula.",
+                i = "{.arg formula} has class {.cls {class(formula)}}."),
+              call = user_frame())
   invisible(TRUE)
 } 
 
@@ -713,8 +756,9 @@ check_is_formula <- function(formula) {
 #' @noRd
 check_is_matrix <- function(x, nm_x) {
   if (!is.matrix(x))
-    cli::cli_abort(c("{.arg {nm_x}} is not a matrix.",
-                     i = "{.arg {nm_x}} has class {.cls {class(x)}}."))
+    abort_msg(c("{.arg {nm_x}} is not a matrix.",
+                i = "{.arg {nm_x}} has class {.cls {class(x)}}."),
+              call = user_frame())
   invisible(TRUE)
 }
 
@@ -730,9 +774,10 @@ check_is_matrix <- function(x, nm_x) {
 #' @noRd
 check_is_ssvd <- function(x, nm_x) {
   if (!inherits(x, "bage_ssvd"))
-    cli::cli_abort(c("{.arg {nm_x}} does not hold scaled SVD values.",
-                     i = "{.arg {nm_x}} has class {.cls {class(x)}}.",
-                     i = "{.arg {nm_x}} should have class {.cls bage_ssvd}."))
+    abort_msg(c("{.arg {nm_x}} does not hold scaled SVD values.",
+                i = "{.arg {nm_x}} has class {.cls {class(x)}}.",
+                i = "{.arg {nm_x}} should have class {.cls bage_ssvd}."),
+              call = user_frame())
   invisible(TRUE)
 }
 
@@ -750,11 +795,12 @@ check_is_ssvd <- function(x, nm_x) {
 #' @noRd
 check_length_effect_ge <- function(length_effect, min, nm, prior) {
     if (length_effect < min)
-        cli::cli_abort(c(paste("{.var {str_call_prior(prior)}} prior cannot be",
-                               "used for {.var {nm}} term."),
-                         i = paste("{.var {str_call_prior(prior)}} prior can only be",
-                                   "used with terms that have at least {min} element{?s}."),
-                         i = "{.var {nm}} term has {length_effect} element{?s}."))
+        abort_msg(c(paste("{.var {str_call_prior(prior)}} prior cannot be",
+                          "used for {.var {nm}} term."),
+                    i = paste("{.var {str_call_prior(prior)}} prior can only be",
+                              "used with terms that have at least {min} element{?s}."),
+                    i = "{.var {nm}} term has {length_effect} element{?s}."),
+                  call = user_frame())
     invisible(TRUE)
 }
 
@@ -773,9 +819,10 @@ check_length_effect_ge <- function(length_effect, min, nm, prior) {
 check_lt_one <- function(x, nm_x, nm_df) {
   n_ge_one <- sum(!is.na(x) & (x >= 1))
   if (n_ge_one > 0L)
-    cli::cli_abort(paste("Variable {.var {nm_x}} in {.arg {nm_df}}",
-                         "has {cli::qty(n_ge_one)} value{?s}",
-                         "greater than or equal to 1."))
+    abort_msg(paste("Variable {.var {nm_x}} in {.arg {nm_df}}",
+                    "has {cli::qty(n_ge_one)} value{?s}",
+                    "greater than or equal to 1."),
+              call = user_frame())
   invisible(TRUE)
 }
 
@@ -796,26 +843,32 @@ check_min_max_ar <- function(min, max) {
   for (nm in c("min", "max")) {
     val <- get(nm)
     if (!is.numeric(val))
-      cli::cli_abort(c("{.arg {nm}} is non-numeric.",
-                       i = "{.arg {nm}} has class {.cls {class(val)}}."))
+      abort_msg(c("{.arg {nm}} is non-numeric.",
+                  i = "{.arg {nm}} has class {.cls {class(val)}}."),
+                call = user_frame())
     if (length(val) != 1L)
-      cli::cli_abort(c("{.arg {nm}} does not have length 1.",
-                       i = "{.arg {nm}} has length {.val {length(val)}}."))
+      abort_msg(c("{.arg {nm}} does not have length 1.",
+                  i = "{.arg {nm}} has length {.val {length(val)}}."),
+                call = user_frame())
     if (is.na(val))
-      cli::cli_abort("{.arg {nm}} is {.val {NA}}.")
+      abort_msg("{.arg {nm}} is {.val {NA}}.",
+                call = user_frame())
     if (val < -1)
-      cli::cli_abort(c("{.arg {nm}} is less than -1.",
-                       i = "{.arg {nm}} should be between -1 and 1.",
-                       i = "{.arg {nm}}: {.val {val}}"))
+      abort_msg(c("{.arg {nm}} is less than -1.",
+                  i = "{.arg {nm}} should be between -1 and 1.",
+                  i = "{.arg {nm}}: {.val {val}}"),
+                call = user_frame())
     if (val > 1)
-      cli::cli_abort(c("{.arg {nm}} is greater than 1.",
-                       i = "{.arg {nm}} should be between -1 and 1.",
-                       i = "{.arg {nm}}: {.val {val}}"))
+      abort_msg(c("{.arg {nm}} is greater than 1.",
+                  i = "{.arg {nm}} should be between -1 and 1.",
+                  i = "{.arg {nm}}: {.val {val}}"),
+                call = user_frame())
   }
   if (max <= min)
-    cli::cli_abort(c("{.arg max} is less than or equal to {.arg min}.",
-                     i = "{.arg min}: {.val {min}}",
-                     i = "{.arg max}: {.val {max}}"))
+    abort_msg(c("{.arg max} is less than or equal to {.arg min}.",
+                i = "{.arg min}: {.val {min}}",
+                i = "{.arg max}: {.val {max}}"),
+              call = user_frame())
   invisible(TRUE)
 }
 
@@ -832,26 +885,29 @@ check_min_max_ar <- function(min, max) {
 check_mod_est_sim_compatible <- function(mod_est, mod_sim) {
     ## same class
     if (!is_same_class(x = mod_est, y = mod_sim))
-        cli::cli_abort(c("{.arg mod_est} and {.arg mod_sim} have different classes.",
-                         i = "{.arg mod_est} has class {.cls {class(mod_est)}}.",
-                         i = "{.arg mod_sim} has class {.cls {class(mod_sim)}}."))
+        abort_msg(c("{.arg mod_est} and {.arg mod_sim} have different classes.",
+                    i = "{.arg mod_est} has class {.cls {class(mod_est)}}.",
+                    i = "{.arg mod_sim} has class {.cls {class(mod_sim)}}."),
+                  call = user_frame())
     ## outcome variables are same
     nm_outcome_data_sim <- get_nm_outcome_data(mod_est)
     nm_outcome_data_est <- get_nm_outcome_data(mod_sim)
     if (!identical(nm_outcome_data_sim, nm_outcome_data_est))
-        cli::cli_abort(c("{.arg mod_est} and {.arg mod_sim} have different outcome variables.",
-                         i = "Outcome variable for {.arg mod_est}: {.val {nm_outcome_data_sim}}.",
-                         i = "Outcome variable for {.arg mod_sim}: {.val {nm_outcome_data_est}}."))
+        abort_msg(c("{.arg mod_est} and {.arg mod_sim} have different outcome variables.",
+                    i = "Outcome variable for {.arg mod_est}: {.val {nm_outcome_data_sim}}.",
+                    i = "Outcome variable for {.arg mod_sim}: {.val {nm_outcome_data_est}}."),
+                  call = user_frame())
     ## apart from outcome variable, data are the same
     data_sim <- mod_est[["data"]]
     data_est <- mod_sim[["data"]]
     nms_sim <- names(data_sim)
     nms_est <- names(data_est)
     if (!identical(sort(nms_sim), sort(nms_est)))
-        cli::cli_abort(c(paste("Data for {.arg mod_est} and {.arg mod_sim} have",
-                               "different variables."),
-                         i = "Data for {.arg mod_est} has variables {.val {nms_sim}}.",
-                         i = "Data for {.arg mod_sim} has variables {.val {nms_est}}."))
+        abort_msg(c(paste("Data for {.arg mod_est} and {.arg mod_sim} have",
+                          "different variables."),
+                    i = "Data for {.arg mod_est} has variables {.val {nms_sim}}.",
+                    i = "Data for {.arg mod_sim} has variables {.val {nms_est}}."),
+                  call = user_frame())
     for (nm in setdiff(nms_sim, nm_outcome_data_sim)) {
         var_sim <- data_sim[[nm]]
         var_est <- data_est[[nm]]
@@ -860,11 +916,12 @@ check_mod_est_sim_compatible <- function(mod_est, mod_sim) {
         if (i_not_same > 0L) {
             val_sim <- var_sim[[i_not_same]]
             val_est <- var_est[[i_not_same]]
-            cli::cli_abort(c("{.arg mod_est} and {.arg mod_sim} have different data.",
-                             i = paste("In row {i_not_same} of data for {.arg mod_est},",
-                                       "variable {.var {nm}} has value {.val {val_sim}}."),
-                             i = paste("In row {i_not_same} of data for {.arg mod_sim},",
-                                       "variable {.var {nm}} has value {.val {val_est}}.")))
+            abort_msg(c("{.arg mod_est} and {.arg mod_sim} have different data.",
+                        i = paste("In row {i_not_same} of data for {.arg mod_est},",
+                                  "variable {.var {nm}} has value {.val {val_sim}}."),
+                        i = paste("In row {i_not_same} of data for {.arg mod_sim},",
+                                  "variable {.var {nm}} has value {.val {val_est}}.")),
+                      call = user_frame())
         }
     }
     invisible(TRUE)
@@ -884,7 +941,8 @@ check_mod_has_obs <- function(mod) {
   if (!any(is_in_lik)) {
     msg <- "No data for fitting model."
     if (length(is_in_lik) == 0L)
-      cli::cli_abort(msg)
+      abort_msg(msg,
+                call = user_frame())
     is_in_lik_effects <- get_is_in_lik_effects(mod)
     is_in_lik_offset <- get_is_in_lik_offset(mod)
     is_in_lik_outcome <- get_is_in_lik_outcome(mod)
@@ -902,7 +960,8 @@ check_mod_has_obs <- function(mod) {
     n_na_outcome <- sum(!is_in_lik_outcome)
     if (n_na_outcome > 0L)
       msg <- c(msg, i = "Number of rows where outcome is {.val {NA}}: {.val {n_na_outcome}}.")
-    cli::cli_abort(msg)
+    abort_msg(msg,
+              call = user_frame())
   }
   invisible(TRUE)
 }
@@ -926,17 +985,21 @@ check_mult_high_rate <- function(mult_high_rate) {
   if (identical(mult_high_rate, Inf))
     return(invisible(TRUE))
   if (!is.numeric(mult_high_rate))
-    cli::cli_abort(c("{.arg mult_high_rate} not NULL or numeric.",
-                     i = paste("{.arg mult_high_rate} has class",
-                               "{.cls {class(mult_high_rate)}}.")))
+    abort_msg(c("{.arg mult_high_rate} not NULL or numeric.",
+                i = paste("{.arg mult_high_rate} has class",
+                          "{.cls {class(mult_high_rate)}}.")),
+              call = user_frame())
   if (length(mult_high_rate) != 1L)
-    cli::cli_abort(c("{.arg mult_high_rate} has length {.val {length(mult_high_rate)}}.",
-                     i = "Should have length {.val {1}}."))
+    abort_msg(c("{.arg mult_high_rate} has length {.val {length(mult_high_rate)}}.",
+                i = "Should have length {.val {1}}."),
+              call = user_frame())
   if (is.na(mult_high_rate))
-    cli::cli_abort("{.arg mult_high_rate} is {.val {NA}}.")
+    abort_msg("{.arg mult_high_rate} is {.val {NA}}.",
+              call = user_frame())
   if (mult_high_rate <= 0)
-    cli::cli_abort(c("{.arg mult_high_rate} non-positive.",
-                     "{.arg mult_high_rate} is {.val {mult_high_rate}}."))
+    abort_msg(c("{.arg mult_high_rate} non-positive.",
+                "{.arg mult_high_rate} is {.val {mult_high_rate}}."),
+              call = user_frame())
   invisible(TRUE)
 }
 
@@ -954,23 +1017,30 @@ check_mult_high_rate <- function(mult_high_rate) {
 check_n <- function(n, nm_n, min = 1L) {
   # Adapted from the validation in poputils::check_n().
   if (rvec::is_rvec(n))
-    cli::cli_abort("{.arg {nm_n}} is an rvec.")
+    abort_msg("{.arg {nm_n}} is an rvec.",
+              call = user_frame())
   if (!is.numeric(n))
-    cli::cli_abort(c("{.arg {nm_n}} is non-numeric.",
-                     i = "{.arg {nm_n}} has class {.cls {class(n)}}."))
+    abort_msg(c("{.arg {nm_n}} is non-numeric.",
+                i = "{.arg {nm_n}} has class {.cls {class(n)}}."),
+              call = user_frame())
   if (length(n) != 1L)
-    cli::cli_abort(c("{.arg {nm_n}} does not have length 1.",
-                     i = "{.arg {nm_n}} has length {length(n)}."))
+    abort_msg(c("{.arg {nm_n}} does not have length 1.",
+                i = "{.arg {nm_n}} has length {length(n)}."),
+              call = user_frame())
   if (is.na(n))
-    cli::cli_abort("{.arg {nm_n}} is {.val {NA}}.")
+    abort_msg("{.arg {nm_n}} is {.val {NA}}.",
+              call = user_frame())
   if (is.infinite(n))
-    cli::cli_abort("{.arg {nm_n}} is {.val {Inf}}.")
+    abort_msg("{.arg {nm_n}} is {.val {Inf}}.",
+              call = user_frame())
   if (n != round(n))
-    cli::cli_abort(c("{.arg {nm_n}} is not an integer.",
-                     i = "{.arg {nm_n}} is {.val {n}}."))
+    abort_msg(c("{.arg {nm_n}} is not an integer.",
+                i = "{.arg {nm_n}} is {.val {n}}."),
+              call = user_frame())
   if (n < min)
-    cli::cli_abort(c("{.arg {nm_n}} is less than {min}.",
-                     i = "{.arg {nm_n}} is {.val {n}}."))
+    abort_msg(c("{.arg {nm_n}} is less than {min}.",
+                i = "{.arg {nm_n}} is {.val {n}}."),
+              call = user_frame())
   invisible(TRUE)
 }
 
@@ -988,11 +1058,12 @@ check_n <- function(n, nm_n, min = 1L) {
 #' @noRd
 check_n_along_ge <- function(n_along, min, nm, prior) {
   if (n_along < min)
-    cli::cli_abort(c(paste("{.var {str_call_prior(prior)}} prior cannot be",
-                           "used for {.var {nm}} term."),
-                     i = paste("{.var {str_call_prior(prior)}} prior can only be",
-                               "used with interactions where the 'along' dimension has at least {min} element{?s}."),
-                     i = "The 'along' dimension of {.var {nm}} has {n_along} element{?s}."))
+    abort_msg(c(paste("{.var {str_call_prior(prior)}} prior cannot be",
+                      "used for {.var {nm}} term."),
+                i = paste("{.var {str_call_prior(prior)}} prior can only be",
+                          "used with interactions where the 'along' dimension has at least {min} element{?s}."),
+                i = "The 'along' dimension of {.var {nm}} has {n_along} element{?s}."),
+              call = user_frame())
   invisible(TRUE)
 }
 
@@ -1010,9 +1081,10 @@ check_n_comp_svd <- function(n_comp, ssvd) {
   n_comp_ssvd <- get_n_comp(ssvd)
   check_n(n = n_comp, nm_n = "n_comp")
   if (n_comp > n_comp_ssvd)
-    cli::cli_abort(c("{.arg n_comp} larger than number of components of {.arg ssvd}.",
-                     i = "{.arg n_comp}: {.val {n_comp}}.",
-                     i = "Number of components: {.val {n_comp_ssvd}}."))
+    abort_msg(c("{.arg n_comp} larger than number of components of {.arg ssvd}.",
+                i = "{.arg n_comp}: {.val {n_comp}}.",
+                i = "Number of components: {.val {n_comp_ssvd}}."),
+              call = user_frame())
   invisible(TRUE)
 }
 
@@ -1028,7 +1100,8 @@ check_n_comp_svd <- function(n_comp, ssvd) {
 #' @noRd
 check_na <- function(x, nm_x) {
   if (anyNA(x))
-    cli::cli_abort("{.arg {nm_x}} has {.val {NA}}.")
+    abort_msg("{.arg {nm_x}} has {.val {NA}}.",
+              call = user_frame())
   invisible(TRUE)
 }
 
@@ -1043,7 +1116,8 @@ check_na <- function(x, nm_x) {
 #' @noRd
 check_nan <- function(x, nm_x) {
   if (any(is.nan(x)))
-    cli::cli_abort("{.arg {nm_x}} has {.val {NaN}}.")
+    abort_msg("{.arg {nm_x}} has {.val {NaN}}.",
+              call = user_frame())
   invisible(TRUE)
 }
 
@@ -1062,30 +1136,36 @@ check_new_seeds <- function(new_seeds) {
                       "seed_forecast_components",
                       "seed_forecast_augment")
     if (!is.list(new_seeds))
-      cli::cli_abort(c("{.arg new_seeds} is not a list.",
-                       i = "{.arg new_seeds} has class {.cls {class(new_seeds)}}."))
+      abort_msg(c("{.arg new_seeds} is not a list.",
+                  i = "{.arg new_seeds} has class {.cls {class(new_seeds)}}."),
+                call = user_frame())
     if (!identical(length(new_seeds), length(nms_expected)))
-      cli::cli_abort(c("{.arg new_seeds} does not have {length(nms_expected)} elements.",
-                       i = "{.arg new_seeds} has {length(new_seeds)} element{?s}."))
+      abort_msg(c("{.arg new_seeds} does not have {length(nms_expected)} elements.",
+                  i = "{.arg new_seeds} has {length(new_seeds)} element{?s}."),
+                call = user_frame())
     nms_seeds <- names(new_seeds)
     if (is.null(nms_seeds))
-      cli::cli_abort("{.arg new_seeds} does not have names.")
+      abort_msg("{.arg new_seeds} does not have names.",
+                call = user_frame())
     if (!setequal(nms_seeds, nms_expected))
-      cli::cli_abort(c("{.arg new_seeds} does not have expected names.",
-                       i = "Names supplied: {.val {nms_seeds}}.",
-                       i = "Names expected: {.val {nms_expected}}."))
+      abort_msg(c("{.arg new_seeds} does not have expected names.",
+                  i = "Names supplied: {.val {nms_seeds}}.",
+                  i = "Names expected: {.val {nms_expected}}."),
+                call = user_frame())
     is_numeric <- vapply(new_seeds, is.numeric, TRUE)
     i_not_numeric <- match(FALSE, is_numeric, nomatch = 0L)
     if (i_not_numeric > 0L)
-      cli::cli_abort(c("{.arg new_seeds} has non-numeric element.",
-                       i = paste("Element {.val {nms_seeds[[i_not_numeric]]}} has class",
-                                 "{.cls {class(new_seeds[[i_not_numeric]])}}.")))
+      abort_msg(c("{.arg new_seeds} has non-numeric element.",
+                  i = paste("Element {.val {nms_seeds[[i_not_numeric]]}} has class",
+                            "{.cls {class(new_seeds[[i_not_numeric]])}}.")),
+                call = user_frame())
     is_length_1 <- lengths(new_seeds) == 1L
     i_not_length_1 <- match(FALSE, is_length_1, nomatch = 0L)
     if (i_not_length_1 > 0L)
-      cli::cli_abort(c("{.arg new_seeds} has element not of length 1.",
-                       i = paste("Element {.val {nms_seeds[[i_not_length_1]]}} has length",
-                                 "{length(new_seeds[[i_not_length_1]])}.")))
+      abort_msg(c("{.arg new_seeds} has element not of length 1.",
+                  i = paste("Element {.val {nms_seeds[[i_not_length_1]]}} has length",
+                            "{length(new_seeds[[i_not_length_1]])}.")),
+                call = user_frame())
   }
   invisible(TRUE)
 }
@@ -1103,15 +1183,19 @@ check_new_seeds <- function(new_seeds) {
 #' @noRd
 check_number <- function(x, nm_x) {
   if (!is.numeric(x))
-    cli::cli_abort(c("{.arg {nm_x}} is non-numeric.",
-                     i = "{.arg {nm_x}} has class {.cls {class(x)}}."))
+    abort_msg(c("{.arg {nm_x}} is non-numeric.",
+                i = "{.arg {nm_x}} has class {.cls {class(x)}}."),
+              call = user_frame())
   if (length(x) != 1L)
-    cli::cli_abort(c("{.arg {nm_x}} has length {.val {length(x)}}.",
-                     i = "Should have length {.val {1}}."))
+    abort_msg(c("{.arg {nm_x}} has length {.val {length(x)}}.",
+                i = "Should have length {.val {1}}."),
+              call = user_frame())
   if (is.na(x))
-    cli::cli_abort("{.arg {nm_x}} is {.val {NA}}.")
+    abort_msg("{.arg {nm_x}} is {.val {NA}}.",
+              call = user_frame())
   if (any(is.infinite(x)))
-    cli::cli_abort("{.arg {nm_x}} is non-finite.")
+    abort_msg("{.arg {nm_x}} is non-finite.",
+              call = user_frame())
   invisible(TRUE)
 }
 
@@ -1127,14 +1211,18 @@ check_number <- function(x, nm_x) {
 #' @noRd
 check_numeric <- function(x, nm_x) {
   if (!is.numeric(x))
-    cli::cli_abort(c("{.arg {nm_x}} is non-numeric.",
-                     i = "{.arg {nm_x}} has class {.cls {class(x)}}."))
+    abort_msg(c("{.arg {nm_x}} is non-numeric.",
+                i = "{.arg {nm_x}} has class {.cls {class(x)}}."),
+              call = user_frame())
   if (length(x) == 0L)
-    cli::cli_abort("{.arg {nm_x}} has length {.val {0}}.")
+    abort_msg("{.arg {nm_x}} has length {.val {0}}.",
+              call = user_frame())
   if (anyNA(x))
-    cli::cli_abort("{.arg {nm_x}} has {.val {NA}}.")
+    abort_msg("{.arg {nm_x}} has {.val {NA}}.",
+              call = user_frame())
   if (any(is.infinite(x)))
-    cli::cli_abort("{.arg {nm_x}} has non-finite value.")
+    abort_msg("{.arg {nm_x}} has non-finite value.",
+              call = user_frame())
   invisible(TRUE)
 }
 
@@ -1154,8 +1242,9 @@ check_numeric <- function(x, nm_x) {
 check_offset_in_data <- function(nm_offset_data, nm_offset_mod, data) {
   nms_data <- names(data)
   if (!(nm_offset_data %in% nms_data)) {
-    cli::cli_abort(c("{.arg {nm_offset_mod}} not found in {.arg data}.",
-                     i = "{.arg {nm_offset_mod}}: {.val {nm_offset_data}}."))
+    abort_msg(c("{.arg {nm_offset_mod}} not found in {.arg data}.",
+                i = "{.arg {nm_offset_mod}}: {.val {nm_offset_data}}."),
+              call = user_frame())
   }
   invisible(TRUE)
 }
@@ -1176,8 +1265,9 @@ check_offset_nonneg <- function(nm_offset_data, nm_offset_mod, data) {
   offset <- data[[nm_offset_data]]
   n_neg <- sum(offset < 0, na.rm = TRUE)
   if (n_neg > 0L)
-    cli::cli_abort(c("{.arg {nm_offset_mod}} has negative {cli::qty(n_neg)} value{?s}.",
-                     i = "{nm_offset_mod}: {.val {nm_offset_data}}."))
+    abort_msg(c("{.arg {nm_offset_mod}} has negative {cli::qty(n_neg)} value{?s}.",
+                i = "{nm_offset_mod}: {.val {nm_offset_data}}."),
+              call = user_frame())
   invisible(TRUE)
 }
 
@@ -1201,8 +1291,9 @@ check_old_version <- function(x, nm_x) {
     || (is_norm && !isTRUE(x[["scale_from_estimation"]]))
     || is_formula_offset)
   if (is_old_version) {
-    cli::cli_abort(c("{.arg {nm_x}} appears to have been created with an old version of {.pkg bage}.",
-                     i = "Please recreate the object using the current version."))
+    abort_msg(c("{.arg {nm_x}} appears to have been created with an old version of {.pkg bage}.",
+                i = "Please recreate the object using the current version."),
+              call = user_frame())
   }
   invisible(TRUE)
 }
@@ -1222,8 +1313,9 @@ check_old_version <- function(x, nm_x) {
 check_original_scale <- function(original_scale, mod) {
   check_flag(x = original_scale, nm_x = "original_scale")
   if (isTRUE(original_scale) && !inherits(mod, "bage_mod_norm"))
-    cli::cli_warn(paste("{.fun components} ignores {.arg original_scale} if {.arg object} was",
-                        "not created with {.fun mod_norm}."))
+    warn_msg(paste("{.fun components} ignores {.arg original_scale} if {.arg object} was",
+                   "not created with {.fun mod_norm}."),
+             call = user_frame())
   invisible(TRUE)
 }
 
@@ -1242,14 +1334,16 @@ check_prior_age <- function(prior, nm, var_age) {
   str_nm_prior <- str_nm_prior(prior)
   msg1 <- "Problem with {.var {str_nm_prior}} prior for term {.var {nm}}."
   if (is.null(var_age))
-    cli::cli_abort(c(msg1,
-                     i = paste("Can't use {.var {str_nm_prior}} prior when",
-                               "age variable not yet identified."),
-                     i = "Use function {.fun set_var_age} to identify age variable?"))
+    abort_msg(c(msg1,
+                i = paste("Can't use {.var {str_nm_prior}} prior when",
+                          "age variable not yet identified."),
+                i = "Use function {.fun set_var_age} to identify age variable?"),
+              call = user_frame())
   nm_split <- strsplit(nm, split = ":")[[1L]]
   if (!(var_age %in% nm_split))
-    cli::cli_abort(c(msg1,
-                     i = "{.var {str_nm_prior}} prior only used with terms involving age."))
+    abort_msg(c(msg1,
+                i = "{.var {str_nm_prior}} prior only used with terms involving age."),
+              call = user_frame())
   invisible(TRUE)
 }
 
@@ -1268,14 +1362,16 @@ check_prior_time <- function(prior, nm, var_time) {
   str_nm_prior <- str_nm_prior(prior)
   msg1 <- "Problem with {.var {str_nm_prior}} prior for term {.var {nm}}."
   if (is.null(var_time))
-    cli::cli_abort(c(msg1,
-                     i = paste("Can't use {.var {str_nm_prior}} prior when",
-                               "time variable not yet identified."),
-                     i = "Use function {.fun set_var_time} to identify time variable?"))
+    abort_msg(c(msg1,
+                i = paste("Can't use {.var {str_nm_prior}} prior when",
+                          "time variable not yet identified."),
+                i = "Use function {.fun set_var_time} to identify time variable?"),
+              call = user_frame())
   nm_split <- strsplit(nm, split = ":")[[1L]]
   if (!(var_time %in% nm_split))
-    cli::cli_abort(c(msg1,
-                     i = "{.var {str_nm_prior}} prior only used with terms involving time."))
+    abort_msg(c(msg1,
+                i = "{.var {str_nm_prior}} prior only used with terms involving time."),
+              call = user_frame())
   invisible(TRUE)
 }
 
@@ -1295,9 +1391,10 @@ check_prior_time <- function(prior, nm, var_time) {
 check_offset_not_in_formula <- function(nm_offset_data, nm_offset_mod, formula) {
   nms_formula <- all.vars(formula)
   if (nm_offset_data %in% nms_formula) {
-    cli::cli_abort(c("{.arg {nm_offset_mod}} included in {.arg formula}.",
-                     i = "{.arg {nm_offset_mod}}: {.val {nm_offset_data}}.",
-                     i = "{.arg formula}: {.val {deparse1(formula)}}."))
+    abort_msg(c("{.arg {nm_offset_mod}} included in {.arg formula}.",
+                i = "{.arg {nm_offset_mod}}: {.val {nm_offset_data}}.",
+                i = "{.arg formula}: {.val {deparse1(formula)}}."),
+              call = user_frame())
   }
   invisible(TRUE)
 }
@@ -1317,9 +1414,10 @@ check_offset_not_in_formula <- function(nm_offset_data, nm_offset_mod, formula) 
 check_positive <- function(x, nm_x, nm_df) {
   n_nonpos <- sum(!is.na(x) & (x <= 0))
   if (n_nonpos > 0L)
-    cli::cli_abort(paste("Variable {.var {nm_x}} in {.arg {nm_df}}",
-                         "has {cli::qty(n_nonpos)} value{?s}",
-                         "less than or equal to 0."))
+    abort_msg(paste("Variable {.var {nm_x}} in {.arg {nm_df}}",
+                    "has {cli::qty(n_nonpos)} value{?s}",
+                    "less than or equal to 0."),
+              call = user_frame())
   invisible(TRUE)
 }
 
@@ -1348,11 +1446,12 @@ check_resp_le_offset <- function(formula,
   is_gt_offset <- !is.na(response) & !is.na(offset) & (response > offset)
   i_gt_offset <- match(TRUE, is_gt_offset, nomatch = 0L)
   if (i_gt_offset > 0L) {
-    cli::cli_abort(c("Response greater than {.var {nm_offset_mod}}.",
-                     i = "Response: {.var {nm_response}}.",
-                     i = "{.var {nm_offset_mod}}: {.val {nm_offset_data}}.",
-                     i = "Value for response: {.val {response[[i_gt_offset]]}}",
-                     i = "Value for {.var {nm_offset_mod}}: {.val {offset[[i_gt_offset]]}}"))
+    abort_msg(c("Response greater than {.var {nm_offset_mod}}.",
+                i = "Response: {.var {nm_response}}.",
+                i = "{.var {nm_offset_mod}}: {.val {nm_offset_data}}.",
+                i = "Value for response: {.val {response[[i_gt_offset]]}}.",
+                i = "Value for {.var {nm_offset_mod}}: {.val {offset[[i_gt_offset]]}}."),
+              call = user_frame())
   }
   invisible(TRUE)
 }
@@ -1384,10 +1483,11 @@ check_resp_zero_if_offset_zero <- function(formula,
   is_pos_nonpos <- !is.na(response) & !is.na(offset) & response_pos & !offset_pos
   i_pos_nonpos <- match(TRUE, is_pos_nonpos, nomatch = 0L)
   if (i_pos_nonpos > 0L)
-    cli::cli_abort(c("Response is non-zero but {.var {nm_offset_mod}} is zero.",
-                     i = "Response: {.var {nm_response}}.",
-                     i = "{.var {nm_offset_mod}}: {.var {nm_offset_data}}.",
-                     i = "Value for {.var {nm_response}}: {.val {response[[i_pos_nonpos]]}}."))
+    abort_msg(c("Response is non-zero but {.var {nm_offset_mod}} is zero.",
+                i = "Response: {.var {nm_response}}.",
+                i = "{.var {nm_offset_mod}}: {.var {nm_offset_data}}.",
+                i = "Value for {.var {nm_response}}: {.val {response[[i_pos_nonpos]]}}."),
+              call = user_frame())
   invisible(TRUE)
 }
 
@@ -1408,9 +1508,10 @@ check_response_nonneg <- function(formula, data, nm_distn) {
   response <- data[[nm_response]]
   n_neg <- sum(response < 0L, na.rm = TRUE)
   if (n_neg > 0L) 
-    cli::cli_abort(c(paste("Model uses {nm_distn} distribution but response variable",
-                           "has negative {cli::qty(n_neg)}  value{?s}."),
-                     i = "Response variable: {.var {nm_response}}."))
+    abort_msg(c(paste("Model uses {nm_distn} distribution but response variable",
+                      "has negative {cli::qty(n_neg)}  value{?s}."),
+                i = "Response variable: {.var {nm_response}}."),
+              call = user_frame())
   invisible(TRUE)
 }
 
@@ -1429,11 +1530,12 @@ check_response_not_call <- function(formula) {
   if (is.call(response)) {
     str_resp <- deparse1(response)
     nm_fun <- deparse1(response[[1L]])
-    cli::cli_abort(c("Response includes function call.",
-                     i = "Response: {.var {str_resp}}.",
-                     i = paste("Use function {.fun {nm_fun}} to create a",
-                               "new variable in {.arg data} and use",
-                               "that as the response?")))
+    abort_msg(c("Response includes function call.",
+                i = "Response: {.var {str_resp}}.",
+                i = paste("Use function {.fun {nm_fun}} to create a",
+                          "new variable in {.arg data} and use",
+                          "that as the response?")),
+              call = user_frame())
   }
   invisible(TRUE)
 }
@@ -1455,17 +1557,19 @@ check_rows_forecast <- function(rows,
   is_rows_null <- rlang::quo_is_null(rows)
   if (!is_rows_null) {
     if (!identical(output, "augment"))
-      cli::cli_abort(c(paste("{.arg output} is {.val {output}} but value",
-                             "supplied for {.arg rows}."),
-                       i = paste("Value can only be supplied for {.arg rows}",
-                                 "if {.arg output} is {.val augment}.")))
+      abort_msg(c(paste("{.arg output} is {.val {output}} but value",
+                        "supplied for {.arg rows}."),
+                  i = paste("Value can only be supplied for {.arg rows}",
+                            "if {.arg output} is {.val augment}.")),
+                call = user_frame())
     if (!identical(include_estimates, FALSE))
-      cli::cli_abort(c(paste("{.arg include_estimates} is",
-                             "{.val {include_estimates}}, but value",
-                             "supplied for {.arg rows}."),
-                       i = paste("Value can only be supplied for {.arg rows}",
-                                 "if {.arg include_estimates} is",
-                                 "{.val {FALSE}}.")))
+      abort_msg(c(paste("{.arg include_estimates} is",
+                        "{.val {include_estimates}}, but value",
+                        "supplied for {.arg rows}."),
+                  i = paste("Value can only be supplied for {.arg rows}",
+                            "if {.arg include_estimates} is",
+                            "{.val {FALSE}}.")),
+                call = user_frame())
   }
   invisible(TRUE)
 }
@@ -1486,24 +1590,30 @@ check_rows_forecast <- function(rows,
 #' @noRd
 check_scale <- function(x, nm_x, zero_ok) {
     if (!is.numeric(x))
-        cli::cli_abort(c("{.arg {nm_x}} is non-numeric.",
-                         i = "{.arg {nm_x}} has class {.cls {class(x)}}."))
+        abort_msg(c("{.arg {nm_x}} is non-numeric.",
+                    i = "{.arg {nm_x}} has class {.cls {class(x)}}."),
+                  call = user_frame())
     if (length(x) != 1L)
-        cli::cli_abort(c("{.arg {nm_x}} does not have length {.val {1}}.",
-                         i = "{.arg {nm_x}} has length {.val {length(x)}}."))
+        abort_msg(c("{.arg {nm_x}} does not have length {.val {1}}.",
+                    i = "{.arg {nm_x}} has length {.val {length(x)}}."),
+                  call = user_frame())
     if (is.na(x))
-        cli::cli_abort("{.arg {nm_x}} is {.val {NA}}.")
+        abort_msg("{.arg {nm_x}} is {.val {NA}}.",
+                  call = user_frame())
     if (is.infinite(x))
-        cli::cli_abort("{.arg {nm_x}} is infinite.")
+        abort_msg("{.arg {nm_x}} is infinite.",
+                  call = user_frame())
     if (zero_ok) {
         if (x < 0)
-            cli::cli_abort(c("{.arg {nm_x}} is negative.",
-                             i = "{.arg {nm_x}} equals {.val {x}}."))
+            abort_msg(c("{.arg {nm_x}} is negative.",
+                        i = "{.arg {nm_x}} equals {.val {x}}."),
+                      call = user_frame())
     }
     else {
         if (x <= 0)
-            cli::cli_abort(c("{.arg {nm_x}} is non-positive.",
-                             i = "{.arg {nm_x}} equals {.val {x}}."))
+            abort_msg(c("{.arg {nm_x}} is non-positive.",
+                        i = "{.arg {nm_x}} equals {.val {x}}."),
+                      call = user_frame())
     }
     invisible(TRUE)
 }
@@ -1526,16 +1636,20 @@ check_df <- function(x, nm_x) {
   if (is.null(x))
     return(invisible(TRUE))
   if (!is.numeric(x))
-    cli::cli_abort(c("{.arg {nm_x}} has class {.cls {class(x)}}.",
-                     "*" = "{.arg {nm_x}} must be {.code NULL} or a number."))
+    abort_msg(c("{.arg {nm_x}} has class {.cls {class(x)}}.",
+                "*" = "{.arg {nm_x}} must be {.code NULL} or a number."),
+              call = user_frame())
   if (length(x) != 1L)
-    cli::cli_abort(c("{.arg {nm_x}} has length {.val {length(x)}}.",
-                     "*" = "{.arg {nm_x}} must be {.code NULL} or a single number."))
+    abort_msg(c("{.arg {nm_x}} has length {.val {length(x)}}.",
+                "*" = "{.arg {nm_x}} must be {.code NULL} or a single number."),
+              call = user_frame())
   if (is.na(x))
-    cli::cli_abort("{.arg {nm_x}} is {.val {NA}}.")
+    abort_msg("{.arg {nm_x}} is {.val {NA}}.",
+              call = user_frame())
   if (x <= 0)
-    cli::cli_abort(c("{.arg {nm_x}} is {.val {x}}.",
-                     "*" = "{.arg {nm_x}} must be greater than {.val {0}}."))
+    abort_msg(c("{.arg {nm_x}} is {.val {x}}.",
+                "*" = "{.arg {nm_x}} must be greater than {.val {0}}."),
+              call = user_frame())
   invisible(TRUE)
 }
 
@@ -1555,15 +1669,19 @@ check_df <- function(x, nm_x) {
 #' @noRd
 check_string <- function(x, nm_x) {
     if (!is.character(x))
-        cli::cli_abort(c("{.arg {nm_x}} is non-character.",
-                         i = "{.arg {nm_x}} has class {.cls {class(x)}}."))
+        abort_msg(c("{.arg {nm_x}} is non-character.",
+                    i = "{.arg {nm_x}} has class {.cls {class(x)}}."),
+                  call = user_frame())
     if (length(x) != 1L)
-        cli::cli_abort(c("{.arg {nm_x}} does not have length 1.",
-                         i = "{.arg {nm_x}} has length {.val {length(x)}}."))
+        abort_msg(c("{.arg {nm_x}} does not have length 1.",
+                    i = "{.arg {nm_x}} has length {.val {length(x)}}."),
+                  call = user_frame())
     if (is.na(x))
-        cli::cli_abort("{.arg {nm_x}} is {.val {NA}}.")
+        abort_msg("{.arg {nm_x}} is {.val {NA}}.",
+                  call = user_frame())
     if (!nzchar(x))
-        cli::cli_abort("{.arg {nm_x}} is blank.")
+        abort_msg("{.arg {nm_x}} is blank.",
+                  call = user_frame())
     invisible(TRUE)
 }
 
@@ -1579,7 +1697,8 @@ check_string <- function(x, nm_x) {
 #' @noRd
 check_ssvd_has_sexgender <- function(x, nm_x) {
   if (!has_sexgender(x)) {
-    cli::cli_abort("{.arg {nm_x}} does not have a sex/gender dimension.")
+    abort_msg("{.arg {nm_x}} does not have a sex/gender dimension.",
+              call = user_frame())
   }
   invisible(TRUE)
 }
@@ -1607,13 +1726,15 @@ check_svd_agesex <- function(prior,
   msg1 <- "Problem with {.var {str_nm_prior}} prior for term {.var {nm}}."
   ## check that 'var_age' has been identified
   if (!has_age)
-    cli::cli_abort(c(msg1,
-                     i = "Can't use {.var {str_nm_prior}} prior when age variable not yet identified.",
-                     i = "Use function {.fun set_var_age} to identify age variable?"))
+    abort_msg(c(msg1,
+                i = "Can't use {.var {str_nm_prior}} prior when age variable not yet identified.",
+                i = "Use function {.fun set_var_age} to identify age variable?"),
+              call = user_frame())
   ## check that 'agesex' is not "other"
   if (agesex == "other")
-    cli::cli_abort(c(msg1,
-                     i = "{.var {str_nm_prior}} prior should be used with terms involving age."))
+    abort_msg(c(msg1,
+                i = "{.var {str_nm_prior}} prior should be used with terms involving age."),
+              call = user_frame())
   invisible(TRUE)
 }
 
@@ -1649,23 +1770,28 @@ check_var_prec <- function(x, est) {
 check_vars_inner <- function(vars_inner) {
   ## is character
   if (!is.character(vars_inner))
-    cli::cli_abort(c("{.arg vars_inner} is not a character vector.",
-                     i = "{.arg vars_inner} has class {.cls {class(vars_inner)}}."))
+    abort_msg(c("{.arg vars_inner} is not a character vector.",
+                i = "{.arg vars_inner} has class {.cls {class(vars_inner)}}."),
+              call = user_frame())
   ## not length 0
   if (identical(length(vars_inner), 0L))
-    cli::cli_abort("{.arg vars_inner} has length {.val {0}}.")
+    abort_msg("{.arg vars_inner} has length {.val {0}}.",
+              call = user_frame())
   ## no NAs
   n_na <- sum(is.na(vars_inner))
   if (n_na > 0L)
-    cli::cli_abort("{.arg vars_inner} has {cli::qty(n_na)} NA{?s}.")
+    abort_msg("{.arg vars_inner} has {cli::qty(n_na)} NA{?s}.",
+              call = user_frame())
   ## blanks
   n_blank <- sum(!nzchar(vars_inner))
   if (n_blank > 0L)
-    cli::cli_abort("{.arg vars_inner} has {cli::qty(n_blank)} blank{?s}.")
+    abort_msg("{.arg vars_inner} has {cli::qty(n_blank)} blank{?s}.",
+              call = user_frame())
   ## duplicated
   n_dup <- sum(duplicated(vars_inner))
   if (n_dup > 0L)
-    cli::cli_abort("{.arg vars_inner} has {cli::qty(n_dup)} duplicate{?s}.")
+    abort_msg("{.arg vars_inner} has {cli::qty(n_dup)} duplicate{?s}.",
+              call = user_frame())
   ## return
   invisible(TRUE)
 }
@@ -1682,17 +1808,21 @@ check_vars_inner <- function(vars_inner) {
 #' @noRd
 check_widths <- function(widths) {
     if (!is.numeric(widths))
-        cli::cli_abort(c("{.arg widths} is non-numeric",
-                         i = "{.arg widths} has class {.cls {class(widths)}}."))
+        abort_msg(c("{.arg widths} is non-numeric.",
+                    i = "{.arg widths} has class {.cls {class(widths)}}."),
+                  call = user_frame())
     if (length(widths) == 0L)
-        cli::cli_abort("{.arg widths} has length {.val {0}}.")
+        abort_msg("{.arg widths} has length {.val {0}}.",
+                  call = user_frame())
     n_na <- sum(is.na(widths))
     if (n_na > 0L)
-        cli::cli_abort("{.arg widths} has {cli::qty(n_na)} NA{?s}.")
+        abort_msg("{.arg widths} has {cli::qty(n_na)} NA{?s}.",
+                  call = user_frame())
     n_out <- sum((widths <= 0) | (widths > 1))
     if (n_out > 0L)
-        cli::cli_abort(c("{.arg widths} has {cli::qty(n_out)} value{?s} not in interval (0, 1]",
-                         i = "{.arg widths}: {.val {widths}}"))
+        abort_msg(c("{.arg widths} has {cli::qty(n_out)} value{?s} not in interval (0, 1].",
+                    i = "{.arg widths}: {.val {widths}}."),
+                  call = user_frame())
     invisible(TRUE)
 }
 
@@ -1716,8 +1846,9 @@ check_v_ssvd <- function(v, ssvd, nm_ssvd) {
         msg_valid <- "Valid values for {.var v} with {.arg {nm_ssvd}} are: {.val {version}}."
       else
         msg_valid <- "Only valid value for {.var v} with {.arg {nm_ssvd}} is {.val {version}}."
-      cli::cli_abort(c("Invalid value for version parameter {.var v}.",
-                       i = msg_valid))
+      abort_msg(c("Invalid value for version parameter {.var v}.",
+                  i = msg_valid),
+                call = user_frame())
     }
   }
   invisible(TRUE)

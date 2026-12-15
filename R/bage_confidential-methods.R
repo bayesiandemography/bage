@@ -104,7 +104,7 @@ draw_outcome_obs_given_conf.bage_confidential_rr3 <- function(confidential,
                                shape2 = shape2)
     }
     else
-      cli::cli_abort("Internal error: Invalid value for {.var nm_distn}.")
+      abort_msg("Invalid value for {.var nm_distn}.", .internal = TRUE)
   }
   else {
     if (nm_distn == "pois") {
@@ -129,7 +129,7 @@ draw_outcome_obs_given_conf.bage_confidential_rr3 <- function(confidential,
                                   prob = expected_obs)
     }
     else
-      cli::cli_abort("Internal error: Invalid value for {.var nm_distn}.")
+      abort_msg("Invalid value for {.var nm_distn}.", .internal = TRUE)
   }
   is_allowed <- outcome_true >= 0L
   if (nm_distn == "binom")

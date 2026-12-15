@@ -3625,7 +3625,7 @@ test_that("'make_expected_obs' works with Poisson throws error with invalid data
   expect_error(make_expected_obs(mod = mod,
                                  components = components,
                                  expected = expected),
-               "Internal error: Can't handle data model with class")
+               "Can't handle data model with class")
 })
 
 
@@ -3681,7 +3681,7 @@ test_that("'make_expected_obs'  with binom throws expected error with invalid da
   expect_error(make_expected_obs(mod = mod,
                                  components = components,
                                  expected = expected),
-               "Internal error: Can't handle data model")
+               "Can't handle data model")
 })
 
 test_that("'make_expected_obs' works with binomial, no data model", {
@@ -3757,7 +3757,7 @@ test_that("'make_expected_obs' with binomial throws expected error with invalid 
   expect_error(make_expected_obs(mod = mod,
                                  components = components,
                                  expected = expected),
-               "Internal error: Can't handle data model")
+               "Can't handle data model")
 })
 
 

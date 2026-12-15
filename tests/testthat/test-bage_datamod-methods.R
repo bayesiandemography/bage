@@ -184,7 +184,7 @@ test_that("'draw_offset_true_given_obs' throws expectd error with non-Poisson", 
                                           outcome = outcome,
                                           offset_obs = offset_obs,
                                           expected = expected),
-               "Internal error: `datamod` has class")
+               "`datamod` has class")
 })
 
 
@@ -625,7 +625,7 @@ test_that("'draw_outcome_true_given_obs' throws expected error with wrong distri
                                            offset = offset,
                                            expected = expected,
                                            disp = disp),
-               "Internal error: `datamod` has class")
+               "`datamod` has class")
 })
 
 test_that("'draw_outcome_true_given_obs' works with bage_datamod_miscount - has disp, no na", {
@@ -875,7 +875,7 @@ test_that("'draw_outcome_true_given_obs' throws expected error with wrong distri
                                            offset = offset,
                                            expected = expected,
                                            disp = disp),
-               "Internal error: `datamod` has class")
+               "`datamod` has class")
 })
 
 test_that("'draw_outcome_true_given_obs' works with bage_datamod_noise - no na", {
@@ -971,7 +971,7 @@ test_that("'draw_outcome_true_given_obs' throws expected error with wrong distri
                                            offset = offset,
                                            expected = expected,
                                            disp = disp),
-               "Internal error: `datamod` has class")
+               "`datamod` has class")
 })
 
 test_that("'draw_outcome_true_given_obs' works with bage_datamod_overcount - no na", {
@@ -1086,7 +1086,7 @@ test_that("'draw_outcome_true_given_obs' throws expected error with wrong distri
                                            offset = offset,
                                            expected = expected,
                                            disp = disp),
-               "Internal error: `datamod` has class")
+               "`datamod` has class")
 })
 
 test_that("'draw_outcome_true_given_obs' works with bage_datamod_undercount - Poisson - has disp, has na", {
@@ -1277,7 +1277,7 @@ test_that("'draw_outcome_true_given_obs' gives expected error with bage_datamod_
                                            offset = offset,
                                            expected = expected,
                                            disp = NULL),
-               "Internal error: `datamod` has class")
+               "`datamod` has class")
 })
 
 
@@ -1881,7 +1881,7 @@ test_that("'get_datamod_transform_param' works with bage_datamod_miscount", {
                      rvec::qgamma_rvec(rvec::pnorm_rvec(x[5:7]),
                                                         shape,
                                        rate = rate)))
-  expect_error(fun(1), "Internal error: `x` is not an rvec.")
+  expect_error(fun(1), "`x` is not an rvec.")
 })
 
 test_that("'get_datamod_transform_param' works with bage_datamod_overcount", {
@@ -1906,7 +1906,7 @@ test_that("'get_datamod_transform_param' works with bage_datamod_overcount", {
                                     shape = shape,
                                     rate = rate)
   expect_equal(ans_obtained, ans_expected)
-  expect_error(fun(1), "Internal error: `x` is not an rvec.")
+  expect_error(fun(1), "`x` is not an rvec.")
 })
 
 test_that("'get_datamod_transform_param' works with bage_datamod_undercount", {
@@ -1929,7 +1929,7 @@ test_that("'get_datamod_transform_param' works with bage_datamod_undercount", {
   s2 <- (1 - prob_mean) / prob_disp
   ans_expected <- rvec::qbeta_rvec(rvec::pnorm_rvec(x), s1, s2)
   expect_equal(ans_obtained, ans_expected)
-  expect_error(fun(1), "Internal error: `x` is not an rvec.")
+  expect_error(fun(1), "`x` is not an rvec.")
 })
 
 

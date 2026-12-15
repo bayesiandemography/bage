@@ -112,7 +112,7 @@ test_that("'draw_fitted' throws expected error with invalid 'nm_distn'", {
   expect_error(draw_fitted(nm_distn = "wrong",
                            expected = expected,
                            disp = disp),
-               "Internal error")
+               "internal error")
 })
 
 
@@ -228,7 +228,7 @@ test_that("'draw_outcome_true' throws expected error with invalid 'nm_distn'", {
                                  fitted = fitted,
                                  offset = offset,
                                  disp = disp),
-               "Internal error")
+               "internal error")
 })
 
 

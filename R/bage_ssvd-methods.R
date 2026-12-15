@@ -68,9 +68,10 @@ components.bage_ssvd <- function(object,
   else {
     check_n(n = n_comp, nm_n = "n_comp")
     if (n_comp > n_comp_obj)
-      cli::cli_abort(c("{.arg n_comp} larger than number of components of {.arg object}.",
-                       i = "{.arg n_comp}: {.val {n_comp}}.",
-                       i = "Number of components: {.val {n_comp_obj}}."))
+      abort_msg(c("{.arg n_comp} larger than number of components of {.arg object}.",
+                  i = "{.arg n_comp}: {.val {n_comp}}.",
+                  i = "Number of components: {.val {n_comp_obj}}."),
+                call = user_frame())
   }
   has_indep_arg <- !is.null(indep)
   if (has_indep_arg) {
@@ -79,15 +80,17 @@ components.bage_ssvd <- function(object,
       if (has_total)
         type <- "total"
       else
-        cli::cli_abort(paste("{.arg indep} is {.val {NA}} but {.arg object}",
-                             "does not have results for total population."))
+        abort_msg(paste("{.arg indep} is {.val {NA}} but {.arg object}",
+                        "does not have results for total population."),
+                  call = user_frame())
     }
     else {
       check_flag(x = indep, nm_x = "indep")
       if (!has_sexgender(object))
-        cli::cli_abort(paste("Value supplied for {.arg indep}, but",
-                             "{.arg object} does not have a sex/gender",
-                             "dimension."))
+        abort_msg(paste("Value supplied for {.arg indep}, but",
+                        "{.arg object} does not have a sex/gender",
+                        "dimension."),
+                  call = user_frame())
       type <- if (indep) "indep" else "joint"
     }
   }
@@ -103,8 +106,9 @@ components.bage_ssvd <- function(object,
     age_labels <- tryCatch(poputils::reformat_age(age_labels, factor = FALSE),
                            error = function(e) e)
     if (inherits(age_labels, "error"))
-      cli::cli_abort(c("Problem with {.arg age_labels}.",
-                       i = age_labels[["message"]]))
+      abort_msg(c("Problem with {.arg age_labels}.",
+                  i = age_labels[["message"]]),
+                call = user_frame())
   }
   if (is.null(v)) {
     v <- versions[[1L]]
@@ -116,8 +120,9 @@ components.bage_ssvd <- function(object,
         msg_valid <- "Valid values for {.var v} with {.arg {nm_ssvd}} are: {.val {versions}}."
       else
         msg_valid <- "Only valid value for {.var v} with {.arg {nm_ssvd}} is {.val {versions}}."
-      cli::cli_abort(c("Invalid value for version parameter {.var v}.",
-                       i = msg_valid))
+      abort_msg(c("Invalid value for version parameter {.var v}.",
+                  i = msg_valid),
+                call = user_frame())
     }
   }
   is_version <- data[["version"]] == v
@@ -126,7 +131,8 @@ components.bage_ssvd <- function(object,
   if (has_age) {
     is_matched <- vapply(data_version_type[["labels_age"]], setequal, TRUE, y = age_labels)
     if (!any(is_matched))
-      cli::cli_abort("Can't find labels from {.arg age_labels} in {.arg object}.")
+      abort_msg("Can't find labels from {.arg age_labels} in {.arg object}.",
+                call = user_frame())
     i_matched <- which(is_matched)
   }
   else {

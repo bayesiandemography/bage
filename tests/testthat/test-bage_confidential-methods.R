@@ -244,7 +244,7 @@ test_that("'draw_outcome_obs_given_conf' throws appropriate error with invalid n
                                            expected_obs = expected_obs,
                                            disp_obs = disp_obs,
                                            sd_obs = NULL),
-               "Internal error: Invalid value for `nm_distn`.")
+               "Invalid value for `nm_distn`.")
   expect_error(draw_outcome_obs_given_conf(confidential = confidential,
                                            nm_distn = "wrong",
                                            outcome_conf = outcome_conf,
@@ -252,7 +252,7 @@ test_that("'draw_outcome_obs_given_conf' throws appropriate error with invalid n
                                            expected_obs = expected_obs,
                                            disp_obs = NULL,
                                            sd_obs = NULL),
-               "Internal error: Invalid value for `nm_distn`.")
+               "Invalid value for `nm_distn`.")
 })
 
 

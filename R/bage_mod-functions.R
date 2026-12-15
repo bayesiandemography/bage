@@ -58,16 +58,18 @@ set_confidential_rr3 <- function(mod) {
   valid_distn <- c("binom", "pois")
   nm_distn <- nm_distn(mod)
   if (!(nm_distn %in% valid_distn))
-    cli::cli_abort(c("Outcome has {.val {nm_distn}} distribution.",
-                     i = paste("RR3 can only be used with",
-                               "{.val {valid_distn}} distributions.")))
+    abort_msg(c("Outcome has {.val {nm_distn}} distribution.",
+                i = paste("RR3 can only be used with",
+                          "{.val {valid_distn}} distributions.")),
+              call = user_frame())
   ## check that values for outcome all divisible by 3
   outcome <- mod[["outcome"]]
   is_base3 <- is.na(outcome) | ((outcome %% 3L) == 0L)
   n_not_base3 <- sum(!is_base3)
   if (n_not_base3 > 0L)
-    cli::cli_abort(paste("Outcome variable has {cli::qty(n_not_base3)}",
-                         "value{?s} not divisible by 3."))
+    abort_msg(paste("Outcome variable has {cli::qty(n_not_base3)}",
+                    "value{?s} not divisible by 3."),
+              call = user_frame())
   ## return
   mod[["confidential"]] <- new_bage_confidential_rr3()
   mod <- unfit(mod)
@@ -334,25 +336,28 @@ set_datamod_exposure <- function(mod, cv)  {
   model_descr <- model_descr(mod)
   nm_distn <- nm_distn(mod)
   if (nm_distn != "pois") {
-    cli::cli_abort(c("{.arg mod} is a {model_descr} model.",
-                     i = paste("An exposure data model can only be used",
-                               "with a Poisson model.")))
+    abort_msg(c("{.arg mod} is a {model_descr} model.",
+                i = paste("An exposure data model can only be used",
+                          "with a Poisson model.")),
+              call = user_frame())
   }
   if (has_disp(mod)) {
     cli::cli_alert("Setting dispersion to zero. (Required for exposure data model.)")
     mod <- set_disp(mod, mean = 0)
   }
   if (!user_specified_offset(mod)) {
-    cli::cli_abort(c("{.arg mod} does not include exposure.",
-                     i = paste("An exposure data model can only be used",
-                               "with a model with exposure.")))
+    abort_msg(c("{.arg mod} does not include exposure.",
+                i = paste("An exposure data model can only be used",
+                          "with a model with exposure.")),
+              call = user_frame())
   }
   data <- mod[["data"]]
   ## process 'cv', and create 'disp' 
   if (is.numeric(cv)) {
     check_number(x = cv, nm_x = "cv")
     if (cv <= 0)
-      cli::cli_abort("{.arg cv} less than or equal to 0.")
+      abort_msg("{.arg cv} less than or equal to 0.",
+                call = user_frame())
     cv <- data.frame(cv = cv)
   }
   check_datamod_val(x = cv,
@@ -572,9 +577,10 @@ set_datamod_miscount <- function(mod, prob, rate) {
   nm_distn <- nm_distn(mod)
   if (nm_distn != "pois") {
     model_descr <- model_descr(mod)
-    cli::cli_abort(c(paste("A miscount data model can only be used",
-                           "with a Poisson model."),
-                     i = "{.arg mod} is a {model_descr} model."))
+    abort_msg(c(paste("A miscount data model can only be used",
+                      "with a Poisson model."),
+                i = "{.arg mod} is a {model_descr} model."),
+              call = user_frame())
   }
   data <- mod[["data"]]
   ## process 'prob'
@@ -826,9 +832,10 @@ set_datamod_noise <- function(mod, sd) {
   model_descr <- model_descr(mod)
   nm_distn <- nm_distn(mod)
   if (!(nm_distn %in% c("pois", "norm"))) {
-    cli::cli_abort(c("{.arg mod} is a {model_descr} model.",
-                     i = paste("A noise data model can only be used",
-                               "with Poisson or normal models.")))
+    abort_msg(c("{.arg mod} is a {model_descr} model.",
+                i = paste("A noise data model can only be used",
+                          "with Poisson or normal models.")),
+              call = user_frame())
   }
   data <- mod[["data"]]
   ## model-specific processing
@@ -843,12 +850,13 @@ set_datamod_noise <- function(mod, sd) {
   else if (nm_distn == "norm")
     outcome_sd <- NA_real_
   else
-    cli::cli_abort("Internal error: {.val {nm_distn}} is not a valid valud for {.arg distn}.") # nocov
+    abort_msg("{.val {nm_distn}} is not a valid valud for {.arg distn}.", .internal = TRUE) # nocov
   ## process 'sd'
   if (is.numeric(sd)) {
     check_number(x = sd, nm_x = "sd")
     if (sd <= 0)
-      cli::cli_abort("{.arg sd} less than or equal to 0.")
+      abort_msg("{.arg sd} less than or equal to 0.",
+                call = user_frame())
     sd <- data.frame(sd = sd)
   }
   check_datamod_val(x = sd,
@@ -1011,9 +1019,10 @@ set_datamod_overcount <- function(mod, rate) {
   nm_distn <- nm_distn(mod)
   if (nm_distn != "pois") {
     model_descr <- model_descr(mod)
-    cli::cli_abort(c(paste("An overcount data model can only be used",
-                           "with a Poisson model."),
-                     i = "{.arg mod} is a {model_descr} model."))
+    abort_msg(c(paste("An overcount data model can only be used",
+                      "with a Poisson model."),
+                i = "{.arg mod} is a {model_descr} model."),
+              call = user_frame())
   }
   data <- mod[["data"]]
   ## process 'rate'
@@ -1200,9 +1209,10 @@ set_datamod_undercount <- function(mod, prob) {
   nm_distn <- nm_distn(mod)
   if (!(nm_distn %in% c("pois", "binom"))) {
     model_descr <- model_descr(mod)
-    cli::cli_abort(c(paste("An undercount data model can only be used",
-                           "with a Poisson or binomial model."),
-                     i = "{.arg mod} is a {model_descr} model."))
+    abort_msg(c(paste("An undercount data model can only be used",
+                      "with a Poisson or binomial model."),
+                i = "{.arg mod} is a {model_descr} model."),
+              call = user_frame())
   }
   if (nm_distn == "binom" && has_disp(mod)) {
     msg <- paste("Setting dispersion to zero. (Required when using",
@@ -1351,9 +1361,10 @@ set_disp <- function(mod, mean = 1) {
     descr_zero_disp <- describe_requires_zero_disp(mod)
     eps <- eps_disp()
     if (!is.null(descr_zero_disp) && mean > eps)
-      cli::cli_abort(c("Can't use dispersion in {descr_zero_disp[[1L]]}.",
-                       "*" = "{.arg mean} is {.val {mean}}.",
-                       "*" = "Dispersion must be 0 when {descr_zero_disp[[2L]]}."))
+      abort_msg(c("Can't use dispersion in {descr_zero_disp[[1L]]}.",
+                  "*" = "{.arg mean} is {.val {mean}}.",
+                  "*" = "Dispersion must be 0 when {descr_zero_disp[[2L]]}."),
+                call = user_frame())
     mean_disp <- as.double(mean)
     mod[["mean_disp"]] <- mean_disp
     mod <- unfit(mod)
@@ -1530,9 +1541,10 @@ set_prior <- function(mod, formula) {
       break
   }
   if (!is_matched)
-    cli::cli_abort(c("Problem with prior formula {.code {deparse1(formula)}}.",
-                     i = "The response must be a term from the model formula {.code {deparse1(mod$formula)}}.",
-                     i = "The model formula contains terms {.val {nms_terms}}."))
+    abort_msg(c("Problem with prior formula {.code {deparse1(formula)}}.",
+                i = "The response must be a term from the model formula {.code {deparse1(mod$formula)}}.",
+                i = "The model formula contains terms {.val {nms_terms}}."),
+              call = user_frame())
   rhs <- formula[[3L]]
   env <- environment(formula)
   if (is.null(env))
@@ -1549,7 +1561,8 @@ set_prior <- function(mod, formula) {
       msg <- c(msg,
                i = "Attach {.pkg bage} with {.code library(bage)}, or use {.code bage::{nm_hidden}()}?")
     }
-    cli::cli_abort(msg)
+    abort_msg(msg,
+              call = user_frame())
   }
   nm_term <- nms_terms[[i]]
   check_prior_intercept(prior = prior, nm = nm_term)
@@ -1937,9 +1950,10 @@ set_var_inner <- function(mod, name, var) {
     nm_oth <- names_oth[[i_oth]]
     if (!is.null(nm_oth)) {
       if (identical(name, nm_oth)) {
-        cli::cli_abort(c("Variables for {var} and {vars_oth[[i_oth]]} have the same name.",
-                         i = "{.var {attr_name}} is {.val {name}}.",
-                         i = "{.var {attr_names_oth[[i_oth]]}} is {.val {name}}."))
+        abort_msg(c("Variables for {var} and {vars_oth[[i_oth]]} have the same name.",
+                    i = "{.var {attr_name}} is {.val {name}}.",
+                    i = "{.var {attr_names_oth[[i_oth]]}} is {.val {name}}."),
+                  call = user_frame())
       }
     }
   }

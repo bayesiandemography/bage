@@ -152,7 +152,8 @@ mod_pois <- function(formula,
                           nm_distn = "Poisson")
   ## process 'exposure'
   if (!methods::hasArg(exposure))
-    cli::cli_abort("Argument {.arg exposure} is missing, with no default.")
+    abort_msg("Argument {.arg exposure} is missing, with no default.",
+              call = user_frame())
   nm_exposure <- deparse1(substitute(exposure))
   if (identical(nm_exposure, "NULL"))
     is_offset_specified <- FALSE
@@ -304,7 +305,8 @@ mod_binom <- function(formula, data, size) {
                           nm_distn = "Binomial")
   ## process 'size'
   if (!methods::hasArg(size))
-    cli::cli_abort("Argument {.arg size} is missing, with no default.")
+    abort_msg("Argument {.arg size} is missing, with no default.",
+              call = user_frame())
   size <- deparse1(substitute(size))
   size <- gsub("^\\\"|\\\"$", "", size)
   nm_offset_data <- size

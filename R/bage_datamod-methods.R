@@ -200,9 +200,9 @@ draw_offset_true_given_obs.bage_datamod_exposure <- function(datamod,
                                     rate = rate)
   }
   else {
-    cli::cli_abort(paste("Internal error: {.var datamod} has class",
-                         "{.cls {class(datamod)}} but {.var nm_distn}",
-                         "is {.val {nm_distn}}."))
+    abort_msg(paste("{.var datamod} has class",
+                    "{.cls {class(datamod)}} but {.var nm_distn}",
+                    "is {.val {nm_distn}}."), .internal = TRUE)
   }
   ans <- matrix(ans, nrow = n_offset, ncol = n_draw)
   ans <- rvec::rvec_dbl(ans)
@@ -408,9 +408,9 @@ draw_outcome_true_given_obs.bage_datamod_exposure <- function(datamod,
     ans <- outcome
   }
   else {
-    cli::cli_abort(paste("Internal error: {.var datamod} has class",
-                         "{.cls {class(datamod)}} but {.var nm_distn}",
-                         "is {.val {nm_distn}}."))
+    abort_msg(paste("{.var datamod} has class",
+                    "{.cls {class(datamod)}} but {.var nm_distn}",
+                    "is {.val {nm_distn}}."), .internal = TRUE)
   }
   ans
 }
@@ -474,9 +474,9 @@ draw_outcome_true_given_obs.bage_datamod_miscount <- function(datamod,
     ans[is_ok] <- outcome_true_obs + outcome_true_unobs
   }
   else {
-    cli::cli_abort(paste("Internal error: {.var datamod} has class",
-                         "{.cls {class(datamod)}} but {.var nm_distn}",
-                         "is {.val {nm_distn}}."))
+    abort_msg(paste("{.var datamod} has class",
+                    "{.cls {class(datamod)}} but {.var nm_distn}",
+                    "is {.val {nm_distn}}."), .internal = TRUE)
   }
   ans <- matrix(ans, nrow = n_outcome, ncol = n_draw)
   ans <- rvec::rvec_dbl(ans)
@@ -533,9 +533,9 @@ draw_outcome_true_given_obs.bage_datamod_noise <- function(datamod,
     }
   }
   else {
-    cli::cli_abort(paste("Internal error: {.var datamod} has class",
-                         "{.cls {class(datamod)}} but {.var nm_distn}",
-                         "is {.val {nm_distn}}."))
+    abort_msg(paste("{.var datamod} has class",
+                    "{.cls {class(datamod)}} but {.var nm_distn}",
+                    "is {.val {nm_distn}}."), .internal = TRUE)
   }
   ans <- matrix(ans, nrow = n_outcome, ncol = n_draw)
   ans <- rvec::rvec_dbl(ans)
@@ -569,9 +569,9 @@ draw_outcome_true_given_obs.bage_datamod_overcount <- function(datamod,
                                  prob = prob_obs)
   }
   else {
-    cli::cli_abort(paste("Internal error: {.var datamod} has class",
-                         "{.cls {class(datamod)}} but {.var nm_distn}",
-                         "is {.val {nm_distn}}."))
+    abort_msg(paste("{.var datamod} has class",
+                    "{.cls {class(datamod)}} but {.var nm_distn}",
+                    "is {.val {nm_distn}}."), .internal = TRUE)
   }
   ans <- matrix(ans, nrow = n_outcome, ncol = n_draw)
   ans <- rvec::rvec_dbl(ans)
@@ -623,7 +623,8 @@ draw_outcome_true_given_obs.bage_datamod_undercount <- function(datamod,
     if (has_disp) {
       msg <- paste("Dispersion must be 0 when a binomial model",
                    "has an undercount data model.")
-      cli::cli_abort(msg)
+      abort_msg(msg,
+                call = user_frame())
     }
     else {
       size_unobs <- offset[is_ok] - outcome[is_ok]
@@ -635,9 +636,9 @@ draw_outcome_true_given_obs.bage_datamod_undercount <- function(datamod,
     }
   }
   else {
-    cli::cli_abort(paste("Internal error: {.var datamod} has class",
-                         "{.cls {class(datamod)}} but {.var nm_distn}",
-                         "is {.val {nm_distn}}."))
+    abort_msg(paste("{.var datamod} has class",
+                    "{.cls {class(datamod)}} but {.var nm_distn}",
+                    "is {.val {nm_distn}}."), .internal = TRUE)
   }
   ans <- matrix(ans, nrow = n_outcome, ncol = n_draw)
   ans <- rvec::rvec_dbl(ans)
@@ -1082,7 +1083,7 @@ get_datamod_transform_param.bage_datamod_miscount <- function(datamod) {
   eps <- 1e-12
   ans <- function(x) {
     if (!rvec::is_rvec(x))
-      cli::cli_abort("Internal error: {.arg x} is not an rvec.")
+      abort_msg("{.arg x} is not an rvec.", .internal = TRUE)
     u <- rvec::pnorm_rvec(x)
     u <- rvec::if_else_rvec(u < eps, eps, u)
     u <- rvec::if_else_rvec(u > 1 - eps, 1 - eps, u)
@@ -1103,7 +1104,7 @@ get_datamod_transform_param.bage_datamod_overcount <- function(datamod) {
   eps <- 1e-12
   ans <- function(x) {
     if (!rvec::is_rvec(x))
-      cli::cli_abort("Internal error: {.arg x} is not an rvec.")
+      abort_msg("{.arg x} is not an rvec.", .internal = TRUE)
     u <- rvec::pnorm_rvec(x)
     u <- rvec::if_else_rvec(u < eps, eps, u)
     u <- rvec::if_else_rvec(u > 1 - eps, 1 - eps, u)
@@ -1121,7 +1122,7 @@ get_datamod_transform_param.bage_datamod_undercount <- function(datamod) {
   eps <- 1e-12
   ans <- function(x) {
     if (!rvec::is_rvec(x))
-      cli::cli_abort("Internal error: {.arg x} is not an rvec.")
+      abort_msg("{.arg x} is not an rvec.", .internal = TRUE)
     u <- rvec::pnorm_rvec(x)
     u <- rvec::if_else_rvec(u < eps, eps, u)
     u <- rvec::if_else_rvec(u > 1 - eps, 1 - eps, u)

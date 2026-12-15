@@ -103,15 +103,17 @@ make_i_along_agetime <- function(prior, dimnames_term, var_age, var_time, agetim
   var <- get(nm_var)
   has_var <- !is.null(var)
   if (!has_var)
-    cli::cli_abort(c(paste("Using {.var {str_nm_prior}} prior when {agetime}",
-                           "variable not identified."),
-                     i = "Use function {.fun {nm_fun}} to identify {agetime} variable?"))
+    abort_msg(c(paste("Using {.var {str_nm_prior}} prior when {agetime}",
+                      "variable not identified."),
+                i = "Use function {.fun {nm_fun}} to identify {agetime} variable?"),
+              call = user_frame())
   i_along <- match(var, nm_split, nomatch = 0L)
   if (identical(i_along, 0L))
-    cli::cli_abort(c(paste("Using {.var {str_nm_prior}} prior with a",
-                           "term that does not involve {agetime}."),
-                     i = "Term: {.var {nm_term}}.",
-                     i = "{AgeTime} variable: {.var {var}}."))
+    abort_msg(c(paste("Using {.var {str_nm_prior}} prior with a",
+                      "term that does not involve {agetime}."),
+                i = "Term: {.var {nm_term}}.",
+                i = "{AgeTime} variable: {.var {var}}."),
+              call = user_frame())
   i_along
 }
 
@@ -156,17 +158,19 @@ make_i_along_inner <- function(along, dimnames_term, var_time, var_age) {
                i = "No age variable identified. Use function {.fun set_var_age} to identify?")
     msg <- c(msg,
              i = "Choices for {.arg along}: {.val {nm_split}}.")
-    cli::cli_abort(msg)
+    abort_msg(msg,
+              call = user_frame())
   }
   else {
     if (length(along) != 1L)
-      cli::cli_abort("Internal error: {.arg along} does not have length 1.")
+      abort_msg("{.arg along} does not have length 1.", .internal = TRUE)
     i_along <- match(along, nm_split, nomatch = 0L)
     if (i_along > 0L)
       return(i_along)
-    cli::cli_abort(c("Prior for {.var {nm_term}} has invalid value for {.arg along}.",
-                     i = "Value supplied: {.val {along}}.",
-                     i = "Valid choices: {.val {nm_split}}."))
+    abort_msg(c("Prior for {.var {nm_term}} has invalid value for {.arg along}.",
+                i = "Value supplied: {.val {along}}.",
+                i = "Valid choices: {.val {nm_split}}."),
+              call = user_frame())
   }
 }
 

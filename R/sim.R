@@ -80,7 +80,7 @@ draw_fitted <- function(nm_distn,
     ans <- rvec::rbeta_rvec(n = n, shape1 = shape1, shape2 = shape2)
   }
   else
-    cli::cli_abort("Internal error: Invalid value for {.var nm_distn}.")
+    abort_msg("Invalid value for {.var nm_distn}.", .internal = TRUE)
   if (has_na)
     ans[is_na] <- NA
   ans
@@ -141,7 +141,7 @@ draw_outcome_true <- function(nm_distn,
     ans[is_ok] <- stats::rnorm(n = n_ok, mean = mean, sd = sd)
   }
   else
-    cli::cli_abort("Internal error: Invalid value for {.var nm_distn}.")
+    abort_msg("Invalid value for {.var nm_distn}.", .internal = TRUE)
   ans <- matrix(ans, nrow = n_val, ncol = n_draw)
   ans <- rvec::rvec_dbl(ans)
   ans
@@ -1750,7 +1750,7 @@ error_point_est <- function(var_est, var_sim, point_est_fun) {
   else if (point_est_fun == "median")
     point_est <- rvec::draws_median(var_est)
   else
-    cli::cli_abort("Internal error: Invalid value for 'point_est_fun'.")  ## nocov
+    abort_msg("Invalid value for 'point_est_fun'.", .internal = TRUE)  ## nocov
   point_est - var_sim
 }
 
@@ -2337,7 +2337,7 @@ report_sim <- function(mod_est,
   if (report_type == "short")
     return(list(components = report_comp,
                 augment = report_aug))
-  cli::cli_abort("Internal error: Invalid value for {.val report_type}.") ## nocov
+  abort_msg("Invalid value for {.val report_type}.", .internal = TRUE) ## nocov
 }
 
 
@@ -2566,8 +2566,8 @@ vals_hyperrand_to_dataframe_one <- function(prior,
                              var_time = var_time,
                              var_sexgender = var_sexgender)
   if (length(level) != nrow(vals))
-    cli::cli_abort("{.var level} and {.var vals} have different lengths.",
-                   .internal = TRUE)
+    abort_msg("{.var level} and {.var vals} have different lengths.",
+              .internal = TRUE)
   .fitted <- rvec::rvec(vals)
   tibble::tibble(term = term,
                  component = component,

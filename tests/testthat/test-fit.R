@@ -1300,7 +1300,7 @@ test_that("'optimize_adfun' throws correct error when optimizer invalid ", {
   expect_error(optimize_adfun(f = f, quiet = TRUE, optimizer = "wrong",
                               data = data, random = random, map = map,
                               is_test_nonconv = FALSE),
-               "Internal error: \"wrong\" is not a valid value for `optimizer`.")
+               "\"wrong\" is not a valid value for `optimizer`.")
 })
 
 
