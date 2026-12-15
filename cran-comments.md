@@ -1,3 +1,12 @@
+# Submission, 15 December 2026, version 0.11.0
+
+* Added one small new feature: t-distributed
+  innovations in random walks.
+* Main change is extensive bug fixes and tidying
+  of interface and documentation, following bug
+  sweeps using Claude and Cursor.
+
+
 # Submission, 3 October 2026, version 0.10.11
 
 * Bug fix for bug present in versions 0.10.9 andnd 0.10.10
