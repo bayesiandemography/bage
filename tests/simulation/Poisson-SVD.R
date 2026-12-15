@@ -5,8 +5,8 @@ set.seed(0)
 data <- expand.grid(age = poputils::age_labels(type = "lt"),
                     sex = c("Female", "Male"),
                     time = 2001:2015)
-data$population <- runif(n = nrow(data), min = 100, max = 300)
-data$deaths <- NA
+data[["population"]] <- runif(n = nrow(data), min = 100, max = 300)
+data[["deaths"]] <- NA
 mod_est <- mod_pois(deaths ~ age : sex + sex * time,
                     data = data,
                     exposure = population) |>

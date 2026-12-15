@@ -62,14 +62,14 @@ set_confidential_rr3 <- function(mod) {
                      i = paste("RR3 can only be used with",
                                "{.val {valid_distn}} distributions.")))
   ## check that values for outcome all divisible by 3
-  outcome <- mod$outcome
+  outcome <- mod[["outcome"]]
   is_base3 <- is.na(outcome) | ((outcome %% 3L) == 0L)
   n_not_base3 <- sum(!is_base3)
   if (n_not_base3 > 0L)
     cli::cli_abort(paste("Outcome variable has {cli::qty(n_not_base3)}",
                          "value{?s} not divisible by 3."))
   ## return
-  mod$confidential <- new_bage_confidential_rr3()
+  mod[["confidential"]] <- new_bage_confidential_rr3()
   mod <- unfit(mod)
   mod
 }
@@ -161,7 +161,7 @@ set_covariates <- function(mod, formula) {
   check_bage_mod(x = mod, nm_x = "mod")
   check_covariates_formula(formula = formula, mod = mod)
   mod_processed <- mod
-  mod_processed$formula_covariates <- formula
+  mod_processed[["formula_covariates"]] <- formula
   data_processed <- make_data_covariates_est(mod_processed)
   matrix_covariates <- make_matrix_covariates(formula = formula,
                                               data = data_processed,
@@ -169,8 +169,8 @@ set_covariates <- function(mod, formula) {
   covariates_nms <- colnames(matrix_covariates)
   if (has_covariates(mod))
     cli::cli_alert_warning("Model already has covariates. Deleting these.")
-  mod$formula_covariates <- formula
-  mod$covariates_nms <- covariates_nms
+  mod[["formula_covariates"]] <- formula
+  mod[["covariates_nms"]] <- covariates_nms
   mod <- unfit(mod)
   mod
 }
@@ -347,7 +347,7 @@ set_datamod_exposure <- function(mod, cv)  {
                      i = paste("An exposure data model can only be used",
                                "with a model with exposure.")))
   }
-  data <- mod$data
+  data <- mod[["data"]]
   ## process 'cv', and create 'disp' 
   if (is.numeric(cv)) {
     check_number(x = cv, nm_x = "cv")
@@ -383,11 +383,11 @@ set_datamod_exposure <- function(mod, cv)  {
                                        cv_arg = cv,
                                        nms_by = nms_by)
   if (has_datamod(mod)) {
-    datamod_old <- mod$datamod
+    datamod_old <- mod[["datamod"]]
     alert_replacing_existing_datamod(datamod_new = datamod,
                                      datamod_old = datamod_old)
   }
-  mod$datamod <- datamod
+  mod[["datamod"]] <- datamod
   mod <- unfit(mod)
   mod
 }
@@ -576,7 +576,7 @@ set_datamod_miscount <- function(mod, prob, rate) {
                            "with a Poisson model."),
                      i = "{.arg mod} is a {model_descr} model."))
   }
-  data <- mod$data
+  data <- mod[["data"]]
   ## process 'prob'
   check_datamod_val(x = prob,
                     nm_x = "prob",
@@ -587,19 +587,19 @@ set_datamod_miscount <- function(mod, prob, rate) {
                        data = data,
                        nm_val = "prob",
                        nm_data = "data")
-  check_positive(x = prob$mean,
+  check_positive(x = prob[["mean"]],
                  nm_x = "mean",
                  nm_df = "prob")
-  check_positive(x = prob$disp,
+  check_positive(x = prob[["disp"]],
                  nm_x = "disp",
                  nm_df = "prob")
-  check_lt_one(x = prob$mean, nm_x = "mean")
+  check_lt_one(x = prob[["mean"]], nm_x = "mean")
   prob_mean <- make_datamod_measure(data = data,
                                     by_val = by_val_prob,
-                                    measure = prob$mean)
+                                    measure = prob[["mean"]])
   prob_disp <- make_datamod_measure(data = data,
                                     by_val = by_val_prob,
-                                    measure = prob$disp)
+                                    measure = prob[["disp"]])
   prob_levels <- make_datamod_levels(data = data,
                                      by_val = by_val_prob,
                                      nm_component = "prob")
@@ -615,18 +615,18 @@ set_datamod_miscount <- function(mod, prob, rate) {
                        data = data,
                        nm_val = "rate",
                        nm_data = "data")
-  check_positive(x = rate$mean,
+  check_positive(x = rate[["mean"]],
                  nm_x = "mean",
                  nm_df = "rate")
-  check_positive(x = rate$disp,
+  check_positive(x = rate[["disp"]],
                  nm_x = "disp",
                  nm_df = "rate")
   rate_mean <- make_datamod_measure(data = data,
                                     by_val = by_val_rate,
-                                    measure = rate$mean)
+                                    measure = rate[["mean"]])
   rate_disp <- make_datamod_measure(data = data,
                                     by_val = by_val_rate,
-                                    measure = rate$disp)
+                                    measure = rate[["disp"]])
   rate_levels <- make_datamod_levels(data = data,
                                      by_val = by_val_rate,
                                      nm_component = "rate")
@@ -647,11 +647,11 @@ set_datamod_miscount <- function(mod, prob, rate) {
                                        rate_arg = rate,
                                        nms_by = nms_by)
   if (has_datamod(mod)) {
-    datamod_old <- mod$datamod
+    datamod_old <- mod[["datamod"]]
     alert_replacing_existing_datamod(datamod_new = datamod,
                                      datamod_old = datamod_old)
   }
-  mod$datamod <- datamod
+  mod[["datamod"]] <- datamod
   mod <- unfit(mod)
   mod
 }
@@ -830,7 +830,7 @@ set_datamod_noise <- function(mod, sd) {
                      i = paste("A noise data model can only be used",
                                "with Poisson or normal models.")))
   }
-  data <- mod$data
+  data <- mod[["data"]]
   ## model-specific processing
   if (nm_distn == "pois") {
     if (has_disp(mod)) {
@@ -860,10 +860,10 @@ set_datamod_noise <- function(mod, sd) {
                        data = data,
                        nm_val = "sd",
                        nm_data = "data")
-  check_positive(x = sd$sd,
+  check_positive(x = sd[["sd"]],
                  nm_x = "sd",
                  nm_df = "sd")
-  sd_sd <- sd$sd
+  sd_sd <- sd[["sd"]]
   sd_sd <- make_datamod_measure(data = data,
                                 by_val = by_val_sd,
                                 measure = sd_sd)
@@ -880,11 +880,11 @@ set_datamod_noise <- function(mod, sd) {
                                     nms_by = nms_by_sd,
                                     outcome_sd = outcome_sd)
   if (has_datamod(mod)) {
-    datamod_old <- mod$datamod
+    datamod_old <- mod[["datamod"]]
     alert_replacing_existing_datamod(datamod_new = datamod,
                                      datamod_old = datamod_old)
   }
-  mod$datamod <- datamod
+  mod[["datamod"]] <- datamod
   mod <- unfit(mod)
   mod
 }
@@ -1015,7 +1015,7 @@ set_datamod_overcount <- function(mod, rate) {
                            "with a Poisson model."),
                      i = "{.arg mod} is a {model_descr} model."))
   }
-  data <- mod$data
+  data <- mod[["data"]]
   ## process 'rate'
   check_datamod_val(x = rate,
                     nm_x = "rate",
@@ -1026,18 +1026,18 @@ set_datamod_overcount <- function(mod, rate) {
                        data = data,
                        nm_val = "rate",
                        nm_data = "data")
-  check_positive(x = rate$mean,
+  check_positive(x = rate[["mean"]],
                  nm_x = "mean",
                  nm_df = "rate")
-  check_positive(x = rate$disp,
+  check_positive(x = rate[["disp"]],
                  nm_x = "disp",
                  nm_df = "rate")
   rate_mean <- make_datamod_measure(data = data,
                                     by_val = by_val_rate,
-                                    measure = rate$mean)
+                                    measure = rate[["mean"]])
   rate_disp <- make_datamod_measure(data = data,
                                     by_val = by_val_rate,
-                                    measure = rate$disp)
+                                    measure = rate[["disp"]])
   rate_levels <- make_datamod_levels(data = data,
                                      by_val = by_val_rate,
                                      nm_component = "rate")
@@ -1053,11 +1053,11 @@ set_datamod_overcount <- function(mod, rate) {
                                         rate_arg = rate,
                                         nms_by = nms_by)
   if (has_datamod(mod)) {
-    datamod_old <- mod$datamod
+    datamod_old <- mod[["datamod"]]
     alert_replacing_existing_datamod(datamod_new = datamod,
                                      datamod_old = datamod_old)
   }
-  mod$datamod <- datamod
+  mod[["datamod"]] <- datamod
   mod <- unfit(mod)
   mod
 }
@@ -1210,7 +1210,7 @@ set_datamod_undercount <- function(mod, prob) {
     cli::cli_alert(msg)
     mod <- set_disp(mod, mean = 0)
   }
-  data <- mod$data
+  data <- mod[["data"]]
   ## process 'prob'
   check_datamod_val(x = prob,
                     nm_x = "prob",
@@ -1221,21 +1221,21 @@ set_datamod_undercount <- function(mod, prob) {
                        data = data,
                        nm_val = "prob",
                        nm_data = "data")
-  check_positive(x = prob$mean,
+  check_positive(x = prob[["mean"]],
                  nm_x = "mean",
                  nm_df = "prob")
-  check_lt_one(x = prob$mean,
+  check_lt_one(x = prob[["mean"]],
                nm_x = "mean",
                nm_df = "prob")
-  check_positive(x = prob$disp,
+  check_positive(x = prob[["disp"]],
                  nm_x = "disp",
                  nm_df = "prob")
   prob_mean <- make_datamod_measure(data = data,
                                     by_val = by_val_prob,
-                                    measure = prob$mean)
+                                    measure = prob[["mean"]])
   prob_disp <- make_datamod_measure(data = data,
                                     by_val = by_val_prob,
-                                    measure = prob$disp)
+                                    measure = prob[["disp"]])
   prob_levels <- make_datamod_levels(data = data,
                                      by_val = by_val_prob,
                                      nm_component = "prob")
@@ -1251,11 +1251,11 @@ set_datamod_undercount <- function(mod, prob) {
                                          prob_arg = prob,
                                          nms_by = nms_by)
   if (has_datamod(mod)) {
-    datamod_old <- mod$datamod
+    datamod_old <- mod[["datamod"]]
     alert_replacing_existing_datamod(datamod_new = datamod,
                                      datamod_old = datamod_old)
   }
-  mod$datamod <- datamod
+  mod[["datamod"]] <- datamod
   mod <- unfit(mod)
   mod
 }
@@ -1355,7 +1355,7 @@ set_disp <- function(mod, mean = 1) {
                        "*" = "{.arg mean} is {.val {mean}}.",
                        "*" = "Dispersion must be 0 when {descr_zero_disp[[2L]]}."))
     mean_disp <- as.double(mean)
-    mod$mean_disp <- mean_disp
+    mod[["mean_disp"]] <- mean_disp
     mod <- unfit(mod)
     mod
 }
@@ -1446,8 +1446,8 @@ set_n_draw <- function(mod, n_draw = 1000L) {
   check_bage_mod(x = mod, nm_x = "mod")
   check_n(n = n_draw, nm_n = "n_draw", min = 0L)
   n_draw <- as.integer(n_draw)
-  n_draw_old <- mod$n_draw
-  mod$n_draw <- n_draw
+  n_draw_old <- mod[["n_draw"]]
+  mod[["n_draw"]] <- n_draw
   if (is_fitted(mod)) {
     if (n_draw > n_draw_old) {
       cli::cli_alert(paste("New value for {.arg n_draw} ({.val {n_draw}}) greater than",
@@ -1456,15 +1456,15 @@ set_n_draw <- function(mod, n_draw = 1000L) {
     }
     if (n_draw < n_draw_old) {
       s <- seq_len(n_draw)
-      mod$draws_effectfree <- mod$draws_effectfree[, s, drop = FALSE]
-      mod$draws_hyper <- mod$draws_hyper[, s, drop = FALSE]
-      mod$draws_hyperrandfree <- mod$draws_hyperrandfree[, s, drop = FALSE]
+      mod[["draws_effectfree"]] <- mod[["draws_effectfree"]][, s, drop = FALSE]
+      mod[["draws_hyper"]] <- mod[["draws_hyper"]][, s, drop = FALSE]
+      mod[["draws_hyperrandfree"]] <- mod[["draws_hyperrandfree"]][, s, drop = FALSE]
       if (has_covariates(mod))
-        mod$draws_coef_covariates <- mod$draws_coef_covariates[, s, drop = FALSE]        
+        mod[["draws_coef_covariates"]] <- mod[["draws_coef_covariates"]][, s, drop = FALSE]        
       if (has_disp(mod))
-        mod$draws_disp <- mod$draws_disp[s]
+        mod[["draws_disp"]] <- mod[["draws_disp"]][s]
       if (has_datamod_param(mod))
-        mod$draws_datamod_param <- mod$draws_datamod_param[, s, drop = FALSE]
+        mod[["draws_datamod_param"]] <- mod[["draws_datamod_param"]][, s, drop = FALSE]
     }
   }
   mod
@@ -1515,11 +1515,11 @@ set_prior <- function(mod, formula) {
   nm_response <- deparse1(formula[[2L]])
   check_bage_mod(x = mod, nm_x = "mod")
   check_format_prior_formula(formula)
-  nms_terms <- names(mod$priors)
-  dimnames_terms <- mod$dimnames_terms
-  var_time <- mod$var_time
-  var_age <- mod$var_age
-  var_sexgender <- mod$var_sexgender
+  nms_terms <- names(mod[["priors"]])
+  dimnames_terms <- mod[["dimnames_terms"]]
+  var_time <- mod[["var_time"]]
+  var_age <- mod[["var_age"]]
+  var_sexgender <- mod[["var_sexgender"]]
   nm_response_split <- strsplit(nm_response, split = ":")[[1L]]
   nms_terms_split <- lapply(nms_terms, strsplit, split = ":")
   nms_terms_split <- lapply(nms_terms_split, `[[`, 1L)
@@ -1559,7 +1559,7 @@ set_prior <- function(mod, formula) {
                        var_time = var_time,
                        var_age = var_age,
                        var_sexgender = var_sexgender)
-  mod$priors[[i]] <- prior
+  mod[["priors"]][[i]] <- prior
   mod <- unfit(mod)
   mod
 }
@@ -1639,17 +1639,17 @@ set_prior <- function(mod, formula) {
 set_seeds <- function(mod, new_seeds = NULL) {
   check_bage_mod(x = mod, nm_x = "mod")
   if (is.null(new_seeds)) {
-    mod$seed_components <- make_seed()
-    mod$seed_augment <- make_seed()
-    mod$seed_forecast_components <- make_seed()
-    mod$seed_forecast_augment <- make_seed()
+    mod[["seed_components"]] <- make_seed()
+    mod[["seed_augment"]] <- make_seed()
+    mod[["seed_forecast_components"]] <- make_seed()
+    mod[["seed_forecast_augment"]] <- make_seed()
   }
   else {
     check_new_seeds(new_seeds)
-    mod$seed_components <- new_seeds$seed_components
-    mod$seed_augment <- new_seeds$seed_augment
-    mod$seed_forecast_components <- new_seeds$seed_forecast_components
-    mod$seed_forecast_augment <- new_seeds$seed_forecast_augment
+    mod[["seed_components"]] <- new_seeds[["seed_components"]]
+    mod[["seed_augment"]] <- new_seeds[["seed_augment"]]
+    mod[["seed_forecast_components"]] <- new_seeds[["seed_forecast_components"]]
+    mod[["seed_forecast_augment"]] <- new_seeds[["seed_forecast_augment"]]
   }
   mod <- unfit(mod)
   mod
@@ -1715,7 +1715,7 @@ set_var_age <- function(mod, name) {
   ans <- set_var_inner(mod = mod,
                        name = name,
                        var = "age")
-  warn_age_labels_not_ordered(data = ans$data, var_age = ans$var_age)
+  warn_age_labels_not_ordered(data = ans[["data"]], var_age = ans[["var_age"]])
   ans
 }
 
@@ -1922,9 +1922,9 @@ set_var_inner <- function(mod, name, var) {
   attr_name <- paste0("var_", var)
   attr_names_oth <- paste0("var_", vars_oth)
   ## extract values
-  formula <- mod$formula
-  priors <- mod$priors
-  dimnames_terms <- mod$dimnames_terms
+  formula <- mod[["formula"]]
+  priors <- mod[["priors"]]
+  dimnames_terms <- mod[["dimnames_terms"]]
   name_old <- mod[[attr_name]]
   names_oth <- lapply(attr_names_oth, function(nm) mod[[nm]])
   has_name_old <- !is.null(name_old)
@@ -1961,7 +1961,7 @@ set_var_inner <- function(mod, name, var) {
                                         length_effect = length_effect_old)
   }
   ## modify priors
-  mod$priors <- priors
+  mod[["priors"]] <- priors
   ## unfit
   mod <- unfit(mod)
   ## return

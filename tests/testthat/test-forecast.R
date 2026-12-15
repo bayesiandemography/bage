@@ -165,13 +165,13 @@ test_that("'forecast_ar_svd' works - con is 'none'", {
                                   components = components,
                                   labels_forecast = labels_forecast)
   ans_expected <- rvec::rnorm_rvec(n = 18, n_draw = 10)
-  coef <- components$.fitted[components$level == "coef"]
-  sd <- components$.fitted[components$level == "sd"]
+  coef <- components[[".fitted"]][components[["level"]] == "coef"]
+  sd <- components[[".fitted"]][components[["level"]] == "sd"]
   sd_innov <- sd * sqrt(1 - coef^2)
   set.seed(1)
   for (i in 1:3) {
     ans_expected[i] <- rvec::rnorm_rvec(n = 1,
-                                          mean = coef * components$.fitted[14 + i],
+                                          mean = coef * components[[".fitted"]][14 + i],
                                           sd = sd_innov)
     for (j in 1:5)
       ans_expected[i + j * 3] <- rvec::rnorm_rvec(n = 1,
@@ -211,13 +211,13 @@ test_that("'forecast_ar_svd' works - con is 'by' (does not affect results)", {
                                   components = components,
                                   labels_forecast = labels_forecast)
   ans_expected <- rvec::rnorm_rvec(n = 18, n_draw = 10)
-  coef <- components$.fitted[components$level == "coef"]
-  sd <- components$.fitted[components$level == "sd"]
+  coef <- components[[".fitted"]][components[["level"]] == "coef"]
+  sd <- components[[".fitted"]][components[["level"]] == "sd"]
   sd_innov <- sd * sqrt(1 - coef^2)
   set.seed(1)
   for (i in 1:3) {
     ans_expected[i] <- rvec::rnorm_rvec(n = 1,
-                                          mean = coef * components$.fitted[14 + i],
+                                          mean = coef * components[[".fitted"]][14 + i],
                                           sd = sd_innov)
     for (j in 1:5)
       ans_expected[i + j * 3] <- rvec::rnorm_rvec(n = 1,
@@ -233,7 +233,7 @@ test_that("'forecast_ar_svd' works - con is 'by' (does not affect results)", {
 test_that("'forecast_components' works", {
   set.seed(0)
   data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
-  data$deaths <- rpois(n = nrow(data), lambda = 10000)
+  data[["deaths"]] <- rpois(n = nrow(data), lambda = 10000)
   formula <- deaths ~ age * sex + sex * time
   mod <- mod_pois(formula = formula,
                   data = data,
@@ -254,16 +254,16 @@ test_that("'forecast_components' works", {
                              has_newdata = TRUE,
                              is_forecast_obs = FALSE)
   expect_setequal(2006:2008,
-                  ans$level[ans$term == "time"])
+                  ans[["level"]][ans[["term"]] == "time"])
   expect_setequal(c(paste("F", 2006:2008, sep = "."),
                     paste("M", 2006:2008, sep = ".")),
-                  ans$level[ans$term == "sex:time"])
+                  ans[["level"]][ans[["term"]] == "sex:time"])
 })
 
 test_that("'forecast_components' works - includes data model", {
   set.seed(0)
   data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
-  data$deaths <- rpois(n = nrow(data), lambda = 10000)
+  data[["deaths"]] <- rpois(n = nrow(data), lambda = 10000)
   formula <- deaths ~ age * sex + sex * time
   mod <- mod_pois(formula = formula,
                   data = data,
@@ -285,17 +285,17 @@ test_that("'forecast_components' works - includes data model", {
                              has_newdata = TRUE,
                              is_forecast_obs = TRUE)
   expect_setequal(2006:2008,
-                  ans$level[ans$term == "time"])
+                  ans[["level"]][ans[["term"]] == "time"])
   expect_setequal(c(paste("F", 2006:2008, sep = "."),
                     paste("M", 2006:2008, sep = ".")),
-                  ans$level[ans$term == "sex:time"])
+                  ans[["level"]][ans[["term"]] == "sex:time"])
   expect_equal(nrow(subset(ans, term == "datamod")), 1L)
 })
 
 test_that("'forecast_components' throws error if can't forecast data model and is_forecast_obs is TRUE", {
   set.seed(0)
   data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
-  data$deaths <- rpois(n = nrow(data), lambda = 10000)
+  data[["deaths"]] <- rpois(n = nrow(data), lambda = 10000)
   formula <- deaths ~ age * sex + sex * time
   mod <- mod_pois(formula = formula,
                   data = data,
@@ -326,7 +326,7 @@ test_that("'forecast_components' throws error if can't forecast data model and i
 test_that("'forecast_components' ignore data model if can't forecast is and is_forecast_obs is FALSE", {
   set.seed(0)
   data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
-  data$deaths <- rpois(n = nrow(data), lambda = 10000)
+  data[["deaths"]] <- rpois(n = nrow(data), lambda = 10000)
   formula <- deaths ~ age * sex + sex * time
   mod <- mod_pois(formula = formula,
                   data = data,
@@ -350,11 +350,11 @@ test_that("'forecast_components' ignore data model if can't forecast is and is_f
                              has_newdata = TRUE,
                              is_forecast_obs = FALSE)
   expect_setequal(2006:2008,
-                  ans$level[ans$term == "time"])
+                  ans[["level"]][ans[["term"]] == "time"])
   expect_setequal(c(paste("F", 2006:2008, sep = "."),
                     paste("M", 2006:2008, sep = ".")),
-                  ans$level[ans$term == "sex:time"])
-  expect_false("datamod" %in% ans$term)
+                  ans[["level"]][ans[["term"]] == "sex:time"])
+  expect_false("datamod" %in% ans[["term"]])
 })
 
 
@@ -548,12 +548,12 @@ test_that("'forecast_drw_svd' works", {
                                    components = components,
                                    labels_forecast = labels_forecast)
   ans_expected <- rvec::rnorm_rvec(n = 18, n_draw = 10)
-  sd <- components$.fitted[components$level == "sd"]
-  coef <- components$.fitted[components$level == "coef"]
+  sd <- components[[".fitted"]][components[["level"]] == "sd"]
+  coef <- components[[".fitted"]][components[["level"]] == "coef"]
   set.seed(1)
   for (i in 1:3) {
     ans_expected[i] <- rvec::rnorm_rvec(n = 1,
-                                        mean = coef * components$.fitted[14 + i],
+                                        mean = coef * components[[".fitted"]][14 + i],
                                         sd = sd)
     for (j in 1:5)
       ans_expected[i + j * 3] <- rvec::rnorm_rvec(n = 1,
@@ -735,17 +735,17 @@ test_that("'forecast_drw2_svd' works", {
                                     components = components,
                                     labels_forecast = labels_forecast)
   ans_expected <- rvec::rnorm_rvec(n = 18, n_draw = 10)
-  sd <- components$.fitted[components$level == "sd"]
-  coef <- components$.fitted[components$level == "coef"]
+  sd <- components[[".fitted"]][components[["level"]] == "sd"]
+  coef <- components[[".fitted"]][components[["level"]] == "coef"]
   set.seed(1)
   for (i in 1:3) {
     ans_expected[i] <- rvec::rnorm_rvec(n = 1,
-                                        mean = components$.fitted[14 + i]  +
-                                          coef * (components$.fitted[14 + i] - components$.fitted[11 + i]),
+                                        mean = components[[".fitted"]][14 + i]  +
+                                          coef * (components[[".fitted"]][14 + i] - components[[".fitted"]][11 + i]),
                                         sd = sd)
     ans_expected[i + 3] <- rvec::rnorm_rvec(n = 1,
                                             mean = ans_expected[i] +
-                                              coef * (ans_expected[i] - components$.fitted[14 + i]),
+                                              coef * (ans_expected[i] - components[[".fitted"]][14 + i]),
                                             sd = sd)
     for (j in 2:5)
       ans_expected[i + j * 3] <- rvec::rnorm_rvec(n = 1,
@@ -834,8 +834,8 @@ test_that("'forecast_lin_svd' works", {
                                    components = components,
                                    labels_forecast = labels_forecast)
   ans_expected <- rvec::rnorm_rvec(n = 18, n_draw = 10)
-  slope <- components$.fitted[components$level %in% c("slope.comp1", "slope.comp2", "slope.comp3")]
-  sd <- components$.fitted[components$level == "sd"]
+  slope <- components[[".fitted"]][components[["level"]] %in% c("slope.comp1", "slope.comp2", "slope.comp3")]
+  sd <- components[[".fitted"]][components[["level"]] == "sd"]
   set.seed(1)
   intercept <- -0.5 * (5 + 1) * slope
   ans_expected <- c(rvec::rnorm_rvec(n = 6, mean = intercept[1] + 6:11 * slope[1], sd = sd),
@@ -912,8 +912,8 @@ test_that("'forecast_lin_trend_svd' works", {
                                          components = components,
                                          labels_forecast = labels_forecast)
   ans_expected <- rvec::rnorm_rvec(n = 18, n_draw = 10)
-  slope <- components$.fitted[components$level %in% c("slope.comp1", "slope.comp2", "slope.comp3")]
-  sd <- components$.fitted[components$level == "sd"]
+  slope <- components[[".fitted"]][components[["level"]] %in% c("slope.comp1", "slope.comp2", "slope.comp3")]
+  sd <- components[[".fitted"]][components[["level"]] == "sd"]
   set.seed(1)
   intercept <- -0.5 * (5 + 1) * slope
   ans_expected <- c(intercept[1] + 6:11 * slope[1],
@@ -1055,11 +1055,11 @@ test_that("'forecast_rw_svd' works", {
                                   components = components,
                                   labels_forecast = labels_forecast)
   ans_expected <- rvec::rnorm_rvec(n = 18, n_draw = 10)
-  sd <- components$.fitted[components$level == "sd"]
+  sd <- components[[".fitted"]][components[["level"]] == "sd"]
   set.seed(1)
   for (i in 1:3) {
     ans_expected[i] <- rvec::rnorm_rvec(n = 1,
-                                        mean = components$.fitted[13 + i],
+                                        mean = components[[".fitted"]][13 + i],
                                         sd = sd)
     for (j in 1:5)
       ans_expected[i + j * 3] <- rvec::rnorm_rvec(n = 1,
@@ -1188,30 +1188,30 @@ test_that("'forecast_rw2_ar' works with bage_prior_rw2randomar - n_by = 1", {
                                                  each = 6),
                                  level = rep(as.character(2006:2011), 3))
   rw <- rvec::rnorm_rvec(n = 6, n_draw = 10)
-  sd_rw <- components$.fitted[components$level == "sd_rw"]
+  sd_rw <- components[[".fitted"]][components[["level"]] == "sd_rw"]
   ar <- rvec::rnorm_rvec(n = 6, n_draw = 10)
-  sd_ar <- components$.fitted[components$level == "sd_ar"]
-  coef <- components$.fitted[components$level == "coef"]
+  sd_ar <- components[[".fitted"]][components[["level"]] == "sd_ar"]
+  coef <- components[[".fitted"]][components[["level"]] == "coef"]
   sd_ar_innov <- sd_ar * sqrt(1 - coef^2)
   set.seed(1)
   rw[1] <- rvec::rnorm_rvec(n = 1,
-                            mean = 2 * components$.fitted[13] - components$.fitted[12],
+                            mean = 2 * components[[".fitted"]][13] - components[[".fitted"]][12],
                             sd = sd_rw)
   rw[2] <- rvec::rnorm_rvec(n = 1,
-                            mean = 2 * rw[1] - components$.fitted[13],
+                            mean = 2 * rw[1] - components[[".fitted"]][13],
                             sd = sd_rw)
   for (i in 3:6)
     rw[i] <- rvec::rnorm_rvec(n = 1,
                               mean = 2 * rw[i-1] - rw[i-2],
                               sd = sd_rw)
   ar[1] <- rvec::rnorm_rvec(n = 1,
-                            mean = coef * components$.fitted[18],
+                            mean = coef * components[[".fitted"]][18],
                             sd = sd_ar_innov)
   for (i in 2:6)
     ar[i] <- rvec::rnorm_rvec(n = 1,
                               mean = coef * ar[i-1],
                               sd = sd_ar_innov)
-  ans_expected$.fitted <- vctrs::vec_c(rw + ar, rw, ar)
+  ans_expected[[".fitted"]] <- vctrs::vec_c(rw + ar, rw, ar)
   expect_equal(ans_obtained, ans_expected)
 })
 
@@ -1240,7 +1240,7 @@ test_that("'forecast_rw2_ar' works with bage_prior_rw2randomar - n_by = 2, con i
                          var_age = var_age,
                          components = components,
                          labels_forecast = labels_forecast)
-  expect_equal(ans$.fitted[3], -ans$.fitted[9])  
+  expect_equal(ans[[".fitted"]][3], -ans[[".fitted"]][9])  
 })
 
 test_that("'forecast_rw2_ar' with finite df continues the reduced walk and AR", {
@@ -1307,7 +1307,7 @@ test_that("'forecast_rw2_ar' with finite df continues the reduced walk and AR", 
                            dimnames_term = dimnames_forecast,
                            var_time = var_time,
                            var_age = var_age)
-  expect_equal(ans$.fitted, vctrs::vec_c(rw + ar, rw, ar))
+  expect_equal(ans[[".fitted"]], vctrs::vec_c(rw + ar, rw, ar))
 })
 
 test_that("'forecast_rw2_ar' with sd 0 and finite df continues the reduced walk and AR", {
@@ -1374,7 +1374,7 @@ test_that("'forecast_rw2_ar' with sd 0 and finite df continues the reduced walk 
                            dimnames_term = dimnames_forecast,
                            var_time = var_time,
                            var_age = var_age)
-  expect_equal(ans$.fitted, vctrs::vec_c(rw + ar, rw, ar))
+  expect_equal(ans[[".fitted"]], vctrs::vec_c(rw + ar, rw, ar))
 })
 
 
@@ -1411,16 +1411,16 @@ test_that("'forecast_rw2_svd' works", {
                                    components = components,
                                    labels_forecast = labels_forecast)
   ans_expected <- rvec::rnorm_rvec(n = 18, n_draw = 10)
-  sd <- components$.fitted[components$level == "sd"]
+  sd <- components[[".fitted"]][components[["level"]] == "sd"]
   set.seed(1)
   for (i in 1:3) {
     ans_expected[i] <- rvec::rnorm_rvec(n = 1,
-                                        mean = 2 * components$.fitted[13 + i] -
-                                          components$.fitted[10 + i],
+                                        mean = 2 * components[[".fitted"]][13 + i] -
+                                          components[[".fitted"]][10 + i],
                                         sd = sd)
     ans_expected[i + 3] <- rvec::rnorm_rvec(n = 1,
                                             mean = 2 * ans_expected[i] -
-                                              components$.fitted[13 + i],
+                                              components[[".fitted"]][13 + i],
                                             sd = sd)
     for (j in 2:5)
       ans_expected[i + j * 3] <- rvec::rnorm_rvec(n = 1,
@@ -1543,16 +1543,16 @@ test_that("'forecast_term_drw' works n_by = 1", {
   ans_expected <- tibble::tibble(term = "year",
                                  component = "effect",
                                  level = as.character(2006:2011))
-  ans_expected$.fitted <- rvec::rnorm_rvec(n = 6, n_draw = 10)
-  sd <- components$.fitted[components$level == "sd"]
-  coef <- components$.fitted[components$level == "coef"]
+  ans_expected[[".fitted"]] <- rvec::rnorm_rvec(n = 6, n_draw = 10)
+  sd <- components[[".fitted"]][components[["level"]] == "sd"]
+  coef <- components[[".fitted"]][components[["level"]] == "coef"]
   set.seed(1)
-  ans_expected$.fitted[1] <- rvec::rnorm_rvec(n = 1,
-                                              mean = coef * components$.fitted[7],
+  ans_expected[[".fitted"]][1] <- rvec::rnorm_rvec(n = 1,
+                                              mean = coef * components[[".fitted"]][7],
                                               sd = sd)
   for (i in 2:6)
-    ans_expected$.fitted[i] <- rvec::rnorm_rvec(n = 1,
-                                                mean = coef * ans_expected$.fitted[i-1],
+    ans_expected[[".fitted"]][i] <- rvec::rnorm_rvec(n = 1,
+                                                mean = coef * ans_expected[[".fitted"]][i-1],
                                                 sd = sd)
   expect_equal(ans_obtained, ans_expected)
 })
@@ -1593,23 +1593,23 @@ test_that("'forecast_term_dpm' works with n_by = 2, con is 'none'", {
                                  level = paste(2006:2011,
                                                rep(1:2, each = 6),
                                                sep = "."))
-  ans_expected$.fitted <- rvec::rnorm_rvec(n = 12, n_draw = 10)
-  sd <- components$.fitted[components$level == "sd"]
-  coef <- components$.fitted[components$level == "coef"]
+  ans_expected[[".fitted"]] <- rvec::rnorm_rvec(n = 12, n_draw = 10)
+  sd <- components[[".fitted"]][components[["level"]] == "sd"]
+  coef <- components[[".fitted"]][components[["level"]] == "coef"]
   set.seed(1)
-  ans_expected$.fitted[1] <- rvec::rnorm_rvec(n = 1,
-                                              mean = coef * components$.fitted[1 + 5],
+  ans_expected[[".fitted"]][1] <- rvec::rnorm_rvec(n = 1,
+                                              mean = coef * components[[".fitted"]][1 + 5],
                                               sd = sd)
   for (i in 2:6)
-    ans_expected$.fitted[i] <- rvec::rnorm_rvec(n = 1,
-                                                mean = coef * ans_expected$.fitted[i-1],
+    ans_expected[[".fitted"]][i] <- rvec::rnorm_rvec(n = 1,
+                                                mean = coef * ans_expected[[".fitted"]][i-1],
                                                 sd = sd)
-  ans_expected$.fitted[7] <- rvec::rnorm_rvec(n = 1,
-                                              mean = coef * components$.fitted[1 + 10],
+  ans_expected[[".fitted"]][7] <- rvec::rnorm_rvec(n = 1,
+                                              mean = coef * components[[".fitted"]][1 + 10],
                                               sd = sd)
   for (i in 8:12)
-    ans_expected$.fitted[i] <- rvec::rnorm_rvec(n = 1,
-                                                mean = coef * ans_expected$.fitted[i-1],
+    ans_expected[[".fitted"]][i] <- rvec::rnorm_rvec(n = 1,
+                                                mean = coef * ans_expected[[".fitted"]][i-1],
                                                 sd = sd)
   expect_equal(ans_obtained, ans_expected)
 })
@@ -1645,7 +1645,7 @@ test_that("'forecast_term_drw' works with n_by = 2, con is 'by'", {
                            var_sexgender = var_sexgender,
                            components = components,
                            labels_forecast = labels_forecast)
-  expect_equal(ans$.fitted[6], -ans$.fitted[12])
+  expect_equal(ans[[".fitted"]][6], -ans[[".fitted"]][12])
 })
 
 
@@ -1682,22 +1682,22 @@ test_that("'forecast_term_drw2' works n_by = 1", {
   ans_expected <- tibble::tibble(term = "year",
                                  component = "effect",
                                  level = as.character(2006:2011))
-  ans_expected$.fitted <- rvec::rnorm_rvec(n = 6, n_draw = 10)
-  sd <- components$.fitted[components$level == "sd"]
-  coef <- components$.fitted[components$level == "coef"]
+  ans_expected[[".fitted"]] <- rvec::rnorm_rvec(n = 6, n_draw = 10)
+  sd <- components[[".fitted"]][components[["level"]] == "sd"]
+  coef <- components[[".fitted"]][components[["level"]] == "coef"]
   set.seed(1)
-  ans_expected$.fitted[1] <- rvec::rnorm_rvec(n = 1,
-                                              mean = components$.fitted[7] +
-                                                coef * (components$.fitted[7] - components$.fitted[6]),
+  ans_expected[[".fitted"]][1] <- rvec::rnorm_rvec(n = 1,
+                                              mean = components[[".fitted"]][7] +
+                                                coef * (components[[".fitted"]][7] - components[[".fitted"]][6]),
                                               sd = sd)
-  ans_expected$.fitted[2] <- rvec::rnorm_rvec(n = 1,
-                                              mean = ans_expected$.fitted[1] +
-                                                coef * (ans_expected$.fitted[1] - components$.fitted[7]),
+  ans_expected[[".fitted"]][2] <- rvec::rnorm_rvec(n = 1,
+                                              mean = ans_expected[[".fitted"]][1] +
+                                                coef * (ans_expected[[".fitted"]][1] - components[[".fitted"]][7]),
                                               sd = sd)
   for (i in 3:6)
-    ans_expected$.fitted[i] <- rvec::rnorm_rvec(n = 1,
-                                                mean = ans_expected$.fitted[i-1] +
-                                                  coef * (ans_expected$.fitted[i-1] - ans_expected$.fitted[i-2]),
+    ans_expected[[".fitted"]][i] <- rvec::rnorm_rvec(n = 1,
+                                                mean = ans_expected[[".fitted"]][i-1] +
+                                                  coef * (ans_expected[[".fitted"]][i-1] - ans_expected[[".fitted"]][i-2]),
                                                 sd = sd)
   expect_equal(ans_obtained, ans_expected)
 })
@@ -1738,35 +1738,35 @@ test_that("'forecast_term_dpm' works with n_by = 2, con is 'none'", {
                                  level = paste(2006:2011,
                                                rep(1:2, each = 6),
                                                sep = "."))
-  ans_expected$.fitted <- rvec::rnorm_rvec(n = 12, n_draw = 10)
-  sd <- components$.fitted[components$level == "sd"]
-  coef <- components$.fitted[components$level == "coef"]
+  ans_expected[[".fitted"]] <- rvec::rnorm_rvec(n = 12, n_draw = 10)
+  sd <- components[[".fitted"]][components[["level"]] == "sd"]
+  coef <- components[[".fitted"]][components[["level"]] == "coef"]
   set.seed(1)
-  ans_expected$.fitted[1] <- rvec::rnorm_rvec(n = 1,
-                                              mean = components$.fitted[1 + 5] +
-                                                coef * (components$.fitted[1 + 5] - components$.fitted[1 + 4]),
+  ans_expected[[".fitted"]][1] <- rvec::rnorm_rvec(n = 1,
+                                              mean = components[[".fitted"]][1 + 5] +
+                                                coef * (components[[".fitted"]][1 + 5] - components[[".fitted"]][1 + 4]),
                                               sd = sd)
-  ans_expected$.fitted[2] <- rvec::rnorm_rvec(n = 1,
-                                              mean = ans_expected$.fitted[1] +
-                                                coef * (ans_expected$.fitted[1] - components$.fitted[1 + 5]),
+  ans_expected[[".fitted"]][2] <- rvec::rnorm_rvec(n = 1,
+                                              mean = ans_expected[[".fitted"]][1] +
+                                                coef * (ans_expected[[".fitted"]][1] - components[[".fitted"]][1 + 5]),
                                               sd = sd)
   for (i in 3:6)
-    ans_expected$.fitted[i] <- rvec::rnorm_rvec(n = 1,
-                                                mean = ans_expected$.fitted[i-1] +
-                                                  coef * (ans_expected$.fitted[i-1] - ans_expected$.fitted[i-2]),
+    ans_expected[[".fitted"]][i] <- rvec::rnorm_rvec(n = 1,
+                                                mean = ans_expected[[".fitted"]][i-1] +
+                                                  coef * (ans_expected[[".fitted"]][i-1] - ans_expected[[".fitted"]][i-2]),
                                                 sd = sd)
-  ans_expected$.fitted[7] <- rvec::rnorm_rvec(n = 1,
-                                              mean = components$.fitted[1 + 10] +
-                                                coef * (components$.fitted[1 + 10] - components$.fitted[1 + 9]),
+  ans_expected[[".fitted"]][7] <- rvec::rnorm_rvec(n = 1,
+                                              mean = components[[".fitted"]][1 + 10] +
+                                                coef * (components[[".fitted"]][1 + 10] - components[[".fitted"]][1 + 9]),
                                               sd = sd)
-  ans_expected$.fitted[8] <- rvec::rnorm_rvec(n = 1,
-                                              mean = ans_expected$.fitted[7] +
-                                                coef * (ans_expected$.fitted[7] - components$.fitted[1 + 10]),
+  ans_expected[[".fitted"]][8] <- rvec::rnorm_rvec(n = 1,
+                                              mean = ans_expected[[".fitted"]][7] +
+                                                coef * (ans_expected[[".fitted"]][7] - components[[".fitted"]][1 + 10]),
                                               sd = sd)
   for (i in 9:12)
-    ans_expected$.fitted[i] <- rvec::rnorm_rvec(n = 1,
-                                                mean = ans_expected$.fitted[i-1] +
-                                                  coef * (ans_expected$.fitted[i-1] - ans_expected$.fitted[i-2]),
+    ans_expected[[".fitted"]][i] <- rvec::rnorm_rvec(n = 1,
+                                                mean = ans_expected[[".fitted"]][i-1] +
+                                                  coef * (ans_expected[[".fitted"]][i-1] - ans_expected[[".fitted"]][i-2]),
                                                 sd = sd)
   expect_equal(ans_obtained, ans_expected)
 })
@@ -1802,7 +1802,7 @@ test_that("'forecast_term_drw2' works with n_by = 2, con is 'by'", {
                             var_sexgender = var_sexgender,
                             components = components,
                             labels_forecast = labels_forecast)
-  expect_equal(ans$.fitted[6], -ans$.fitted[12])
+  expect_equal(ans[[".fitted"]][6], -ans[[".fitted"]][12])
 })
 
 
@@ -1866,8 +1866,8 @@ test_that("'warn_forecast_labels_not_next' warns when date labels are not increa
 test_that("'forecast' warns when labels are not the periods that follow the data", {
   set.seed(0)
   data <- expand.grid(age = 0:2, time = 2001:2005)
-  data$popn <- 100
-  data$deaths <- rpois(n = nrow(data), lambda = 10)
+  data[["popn"]] <- 100
+  data[["deaths"]] <- rpois(n = nrow(data), lambda = 10)
   mod <- mod_pois(deaths ~ age + time, data = data, exposure = popn) |>
     set_n_draw(n_draw = 10) |>
     fit()
@@ -1882,9 +1882,9 @@ test_that("'forecast' warns when labels are not the periods that follow the data
 test_that("'make_data_forecast_labels' works - no covariates", {
   set.seed(0)
   data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
-  data$deaths <- rpois(n = nrow(data), lambda = 100)
-  data$exposure <- 100
-  data$unused <- 33
+  data[["deaths"]] <- rpois(n = nrow(data), lambda = 100)
+  data[["exposure"]] <- 100
+  data[["unused"]] <- 33
   formula <- deaths ~ age * sex + sex * time
   mod <- mod_pois(formula = formula,
                   data = data,
@@ -1892,29 +1892,29 @@ test_that("'make_data_forecast_labels' works - no covariates", {
   ans <- make_data_forecast_labels(mod = mod,
                                    labels_forecast = 2006:2008)
   expect_identical(names(ans), names(data))
-  expect_true(all(is.na(ans$deaths)))
-  expect_true(all(is.na(ans$exposure)))
-  expect_true(all(is.na(ans$unused)))
-  expect_setequal(ans$age, data$age)
-  expect_setequal(ans$sex, data$sex)
-  expect_setequal(ans$time, 2006:2008)
+  expect_true(all(is.na(ans[["deaths"]])))
+  expect_true(all(is.na(ans[["exposure"]])))
+  expect_true(all(is.na(ans[["unused"]])))
+  expect_setequal(ans[["age"]], data[["age"]])
+  expect_setequal(ans[["sex"]], data[["sex"]])
+  expect_setequal(ans[["time"]], 2006:2008)
   cells <- unique(data[c("age", "sex")])
   expect_equal(nrow(ans), nrow(cells) * 3L)
   expect_false(anyDuplicated(ans[c("age", "sex", "time")]) > 0L)
   for (year in 2006:2008)
-    expect_equal(ans[ans$time == year, c("age", "sex")],
+    expect_equal(ans[ans[["time"]] == year, c("age", "sex")],
                  tibble::as_tibble(cells))
 
-  expect_true(is.integer(ans$time))
+  expect_true(is.integer(ans[["time"]]))
 })
 
 test_that("'make_data_forecast_labels' works - original timevar is factor", {
   set.seed(0)
   data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
-  data$time <- factor(data$time)
-  data$deaths <- rpois(n = nrow(data), lambda = 100)
-  data$exposure <- 100
-  data$unused <- 33
+  data[["time"]] <- factor(data[["time"]])
+  data[["deaths"]] <- rpois(n = nrow(data), lambda = 100)
+  data[["exposure"]] <- 100
+  data[["unused"]] <- 33
   formula <- deaths ~ age * sex + sex * time
   mod <- mod_pois(formula = formula,
                   data = data,
@@ -1922,21 +1922,21 @@ test_that("'make_data_forecast_labels' works - original timevar is factor", {
   ans <- make_data_forecast_labels(mod = mod,
                                    labels_forecast = 2006:2008)
   expect_identical(names(ans), names(data))
-  expect_true(all(is.na(ans$deaths)))
-  expect_true(all(is.na(ans$exposure)))
-  expect_true(all(is.na(ans$unused)))
-  expect_setequal(ans$age, data$age)
-  expect_setequal(ans$sex, data$sex)
-  expect_setequal(ans$time, 2006:2008)
-  expect_true(is.factor(ans$time))
+  expect_true(all(is.na(ans[["deaths"]])))
+  expect_true(all(is.na(ans[["exposure"]])))
+  expect_true(all(is.na(ans[["unused"]])))
+  expect_setequal(ans[["age"]], data[["age"]])
+  expect_setequal(ans[["sex"]], data[["sex"]])
+  expect_setequal(ans[["time"]], 2006:2008)
+  expect_true(is.factor(ans[["time"]]))
 })
 
 test_that("'make_data_forecast_labels' works - original timevar is integer, labels is character", {
   set.seed(0)
   data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
-  data$deaths <- rpois(n = nrow(data), lambda = 100)
-  data$exposure <- 100
-  data$unused <- 33
+  data[["deaths"]] <- rpois(n = nrow(data), lambda = 100)
+  data[["exposure"]] <- 100
+  data[["unused"]] <- 33
   formula <- deaths ~ age * sex + sex * time
   mod <- mod_pois(formula = formula,
                   data = data,
@@ -1944,22 +1944,22 @@ test_that("'make_data_forecast_labels' works - original timevar is integer, labe
   ans <- make_data_forecast_labels(mod = mod,
                                    labels_forecast = as.character(2006:2008))
   expect_identical(names(ans), names(data))
-  expect_true(all(is.na(ans$deaths)))
-  expect_true(all(is.na(ans$exposure)))
-  expect_true(all(is.na(ans$unused)))
-  expect_setequal(ans$age, data$age)
-  expect_setequal(ans$sex, data$sex)
-  expect_setequal(ans$time, 2006:2008)
-  expect_true(is.integer(ans$time))
+  expect_true(all(is.na(ans[["deaths"]])))
+  expect_true(all(is.na(ans[["exposure"]])))
+  expect_true(all(is.na(ans[["unused"]])))
+  expect_setequal(ans[["age"]], data[["age"]])
+  expect_setequal(ans[["sex"]], data[["sex"]])
+  expect_setequal(ans[["time"]], 2006:2008)
+  expect_true(is.integer(ans[["time"]]))
 })
 
 test_that("'make_data_forecast_labels' works - original timevar is character, labels is integer", {
   set.seed(0)
   data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
-  data$time <- as.character(data$time)
-  data$deaths <- rpois(n = nrow(data), lambda = 100)
-  data$exposure <- 100
-  data$unused <- 33
+  data[["time"]] <- as.character(data[["time"]])
+  data[["deaths"]] <- rpois(n = nrow(data), lambda = 100)
+  data[["exposure"]] <- 100
+  data[["unused"]] <- 33
   formula <- deaths ~ age * sex + sex * time
   mod <- mod_pois(formula = formula,
                   data = data,
@@ -1967,13 +1967,13 @@ test_that("'make_data_forecast_labels' works - original timevar is character, la
   ans <- make_data_forecast_labels(mod = mod,
                                    labels_forecast = 2006:2008)
   expect_identical(names(ans), names(data))
-  expect_true(all(is.na(ans$deaths)))
-  expect_true(all(is.na(ans$exposure)))
-  expect_true(all(is.na(ans$unused)))
-  expect_setequal(ans$age, data$age)
-  expect_setequal(ans$sex, data$sex)
-  expect_setequal(ans$time, 2006:2008)
-  expect_true(is.character(ans$time))
+  expect_true(all(is.na(ans[["deaths"]])))
+  expect_true(all(is.na(ans[["exposure"]])))
+  expect_true(all(is.na(ans[["unused"]])))
+  expect_setequal(ans[["age"]], data[["age"]])
+  expect_setequal(ans[["sex"]], data[["sex"]])
+  expect_setequal(ans[["time"]], 2006:2008)
+  expect_true(is.character(ans[["time"]]))
 })
 
 test_that("'make_data_forecast_labels' works - original timevar is integer, labels is non-numeric character", {
@@ -1995,10 +1995,10 @@ test_that("'make_data_forecast_labels' works - original timevar is integer, labe
 test_that("'make_data_forecast_labels' works - with covariates", {
   set.seed(0)
   data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
-  data$deaths <- rpois(n = nrow(data), lambda = 100)
-  data$exposure <- 100
-  data$unused <- 33
-  data$income <- data$age + 1
+  data[["deaths"]] <- rpois(n = nrow(data), lambda = 100)
+  data[["exposure"]] <- 100
+  data[["unused"]] <- 33
+  data[["income"]] <- data[["age"]] + 1
   formula <- deaths ~ age * sex + sex * time
   mod <- mod_pois(formula = formula,
                   data = data,
@@ -2007,22 +2007,22 @@ test_that("'make_data_forecast_labels' works - with covariates", {
   ans <- make_data_forecast_labels(mod = mod,
                                    labels_forecast = 2006:2008)
   expect_identical(names(ans), names(data))
-  expect_true(all(is.na(ans$deaths)))
-  expect_true(all(is.na(ans$exposure)))
-  expect_true(all(is.na(ans$unused)))
-  expect_setequal(ans$age, data$age)
-  expect_setequal(ans$sex, data$sex)
-  expect_setequal(ans$time, 2006:2008)
-  expect_setequal(ans$income, ans$age + 1)
+  expect_true(all(is.na(ans[["deaths"]])))
+  expect_true(all(is.na(ans[["exposure"]])))
+  expect_true(all(is.na(ans[["unused"]])))
+  expect_setequal(ans[["age"]], data[["age"]])
+  expect_setequal(ans[["sex"]], data[["sex"]])
+  expect_setequal(ans[["time"]], 2006:2008)
+  expect_setequal(ans[["income"]], ans[["age"]] + 1)
 })
 
 test_that("'make_data_forecast_labels' throws error when only variable is time", {
   set.seed(0)
   data <- data.frame(time = 2000:2005)
-  data$deaths <- rpois(n = nrow(data), lambda = 100)
-  data$exposure <- 100
-  data$unused <- 33
-  data$income <- data$time + 1
+  data[["deaths"]] <- rpois(n = nrow(data), lambda = 100)
+  data[["exposure"]] <- 100
+  data[["unused"]] <- 33
+  data[["income"]] <- data[["time"]] + 1
   formula <- deaths ~ time
   mod <- mod_pois(formula = formula,
                   data = data,
@@ -2036,10 +2036,10 @@ test_that("'make_data_forecast_labels' throws error when only variable is time",
 test_that("'make_data_forecast_labels' throws error when label overlaps", {
   set.seed(0)
   data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
-  data$time <- as.character(data$time)
-  data$deaths <- rpois(n = nrow(data), lambda = 100)
-  data$exposure <- 100
-  data$unused <- 33
+  data[["time"]] <- as.character(data[["time"]])
+  data[["deaths"]] <- rpois(n = nrow(data), lambda = 100)
+  data[["exposure"]] <- 100
+  data[["unused"]] <- 33
   formula <- deaths ~ age * sex + sex * time
   mod <- mod_pois(formula = formula,
                   data = data,
@@ -2057,14 +2057,14 @@ test_that("'make_data_forecast_labels' throws error when label overlaps", {
 test_that("'make_data_forecast_labels_covariates' works - numeric covariate", {
   set.seed(0)
   data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
-  data$deaths <- rpois(n = nrow(data), lambda = 100)
-  data$exposure <- 100
-  data$unused <- 33
-  data$income <- 3 * data$age
+  data[["deaths"]] <- rpois(n = nrow(data), lambda = 100)
+  data[["exposure"]] <- 100
+  data[["unused"]] <- 33
+  data[["income"]] <- 3 * data[["age"]]
   data_forecast <- expand.grid(age = 0:9, time = 2006:2007, sex = c("F", "M"),
                                KEEP.OUT.ATTRS = FALSE)
-  data_forecast$unused <- NA_real_
-  data_forecast$income <- NA_real_
+  data_forecast[["unused"]] <- NA_real_
+  data_forecast[["income"]] <- NA_real_
   mod <- mod_pois(deaths ~ age * sex + sex * time,
                   data = data,
                   exposure = exposure) |>
@@ -2072,7 +2072,7 @@ test_that("'make_data_forecast_labels_covariates' works - numeric covariate", {
   ans_obtained <- make_data_forecast_labels_covariates(mod = mod,
                                                        data_forecast = data_forecast)
   ans_expected <- data_forecast
-  ans_expected$income <- ans_expected$age * 3
+  ans_expected[["income"]] <- ans_expected[["age"]] * 3
   ans_expected <- tibble::tibble(ans_expected)
   expect_equal(ans_obtained, ans_expected)
 })
@@ -2080,16 +2080,16 @@ test_that("'make_data_forecast_labels_covariates' works - numeric covariate", {
 test_that("'make_data_forecast_labels_covariates' works with numeric and categorical covariates", {
   set.seed(0)
   data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
-  data$reg <- ifelse(data$age %in% 0:4, "a", "b")
-  data$deaths <- rpois(n = nrow(data), lambda = 100)
-  data$exposure <- 100
-  data$unused <- 33
-  data$income <- 3 * data$age
+  data[["reg"]] <- ifelse(data[["age"]] %in% 0:4, "a", "b")
+  data[["deaths"]] <- rpois(n = nrow(data), lambda = 100)
+  data[["exposure"]] <- 100
+  data[["unused"]] <- 33
+  data[["income"]] <- 3 * data[["age"]]
   data_forecast <- expand.grid(age = 0:9, time = 2006:2007, sex = c("F", "M"),
                                KEEP.OUT.ATTRS = FALSE)
-  data_forecast$region <- NA_character_
-  data_forecast$unused <- NA_real_
-  data_forecast$income <- NA_real_
+  data_forecast[["region"]] <- NA_character_
+  data_forecast[["unused"]] <- NA_real_
+  data_forecast[["income"]] <- NA_real_
   mod <- mod_pois(deaths ~ age * sex + sex * time,
                   data = data,
                   exposure = exposure) |>
@@ -2097,8 +2097,8 @@ test_that("'make_data_forecast_labels_covariates' works with numeric and categor
   ans_obtained <- make_data_forecast_labels_covariates(mod = mod,
                                                        data_forecast = data_forecast)
   ans_expected <- data_forecast
-  ans_expected$income <- ans_expected$age * 3
-  ans_expected$reg <- ifelse(ans_expected$age %in% 0:4, "a", "b")
+  ans_expected[["income"]] <- ans_expected[["age"]] * 3
+  ans_expected[["reg"]] <- ifelse(ans_expected[["age"]] %in% 0:4, "a", "b")
   ans_expected <- tibble::tibble(ans_expected)
   expect_equal(ans_obtained, ans_expected)
 })
@@ -2109,15 +2109,15 @@ test_that("'make_data_forecast_labels_covariates' throws appropriate error when 
   data <- merge(data,
                 expand.grid(age = 0:9, sex = c("F", "M"), reg = letters[1:4]),
                 by = c("age", "sex"))
-  data$deaths <- rpois(n = nrow(data), lambda = 100)
-  data$exposure <- 100
-  data$unused <- 33
-  data$income <- 3 * data$age
+  data[["deaths"]] <- rpois(n = nrow(data), lambda = 100)
+  data[["exposure"]] <- 100
+  data[["unused"]] <- 33
+  data[["income"]] <- 3 * data[["age"]]
   data_forecast <- expand.grid(age = 0:9, time = 2006:2007, sex = c("F", "M"),
                                KEEP.OUT.ATTRS = FALSE)
-  data_forecast$region <- NA_character_
-  data_forecast$unused <- NA_real_
-  data_forecast$income <- NA_real_
+  data_forecast[["region"]] <- NA_character_
+  data_forecast[["unused"]] <- NA_real_
+  data_forecast[["income"]] <- NA_real_
   mod <- mod_pois(deaths ~ age * sex + sex * time,
                   data = data,
                   exposure = exposure) |>
@@ -2133,9 +2133,9 @@ test_that("'make_data_forecast_labels_covariates' throws appropriate error when 
 test_that("'make_data_forecast_newdata' works", {
   set.seed(0)
   data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
-  data$deaths <- rpois(n = nrow(data), lambda = 100)
-  data$exposure <- 100
-  data$unused <- 33
+  data[["deaths"]] <- rpois(n = nrow(data), lambda = 100)
+  data[["exposure"]] <- 100
+  data[["unused"]] <- 33
   formula <- deaths ~ age * sex + sex * time
   mod <- mod_pois(formula = formula,
                   data = data,
@@ -2150,10 +2150,10 @@ test_that("'make_data_forecast_newdata' works", {
 test_that("'make_data_forecast_newdata' works with covariates", {
   set.seed(0)
   data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
-  data$deaths <- rpois(n = nrow(data), lambda = 100)
-  data$exposure <- 100
-  data$unused <- 33
-  data$income <- data$age  + 1
+  data[["deaths"]] <- rpois(n = nrow(data), lambda = 100)
+  data[["exposure"]] <- 100
+  data[["unused"]] <- 33
+  data[["income"]] <- data[["age"]]  + 1
   formula <- deaths ~ age * sex + sex * time
   mod <- mod_pois(formula = formula,
                   data = data,
@@ -2169,9 +2169,9 @@ test_that("'make_data_forecast_newdata' works with covariates", {
 test_that("'make_data_forecast_newdata' raises correct error with variables missing", {
   set.seed(0)
   data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
-  data$deaths <- rpois(n = nrow(data), lambda = 100)
-  data$exposure <- 100
-  data$unused <- 33
+  data[["deaths"]] <- rpois(n = nrow(data), lambda = 100)
+  data[["exposure"]] <- 100
+  data[["unused"]] <- 33
   formula <- deaths ~ age * sex + sex * time
   mod <- mod_pois(formula = formula,
                   data = data,
@@ -2190,8 +2190,8 @@ test_that("'make_data_forecast_newdata' raises correct error with variables miss
 test_that("'make_data_forecast_newdata' raises correct error with values missing", {
   set.seed(0)
   data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
-  data$deaths <- rpois(n = nrow(data), lambda = 100)
-  data$exposure <- 100
+  data[["deaths"]] <- rpois(n = nrow(data), lambda = 100)
+  data[["exposure"]] <- 100
   formula <- deaths ~ age * sex + sex * time
   mod <- mod_pois(formula = formula,
                   data = data,
@@ -2207,9 +2207,9 @@ test_that("'make_data_forecast_newdata' raises correct error with values missing
 test_that("'make_data_forecast_newdata' raises correct error when periods overlap - time is integer", {
   set.seed(0)
   data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
-  data$deaths <- rpois(n = nrow(data), lambda = 100)
-  data$exposure <- 100
-  data$unused <- 33
+  data[["deaths"]] <- rpois(n = nrow(data), lambda = 100)
+  data[["exposure"]] <- 100
+  data[["unused"]] <- 33
   formula <- deaths ~ age * sex + sex * time
   mod <- mod_pois(formula = formula,
                   data = data,
@@ -2217,7 +2217,7 @@ test_that("'make_data_forecast_newdata' raises correct error when periods overla
   mod <- set_n_draw(mod, n = 10)
   newdata <- make_data_forecast_labels(mod = mod,
                                        labels_forecast = 2006:2008)
-  newdata$time <- newdata$time - 1L
+  newdata[["time"]] <- newdata[["time"]] - 1L
   expect_error(make_data_forecast_newdata(mod = mod, newdata = newdata),
                "Times in `newdata` and `data` overlap.")
 })
@@ -2227,9 +2227,9 @@ test_that("'make_data_forecast_newdata' raises correct error when periods overla
   data <- expand.grid(age = 0:9,
                       time = as.Date(paste0(2000:2005,"-01-01")),
                       sex = c("F", "M"))
-  data$deaths <- rpois(n = nrow(data), lambda = 100)
-  data$exposure <- 100
-  data$unused <- 33
+  data[["deaths"]] <- rpois(n = nrow(data), lambda = 100)
+  data[["exposure"]] <- 100
+  data[["unused"]] <- 33
   formula <- deaths ~ age * sex + sex * time
   mod <- mod_pois(formula = formula,
                   data = data,
@@ -2237,7 +2237,7 @@ test_that("'make_data_forecast_newdata' raises correct error when periods overla
   mod <- set_n_draw(mod, n = 10)
   newdata <- make_data_forecast_labels(mod = mod,
                                        labels_forecast = as.Date(paste0(2006:2008, "-01-01")))
-  newdata$time <- newdata$time - 365
+  newdata[["time"]] <- newdata[["time"]] - 365
   expect_error(make_data_forecast_newdata(mod = mod, newdata = newdata),
                "Times in `newdata` and `data` overlap.")
 })
@@ -2247,39 +2247,39 @@ test_that("'make_data_forecast_newdata' raises correct error when periods overla
 
 test_that("'make_dimnames_terms_forecast' works - time_only is FALSE", {
   data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
-  data$deaths <- rpois(n = nrow(data), lambda = 100)
-  data$exposure <- 100
+  data[["deaths"]] <- rpois(n = nrow(data), lambda = 100)
+  data[["exposure"]] <- 100
   formula <- deaths ~ age * sex + sex * time
   mod <- mod_pois(formula = formula,
                   data = data,
                   exposure = exposure)
   labels_forecast <- as.character(2006:2007)
-  ans_obtained <- make_dimnames_terms_forecast(dimnames_terms = mod$dimnames_terms,
-                                               var_time = mod$var_time,
+  ans_obtained <- make_dimnames_terms_forecast(dimnames_terms = mod[["dimnames_terms"]],
+                                               var_time = mod[["var_time"]],
                                                labels_forecast = labels_forecast,
                                                time_only = FALSE)
-  ans_expected <- mod$dimnames_terms
-  ans_expected$time$time <- labels_forecast
-  ans_expected[["sex:time"]]$time <- labels_forecast
+  ans_expected <- mod[["dimnames_terms"]]
+  ans_expected[["time"]][["time"]] <- labels_forecast
+  ans_expected[["sex:time"]][["time"]] <- labels_forecast
   expect_identical(ans_obtained, ans_expected)
 })
 
 test_that("'make_dimnames_terms_forecast' works - time_only is TRUE", {
   data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
-  data$deaths <- rpois(n = nrow(data), lambda = 100)
-  data$exposure <- 100
+  data[["deaths"]] <- rpois(n = nrow(data), lambda = 100)
+  data[["exposure"]] <- 100
   formula <- deaths ~ age * sex + sex * time
   mod <- mod_pois(formula = formula,
                   data = data,
                   exposure = exposure)
   labels_forecast <- as.character(2006:2007)
-  ans_obtained <- make_dimnames_terms_forecast(dimnames_terms = mod$dimnames_terms,
-                                               var_time = mod$var_time,
+  ans_obtained <- make_dimnames_terms_forecast(dimnames_terms = mod[["dimnames_terms"]],
+                                               var_time = mod[["var_time"]],
                                                labels_forecast = labels_forecast,
                                                time_only = TRUE)
-  ans_expected <- mod$dimnames_terms[c("time", "sex:time")]
-  ans_expected$time$time <- labels_forecast
-  ans_expected[["sex:time"]]$time <- labels_forecast
+  ans_expected <- mod[["dimnames_terms"]][c("time", "sex:time")]
+  ans_expected[["time"]][["time"]] <- labels_forecast
+  ans_expected[["sex:time"]][["time"]] <- labels_forecast
   expect_identical(ans_obtained, ans_expected)
 })
 
@@ -2288,8 +2288,8 @@ test_that("'make_dimnames_terms_forecast' works - time_only is TRUE", {
 
 test_that("'make_mapping_time_effect' works", {
   data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
-  data$deaths <- rpois(n = nrow(data), lambda = 100)
-  data$exposure <- 100
+  data[["deaths"]] <- rpois(n = nrow(data), lambda = 100)
+  data[["exposure"]] <- 100
   formula <- deaths ~ age * sex + sex * time
   mod <- mod_pois(formula = formula,
                   data = data,
@@ -2307,8 +2307,8 @@ test_that("'make_mapping_final_time_svd' works", {
   data <- expand.grid(age = poputils::age_labels(type = "lt", max = 60),
                       time = 2000:2005,
                       sex = c("F", "M"))
-  data$deaths <- rpois(n = nrow(data), lambda = 100)
-  data$exposure <- 100
+  data[["deaths"]] <- rpois(n = nrow(data), lambda = 100)
+  data[["exposure"]] <- 100
   formula <- deaths ~ age * sex + age * time
   mod <- mod_pois(formula = formula,
                   data = data,
@@ -2328,8 +2328,8 @@ test_that("'make_mapping_final_time_svd' works", {
 
 test_that("'make_term_level_final_time' works", {
   data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
-  data$deaths <- rpois(n = nrow(data), lambda = 100)
-  data$exposure <- 100
+  data[["deaths"]] <- rpois(n = nrow(data), lambda = 100)
+  data[["exposure"]] <- 100
   formula <- deaths ~ age * sex + sex * time
   mod <- mod_pois(formula = formula,
                   data = data,
@@ -2347,8 +2347,8 @@ test_that("'make_term_level_final_time_svd' works", {
   data <- expand.grid(age = poputils::age_labels(type = "lt", max = 60),
                       time = 2000:2005,
                       sex = c("F", "M"))
-  data$deaths <- rpois(n = nrow(data), lambda = 100)
-  data$exposure <- 100
+  data[["deaths"]] <- rpois(n = nrow(data), lambda = 100)
+  data[["exposure"]] <- 100
   formula <- deaths ~ age * sex + age * time
   mod <- mod_pois(formula = formula,
                   data = data,
@@ -2392,10 +2392,10 @@ test_that("'forecast' works with new values for numeric covariates, and NA covar
                       sex = c("F", "M"),
                       time = 2001:2006,
                       stringsAsFactors = FALSE)
-  data$popn <- 1000
-  data$income <- round(rnorm(nrow(data)), 2)
-  data$grp <- sample(c("a", "b"), nrow(data), replace = TRUE)
-  data$deaths <- rpois(nrow(data), 50)
+  data[["popn"]] <- 1000
+  data[["income"]] <- round(rnorm(nrow(data)), 2)
+  data[["grp"]] <- sample(c("a", "b"), nrow(data), replace = TRUE)
+  data[["deaths"]] <- rpois(nrow(data), 50)
   mod <- mod_pois(deaths ~ age + sex + time, data = data, exposure = popn)
   mod <- set_covariates(mod, ~ income + grp)
   mod <- set_n_draw(mod, n_draw = 10)
@@ -2404,15 +2404,15 @@ test_that("'forecast' works with new values for numeric covariates, and NA covar
                          sex = c("F", "M"),
                          time = 2007:2008,
                          stringsAsFactors = FALSE)
-  newdata$popn <- 1000
-  newdata$income <- seq(-1, 1, length.out = nrow(newdata))
-  newdata$grp <- "a"
-  newdata$income[3] <- NA
-  newdata$grp[5] <- NA
+  newdata[["popn"]] <- 1000
+  newdata[["income"]] <- seq(-1, 1, length.out = nrow(newdata))
+  newdata[["grp"]] <- "a"
+  newdata[["income"]][3] <- NA
+  newdata[["grp"]][5] <- NA
   ans <- forecast(mod, newdata = newdata, quiet = TRUE)
   expect_identical(nrow(ans), nrow(newdata))
-  expect_identical(which(rvec::draws_any(is.na(ans$.fitted))), c(3L, 5L))
-  newdata$grp[1] <- "z"
+  expect_identical(which(rvec::draws_any(is.na(ans[[".fitted"]]))), c(3L, 5L))
+  newdata[["grp"]][1] <- "z"
   expect_error(forecast(mod, newdata = newdata, quiet = TRUE),
                "has a category not found")
 })

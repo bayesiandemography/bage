@@ -159,7 +159,7 @@ draw_true_given_obs_pois_skellam_approx <- function(y_obs,
                                                     p0_thresh) {
   mu_post  <- lambda + (lambda / (lambda + 2 * m)) * (y_obs - lambda)
   var_post <- (lambda * 2 * m) / (lambda + 2 * m)
-  var_post <- max(var_post, .Machine$double.eps)
+  var_post <- max(var_post, .Machine[["double.eps"]])
   sd_post  <- sqrt(var_post)
   ## heuristics for choosing discrete window vs truncnorm + rounding
   near_boundary <- (mu_post < 3 * sd_post)
@@ -309,7 +309,7 @@ nm_sd_innov_rw <- function(prior)
 #'
 #' @noRd
 df_innov <- function(prior) {
-  df <- prior$specific[["df"]]
+  df <- prior[["specific"]][["df"]]
   if (is.null(df))
     Inf
   else
@@ -330,7 +330,7 @@ df_innov <- function(prior) {
 #'
 #' @noRd
 nm_sd_innov <- function(prior) {
-  if (is.null(prior$specific[["df"]]))
+  if (is.null(prior[["specific"]][["df"]]))
     "sd"
   else
     "scale"
@@ -614,8 +614,8 @@ log_skellam_safe <- function(x, m, threshold) {
 make_scaled_eigen <- function(prec) {
     tolerance <- 1e-6
     eigen <- eigen(prec, symmetric = TRUE)
-    vals <- eigen$values
-    vecs <- eigen$vectors
+    vals <- eigen[["values"]]
+    vecs <- eigen[["vectors"]]
     min_valid_val <- -tolerance * abs(vals[[1L]]) ## based on MASS::mvrnorm
     if (any(vals < min_valid_val))
         cli::cli_abort("Estimated precision matrix not positive definite.")  ## nocov
@@ -791,7 +791,7 @@ rmvnorm_chol <- function(n, mean, CH) {
   Z <- matrix(stats::rnorm(n = n_val * n),
               nrow = n_val,
               ncol = n)
-  L <- Matrix::expand(CH)$L           # lower triangular, sparseMatrix
+  L <- Matrix::expand(CH)[["L"]]           # lower triangular, sparseMatrix
   E <- Matrix::solve(Matrix::t(L), Z) # solve L^T E = Z  => E = L^{-T} Z
   mean + E
 }

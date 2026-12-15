@@ -78,8 +78,8 @@ test_that("blocked linear predictor matches direct term expansion", {
   local_mocked_bindings(chunk_size_linpred = function(n_row, n_draw) min(3L, n_draw))
   set.seed(407)
   data <- expand.grid(age = 1:3, sex = c("F", "M"), time = 2020:2022)
-  data$y <- 10
-  data$income <- seq_len(nrow(data))
+  data[["y"]] <- 10
+  data[["income"]] <- seq_len(nrow(data))
   for (n_draw in c(1L, 7L)) {
     for (with_covariates in c(FALSE, TRUE)) {
       mod <- mod_pois(y ~ age * sex + time, data = data, exposure = NULL) |>
@@ -88,24 +88,24 @@ test_that("blocked linear predictor matches direct term expansion", {
       comp <- components(mod, quiet = TRUE)
       # Directly sum expanded terms using rvec operations, as before blocking.
       reference <- rvec::rvec_dbl(matrix(0, nrow(data), n_draw))
-      data_terms <- mod$data
+      data_terms <- mod[["data"]]
       data_terms[["(Intercept)"]] <- "(Intercept)"
-      for (dn in mod$dimnames_terms) {
+      for (dn in mod[["dimnames_terms"]]) {
         term <- dimnames_to_nm(dn)
         lev <- dimnames_to_levels(dn)
-        term_values <- comp$.fitted[match(paste(term, "effect", lev),
+        term_values <- comp[[".fitted"]][match(paste(term, "effect", lev),
                                           with(comp, paste(term, component, level)))]
         cell_keys <- Reduce(paste_dot, data_terms[dimnames_to_nm_split(dn)])
         reference <- reference + term_values[match(cell_keys, lev)]
       }
       if (with_covariates) {
-        x <- make_matrix_covariates(mod$formula_covariates, mod$data, rows = NULL)
-        coefs <- comp$.fitted[comp$term == "covariates" & comp$component == "coef"]
+        x <- make_matrix_covariates(mod[["formula_covariates"]], mod[["data"]], rows = NULL)
+        coefs <- comp[[".fitted"]][comp[["term"]] == "covariates" & comp[["component"]] == "coef"]
         reference <- reference + x %*% coefs
       }
       for (rows in list(NULL, c(9L, 2L, 9L, 1L), integer())) {
-        obtained <- make_linpred_from_components(mod, comp, mod$data,
-                                                  mod$dimnames_terms, rows)
+        obtained <- make_linpred_from_components(mod, comp, mod[["data"]],
+                                                  mod[["dimnames_terms"]], rows)
         wanted <- if (is.null(rows)) reference else reference[rows]
         expect_equal(obtained, wanted, tolerance = 1e-14)
       }

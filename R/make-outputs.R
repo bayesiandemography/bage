@@ -12,11 +12,11 @@
 #'
 #' @noRd
 append_implied_comp <- function(components, mod) {
-  priors <- mod$priors
-  dimnames_terms <- mod$dimnames_terms
-  var_time <- mod$var_time
-  var_age <- mod$var_age
-  var_sexgender <- mod$var_sexgender
+  priors <- mod[["priors"]]
+  dimnames_terms <- mod[["dimnames_terms"]]
+  var_time <- mod[["var_time"]]
+  var_age <- mod[["var_age"]]
+  var_sexgender <- mod[["var_sexgender"]]
   implied <- .mapply(make_implied_comp,
                      dots = list(prior = priors,
                                  dimnames_term = dimnames_terms),
@@ -52,7 +52,7 @@ append_implied_comp <- function(components, mod) {
 #' 
 #' @noRd
 combine_stored_draws_point_inner_outer <- function(mod, mod_inner, mod_outer, use_term) { 
-  priors <- mod$priors
+  priors <- mod[["priors"]]
   n_term <- length(priors)
   nms_term <- names(priors)
   terms_effectfree_inner <- make_terms_effectfree(mod_inner)
@@ -61,18 +61,18 @@ combine_stored_draws_point_inner_outer <- function(mod, mod_inner, mod_outer, us
   terms_hyper_outer <- make_terms_hyper(mod_outer)
   terms_hyperrandfree_inner <- make_terms_hyperrandfree(mod_inner)
   terms_hyperrandfree_outer <- make_terms_hyperrandfree(mod_outer)
-  draws_effectfree_inner <- mod_inner$draws_effectfree
-  draws_effectfree_outer <- mod_outer$draws_effectfree
-  draws_hyper_inner <- mod_inner$draws_hyper
-  draws_hyper_outer <- mod_outer$draws_hyper
-  draws_hyperrandfree_inner <- mod_inner$draws_hyperrandfree
-  draws_hyperrandfree_outer <- mod_outer$draws_hyperrandfree
-  point_effectfree_inner <- mod_inner$point_effectfree
-  point_effectfree_outer <- mod_outer$point_effectfree
-  point_hyper_inner <- mod_inner$point_hyper
-  point_hyper_outer <- mod_outer$point_hyper
-  point_hyperrandfree_inner <- mod_inner$point_hyperrandfree
-  point_hyperrandfree_outer <- mod_outer$point_hyperrandfree
+  draws_effectfree_inner <- mod_inner[["draws_effectfree"]]
+  draws_effectfree_outer <- mod_outer[["draws_effectfree"]]
+  draws_hyper_inner <- mod_inner[["draws_hyper"]]
+  draws_hyper_outer <- mod_outer[["draws_hyper"]]
+  draws_hyperrandfree_inner <- mod_inner[["draws_hyperrandfree"]]
+  draws_hyperrandfree_outer <- mod_outer[["draws_hyperrandfree"]]
+  point_effectfree_inner <- mod_inner[["point_effectfree"]]
+  point_effectfree_outer <- mod_outer[["point_effectfree"]]
+  point_hyper_inner <- mod_inner[["point_hyper"]]
+  point_hyper_outer <- mod_outer[["point_hyper"]]
+  point_hyperrandfree_inner <- mod_inner[["point_hyperrandfree"]]
+  point_hyperrandfree_outer <- mod_outer[["point_hyperrandfree"]]
   draws_effectfree <- vector(mode = "list", length = n_term)
   draws_hyper <- vector(mode = "list", length = n_term)
   draws_hyperrandfree <- vector(mode = "list", length = n_term)
@@ -105,19 +105,19 @@ combine_stored_draws_point_inner_outer <- function(mod, mod_inner, mod_outer, us
       point_hyperrandfree <- c(point_hyperrandfree, point_hyperrandfree_outer[is_term_hyperrandfree])
     }
   }
-  draws_coef_covariates <- mod_outer$draws_coef_covariates
-  point_coef_covariates <- mod_outer$point_coef_covariates
+  draws_coef_covariates <- mod_outer[["draws_coef_covariates"]]
+  point_coef_covariates <- mod_outer[["point_coef_covariates"]]
   draws_effectfree <- do.call(rbind, draws_effectfree)
   draws_hyper <- do.call(rbind, draws_hyper)
   draws_hyperrandfree <- do.call(rbind, draws_hyperrandfree)
-  mod$draws_effectfree <- draws_effectfree
-  mod$draws_hyper <- draws_hyper
-  mod$draws_hyperrandfree <- draws_hyperrandfree
-  mod$draws_coef_covariates <- draws_coef_covariates
-  mod$point_effectfree <- point_effectfree
-  mod$point_hyper <- point_hyper
-  mod$point_hyperrandfree <- point_hyperrandfree
-  mod$point_coef_covariates <- point_coef_covariates
+  mod[["draws_effectfree"]] <- draws_effectfree
+  mod[["draws_hyper"]] <- draws_hyper
+  mod[["draws_hyperrandfree"]] <- draws_hyperrandfree
+  mod[["draws_coef_covariates"]] <- draws_coef_covariates
+  mod[["point_effectfree"]] <- point_effectfree
+  mod[["point_hyper"]] <- point_hyper
+  mod[["point_hyperrandfree"]] <- point_hyperrandfree
+  mod[["point_coef_covariates"]] <- point_coef_covariates
   mod
 }
 
@@ -186,11 +186,11 @@ draw_vals_components_fitted <- function(mod) {
 #' @noRd
 generate_prior_svd_helper <- function(x, n_element, n_along, n_by, n_draw) {
   uses_along_by <- missing(n_element)
-  ssvd <- x$specific$ssvd
-  v <- x$specific$v
-  nm_ssvd <- x$specific$nm_ssvd
-  n_comp <- x$specific$n_comp
-  indep <- x$specific$indep
+  ssvd <- x[["specific"]][["ssvd"]]
+  v <- x[["specific"]][["v"]]
+  nm_ssvd <- x[["specific"]][["nm_ssvd"]]
+  n_comp <- x[["specific"]][["n_comp"]]
+  indep <- x[["specific"]][["indep"]]
   if (isTRUE(indep) && !has_sexgender(ssvd))
     indep <- NULL
   if (uses_along_by)
@@ -244,8 +244,8 @@ generate_ssvd_helper <- function(ssvd,
                                  indep,
                                  n_draw,
                                  age_labels) {
-  data <- ssvd$data
-  version <- data$version
+  data <- ssvd[["data"]]
+  version <- data[["version"]]
   versions <- unique(version)
   if (is.null(v)) {
     v <- versions[[1L]]
@@ -284,7 +284,7 @@ generate_ssvd_helper <- function(ssvd,
   has_indep_arg <- !is.null(indep)
   if (has_indep_arg) {
     if (identical(length(indep), 1L) && is.na(indep)) {
-      has_total <- "total" %in% data$type
+      has_total <- "total" %in% data[["type"]]
       if (has_total)
         type <- "total"
       else
@@ -300,7 +300,7 @@ generate_ssvd_helper <- function(ssvd,
     }
   }
   else {
-    has_indep <- "indep" %in% data$type
+    has_indep <- "indep" %in% data[["type"]]
     if (has_indep)
       type <- "indep"
     else
@@ -312,23 +312,23 @@ generate_ssvd_helper <- function(ssvd,
                            error = function(e) e)
     if (inherits(age_labels, "error"))
       cli::cli_abort(c("Problem with {.arg age_labels}.",
-                       i = age_labels$message))
+                       i = age_labels[["message"]]))
   }
-  is_type <- data$type == type
-  is_version <- data$version == v
+  is_type <- data[["type"]] == type
+  is_version <- data[["version"]] == v
   data_type_version <- data[is_type & is_version, , drop = FALSE]
   if (has_age) {
-    is_matched <- vapply(data_type_version$labels_age, setequal, TRUE, y = age_labels)
+    is_matched <- vapply(data_type_version[["labels_age"]], setequal, TRUE, y = age_labels)
     if (!any(is_matched))
       cli::cli_abort("Can't find labels from {.arg age_labels} in {.arg x}.")
     i_matched <- which(is_matched)
   }
   else {
-    lengths_labels <- lengths(data_type_version$labels_age)
+    lengths_labels <- lengths(data_type_version[["labels_age"]])
     i_matched <- which.max(lengths_labels)
   }
-  levels_age <- data_type_version$labels_age[[i_matched]]
-  levels_sexgender <- data_type_version$labels_sexgender[[i_matched]]
+  levels_age <- data_type_version[["labels_age"]][[i_matched]]
+  levels_sexgender <- data_type_version[["labels_sexgender"]][[i_matched]]
   levels_age <- unique(levels_age)
   levels_sexgender <- unique(levels_sexgender)
   n_sexgender <- length(levels_sexgender)
@@ -392,15 +392,15 @@ generate_ssvd_helper <- function(ssvd,
   levels_draw <- list(draw = seq_len(n_draw))
   levels <- c(levels_draw, levels)
   ans <- vctrs::vec_expand_grid(!!!levels)
-  ans$draw <- paste("Draw", ans$draw)
-  ans$draw <- factor(ans$draw, levels = unique(ans$draw))
+  ans[["draw"]] <- paste("Draw", ans[["draw"]])
+  ans[["draw"]] <- factor(ans[["draw"]], levels = unique(ans[["draw"]]))
   if (uses_along_by) {
-    ans$by <- paste("By", ans$by)
-    ans$by <- factor(ans$by, levels = unique(ans$by))
+    ans[["by"]] <- paste("By", ans[["by"]])
+    ans[["by"]] <- factor(ans[["by"]], levels = unique(ans[["by"]]))
   }
   if (!is_total)
-    ans$sex <- poputils::reformat_sex(ans$sex)
-  ans$age <- poputils::reformat_age(ans$age)
+    ans[["sex"]] <- poputils::reformat_sex(ans[["sex"]])
+  ans[["age"]] <- poputils::reformat_age(ans[["age"]])
   ans <- tibble::tibble(ans)
   list(ans = ans,
        matrix = matrix,
@@ -418,8 +418,8 @@ generate_ssvd_helper <- function(ssvd,
 #'
 #' @noRd
 get_datamod_disp <- function(datamod) {
-  disp <- datamod$disp
-  disp_matrix_outcome <- datamod$disp_matrix_outcome
+  disp <- datamod[["disp"]]
+  disp_matrix_outcome <- datamod[["disp_matrix_outcome"]]
   disp <- disp_matrix_outcome %*% disp
   disp <- as.numeric(disp)
   disp
@@ -436,10 +436,10 @@ get_datamod_disp <- function(datamod) {
 #'
 #' @noRd
 get_datamod_prob <- function(datamod, components) {
-  prob_matrix_outcome <- datamod$prob_matrix_outcome
-  is_prob <- (components$term == "datamod"
-    & components$component == "prob")
-  prob <- components$.fitted[is_prob]
+  prob_matrix_outcome <- datamod[["prob_matrix_outcome"]]
+  is_prob <- (components[["term"]] == "datamod"
+    & components[["component"]] == "prob")
+  prob <- components[[".fitted"]][is_prob]
   prob <- prob_matrix_outcome %*% prob
   prob
 }
@@ -455,10 +455,10 @@ get_datamod_prob <- function(datamod, components) {
 #'
 #' @noRd
 get_datamod_rate <- function(datamod, components) {
-  rate_matrix_outcome <- datamod$rate_matrix_outcome
-  is_rate <- (components$term == "datamod"
-    & components$component == "rate")
-  rate <- components$.fitted[is_rate]
+  rate_matrix_outcome <- datamod[["rate_matrix_outcome"]]
+  is_rate <- (components[["term"]] == "datamod"
+    & components[["component"]] == "rate")
+  rate <- components[[".fitted"]][is_rate]
   rate <- rate_matrix_outcome %*% rate
   rate
 }
@@ -500,8 +500,8 @@ subset_datamod_rows <- function(datamod, rows) {
 #'
 #' @noRd
 get_datamod_sd <- function(datamod) {
-  sd_sd <- datamod$sd_sd
-  sd_matrix_outcome <- datamod$sd_matrix_outcome
+  sd_sd <- datamod[["sd_sd"]]
+  sd_matrix_outcome <- datamod[["sd_matrix_outcome"]]
   sd <- sd_matrix_outcome %*% sd_sd
   sd <- as.numeric(sd)
   sd
@@ -521,12 +521,12 @@ get_datamod_sd <- function(datamod) {
 get_disp <- function(mod) {
   if (has_disp(mod)) {
     if (is_fitted(mod)) {
-      ans <- mod$draws_disp
+      ans <- mod[["draws_disp"]]
       ans <- matrix(ans, nrow = 1L)
       ans <- rvec::rvec_dbl(ans)
     }
     else {
-      n_draw <- mod$n_draw
+      n_draw <- mod[["n_draw"]]
       ans <- draw_vals_disp(mod, n_sim = n_draw)
     }
   }
@@ -662,10 +662,10 @@ impute_outcome_true <- function(nm_distn,
 #'
 #' @noRd
 make_along_mod <- function(mod) {
-  priors <- mod$priors
-  dimnames_terms <- mod$dimnames_terms
-  var_time <- mod$var_time
-  var_age <- mod$var_age
+  priors <- mod[["priors"]]
+  dimnames_terms <- mod[["dimnames_terms"]]
+  var_time <- mod[["var_time"]]
+  var_age <- mod[["var_age"]]
   n_term <- length(priors)
   ans <- character(length = n_term)
   nms <- names(priors)
@@ -699,7 +699,7 @@ make_along_mod <- function(mod) {
 #'
 #' @noRd
 make_comp_components <- function(mod) {
-  dimnames_terms <- mod$dimnames_terms
+  dimnames_terms <- mod[["dimnames_terms"]]
   terms_effects <- make_terms_effects(dimnames_terms)
   hyper <- make_hyper(mod)
   term_spline <- make_term_spline(mod)
@@ -737,7 +737,7 @@ make_comp_components <- function(mod) {
 make_comp_covariates <- function(mod) {
   if (!has_covariates(mod))
     return(character())
-  covariates_nms <- mod$covariates_nms
+  covariates_nms <- mod[["covariates_nms"]]
   n_covariates <- length(covariates_nms)
   rep("coef", times = n_covariates)
 }
@@ -753,7 +753,7 @@ make_comp_covariates <- function(mod) {
 #' @noRd
 make_comp_datamod <- function(mod) {
   if (has_datamod_param(mod)) {
-    datamod <- mod$datamod
+    datamod <- mod[["datamod"]]
     make_datamod_comp(datamod)
   }
   else
@@ -772,11 +772,11 @@ make_comp_datamod <- function(mod) {
 #'
 #' @noRd
 make_comp_hyperrand <- function(mod) {
-  priors <- mod$priors
-  dimnames_terms <- mod$dimnames_terms
-  var_time <- mod$var_time
-  var_age <- mod$var_age
-  var_sexgender <- mod$var_sexgender
+  priors <- mod[["priors"]]
+  dimnames_terms <- mod[["dimnames_terms"]]
+  var_time <- mod[["var_time"]]
+  var_age <- mod[["var_age"]]
+  var_sexgender <- mod[["var_sexgender"]]
   ans <- .mapply(comp_hyperrand,
                  dots = list(prior = priors,
                              dimnames_term = dimnames_terms),
@@ -819,11 +819,11 @@ make_copies_repdata <- function(data, n) {
 #' 
 #' @noRd
 make_draws_coef_covariates <- function(est, draws_post) {
-  n_effectfree <- length(est$effectfree)
-  n_hyper <- length(est$hyper)
-  n_hyperrandfree <- length(est$hyperrandfree)
-  n_disp <- length(est$log_disp)
-  n_coef_covariates <- length(est$coef_covariates)
+  n_effectfree <- length(est[["effectfree"]])
+  n_hyper <- length(est[["hyper"]])
+  n_hyperrandfree <- length(est[["hyperrandfree"]])
+  n_disp <- length(est[["log_disp"]])
+  n_coef_covariates <- length(est[["coef_covariates"]])
   n_from <- n_effectfree + n_hyper + n_hyperrandfree + n_disp + 1L
   i_coef_covariates <- seq.int(from = n_from, length.out = n_coef_covariates)
   draws_post[i_coef_covariates, , drop = FALSE]
@@ -842,12 +842,12 @@ make_draws_coef_covariates <- function(est, draws_post) {
 #' @noRd
 make_draws_components <- function(mod) {
   ## effects
-  effectfree <- mod$draws_effectfree
+  effectfree <- mod[["draws_effectfree"]]
   ans_effects <- make_effects(mod = mod, effectfree = effectfree)
   ans_effects <- do.call(rbind, ans_effects)
   ans_effects <- rvec::rvec_dbl(ans_effects)
   ## hyper
-  hyper <- mod$draws_hyper
+  hyper <- mod[["draws_hyper"]]
   ans_hyper <- rvec::rvec_dbl(hyper)
   ## hyperrand
   ans_hyperrand <- make_hyperrand(mod)    
@@ -861,7 +861,7 @@ make_draws_components <- function(mod) {
   ans <- c(ans_effects, ans_hyper, ans_hyperrand, ans_spline, ans_svd)
   ## covariates
   if (has_covariates(mod)) {
-    ans_coef_covariates <- mod$draws_coef_covariates
+    ans_coef_covariates <- mod[["draws_coef_covariates"]]
     ans_coef_covariates <- rvec::rvec_dbl(ans_coef_covariates)
     ans <- c(ans, ans_coef_covariates)
   }
@@ -871,9 +871,9 @@ make_draws_components <- function(mod) {
     ans <- c(ans, ans_disp)
   }
   if (has_datamod_param(mod)) {
-    datamod <- mod$datamod
+    datamod <- mod[["datamod"]]
     transform_param <- get_datamod_transform_param(datamod)
-    ans_datamod <- mod$draws_datamod_param
+    ans_datamod <- mod[["draws_datamod_param"]]
     ans_datamod <- rvec::rvec_dbl(ans_datamod)
     ans_datamod <- transform_param(ans_datamod)
     ans <- c(ans, ans_datamod)
@@ -895,12 +895,12 @@ make_draws_components <- function(mod) {
 #' 
 #' @noRd
 make_draws_datamod_param <- function(est, draws_post) {
-  n_effectfree <- length(est$effectfree)
-  n_hyper <- length(est$hyper)
-  n_hyperrandfree <- length(est$hyperrandfree)
-  n_disp <- length(est$log_disp)
-  n_coef_covariates <- length(est$coef_covariates)
-  n_datamod_param <- length(est$datamod_param)
+  n_effectfree <- length(est[["effectfree"]])
+  n_hyper <- length(est[["hyper"]])
+  n_hyperrandfree <- length(est[["hyperrandfree"]])
+  n_disp <- length(est[["log_disp"]])
+  n_coef_covariates <- length(est[["coef_covariates"]])
+  n_datamod_param <- length(est[["datamod_param"]])
   n_from <- (n_effectfree
     + n_hyper
     + n_hyperrandfree
@@ -926,9 +926,9 @@ make_draws_datamod_param <- function(est, draws_post) {
 #' 
 #' @noRd
 make_draws_disp <- function(est, draws_post) {
-  n_effectfree <- length(est$effectfree)
-  n_hyper <- length(est$hyper)
-  n_hyperrandfree <- length(est$hyperrandfree)
+  n_effectfree <- length(est[["effectfree"]])
+  n_hyper <- length(est[["hyper"]])
+  n_hyperrandfree <- length(est[["hyperrandfree"]])
   i_disp <- n_effectfree + n_hyper + n_hyperrandfree + 1L
   ans <- draws_post[i_disp, ]
   ans <- exp(ans)
@@ -950,7 +950,7 @@ make_draws_disp <- function(est, draws_post) {
 #' 
 #' @noRd
 make_draws_effectfree <- function(est, draws_post) {
-  n_effectfree <- length(est$effectfree)
+  n_effectfree <- length(est[["effectfree"]])
   i_effectfree <- seq_len(n_effectfree)
   draws_post[i_effectfree, , drop = FALSE]
 }
@@ -971,8 +971,8 @@ make_draws_effectfree <- function(est, draws_post) {
 #' 
 #' @noRd
 make_draws_hyper <- function(mod, est, draws_post) {
-  n_effectfree <- length(est$effectfree)
-  n_hyper <- length(est$hyper)
+  n_effectfree <- length(est[["effectfree"]])
+  n_hyper <- length(est[["hyper"]])
   i_hyper <- seq.int(from = n_effectfree + 1L, length.out = n_hyper)
   ans <- draws_post[i_hyper, , drop = FALSE]
   transform_hyper_all(mod = mod, x = ans)
@@ -991,9 +991,9 @@ make_draws_hyper <- function(mod, est, draws_post) {
 #' 
 #' @noRd
 make_draws_hyperrandfree <- function(est, draws_post) {
-  n_effectfree <- length(est$effectfree)
-  n_hyper <- length(est$hyper)
-  n_hyperrandfree <- length(est$hyperrandfree)
+  n_effectfree <- length(est[["effectfree"]])
+  n_hyper <- length(est[["hyper"]])
+  n_hyperrandfree <- length(est[["hyperrandfree"]])
   i_hyperrandfree <- seq.int(from = n_effectfree + n_hyper + 1L,
                              length.out = n_hyperrandfree)
   draws_post[i_hyperrandfree, , drop = FALSE]
@@ -1088,14 +1088,14 @@ make_effects <- function(mod, effectfree) {
 #'
 #' @noRd
 make_hyperrand <- function(mod) {
-  priors <- mod$priors
-  dimnames_terms <- mod$dimnames_terms
-  var_time <- mod$var_time
-  var_age <- mod$var_age
-  var_sexgender <- mod$var_sexgender
-  n_draw <- mod$n_draw
-  hyperrandfree <- mod$draws_hyperrandfree
-  effectfree <- mod$draws_effectfree
+  priors <- mod[["priors"]]
+  dimnames_terms <- mod[["dimnames_terms"]]
+  var_time <- mod[["var_time"]]
+  var_age <- mod[["var_age"]]
+  var_sexgender <- mod[["var_sexgender"]]
+  n_draw <- mod[["n_draw"]]
+  hyperrandfree <- mod[["draws_hyperrandfree"]]
+  effectfree <- mod[["draws_effectfree"]]
   terms_hyperrandfree <- make_terms_hyperrandfree(mod)
   terms_effectfree <- make_terms_effectfree(mod)
   hyperrandfree <- split(hyperrandfree, terms_hyperrandfree)
@@ -1197,7 +1197,7 @@ make_hyperrand_randomseasfix <- function(prior,
                                          var_time,
                                          var_age,
                                          var_sexgender) {
-  n_seas <- prior$specific$n_seas
+  n_seas <- prior[["specific"]][["n_seas"]]
   matrix_along_by_effectfree <- make_matrix_along_by_effectfree(prior = prior,
                                                                 dimnames_term = dimnames_term,
                                                                 var_time = var_time,
@@ -1258,7 +1258,7 @@ make_hyperrand_randomseasvary <- function(prior,
                                           var_time,
                                           var_age,
                                           var_sexgender) {
-  n_seas <- prior$specific$n_seas
+  n_seas <- prior[["specific"]][["n_seas"]]
   matrix_along_by_effectfree <- make_matrix_along_by_effectfree(prior = prior,
                                                                 dimnames_term = dimnames_term,
                                                                 var_time = var_time,
@@ -1322,7 +1322,7 @@ make_hyperrand_zeroseasfix <- function(prior,
                                        var_time,
                                        var_age,
                                        var_sexgender) {
-  n_seas <- prior$specific$n_seas
+  n_seas <- prior[["specific"]][["n_seas"]]
   matrix_along_by_effectfree <- make_matrix_along_by_effectfree(prior = prior,
                                                                 dimnames_term = dimnames_term,
                                                                 var_time = var_time,
@@ -1388,7 +1388,7 @@ make_hyperrand_zeroseasvary <- function(prior,
                                         var_time,
                                         var_age,
                                         var_sexgender) {
-  n_seas <- prior$specific$n_seas
+  n_seas <- prior[["specific"]][["n_seas"]]
   matrix_along_by_effectfree <- make_matrix_along_by_effectfree(prior = prior,
                                                                 dimnames_term = dimnames_term,
                                                                 var_time = var_time,
@@ -1480,7 +1480,7 @@ make_is_fixed <- function(est, map) {
 #'
 #' @noRd
 make_level_components <- function(mod) {
-  dimnames_terms <- mod$dimnames_terms
+  dimnames_terms <- mod[["dimnames_terms"]]
   effect <- make_levels_effects(dimnames_terms)
   hyper <- make_levels_hyper(mod)
   hyperrand <- make_levels_hyperrand(mod, unlist = TRUE)
@@ -1499,7 +1499,7 @@ make_level_components <- function(mod) {
   if (has_disp(mod))
     ans <- c(ans, "disp")
   if (has_datamod_param(mod)) {
-    dm <- mod$datamod
+    dm <- mod[["datamod"]]
     datamod <- make_level_datamod(dm)
     ans <- c(ans, datamod)
   }
@@ -1521,7 +1521,7 @@ make_level_components <- function(mod) {
 make_level_covariates <- function(mod) {
   if (!has_covariates(mod))
     return(character())
-  covariates_nms <- mod$covariates_nms
+  covariates_nms <- mod[["covariates_nms"]]
   covariates_nms
 }
 
@@ -1537,7 +1537,7 @@ make_level_covariates <- function(mod) {
 #'
 #' @noRd
 make_levels_hyper <- function(mod) {
-  priors <- mod$priors
+  priors <- mod[["priors"]]
   ans <- lapply(priors, levels_hyper)
   ans <- unlist(ans)
   ans
@@ -1556,11 +1556,11 @@ make_levels_hyper <- function(mod) {
 #'
 #' @noRd
 make_levels_hyperrand <- function(mod, unlist) {
-  priors <- mod$priors
-  dimnames_terms <- mod$dimnames_terms
-  var_time <- mod$var_time
-  var_age <- mod$var_age
-  var_sexgender <- mod$var_sexgender
+  priors <- mod[["priors"]]
+  dimnames_terms <- mod[["dimnames_terms"]]
+  var_time <- mod[["var_time"]]
+  var_age <- mod[["var_age"]]
+  var_sexgender <- mod[["var_sexgender"]]
   ans <- .mapply(levels_hyperrand,
                  dots = list(prior = priors,
                              dimnames_term = dimnames_terms),
@@ -1602,10 +1602,10 @@ make_levels_replicate <- function(n, n_row_data) {
 #'
 #' @noRd
 make_levels_spline <- function(mod, unlist) {
-  priors <- mod$priors
-  dimnames_terms <- mod$dimnames_terms
-  var_time <- mod$var_time
-  var_age <- mod$var_age
+  priors <- mod[["priors"]]
+  dimnames_terms <- mod[["dimnames_terms"]]
+  var_time <- mod[["var_time"]]
+  var_age <- mod[["var_age"]]
   ans <- vector(mode = "list", length = length(priors))
   for (i in seq_along(priors)) {
     prior <- priors[[i]]
@@ -1641,7 +1641,7 @@ make_levels_spline_term <- function(prior,
                                     dimnames_term,
                                     var_time,
                                     var_age) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   i_along <- make_i_along(prior = prior,
                           dimnames_term = dimnames_term,
                           var_time = var_time,
@@ -1668,12 +1668,12 @@ make_levels_spline_term <- function(prior,
 #'
 #' @noRd
 make_levels_svd <- function(mod, unlist) {
-  priors <- mod$priors
+  priors <- mod[["priors"]]
   nms_priors <- names(priors)
-  var_time <- mod$var_time
-  var_age <- mod$var_age
-  var_sexgender <- mod$var_sexgender
-  dimnames_terms <- mod$dimnames_terms
+  var_time <- mod[["var_time"]]
+  var_age <- mod[["var_age"]]
+  var_sexgender <- mod[["var_sexgender"]]
+  dimnames_terms <- mod[["dimnames_terms"]]
   ans <- vector(mode = "list", length = length(priors))
   for (i in seq_along(priors)) {
     prior <- priors[[i]]
@@ -1714,7 +1714,7 @@ make_levels_svd_by <- function(prior,
                                var_sexgender) {
   if (!uses_along(prior))
     cli::cli_abort("Internal error: Prior does not have 'along' dimension.")
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   labels_svd <- get_labels_svd(prior = prior,
                                dimnames_term = dimnames_term,
                                var_sexgender = var_sexgender)
@@ -1762,7 +1762,7 @@ make_levels_svd_term <- function(prior,
   nms_noagesex <- setdiff(nms, c(var_age, var_sexgender))
   dimnames_noagesex <- dimnames_term[nms_noagesex]
   if (uses_along(prior)) {
-    con <- prior$specific$con
+    con <- prior[["specific"]][["con"]]
     if (con == "by") {
       i_along <- match(var_time, names(dimnames_noagesex))
       dimnames_noagesex[-i_along] <- make_unconstr_dimnames_by(i_along = i_along,
@@ -1838,7 +1838,7 @@ chunk_size_linpred <- function(n_row, n_draw) {
 #' @noRd
 make_linpred_from_components <- function(mod, components, data, dimnames_terms, rows) {
   key_comp <- with(components, paste(term, component, level))
-  fitted <- components$.fitted
+  fitted <- components[[".fitted"]]
   data_has_intercept <- "(Intercept)" %in% names(data)
   if (!data_has_intercept)
     data[["(Intercept)"]] <- "(Intercept)"
@@ -1870,8 +1870,8 @@ make_linpred_from_components <- function(mod, components, data, dimnames_terms, 
       }
     }
     if (has_covariates(mod)) {
-      formula_covariates <- mod$formula_covariates
-      covariates_nms <- mod$covariates_nms
+      formula_covariates <- mod[["formula_covariates"]]
+      covariates_nms <- mod[["covariates_nms"]]
       key_covariates <- paste("covariates", "coef", covariates_nms)
       indices_covariates <- match(key_covariates, key_comp)
       coef_covariates <- fitted[indices_covariates]
@@ -1938,13 +1938,13 @@ make_linpred_from_stored_draws <- function(mod, point, rows) {
 #'
 #' @noRd
 make_linpred_from_stored_draws_covariates <- function(mod, point, rows) {
-  formula_covariates <- mod$formula_covariates
-  data <- mod$data
+  formula_covariates <- mod[["formula_covariates"]]
+  data <- mod[["data"]]
   data_est <- make_data_covariates_est(mod)
   if (point)
-    coef_covariates <- mod$point_coef_covariates
+    coef_covariates <- mod[["point_coef_covariates"]]
   else
-    coef_covariates <- mod$draws_coef_covariates
+    coef_covariates <- mod[["draws_coef_covariates"]]
   matrix_covariates <- make_matrix_covariates(formula = formula_covariates,
                                               data = data,
                                               rows = rows,
@@ -1970,14 +1970,14 @@ make_linpred_from_stored_draws_covariates <- function(mod, point, rows) {
 #'
 #' @noRd
 make_linpred_from_stored_draws_effects <- function(mod, point, rows) {
-  data <- mod$data
+  data <- mod[["data"]]
   if (!is.null(rows))
     data <- data[rows, , drop = FALSE]
-  dimnames_terms <- mod$dimnames_terms
+  dimnames_terms <- mod[["dimnames_terms"]]
   if (point)
-    effectfree <- mod$point_effectfree
+    effectfree <- mod[["point_effectfree"]]
   else
-    effectfree <- mod$draws_effectfree
+    effectfree <- mod[["draws_effectfree"]]
   effects <- make_effects(mod = mod,
                           effectfree = effectfree)
   matrices <- make_matrices_effect_outcome(data = data,
@@ -2005,8 +2005,8 @@ make_linpred_from_stored_draws_effects <- function(mod, point, rows) {
 make_point_est_effects <- function(mod) {
   if (!is_fitted(mod))
     cli::cli_abort("Internal error: Model not fitted.")
-  point_effectfree <- mod$point_effectfree
-  dimnames_terms <- mod$dimnames_terms
+  point_effectfree <- mod[["point_effectfree"]]
+  dimnames_terms <- mod[["dimnames_terms"]]
   terms_effects <- make_terms_effects(dimnames_terms)
   ans <- make_effects(mod = mod, effectfree = point_effectfree)
   ans <- lapply(ans, as.double)
@@ -2024,11 +2024,11 @@ make_point_est_effects <- function(mod) {
 #'
 #' @noRd
 make_spline <- function(mod, effectfree) {
-  priors <- mod$priors
-  dimnames_terms <- mod$dimnames_terms
-  var_time <- mod$var_time
-  var_age <- mod$var_age
-  var_sexgender <- mod$var_sexgender
+  priors <- mod[["priors"]]
+  dimnames_terms <- mod[["dimnames_terms"]]
+  var_time <- mod[["var_time"]]
+  var_age <- mod[["var_age"]]
+  var_sexgender <- mod[["var_sexgender"]]
   n_term <- length(priors)
   ans <- vector(mode = "list", length = n_term)
   lengths_effectfree <- make_lengths_effectfree(mod)
@@ -2061,11 +2061,11 @@ make_spline <- function(mod, effectfree) {
 #'
 #' @noRd
 make_svd <- function(mod, effectfree) {
-  priors <- mod$priors
-  dimnames_terms <- mod$dimnames_terms
-  var_time <- mod$var_time
-  var_age <- mod$var_age
-  var_sexgender <- mod$var_sexgender
+  priors <- mod[["priors"]]
+  dimnames_terms <- mod[["dimnames_terms"]]
+  var_time <- mod[["var_time"]]
+  var_age <- mod[["var_age"]]
+  var_sexgender <- mod[["var_sexgender"]]
   n_term <- length(priors)
   ans <- vector(mode = "list", length = n_term)
   lengths_effectfree <- make_lengths_effectfree(mod)
@@ -2108,7 +2108,7 @@ make_svd <- function(mod, effectfree) {
 #'
 #' @noRd
 make_term_spline <- function(mod) {
-  priors <- mod$priors
+  priors <- mod[["priors"]]
   nms_terms <- names(priors)
   is_spline <- vapply(priors, is_spline, FALSE)
   nms_terms_spline <- nms_terms[is_spline]
@@ -2135,7 +2135,7 @@ make_term_spline <- function(mod) {
 #'
 #' @noRd
 make_term_svd <- function(mod) {
-  priors <- mod$priors
+  priors <- mod[["priors"]]
   levels <- make_levels_svd(mod, unlist = FALSE)
   lengths_levels <- lengths(levels)
   nms_terms <- names(priors)
@@ -2158,7 +2158,7 @@ make_term_svd <- function(mod) {
 #'
 #' @noRd
 make_terms_hyperrand <- function(mod) {
-  priors <- mod$priors
+  priors <- mod[["priors"]]
   nms_terms <- names(priors)
   levels <- make_levels_hyperrand(mod, unlist = FALSE)
   lengths <- lengths(levels)
@@ -2210,21 +2210,21 @@ rescale_components <- function(components, mod) {
   if (!is_norm)
     cli::cli_abort("Internal error: {.arg mod} has class {.cls {class(mod)}}.")
   scale <- make_norm_scale(mod)
-  outcome_mean <- scale$outcome_mean
-  outcome_sd <- scale$outcome_sd
-  offset_mean <- scale$offset_mean
-  is_intercept <- components$term == "(Intercept)"
-  is_disp <- components$term == "disp"
-  is_rescale <- (components$component %in% comp_rescale) & !is_intercept & !is_disp
-  intercept <- components$.fitted[is_intercept]
-  disp <- components$.fitted[is_disp]
-  rescale <- components$.fitted[is_rescale]
+  outcome_mean <- scale[["outcome_mean"]]
+  outcome_sd <- scale[["outcome_sd"]]
+  offset_mean <- scale[["offset_mean"]]
+  is_intercept <- components[["term"]] == "(Intercept)"
+  is_disp <- components[["term"]] == "disp"
+  is_rescale <- (components[["component"]] %in% comp_rescale) & !is_intercept & !is_disp
+  intercept <- components[[".fitted"]][is_intercept]
+  disp <- components[[".fitted"]][is_disp]
+  rescale <- components[[".fitted"]][is_rescale]
   intercept <- outcome_sd * intercept + outcome_mean
   disp <- sqrt(offset_mean) * outcome_sd * disp
   rescale <- outcome_sd * rescale
-  components$.fitted[is_intercept] <- intercept
-  components$.fitted[is_disp] <- disp
-  components$.fitted[is_rescale] <- rescale
+  components[[".fitted"]][is_intercept] <- intercept
+  components[[".fitted"]][is_disp] <- disp
+  components[[".fitted"]][is_rescale] <- rescale
   components
 }
 
@@ -2253,8 +2253,8 @@ rescale_components <- function(components, mod) {
 #'
 #' @noRd
 make_stored_draws <- function(mod, est, prec, map, max_jitter) {
-  n_draw <- mod$n_draw
-  seed_components <- mod$seed_components
+  n_draw <- mod[["n_draw"]]
+  seed_components <- mod[["seed_components"]]
   seed_restore <- make_seed() ## create randomly-generated seed
   set.seed(seed_components) ## set pre-determined seed
   draws_post <- make_draws_post(est = est,
@@ -2263,21 +2263,21 @@ make_stored_draws <- function(mod, est, prec, map, max_jitter) {
                                 n_draw = n_draw,
                                 max_jitter = max_jitter)
   set.seed(seed_restore) ## set randomly-generated seed, to restore randomness
-  mod$draws_effectfree <- make_draws_effectfree(est = est,
+  mod[["draws_effectfree"]] <- make_draws_effectfree(est = est,
                                                 draws_post = draws_post)
-  mod$draws_hyper <- make_draws_hyper(mod = mod,
+  mod[["draws_hyper"]] <- make_draws_hyper(mod = mod,
                                       est = est,
                                       draws_post = draws_post)
-  mod$draws_hyperrandfree <- make_draws_hyperrandfree(est = est,
+  mod[["draws_hyperrandfree"]] <- make_draws_hyperrandfree(est = est,
                                                       draws_post = draws_post)
   if (has_covariates(mod))
-    mod$draws_coef_covariates <- make_draws_coef_covariates(est = est,
+    mod[["draws_coef_covariates"]] <- make_draws_coef_covariates(est = est,
                                                             draws_post = draws_post)
   if (has_disp(mod))
-    mod$draws_disp <- make_draws_disp(est = est,
+    mod[["draws_disp"]] <- make_draws_disp(est = est,
                                       draws_post = draws_post)
   if (has_datamod_param(mod))
-    mod$draws_datamod_param <- make_draws_datamod_param(est = est,
+    mod[["draws_datamod_param"]] <- make_draws_datamod_param(est = est,
                                                         draws_post = draws_post)
   mod
 }
@@ -2300,19 +2300,19 @@ make_stored_draws <- function(mod, est, prec, map, max_jitter) {
 #'
 #' @noRd
 make_stored_point <- function(mod, est) {
-  mod$point_effectfree <- est$effectfree
-  point_hyper <- est$hyper
+  mod[["point_effectfree"]] <- est[["effectfree"]]
+  point_hyper <- est[["hyper"]]
   point_hyper_mat <- matrix(point_hyper, ncol = 1L)
   point_hyper_mat <- transform_hyper_all(mod = mod, x = point_hyper_mat)
   point_hyper[] <- point_hyper_mat[, 1L]
-  mod$point_hyper <- point_hyper
-  mod$point_hyperrandfree <- est$hyperrandfree
+  mod[["point_hyper"]] <- point_hyper
+  mod[["point_hyperrandfree"]] <- est[["hyperrandfree"]]
   if (has_covariates(mod))
-    mod$point_coef_covariates <- est$coef_covariates
+    mod[["point_coef_covariates"]] <- est[["coef_covariates"]]
   if (has_disp(mod))
-    mod$point_disp <- exp(est$log_disp)
+    mod[["point_disp"]] <- exp(est[["log_disp"]])
   if (has_datamod_param(mod))
-    mod$point_datamod_param <- est$datamod_param
+    mod[["point_datamod_param"]] <- est[["datamod_param"]]
   mod
 }
 
@@ -2329,7 +2329,7 @@ make_stored_point <- function(mod, est) {
 #'
 #' @noRd
 make_term_components <- function(mod) {
-  dimnames_terms <- mod$dimnames_terms
+  dimnames_terms <- mod[["dimnames_terms"]]
   effect <- make_terms_effects(dimnames_terms)
   hyper <- make_terms_hyper(mod)
   hyperrand <- make_terms_hyperrand(mod)
@@ -2366,7 +2366,7 @@ make_term_components <- function(mod) {
 make_term_covariates <- function(mod) {
   if (!has_covariates(mod))
     return(character())
-  covariates_nms <- mod$covariates_nms
+  covariates_nms <- mod[["covariates_nms"]]
   n_covariates <- length(covariates_nms)
   rep.int("covariates", times = n_covariates)
 }
@@ -2383,7 +2383,7 @@ make_term_covariates <- function(mod) {
 make_term_datamod <- function(mod) {
   if (!has_datamod_param(mod))
     return(character())
-  datamod <- mod$datamod
+  datamod <- mod[["datamod"]]
   comp_datamod <- make_datamod_comp(datamod)
   n_datamod <- length(comp_datamod)
   rep.int("datamod", times = n_datamod)
@@ -2406,9 +2406,9 @@ sort_components <- function(components, mod) {
                         "disp",
                         "hyper",
                         "prob", "rate")
-  formula <- mod$formula
-  term <- components$term
-  component <- components$component
+  formula <- mod[["formula"]]
+  term <- components[["term"]]
+  component <- components[["component"]]
   terms_formula <- stats::terms(formula)
   levels_term <- attr(terms_formula, "term.labels")
   if (attr(terms_formula, "intercept"))
@@ -2422,13 +2422,13 @@ sort_components <- function(components, mod) {
   i_term <- match(term, levels_term, nomatch = 0L)
   i_invalid_term <- match(0L, i_term, nomatch = 0L)
   if (i_invalid_term > 0L) {
-    val <- components$term[[i_invalid_term]]
+    val <- components[["term"]][[i_invalid_term]]
     cli::cli_abort("Internal error: {.val {val}} not a valid value for {.var term}.")  ## nocov
   }
-  i_comp <- match(components$component, levels_component, nomatch = 0L)
+  i_comp <- match(components[["component"]], levels_component, nomatch = 0L)
   i_invalid_comp <- match(0L, i_comp, nomatch = 0L)
   if (i_invalid_comp > 0L) {
-    val <- components$component[[i_invalid_comp]]
+    val <- components[["component"]][[i_invalid_comp]]
     cli::cli_abort("Internal error: {.val {val}} not a valid value for {.var component}.")  ## nocov
   }
   ord <- order(i_term, i_comp)
@@ -2447,7 +2447,7 @@ sort_components <- function(components, mod) {
 #' 
 #' @noRd
 transfer_draws_disp <- function(mod, mod_disp) { 
-  mod$draws_disp <- mod_disp$draws_disp
+  mod[["draws_disp"]] <- mod_disp[["draws_disp"]]
   mod
 }
 
@@ -2483,13 +2483,13 @@ transfer_draws_coef <- function(mod, mod_coef) {
   term <- "(Intercept)"
   is_effect <- make_terms_effectfree(mod) == term
   is_effect_coef <- make_terms_effectfree(mod_coef) == term
-  point_old <- mod$point_effectfree[is_effect]
-  point_new <- mod_coef$point_effectfree[is_effect_coef]
+  point_old <- mod[["point_effectfree"]][is_effect]
+  point_new <- mod_coef[["point_effectfree"]][is_effect_coef]
   shift <- point_new - point_old
-  mod$draws_effectfree[is_effect, ] <- mod$draws_effectfree[is_effect, , drop = FALSE] + shift
-  mod$point_effectfree[is_effect] <- point_new
-  mod$draws_coef_covariates <- mod_coef$draws_coef_covariates
-  mod$point_coef_covariates <- mod_coef$point_coef_covariates
+  mod[["draws_effectfree"]][is_effect, ] <- mod[["draws_effectfree"]][is_effect, , drop = FALSE] + shift
+  mod[["point_effectfree"]][is_effect] <- point_new
+  mod[["draws_coef_covariates"]] <- mod_coef[["draws_coef_covariates"]]
+  mod[["point_coef_covariates"]] <- mod_coef[["point_coef_covariates"]]
   mod
 }
 
@@ -2512,7 +2512,7 @@ transfer_draws_coef <- function(mod, mod_coef) {
 #'
 #' @noRd
 transform_hyper_all <- function(mod, x) {
-  priors <- mod$priors
+  priors <- mod[["priors"]]
   terms_hyper <- make_terms_hyper(mod)
   rows <- split(seq_along(terms_hyper), terms_hyper)
   for (nm in names(priors)) {
@@ -2540,10 +2540,10 @@ transform_hyper_all <- function(mod, x) {
 #'
 #' @noRd
 transform_hyper_ar <- function(prior) {
-  specific <- prior$specific
-  n_coef <- specific$n_coef
-  min <- specific$min
-  max <- specific$max
+  specific <- prior[["specific"]]
+  n_coef <- specific[["n_coef"]]
+  min <- specific[["min"]]
+  max <- specific[["max"]]
   shifted_inv_logit <- function(x) {
     ans_raw <- exp(x) / (1 + exp(x))
     ans <- (max - min) * ans_raw + min
@@ -2589,9 +2589,9 @@ transform_hyper_draws_ar <- function(prior, x) {
 #'
 #' @noRd
 transform_hyper_drw <- function(prior) {
-  specific <- prior$specific
-  min <- specific$min
-  max <- specific$max
+  specific <- prior[["specific"]]
+  min <- specific[["min"]]
+  max <- specific[["max"]]
   shifted_inv_logit <- function(x) {
     ans_raw <- exp(x) / (1 + exp(x))
     ans <- (max - min) * ans_raw + min
@@ -2614,10 +2614,10 @@ transform_hyper_drw <- function(prior) {
 #' @returns A named list
 #' @noRd
 transform_hyper_rw_ar <- function(prior) {
-  specific <- prior$specific
-  n_coef <- specific$n_coef
-  min <- specific$min
-  max <- specific$max
+  specific <- prior[["specific"]]
+  n_coef <- specific[["n_coef"]]
+  min <- specific[["min"]]
+  max <- specific[["max"]]
   shifted_inv_logit <- function(x) {
     ans_raw <- exp(x) / (1 + exp(x))
     ans <- (max - min) * ans_raw + min

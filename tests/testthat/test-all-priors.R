@@ -7,8 +7,8 @@ testthat::skip_on_cran()
 make_all_priors_mod_pois <- function(use_interaction = FALSE) {
   data <- expand.grid(age = 0:4, time = 2021:2026,
                       KEEP.OUT.ATTRS = FALSE)
-  data$popn <- runif(n = nrow(data), min = 1, max = 100)
-  data$deaths <- 3 * rpois(n = nrow(data), lambda = 0.2 * data$popn)
+  data[["popn"]] <- runif(n = nrow(data), min = 1, max = 100)
+  data[["deaths"]] <- 3 * rpois(n = nrow(data), lambda = 0.2 * data[["popn"]])
   formula <- if (use_interaction) deaths ~ age * time else deaths ~ age + time
   mod_pois(formula = formula, data = data, exposure = popn) |>
     set_prior(time ~ RW(s = 0.05))
@@ -16,24 +16,24 @@ make_all_priors_mod_pois <- function(use_interaction = FALSE) {
 
 # Check values as well as return types, including every posterior draw.
 expect_all_priors_components <- function(mod, comp) {
-  expect_true(all(is.finite(as.matrix(comp$.fitted))))
-  for (term in names(mod$priors)) {
-    dn <- mod$dimnames_terms[[term]]
+  expect_true(all(is.finite(as.matrix(comp[[".fitted"]]))))
+  for (term in names(mod[["priors"]])) {
+    dn <- mod[["dimnames_terms"]][[term]]
     if (length(dn) == 0L)
       next
-    prior <- mod$priors[[term]]
-    comp_term <- comp[comp$term == term, ]
+    prior <- mod[["priors"]][[term]]
+    comp_term <- comp[comp[["term"]] == term, ]
     levels <- dimnames_to_levels(dn)
     get_component <- function(component) {
-      rows <- comp_term$component == component
-      expect_identical(comp_term$level[rows], levels)
-      comp_term$.fitted[rows]
+      rows <- comp_term[["component"]] == component
+      expect_identical(comp_term[["level"]][rows], levels)
+      comp_term[[".fitted"]][rows]
     }
     effect <- get_component("effect")
     values <- list(effect = effect)
     # SVD trend/error components describe coefficients, rather than effects.
     if (!startsWith(class(prior)[[1L]], "bage_prior_svd")) {
-      parts <- intersect(c("trend", "season", "error"), comp_term$component)
+      parts <- intersect(c("trend", "season", "error"), comp_term[["component"]])
       if (length(parts) > 0L) {
         values_parts <- lapply(parts, get_component)
         names(values_parts) <- parts
@@ -41,8 +41,8 @@ expect_all_priors_components <- function(mod, comp) {
         values <- c(values, values_parts)
       }
     }
-    if (identical(prior$specific$con, "by")) {
-      i_along <- make_i_along(prior, dn, mod$var_time, mod$var_age)
+    if (identical(prior[["specific"]][["con"]], "by")) {
+      i_along <- make_i_along(prior, dn, mod[["var_time"]], mod[["var_age"]])
       grid <- expand.grid(dn, KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE)
       for (i_by in setdiff(seq_along(dn), i_along)) {
         group <- interaction(grid[-i_by], drop = TRUE)
@@ -67,7 +67,7 @@ testthat::test_that("'ar main effect", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -83,7 +83,7 @@ testthat::test_that("'ar interaction", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -99,7 +99,7 @@ testthat::test_that("'ar interaction, con = by", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -115,7 +115,7 @@ testthat::test_that("'ar1 main effect", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -131,7 +131,7 @@ testthat::test_that("'ar1 interaction", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -147,7 +147,7 @@ testthat::test_that("'ar1 interaction, con = by", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -163,7 +163,7 @@ testthat::test_that("'drwrandom main effect", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -179,7 +179,7 @@ testthat::test_that("'drwrandom interaction", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -195,7 +195,7 @@ testthat::test_that("'drwrandom interaction, con = by", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -211,7 +211,7 @@ testthat::test_that("'drwzero main effect", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -227,7 +227,7 @@ testthat::test_that("'drwzero interaction", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -243,7 +243,7 @@ testthat::test_that("'drwzero interaction, con = by", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -259,7 +259,7 @@ testthat::test_that("'drw2random main effect", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -275,7 +275,7 @@ testthat::test_that("'drw2random interaction", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -291,7 +291,7 @@ testthat::test_that("'drw2random interaction, con = by", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -307,7 +307,7 @@ testthat::test_that("'drw2zero main effect", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -323,7 +323,7 @@ testthat::test_that("'drw2zero interaction", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -339,7 +339,7 @@ testthat::test_that("'drw2zero interaction, con = by", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -353,10 +353,10 @@ testthat::test_that("'drwrandom main effect, df", {
   comp <- components(mod)
   expect_s3_class(comp, "tbl_df")
   expect_all_priors_components(mod, comp)
-  expect_true(any(comp$term == "time" & comp$component == "hyper" & comp$level == "scale"))
+  expect_true(any(comp[["term"]] == "time" & comp[["component"]] == "hyper" & comp[["level"]] == "scale"))
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -370,10 +370,10 @@ testthat::test_that("'drwzero interaction, df, con = by", {
   comp <- components(mod)
   expect_s3_class(comp, "tbl_df")
   expect_all_priors_components(mod, comp)
-  expect_true(any(comp$term == "age:time" & comp$component == "hyper" & comp$level == "scale"))
+  expect_true(any(comp[["term"]] == "age:time" & comp[["component"]] == "hyper" & comp[["level"]] == "scale"))
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -387,10 +387,10 @@ testthat::test_that("'drw2random interaction, df", {
   comp <- components(mod)
   expect_s3_class(comp, "tbl_df")
   expect_all_priors_components(mod, comp)
-  expect_true(any(comp$term == "age:time" & comp$component == "hyper" & comp$level == "scale"))
+  expect_true(any(comp[["term"]] == "age:time" & comp[["component"]] == "hyper" & comp[["level"]] == "scale"))
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -404,10 +404,10 @@ testthat::test_that("'drw2zero main effect, df", {
   comp <- components(mod)
   expect_s3_class(comp, "tbl_df")
   expect_all_priors_components(mod, comp)
-  expect_true(any(comp$term == "time" & comp$component == "hyper" & comp$level == "scale"))
+  expect_true(any(comp[["term"]] == "time" & comp[["component"]] == "hyper" & comp[["level"]] == "scale"))
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -449,7 +449,7 @@ testthat::test_that("'lin main effect", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -465,7 +465,7 @@ testthat::test_that("'lin interaction", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -481,7 +481,7 @@ testthat::test_that("'lin interaction, con = by", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -497,7 +497,7 @@ testthat::test_that("'linar main effect", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -513,7 +513,7 @@ testthat::test_that("'linar interaction", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -529,7 +529,7 @@ testthat::test_that("'linar interaction, con = by", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -545,7 +545,7 @@ testthat::test_that("'linex main effect", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -561,7 +561,7 @@ testthat::test_that("'linex interaction", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -577,7 +577,7 @@ testthat::test_that("'linex interaction, con = by", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -593,7 +593,7 @@ testthat::test_that("'norm main effect", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -609,7 +609,7 @@ testthat::test_that("'norm interaction", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -625,7 +625,7 @@ testthat::test_that("'normfixed main effect", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -641,7 +641,7 @@ testthat::test_that("'normfixed interaction", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -657,7 +657,7 @@ testthat::test_that("'rwrandom main effect", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -673,7 +673,7 @@ testthat::test_that("'rwrandom interaction", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -689,7 +689,7 @@ testthat::test_that("'rwrandom interaction, con = by", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -703,10 +703,10 @@ testthat::test_that("'rwrandom main effect, df", {
   comp <- components(mod)
   expect_s3_class(comp, "tbl_df")
   expect_all_priors_components(mod, comp)
-  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
+  expect_true(any(comp[["component"]] == "hyper" & comp[["level"]] == "scale"))
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -720,10 +720,10 @@ testthat::test_that("'rwrandom interaction, df, con = by", {
   comp <- components(mod)
   expect_s3_class(comp, "tbl_df")
   expect_all_priors_components(mod, comp)
-  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
+  expect_true(any(comp[["component"]] == "hyper" & comp[["level"]] == "scale"))
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -737,10 +737,10 @@ testthat::test_that("'rwzero main effect, df", {
   comp <- components(mod)
   expect_s3_class(comp, "tbl_df")
   expect_all_priors_components(mod, comp)
-  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
+  expect_true(any(comp[["component"]] == "hyper" & comp[["level"]] == "scale"))
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -754,10 +754,10 @@ testthat::test_that("'rwzero interaction, df", {
   comp <- components(mod)
   expect_s3_class(comp, "tbl_df")
   expect_all_priors_components(mod, comp)
-  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
+  expect_true(any(comp[["component"]] == "hyper" & comp[["level"]] == "scale"))
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -771,11 +771,11 @@ testthat::test_that("'rwrandomseasfix main effect, df", {
   comp <- components(mod)
   expect_s3_class(comp, "tbl_df")
   expect_all_priors_components(mod, comp)
-  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
-  expect_true(any(comp$component == "season"))
+  expect_true(any(comp[["component"]] == "hyper" & comp[["level"]] == "scale"))
+  expect_true(any(comp[["component"]] == "season"))
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -789,11 +789,11 @@ testthat::test_that("'rwrandomseasvary interaction, df", {
   comp <- components(mod)
   expect_s3_class(comp, "tbl_df")
   expect_all_priors_components(mod, comp)
-  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
-  expect_true(any(comp$component == "season"))
+  expect_true(any(comp[["component"]] == "hyper" & comp[["level"]] == "scale"))
+  expect_true(any(comp[["component"]] == "season"))
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -807,11 +807,11 @@ testthat::test_that("'rwzeroseasfix interaction, df", {
   comp <- components(mod)
   expect_s3_class(comp, "tbl_df")
   expect_all_priors_components(mod, comp)
-  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
-  expect_true(any(comp$component == "season"))
+  expect_true(any(comp[["component"]] == "hyper" & comp[["level"]] == "scale"))
+  expect_true(any(comp[["component"]] == "season"))
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -825,11 +825,11 @@ testthat::test_that("'rwzeroseasvary main effect, df", {
   comp <- components(mod)
   expect_s3_class(comp, "tbl_df")
   expect_all_priors_components(mod, comp)
-  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
-  expect_true(any(comp$component == "season"))
+  expect_true(any(comp[["component"]] == "hyper" & comp[["level"]] == "scale"))
+  expect_true(any(comp[["component"]] == "season"))
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -843,11 +843,11 @@ testthat::test_that("'rw2randomseasfix main effect, df", {
   comp <- components(mod)
   expect_s3_class(comp, "tbl_df")
   expect_all_priors_components(mod, comp)
-  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
-  expect_true(any(comp$component == "season"))
+  expect_true(any(comp[["component"]] == "hyper" & comp[["level"]] == "scale"))
+  expect_true(any(comp[["component"]] == "season"))
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -861,11 +861,11 @@ testthat::test_that("'rw2randomseasvary interaction, df", {
   comp <- components(mod)
   expect_s3_class(comp, "tbl_df")
   expect_all_priors_components(mod, comp)
-  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
-  expect_true(any(comp$component == "season"))
+  expect_true(any(comp[["component"]] == "hyper" & comp[["level"]] == "scale"))
+  expect_true(any(comp[["component"]] == "season"))
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -879,11 +879,11 @@ testthat::test_that("'rw2zeroseasfix interaction, df", {
   comp <- components(mod)
   expect_s3_class(comp, "tbl_df")
   expect_all_priors_components(mod, comp)
-  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
-  expect_true(any(comp$component == "season"))
+  expect_true(any(comp[["component"]] == "hyper" & comp[["level"]] == "scale"))
+  expect_true(any(comp[["component"]] == "season"))
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -897,11 +897,11 @@ testthat::test_that("'rw2zeroseasvary main effect, df", {
   comp <- components(mod)
   expect_s3_class(comp, "tbl_df")
   expect_all_priors_components(mod, comp)
-  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
-  expect_true(any(comp$component == "season"))
+  expect_true(any(comp[["component"]] == "hyper" & comp[["level"]] == "scale"))
+  expect_true(any(comp[["component"]] == "season"))
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -917,7 +917,7 @@ testthat::test_that("'rwrandomseasfix main effect", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -933,7 +933,7 @@ testthat::test_that("'rwrandomseasfix interaction", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -949,7 +949,7 @@ testthat::test_that("'rwrandomseasfix interaction, con = by", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -965,7 +965,7 @@ testthat::test_that("'rwrandomseasvary main effect", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -981,7 +981,7 @@ testthat::test_that("'rwrandomseasvary interaction", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -997,7 +997,7 @@ testthat::test_that("'rwrandomseasvary interaction, con = by", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1013,7 +1013,7 @@ testthat::test_that("'rwzero main effect", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1029,7 +1029,7 @@ testthat::test_that("'rwzero interaction", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1045,7 +1045,7 @@ testthat::test_that("'rwzero interaction, con = by", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1061,7 +1061,7 @@ testthat::test_that("'rwzeroseasfix main effect", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1077,7 +1077,7 @@ testthat::test_that("'rwzeroseasfix interaction", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1093,7 +1093,7 @@ testthat::test_that("'rwzeroseasfix interaction, con = by", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1109,7 +1109,7 @@ testthat::test_that("'rwzeroseasvary main effect", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1125,7 +1125,7 @@ testthat::test_that("'rwzeroseasvary interaction", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1141,7 +1141,7 @@ testthat::test_that("'rwzeroseasvary interaction, con = by", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1155,10 +1155,10 @@ testthat::test_that("'rw2infant main effect, df", {
   comp <- components(mod)
   expect_s3_class(comp, "tbl_df")
   expect_all_priors_components(mod, comp)
-  expect_true(any(comp$term == "age" & comp$component == "hyper" & comp$level == "scale"))
+  expect_true(any(comp[["term"]] == "age" & comp[["component"]] == "hyper" & comp[["level"]] == "scale"))
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1172,7 +1172,7 @@ testthat::test_that("'rw2infant interaction, df, con = by", {
   comp <- components(mod)
   expect_s3_class(comp, "tbl_df")
   expect_all_priors_components(mod, comp)
-  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
+  expect_true(any(comp[["component"]] == "hyper" & comp[["level"]] == "scale"))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1188,7 +1188,7 @@ testthat::test_that("'rw2infant main effect", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1230,7 +1230,7 @@ testthat::test_that("'rw2random main effect", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1246,7 +1246,7 @@ testthat::test_that("'rw2random interaction", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1262,7 +1262,7 @@ testthat::test_that("'rw2random interaction, con = by", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1276,10 +1276,10 @@ testthat::test_that("'rw2random main effect, df", {
   comp <- components(mod)
   expect_s3_class(comp, "tbl_df")
   expect_all_priors_components(mod, comp)
-  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
+  expect_true(any(comp[["component"]] == "hyper" & comp[["level"]] == "scale"))
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1293,10 +1293,10 @@ testthat::test_that("'rw2random interaction, df, con = by", {
   comp <- components(mod)
   expect_s3_class(comp, "tbl_df")
   expect_all_priors_components(mod, comp)
-  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
+  expect_true(any(comp[["component"]] == "hyper" & comp[["level"]] == "scale"))
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1310,10 +1310,10 @@ testthat::test_that("'rw2zero main effect, df", {
   comp <- components(mod)
   expect_s3_class(comp, "tbl_df")
   expect_all_priors_components(mod, comp)
-  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
+  expect_true(any(comp[["component"]] == "hyper" & comp[["level"]] == "scale"))
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1327,10 +1327,10 @@ testthat::test_that("'rw2zero interaction, df", {
   comp <- components(mod)
   expect_s3_class(comp, "tbl_df")
   expect_all_priors_components(mod, comp)
-  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
+  expect_true(any(comp[["component"]] == "hyper" & comp[["level"]] == "scale"))
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1344,10 +1344,10 @@ testthat::test_that("'rw2randomar main effect, df", {
   comp <- components(mod)
   expect_s3_class(comp, "tbl_df")
   expect_all_priors_components(mod, comp)
-  expect_true(any(comp$component == "hyper" & comp$level == "scale_rw"))
+  expect_true(any(comp[["component"]] == "hyper" & comp[["level"]] == "scale_rw"))
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1361,10 +1361,10 @@ testthat::test_that("'rw2randomar interaction, df", {
   comp <- components(mod)
   expect_s3_class(comp, "tbl_df")
   expect_all_priors_components(mod, comp)
-  expect_true(any(comp$component == "hyper" & comp$level == "scale_rw"))
+  expect_true(any(comp[["component"]] == "hyper" & comp[["level"]] == "scale_rw"))
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1378,10 +1378,10 @@ testthat::test_that("'rw2zeroar main effect, df", {
   comp <- components(mod)
   expect_s3_class(comp, "tbl_df")
   expect_all_priors_components(mod, comp)
-  expect_true(any(comp$component == "hyper" & comp$level == "scale_rw"))
+  expect_true(any(comp[["component"]] == "hyper" & comp[["level"]] == "scale_rw"))
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1395,10 +1395,10 @@ testthat::test_that("'rw2zeroar interaction, df", {
   comp <- components(mod)
   expect_s3_class(comp, "tbl_df")
   expect_all_priors_components(mod, comp)
-  expect_true(any(comp$component == "hyper" & comp$level == "scale_rw"))
+  expect_true(any(comp[["component"]] == "hyper" & comp[["level"]] == "scale_rw"))
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1414,7 +1414,7 @@ testthat::test_that("'rw2randomar main effect", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1430,7 +1430,7 @@ testthat::test_that("'rw2randomar interaction", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1446,7 +1446,7 @@ testthat::test_that("'rw2randomar interaction, con = by", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1462,7 +1462,7 @@ testthat::test_that("'rw2randomseasfix main effect", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1478,7 +1478,7 @@ testthat::test_that("'rw2randomseasfix interaction", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1494,7 +1494,7 @@ testthat::test_that("'rw2randomseasfix interaction, con = by", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1510,7 +1510,7 @@ testthat::test_that("'rw2randomseasvary main effect", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1526,7 +1526,7 @@ testthat::test_that("'rw2randomseasvary interaction", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1542,7 +1542,7 @@ testthat::test_that("'rw2randomseasvary interaction, con = by", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1558,7 +1558,7 @@ testthat::test_that("'rw2zero main effect", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1574,7 +1574,7 @@ testthat::test_that("'rw2zero interaction", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1590,7 +1590,7 @@ testthat::test_that("'rw2zero interaction, con = by", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1606,7 +1606,7 @@ testthat::test_that("'rw2zeroar main effect", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1622,7 +1622,7 @@ testthat::test_that("'rw2zeroar interaction", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1638,7 +1638,7 @@ testthat::test_that("'rw2zeroar interaction, con = by", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1654,7 +1654,7 @@ testthat::test_that("'rw2zeroseasfix main effect", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1670,7 +1670,7 @@ testthat::test_that("'rw2zeroseasfix interaction", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1686,7 +1686,7 @@ testthat::test_that("'rw2zeroseasfix interaction, con = by", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1702,7 +1702,7 @@ testthat::test_that("'rw2zeroseasvary main effect", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1718,7 +1718,7 @@ testthat::test_that("'rw2zeroseasvary interaction", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1734,7 +1734,7 @@ testthat::test_that("'rw2zeroseasvary interaction, con = by", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1750,7 +1750,7 @@ testthat::test_that("'spline main effect", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1784,8 +1784,8 @@ testthat::test_that("'spline interaction, con = by", {
 testthat::test_that("'svd main effect", {
   set.seed(0)
   data <- expand.grid(age = 5:14, sex = c("Female", "Male"), time = 2020:2026)
-  data$popn <- rpois(n = nrow(data), lambda = 100) + 10
-  data$attendance <- rbinom(n = nrow(data), size = data$popn, prob = 0.8)
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100) + 10
+  data[["attendance"]] <- rbinom(n = nrow(data), size = data[["popn"]], prob = 0.8)
   mod <- mod_binom(attendance ~ age * time + sex,
                    data = data,
                    size = popn) |>
@@ -1797,7 +1797,7 @@ testthat::test_that("'svd main effect", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1805,8 +1805,8 @@ testthat::test_that("'svd main effect", {
 testthat::test_that("'svd interaction", {
   set.seed(0)
   data <- expand.grid(age = 5:14, sex = c("Female", "Male"), time = 2020:2026)
-  data$popn <- rpois(n = nrow(data), lambda = 100) + 10
-  data$attendance <- rbinom(n = nrow(data), size = data$popn, prob = 0.8)
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100) + 10
+  data[["attendance"]] <- rbinom(n = nrow(data), size = data[["popn"]], prob = 0.8)
   mod <- mod_binom(attendance ~ age * time + sex,
                    data = data,
                    size = popn) |>
@@ -1823,8 +1823,8 @@ testthat::test_that("'svd interaction", {
 testthat::test_that("'svd_ar", {
   set.seed(0)
   data <- expand.grid(age = 5:14, sex = c("Female", "Male"), time = 2020:2026)
-  data$popn <- rpois(n = nrow(data), lambda = 100) + 10
-  data$attendance <- rbinom(n = nrow(data), size = data$popn, prob = 0.8)
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100) + 10
+  data[["attendance"]] <- rbinom(n = nrow(data), size = data[["popn"]], prob = 0.8)
   mod <- mod_binom(attendance ~ age * time + sex,
                    data = data,
                    size = popn) |>
@@ -1836,7 +1836,7 @@ testthat::test_that("'svd_ar", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1844,8 +1844,8 @@ testthat::test_that("'svd_ar", {
 testthat::test_that("'svd_ar, con = by", {
   set.seed(0)
   data <- expand.grid(age = 5:14, sex = c("Female", "Male"), time = 2020:2026)
-  data$popn <- rpois(n = nrow(data), lambda = 100) + 10
-  data$attendance <- rbinom(n = nrow(data), size = data$popn, prob = 0.8)
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100) + 10
+  data[["attendance"]] <- rbinom(n = nrow(data), size = data[["popn"]], prob = 0.8)
   mod <- mod_binom(attendance ~ age * time + sex,
                    data = data,
                    size = popn) |>
@@ -1857,7 +1857,7 @@ testthat::test_that("'svd_ar, con = by", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1865,8 +1865,8 @@ testthat::test_that("'svd_ar, con = by", {
 testthat::test_that("'svd_drwrandom", {
   set.seed(0)
   data <- expand.grid(age = 5:14, sex = c("Female", "Male"), time = 2020:2026)
-  data$popn <- rpois(n = nrow(data), lambda = 100) + 10
-  data$attendance <- rbinom(n = nrow(data), size = data$popn, prob = 0.8)
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100) + 10
+  data[["attendance"]] <- rbinom(n = nrow(data), size = data[["popn"]], prob = 0.8)
   mod <- mod_binom(attendance ~ age * time + sex,
                    data = data,
                    size = popn) |>
@@ -1878,7 +1878,7 @@ testthat::test_that("'svd_drwrandom", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1886,8 +1886,8 @@ testthat::test_that("'svd_drwrandom", {
 testthat::test_that("'svd_drwrandom, con = by", {
   set.seed(0)
   data <- expand.grid(age = 5:14, sex = c("Female", "Male"), time = 2020:2026)
-  data$popn <- rpois(n = nrow(data), lambda = 100) + 10
-  data$attendance <- rbinom(n = nrow(data), size = data$popn, prob = 0.8)
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100) + 10
+  data[["attendance"]] <- rbinom(n = nrow(data), size = data[["popn"]], prob = 0.8)
   mod <- mod_binom(attendance ~ age * time + sex,
                    data = data,
                    size = popn) |>
@@ -1899,7 +1899,7 @@ testthat::test_that("'svd_drwrandom, con = by", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1907,8 +1907,8 @@ testthat::test_that("'svd_drwrandom, con = by", {
 testthat::test_that("'svd_drwzero", {
   set.seed(0)
   data <- expand.grid(age = 5:14, sex = c("Female", "Male"), time = 2020:2026)
-  data$popn <- rpois(n = nrow(data), lambda = 100) + 10
-  data$attendance <- rbinom(n = nrow(data), size = data$popn, prob = 0.8)
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100) + 10
+  data[["attendance"]] <- rbinom(n = nrow(data), size = data[["popn"]], prob = 0.8)
   mod <- mod_binom(attendance ~ age * time + sex,
                    data = data,
                    size = popn) |>
@@ -1920,7 +1920,7 @@ testthat::test_that("'svd_drwzero", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1928,8 +1928,8 @@ testthat::test_that("'svd_drwzero", {
 testthat::test_that("'svd_drwzero, con = by", {
   set.seed(0)
   data <- expand.grid(age = 5:14, sex = c("Female", "Male"), time = 2020:2026)
-  data$popn <- rpois(n = nrow(data), lambda = 100) + 10
-  data$attendance <- rbinom(n = nrow(data), size = data$popn, prob = 0.8)
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100) + 10
+  data[["attendance"]] <- rbinom(n = nrow(data), size = data[["popn"]], prob = 0.8)
   mod <- mod_binom(attendance ~ age * time + sex,
                    data = data,
                    size = popn) |>
@@ -1941,7 +1941,7 @@ testthat::test_that("'svd_drwzero, con = by", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1949,8 +1949,8 @@ testthat::test_that("'svd_drwzero, con = by", {
 testthat::test_that("'svd_drw2random", {
   set.seed(0)
   data <- expand.grid(age = 5:14, sex = c("Female", "Male"), time = 2020:2026)
-  data$popn <- rpois(n = nrow(data), lambda = 100) + 10
-  data$attendance <- rbinom(n = nrow(data), size = data$popn, prob = 0.8)
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100) + 10
+  data[["attendance"]] <- rbinom(n = nrow(data), size = data[["popn"]], prob = 0.8)
   mod <- mod_binom(attendance ~ age * time + sex,
                    data = data,
                    size = popn) |>
@@ -1962,7 +1962,7 @@ testthat::test_that("'svd_drw2random", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1970,8 +1970,8 @@ testthat::test_that("'svd_drw2random", {
 testthat::test_that("'svd_drw2random, con = by", {
   set.seed(0)
   data <- expand.grid(age = 5:14, sex = c("Female", "Male"), time = 2020:2026)
-  data$popn <- rpois(n = nrow(data), lambda = 100) + 10
-  data$attendance <- rbinom(n = nrow(data), size = data$popn, prob = 0.8)
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100) + 10
+  data[["attendance"]] <- rbinom(n = nrow(data), size = data[["popn"]], prob = 0.8)
   mod <- mod_binom(attendance ~ age * time + sex,
                    data = data,
                    size = popn) |>
@@ -1983,7 +1983,7 @@ testthat::test_that("'svd_drw2random, con = by", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -1991,8 +1991,8 @@ testthat::test_that("'svd_drw2random, con = by", {
 testthat::test_that("'svd_drw2zero", {
   set.seed(0)
   data <- expand.grid(age = 5:14, sex = c("Female", "Male"), time = 2020:2026)
-  data$popn <- rpois(n = nrow(data), lambda = 100) + 10
-  data$attendance <- rbinom(n = nrow(data), size = data$popn, prob = 0.8)
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100) + 10
+  data[["attendance"]] <- rbinom(n = nrow(data), size = data[["popn"]], prob = 0.8)
   mod <- mod_binom(attendance ~ age * time + sex,
                    data = data,
                    size = popn) |>
@@ -2004,7 +2004,7 @@ testthat::test_that("'svd_drw2zero", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -2012,8 +2012,8 @@ testthat::test_that("'svd_drw2zero", {
 testthat::test_that("'svd_drw2zero, con = by", {
   set.seed(0)
   data <- expand.grid(age = 5:14, sex = c("Female", "Male"), time = 2020:2026)
-  data$popn <- rpois(n = nrow(data), lambda = 100) + 10
-  data$attendance <- rbinom(n = nrow(data), size = data$popn, prob = 0.8)
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100) + 10
+  data[["attendance"]] <- rbinom(n = nrow(data), size = data[["popn"]], prob = 0.8)
   mod <- mod_binom(attendance ~ age * time + sex,
                    data = data,
                    size = popn) |>
@@ -2025,7 +2025,7 @@ testthat::test_that("'svd_drw2zero, con = by", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -2033,8 +2033,8 @@ testthat::test_that("'svd_drw2zero, con = by", {
 testthat::test_that("'svd_drwrandom, df", {
   set.seed(0)
   data <- expand.grid(age = 5:14, sex = c("Female", "Male"), time = 2020:2026)
-  data$popn <- rpois(n = nrow(data), lambda = 100) + 10
-  data$attendance <- rbinom(n = nrow(data), size = data$popn, prob = 0.8)
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100) + 10
+  data[["attendance"]] <- rbinom(n = nrow(data), size = data[["popn"]], prob = 0.8)
   mod <- mod_binom(attendance ~ age * time + sex,
                    data = data,
                    size = popn) |>
@@ -2044,10 +2044,10 @@ testthat::test_that("'svd_drwrandom, df", {
   comp <- components(mod)
   expect_s3_class(comp, "tbl_df")
   expect_all_priors_components(mod, comp)
-  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
+  expect_true(any(comp[["component"]] == "hyper" & comp[["level"]] == "scale"))
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -2055,8 +2055,8 @@ testthat::test_that("'svd_drwrandom, df", {
 testthat::test_that("'svd_drwzero, df, con = by", {
   set.seed(0)
   data <- expand.grid(age = 5:14, sex = c("Female", "Male"), time = 2020:2026)
-  data$popn <- rpois(n = nrow(data), lambda = 100) + 10
-  data$attendance <- rbinom(n = nrow(data), size = data$popn, prob = 0.8)
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100) + 10
+  data[["attendance"]] <- rbinom(n = nrow(data), size = data[["popn"]], prob = 0.8)
   mod <- mod_binom(attendance ~ age * time + sex,
                    data = data,
                    size = popn) |>
@@ -2066,10 +2066,10 @@ testthat::test_that("'svd_drwzero, df, con = by", {
   comp <- components(mod)
   expect_s3_class(comp, "tbl_df")
   expect_all_priors_components(mod, comp)
-  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
+  expect_true(any(comp[["component"]] == "hyper" & comp[["level"]] == "scale"))
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -2077,8 +2077,8 @@ testthat::test_that("'svd_drwzero, df, con = by", {
 testthat::test_that("'svd_drw2random, df", {
   set.seed(0)
   data <- expand.grid(age = 5:14, sex = c("Female", "Male"), time = 2020:2026)
-  data$popn <- rpois(n = nrow(data), lambda = 100) + 10
-  data$attendance <- rbinom(n = nrow(data), size = data$popn, prob = 0.8)
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100) + 10
+  data[["attendance"]] <- rbinom(n = nrow(data), size = data[["popn"]], prob = 0.8)
   mod <- mod_binom(attendance ~ age * time + sex,
                    data = data,
                    size = popn) |>
@@ -2088,10 +2088,10 @@ testthat::test_that("'svd_drw2random, df", {
   comp <- components(mod)
   expect_s3_class(comp, "tbl_df")
   expect_all_priors_components(mod, comp)
-  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
+  expect_true(any(comp[["component"]] == "hyper" & comp[["level"]] == "scale"))
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -2099,8 +2099,8 @@ testthat::test_that("'svd_drw2random, df", {
 testthat::test_that("'svd_drw2zero, df", {
   set.seed(0)
   data <- expand.grid(age = 5:14, sex = c("Female", "Male"), time = 2020:2026)
-  data$popn <- rpois(n = nrow(data), lambda = 100) + 10
-  data$attendance <- rbinom(n = nrow(data), size = data$popn, prob = 0.8)
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100) + 10
+  data[["attendance"]] <- rbinom(n = nrow(data), size = data[["popn"]], prob = 0.8)
   mod <- mod_binom(attendance ~ age * time + sex,
                    data = data,
                    size = popn) |>
@@ -2110,10 +2110,10 @@ testthat::test_that("'svd_drw2zero, df", {
   comp <- components(mod)
   expect_s3_class(comp, "tbl_df")
   expect_all_priors_components(mod, comp)
-  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
+  expect_true(any(comp[["component"]] == "hyper" & comp[["level"]] == "scale"))
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -2121,8 +2121,8 @@ testthat::test_that("'svd_drw2zero, df", {
 testthat::test_that("'svd_lin", {
   set.seed(0)
   data <- expand.grid(age = 5:14, sex = c("Female", "Male"), time = 2020:2026)
-  data$popn <- rpois(n = nrow(data), lambda = 100) + 10
-  data$attendance <- rbinom(n = nrow(data), size = data$popn, prob = 0.8)
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100) + 10
+  data[["attendance"]] <- rbinom(n = nrow(data), size = data[["popn"]], prob = 0.8)
   mod <- mod_binom(attendance ~ age * time + sex,
                    data = data,
                    size = popn) |>
@@ -2134,7 +2134,7 @@ testthat::test_that("'svd_lin", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -2142,8 +2142,8 @@ testthat::test_that("'svd_lin", {
 testthat::test_that("'svd_lin, con = by", {
   set.seed(0)
   data <- expand.grid(age = 5:14, sex = c("Female", "Male"), time = 2020:2026)
-  data$popn <- rpois(n = nrow(data), lambda = 100) + 10
-  data$attendance <- rbinom(n = nrow(data), size = data$popn, prob = 0.8)
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100) + 10
+  data[["attendance"]] <- rbinom(n = nrow(data), size = data[["popn"]], prob = 0.8)
   mod <- mod_binom(attendance ~ age * time + sex,
                    data = data,
                    size = popn) |>
@@ -2155,7 +2155,7 @@ testthat::test_that("'svd_lin, con = by", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -2163,8 +2163,8 @@ testthat::test_that("'svd_lin, con = by", {
 testthat::test_that("'svd_linex", {
   set.seed(0)
   data <- expand.grid(age = 5:14, sex = c("Female", "Male"), time = 2020:2026)
-  data$popn <- rpois(n = nrow(data), lambda = 100) + 10
-  data$attendance <- rbinom(n = nrow(data), size = data$popn, prob = 0.8)
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100) + 10
+  data[["attendance"]] <- rbinom(n = nrow(data), size = data[["popn"]], prob = 0.8)
   mod <- mod_binom(attendance ~ age * time + sex,
                    data = data,
                    size = popn) |>
@@ -2176,7 +2176,7 @@ testthat::test_that("'svd_linex", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -2184,8 +2184,8 @@ testthat::test_that("'svd_linex", {
 testthat::test_that("'svd_linex, con = by", {
   set.seed(0)
   data <- expand.grid(age = 5:14, sex = c("Female", "Male"), time = 2020:2026)
-  data$popn <- rpois(n = nrow(data), lambda = 100) + 10
-  data$attendance <- rbinom(n = nrow(data), size = data$popn, prob = 0.8)
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100) + 10
+  data[["attendance"]] <- rbinom(n = nrow(data), size = data[["popn"]], prob = 0.8)
   mod <- mod_binom(attendance ~ age * time + sex,
                    data = data,
                    size = popn) |>
@@ -2197,7 +2197,7 @@ testthat::test_that("'svd_linex, con = by", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -2205,8 +2205,8 @@ testthat::test_that("'svd_linex, con = by", {
 testthat::test_that("'svd_rwrandom", {
   set.seed(0)
   data <- expand.grid(age = 5:14, sex = c("Female", "Male"), time = 2020:2026)
-  data$popn <- rpois(n = nrow(data), lambda = 100) + 10
-  data$attendance <- rbinom(n = nrow(data), size = data$popn, prob = 0.8)
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100) + 10
+  data[["attendance"]] <- rbinom(n = nrow(data), size = data[["popn"]], prob = 0.8)
   mod <- mod_binom(attendance ~ age * time + sex,
                    data = data,
                    size = popn) |>
@@ -2218,7 +2218,7 @@ testthat::test_that("'svd_rwrandom", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -2226,8 +2226,8 @@ testthat::test_that("'svd_rwrandom", {
 testthat::test_that("'svd_rwrandom, con = by", {
   set.seed(0)
   data <- expand.grid(age = 5:14, sex = c("Female", "Male"), time = 2020:2026)
-  data$popn <- rpois(n = nrow(data), lambda = 100) + 10
-  data$attendance <- rbinom(n = nrow(data), size = data$popn, prob = 0.8)
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100) + 10
+  data[["attendance"]] <- rbinom(n = nrow(data), size = data[["popn"]], prob = 0.8)
   mod <- mod_binom(attendance ~ age * time + sex,
                    data = data,
                    size = popn) |>
@@ -2239,7 +2239,7 @@ testthat::test_that("'svd_rwrandom, con = by", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -2247,8 +2247,8 @@ testthat::test_that("'svd_rwrandom, con = by", {
 testthat::test_that("'svd_rwrandom, df", {
   set.seed(0)
   data <- expand.grid(age = 5:14, sex = c("Female", "Male"), time = 2020:2026)
-  data$popn <- rpois(n = nrow(data), lambda = 100) + 10
-  data$attendance <- rbinom(n = nrow(data), size = data$popn, prob = 0.8)
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100) + 10
+  data[["attendance"]] <- rbinom(n = nrow(data), size = data[["popn"]], prob = 0.8)
   mod <- mod_binom(attendance ~ age * time + sex,
                    data = data,
                    size = popn) |>
@@ -2258,10 +2258,10 @@ testthat::test_that("'svd_rwrandom, df", {
   comp <- components(mod)
   expect_s3_class(comp, "tbl_df")
   expect_all_priors_components(mod, comp)
-  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
+  expect_true(any(comp[["component"]] == "hyper" & comp[["level"]] == "scale"))
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -2269,8 +2269,8 @@ testthat::test_that("'svd_rwrandom, df", {
 testthat::test_that("'svd_rwzero, df", {
   set.seed(0)
   data <- expand.grid(age = 5:14, sex = c("Female", "Male"), time = 2020:2026)
-  data$popn <- rpois(n = nrow(data), lambda = 100) + 10
-  data$attendance <- rbinom(n = nrow(data), size = data$popn, prob = 0.8)
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100) + 10
+  data[["attendance"]] <- rbinom(n = nrow(data), size = data[["popn"]], prob = 0.8)
   mod <- mod_binom(attendance ~ age * time + sex,
                    data = data,
                    size = popn) |>
@@ -2280,10 +2280,10 @@ testthat::test_that("'svd_rwzero, df", {
   comp <- components(mod)
   expect_s3_class(comp, "tbl_df")
   expect_all_priors_components(mod, comp)
-  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
+  expect_true(any(comp[["component"]] == "hyper" & comp[["level"]] == "scale"))
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -2291,8 +2291,8 @@ testthat::test_that("'svd_rwzero, df", {
 testthat::test_that("'svd_rwzero", {
   set.seed(0)
   data <- expand.grid(age = 5:14, sex = c("Female", "Male"), time = 2020:2026)
-  data$popn <- rpois(n = nrow(data), lambda = 100) + 10
-  data$attendance <- rbinom(n = nrow(data), size = data$popn, prob = 0.8)
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100) + 10
+  data[["attendance"]] <- rbinom(n = nrow(data), size = data[["popn"]], prob = 0.8)
   mod <- mod_binom(attendance ~ age * time + sex,
                    data = data,
                    size = popn) |>
@@ -2304,7 +2304,7 @@ testthat::test_that("'svd_rwzero", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -2312,8 +2312,8 @@ testthat::test_that("'svd_rwzero", {
 testthat::test_that("'svd_rwzero, con = by", {
   set.seed(0)
   data <- expand.grid(age = 5:14, sex = c("Female", "Male"), time = 2020:2026)
-  data$popn <- rpois(n = nrow(data), lambda = 100) + 10
-  data$attendance <- rbinom(n = nrow(data), size = data$popn, prob = 0.8)
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100) + 10
+  data[["attendance"]] <- rbinom(n = nrow(data), size = data[["popn"]], prob = 0.8)
   mod <- mod_binom(attendance ~ age * time + sex,
                    data = data,
                    size = popn) |>
@@ -2325,7 +2325,7 @@ testthat::test_that("'svd_rwzero, con = by", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -2333,8 +2333,8 @@ testthat::test_that("'svd_rwzero, con = by", {
 testthat::test_that("'svd_rw2random", {
   set.seed(0)
   data <- expand.grid(age = 5:14, sex = c("Female", "Male"), time = 2020:2026)
-  data$popn <- rpois(n = nrow(data), lambda = 100) + 10
-  data$attendance <- rbinom(n = nrow(data), size = data$popn, prob = 0.8)
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100) + 10
+  data[["attendance"]] <- rbinom(n = nrow(data), size = data[["popn"]], prob = 0.8)
   mod <- mod_binom(attendance ~ age * time + sex,
                    data = data,
                    size = popn) |>
@@ -2346,7 +2346,7 @@ testthat::test_that("'svd_rw2random", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -2354,8 +2354,8 @@ testthat::test_that("'svd_rw2random", {
 testthat::test_that("'svd_rw2random, con = by", {
   set.seed(0)
   data <- expand.grid(age = 5:14, sex = c("Female", "Male"), time = 2020:2026)
-  data$popn <- rpois(n = nrow(data), lambda = 100) + 10
-  data$attendance <- rbinom(n = nrow(data), size = data$popn, prob = 0.8)
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100) + 10
+  data[["attendance"]] <- rbinom(n = nrow(data), size = data[["popn"]], prob = 0.8)
   mod <- mod_binom(attendance ~ age * time + sex,
                    data = data,
                    size = popn) |>
@@ -2367,7 +2367,7 @@ testthat::test_that("'svd_rw2random, con = by", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -2375,8 +2375,8 @@ testthat::test_that("'svd_rw2random, con = by", {
 testthat::test_that("'svd_rw2random, df", {
   set.seed(0)
   data <- expand.grid(age = 5:14, sex = c("Female", "Male"), time = 2020:2026)
-  data$popn <- rpois(n = nrow(data), lambda = 100) + 10
-  data$attendance <- rbinom(n = nrow(data), size = data$popn, prob = 0.8)
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100) + 10
+  data[["attendance"]] <- rbinom(n = nrow(data), size = data[["popn"]], prob = 0.8)
   mod <- mod_binom(attendance ~ age * time + sex,
                    data = data,
                    size = popn) |>
@@ -2386,10 +2386,10 @@ testthat::test_that("'svd_rw2random, df", {
   comp <- components(mod)
   expect_s3_class(comp, "tbl_df")
   expect_all_priors_components(mod, comp)
-  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
+  expect_true(any(comp[["component"]] == "hyper" & comp[["level"]] == "scale"))
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -2397,8 +2397,8 @@ testthat::test_that("'svd_rw2random, df", {
 testthat::test_that("'svd_rw2zero, df", {
   set.seed(0)
   data <- expand.grid(age = 5:14, sex = c("Female", "Male"), time = 2020:2026)
-  data$popn <- rpois(n = nrow(data), lambda = 100) + 10
-  data$attendance <- rbinom(n = nrow(data), size = data$popn, prob = 0.8)
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100) + 10
+  data[["attendance"]] <- rbinom(n = nrow(data), size = data[["popn"]], prob = 0.8)
   mod <- mod_binom(attendance ~ age * time + sex,
                    data = data,
                    size = popn) |>
@@ -2408,10 +2408,10 @@ testthat::test_that("'svd_rw2zero, df", {
   comp <- components(mod)
   expect_s3_class(comp, "tbl_df")
   expect_all_priors_components(mod, comp)
-  expect_true(any(comp$component == "hyper" & comp$level == "scale"))
+  expect_true(any(comp[["component"]] == "hyper" & comp[["level"]] == "scale"))
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -2419,8 +2419,8 @@ testthat::test_that("'svd_rw2zero, df", {
 testthat::test_that("'svd_rw2zero", {
   set.seed(0)
   data <- expand.grid(age = 5:14, sex = c("Female", "Male"), time = 2020:2026)
-  data$popn <- rpois(n = nrow(data), lambda = 100) + 10
-  data$attendance <- rbinom(n = nrow(data), size = data$popn, prob = 0.8)
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100) + 10
+  data[["attendance"]] <- rbinom(n = nrow(data), size = data[["popn"]], prob = 0.8)
   mod <- mod_binom(attendance ~ age * time + sex,
                    data = data,
                    size = popn) |>
@@ -2432,7 +2432,7 @@ testthat::test_that("'svd_rw2zero", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })
@@ -2440,8 +2440,8 @@ testthat::test_that("'svd_rw2zero", {
 testthat::test_that("'svd_rw2zero, con = by", {
   set.seed(0)
   data <- expand.grid(age = 5:14, sex = c("Female", "Male"), time = 2020:2026)
-  data$popn <- rpois(n = nrow(data), lambda = 100) + 10
-  data$attendance <- rbinom(n = nrow(data), size = data$popn, prob = 0.8)
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100) + 10
+  data[["attendance"]] <- rbinom(n = nrow(data), size = data[["popn"]], prob = 0.8)
   mod <- mod_binom(attendance ~ age * time + sex,
                    data = data,
                    size = popn) |>
@@ -2453,7 +2453,7 @@ testthat::test_that("'svd_rw2zero, con = by", {
   expect_all_priors_components(mod, comp)
   fc <- forecast(mod, labels = 2027:2028)
   expect_s3_class(fc, "tbl_df")
-  expect_true(all(is.finite(as.matrix(fc$.fitted))))
+  expect_true(all(is.finite(as.matrix(fc[[".fitted"]]))))
   rep <- replicate_data(mod, n = 2)
   expect_s3_class(rep, "tbl_df")
 })

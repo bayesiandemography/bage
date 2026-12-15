@@ -123,11 +123,11 @@ get_matrix_or_offset_svd_prior <- function(prior,
                                            var_age,
                                            var_sexgender,
                                            get_matrix) {
-  ssvd <- prior$specific$ssvd
-  v <- prior$specific$v
-  nm_ssvd <- prior$specific$nm_ssvd
-  indep <- prior$specific$indep
-  n_comp <- prior$specific$n_comp
+  ssvd <- prior[["specific"]][["ssvd"]]
+  v <- prior[["specific"]][["v"]]
+  nm_ssvd <- prior[["specific"]][["nm_ssvd"]]
+  indep <- prior[["specific"]][["indep"]]
+  n_comp <- prior[["specific"]][["n_comp"]]
   levels_age <- dimnames_term[[var_age]]
   has_sexgender <- !is.null(var_sexgender)
   if (has_sexgender) {
@@ -172,7 +172,7 @@ get_matrix_or_offset_svd_prior <- function(prior,
 #'
 #' @noRd
 get_n_comp_spline <- function(prior, n_along) {
-  n_comp <- prior$specific$n_comp
+  n_comp <- prior[["specific"]][["n_comp"]]
   if (is.null(n_comp)) {
     n_comp <- 0.7 * n_along
     n_comp <- ceiling(n_comp)
@@ -275,7 +275,7 @@ init_val_sd <- function() log(0.05)
 #'
 #' @noRd
 is_ar1 <- function(prior) {
-  nm <- prior$specific$nm
+  nm <- prior[["specific"]][["nm"]]
   grepl("AR1", nm)
 }
 
@@ -300,7 +300,7 @@ is_prior_ok_for_term_along <- function(prior,
                                        var_time,
                                        var_age,
                                        var_sexgender) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   nm <- dimnames_to_nm(dimnames_term)
   matrix_along_by_effect <- make_matrix_along_by_effect(prior = prior,
                                                         dimnames_term = dimnames_term,
@@ -349,9 +349,9 @@ get_is_in_lik <- function(mod) {
 #'
 #' @noRd
 get_is_in_lik_covariates <- function(mod) {
-  data <- mod$data
+  data <- mod[["data"]]
   if (has_covariates(mod)) {
-    formula <- mod$formula_covariates
+    formula <- mod[["formula_covariates"]]
     vars <- all.vars(formula)
     data_vars <- data[vars]
     complete_cases_cols(data_vars)
@@ -372,8 +372,8 @@ get_is_in_lik_covariates <- function(mod) {
 #'
 #' @noRd
 get_is_in_lik_effects <- function(mod) {
-  formula <- mod$formula
-  data <- mod$data
+  formula <- mod[["formula"]]
+  data <- mod[["data"]]
   vars <- all.vars(formula[-2L])
   data_vars <- data[vars]
   complete_cases_cols(data_vars)
@@ -411,7 +411,7 @@ complete_cases_cols <- function(data) {
 #'
 #' @noRd
 get_is_in_lik_offset <- function(mod) {
-  offset <- mod$offset
+  offset <- mod[["offset"]]
   !is.na(offset) & (offset > 0)
 }
 
@@ -427,7 +427,7 @@ get_is_in_lik_offset <- function(mod) {
 #'
 #' @noRd
 get_is_in_lik_outcome <- function(mod) {
-  outcome <- mod$outcome
+  outcome <- mod[["outcome"]]
   !is.na(outcome)
 }
 
@@ -519,10 +519,10 @@ make_coef_covariates <- function(mod) {
   coef_fixed <- mod[["coef_fixed"]]
   if (!is.null(coef_fixed)) {
     coef_fixed <- as.numeric(coef_fixed)
-    names(coef_fixed) <- mod$covariates_nms
+    names(coef_fixed) <- mod[["covariates_nms"]]
     return(coef_fixed)
   }
-  covariates_nms <- mod$covariates_nms
+  covariates_nms <- mod[["covariates_nms"]]
   n_covariates <- length(covariates_nms)
   ans <- rep(0, times = n_covariates)
   names(ans) <- covariates_nms
@@ -546,7 +546,7 @@ make_coef_covariates <- function(mod) {
 #'
 #' @noRd
 make_const <- function(mod) {
-  priors <- mod$priors
+  priors <- mod[["priors"]]
   ans <- lapply(priors, const)
   if (length(ans) > 0L)
     ans <- unlist(ans)
@@ -568,14 +568,14 @@ make_const <- function(mod) {
 #'
 #' @noRd
 make_data_df <- function(mod) {
-  ans <- mod$data
+  ans <- mod[["data"]]
   nm_outcome_data <- get_nm_outcome_data(mod)
   nm_offset_data <- get_nm_offset_data(mod)
   user_specified_offset <- user_specified_offset(mod)
   is_in_lik <- get_is_in_lik(mod)
-  ans[[nm_outcome_data]] <- mod$outcome
+  ans[[nm_outcome_data]] <- mod[["outcome"]]
   if (user_specified_offset)
-    ans[[nm_offset_data]] <- mod$offset
+    ans[[nm_offset_data]] <- mod[["offset"]]
   ans <- ans[is_in_lik, , drop = FALSE]
   ans <- tibble::tibble(ans)
   ans
@@ -649,9 +649,9 @@ make_data_covariates_est <- function(mod) {
 #'
 #' @noRd
 aggregate_data_df <- function(data_df, mod) {
-  vars <- all.vars(mod$formula[-2L])
+  vars <- all.vars(mod[["formula"]][-2L])
   if (has_covariates(mod)) {
-    vars_covariates <- all.vars(mod$formula_covariates)
+    vars_covariates <- all.vars(mod[["formula_covariates"]])
     vars <- union(vars, vars_covariates)
   }
   fun_ag_offset <- get_fun_ag_offset(mod)
@@ -781,7 +781,7 @@ make_dimnames_terms <- function(formula, data) {
 #'
 #' @noRd
 make_effectfree <- function(mod) {
-  priors <- mod$priors
+  priors <- mod[["priors"]]
   lengths_effectfree <- make_lengths_effectfree(mod)
   ans <- lapply(lengths_effectfree, function(n) rep(0, times = n))
   for (i_term in seq_along(priors)) {
@@ -819,7 +819,7 @@ make_effectfree <- function(mod) {
 #'
 #' @noRd
 make_hyper <- function(mod) {
-  priors <- mod$priors
+  priors <- mod[["priors"]]
   ans <- lapply(priors, make_param_hyper)
   ans <- unlist(ans)
   ans
@@ -841,7 +841,7 @@ make_hyper <- function(mod) {
 #'
 #' @noRd
 make_hyperrandfree <- function(mod) {
-  priors <- mod$priors
+  priors <- mod[["priors"]]
   ans <- rep(0, times = length(priors))
   names(ans) <- names(priors)
   lengths <- make_lengths_hyperrandfree(mod)
@@ -863,7 +863,7 @@ make_hyperrandfree <- function(mod) {
 #'
 #' @noRd
 make_i_along_has_along <- function(prior, dimnames_term, var_time, var_age) {
-  along <- prior$specific$along
+  along <- prior[["specific"]][["along"]]
   make_i_along_inner(along = along,
                      dimnames_term = dimnames_term,
                      var_time = var_time,
@@ -890,8 +890,8 @@ make_i_along_has_along <- function(prior, dimnames_term, var_time, var_age) {
 #'
 #' @noRd
 make_i_prior <- function(mod) {
-    priors <- mod$priors
-    vapply(priors, function(x) x$i_prior, 0L)
+    priors <- mod[["priors"]]
+    vapply(priors, function(x) x[["i_prior"]], 0L)
 }
 
 
@@ -925,7 +925,7 @@ make_lengths_effect <- function(dimnames_terms) {
 #'
 #' @noRd
 make_lengths_effectfree <- function(mod) {
-  priors <- mod$priors
+  priors <- mod[["priors"]]
   matrices <- make_matrices_effectfree_effect(mod)
   vapply(matrices, n_col, 1L)
 }
@@ -940,7 +940,7 @@ make_lengths_effectfree <- function(mod) {
 #'
 #' @noRd
 make_lengths_hyper <- function(mod) {
-  priors <- mod$priors
+  priors <- mod[["priors"]]
   levels <- lapply(priors, levels_hyper)
   ans <- lengths(levels)
   names(ans) <- names(priors)
@@ -958,11 +958,11 @@ make_lengths_hyper <- function(mod) {
 #'
 #' @noRd
 make_lengths_hyperrandfree <- function(mod) {
-  priors <- mod$priors
-  var_time <- mod$var_time
-  var_age <- mod$var_age
-  var_sexgender <- mod$var_sexgender
-  dimnames_terms <- mod$dimnames_terms
+  priors <- mod[["priors"]]
+  var_time <- mod[["var_time"]]
+  var_age <- mod[["var_age"]]
+  var_sexgender <- mod[["var_sexgender"]]
+  dimnames_terms <- mod[["dimnames_terms"]]
   ans <- .mapply(length_hyperrandfree,
                  dots = list(prior = priors,
                              dimnames_term = dimnames_terms),
@@ -1015,9 +1015,9 @@ make_levels_effects <- function(dimnames_terms) {
 #'
 #' @noRd
 make_levels_forecast_all <- function(mod, labels_forecast) {
-  formula <- mod$formula
-  data <- mod$data
-  var_time <- mod$var_time
+  formula <- mod[["formula"]]
+  data <- mod[["data"]]
+  var_time <- mod[["var_time"]]
   ans <- list()
   terms_formula <- stats::terms(formula)
   has_intercept <- attr(terms_formula, "intercept")
@@ -1062,7 +1062,7 @@ make_levels_forecast_all <- function(mod, labels_forecast) {
 #'
 #' @noRd
 make_map_effectfree_fixed <- function(mod) {
-    priors <- mod$priors
+    priors <- mod[["priors"]]
     is_known <- vapply(priors, is_known, FALSE)
     lengths <- make_lengths_effectfree(mod)
     ans <- ifelse(is_known, NA, 0L)
@@ -1088,11 +1088,11 @@ make_map_effectfree_fixed <- function(mod) {
 #'
 #' @noRd
 make_matrices_along_by_effectfree <- function(mod) {
-  priors <- mod$priors
-  var_time <- mod$var_time
-  var_age <- mod$var_age
-  var_sexgender <- mod$var_sexgender
-  dimnames_terms <- mod$dimnames_terms
+  priors <- mod[["priors"]]
+  var_time <- mod[["var_time"]]
+  var_age <- mod[["var_age"]]
+  var_sexgender <- mod[["var_sexgender"]]
+  dimnames_terms <- mod[["dimnames_terms"]]
   ans <- .mapply(make_matrix_along_by_effectfree,
                  dots = list(prior = priors,
                              dimnames_term = dimnames_terms),
@@ -1127,9 +1127,9 @@ make_matrices_along_by_effectfree <- function(mod) {
 #'
 #' @noRd
 make_matrices_along_by_forecast <- function(mod, labels_forecast) {
-  formula <- mod$formula
-  data <- mod$data
-  var_time <- mod$var_time
+  formula <- mod[["formula"]]
+  data <- mod[["data"]]
+  var_time <- mod[["var_time"]]
   ans <- list()
   terms_formula <- stats::terms(formula)
   has_intercept <- attr(terms_formula, "intercept")
@@ -1200,11 +1200,11 @@ make_matrices_effect_outcome <- function(data, dimnames_terms) {
 #'
 #' @noRd
 make_matrices_effectfree_effect <- function(mod) {
-  priors <- mod$priors
-  dimnames_terms <- mod$dimnames_terms
-  var_time <- mod$var_time
-  var_age <- mod$var_age
-  var_sexgender <- mod$var_sexgender
+  priors <- mod[["priors"]]
+  dimnames_terms <- mod[["dimnames_terms"]]
+  var_time <- mod[["var_time"]]
+  var_age <- mod[["var_age"]]
+  var_sexgender <- mod[["var_sexgender"]]
   ans <- .mapply(make_matrix_effectfree_effect,
                  dots = list(prior = priors,
                              dimnames_term = dimnames_terms),
@@ -1420,11 +1420,11 @@ make_offset_ones <- function(data) {
 #'
 #' @noRd
 make_offsets_effectfree_effect <- function(mod) {
-  priors <- mod$priors
-  dimnames_terms <- mod$dimnames_terms
-  var_time <- mod$var_time
-  var_age <- mod$var_age
-  var_sexgender <- mod$var_sexgender
+  priors <- mod[["priors"]]
+  dimnames_terms <- mod[["dimnames_terms"]]
+  var_time <- mod[["var_time"]]
+  var_age <- mod[["var_age"]]
+  var_sexgender <- mod[["var_sexgender"]]
   ans <- .mapply(make_offset_effectfree_effect,
                  dots = list(prior = priors,
                              dimnames_term = dimnames_terms),
@@ -1494,9 +1494,9 @@ make_outcome_offset_est <- function(mod, aggregate) {
   has_covariates <- has_covariates(mod)
   data_df <- make_data_df(mod)
   if (aggregate) {
-    vars <- all.vars(mod$formula[-2L])
+    vars <- all.vars(mod[["formula"]][-2L])
     if (has_covariates) {
-      vars_covariates <- all.vars(mod$formula_covariates)
+      vars_covariates <- all.vars(mod[["formula_covariates"]])
       vars <- union(vars, vars_covariates)
     }
     if (inherits(mod, "bage_mod_norm")) {
@@ -1582,7 +1582,7 @@ make_norm_scale <- function(mod) {
   if (!is.null(stored))
     return(stored)
   if (!is_outcome_in_data(mod)) {
-    offset <- mod$offset
+    offset <- mod[["offset"]]
     offset <- offset[is.finite(offset) & (offset > 0)]
     return(norm_scale_from_vectors(outcome = double(), offset = offset))
   }
@@ -1591,12 +1591,12 @@ make_norm_scale <- function(mod) {
     is_in_offset <- (get_is_in_lik_covariates(mod) &
                        get_is_in_lik_effects(mod) &
                        get_is_in_lik_offset(mod))
-    offset <- mod$offset[is_in_offset]
+    offset <- mod[["offset"]][is_in_offset]
     return(norm_scale_from_vectors(outcome = double(), offset = offset))
   }
   aggregate <- can_aggregate(mod)
   est <- make_outcome_offset_est(mod = mod, aggregate = aggregate)
-  norm_scale_from_vectors(outcome = est$outcome, offset = est$offset)
+  norm_scale_from_vectors(outcome = est[["outcome"]], offset = est[["offset"]])
 }
 
 
@@ -1649,8 +1649,8 @@ norm_scale_from_vectors <- function(outcome, offset) {
 scale_norm_outcome <- function(outcome, scale) {
   if (is.null(outcome))
     return(NULL)
-  outcome_mean <- scale$outcome_mean
-  outcome_sd <- scale$outcome_sd
+  outcome_mean <- scale[["outcome_mean"]]
+  outcome_sd <- scale[["outcome_sd"]]
   (outcome - outcome_mean) / outcome_sd
 }
 
@@ -1664,7 +1664,7 @@ scale_norm_outcome <- function(outcome, scale) {
 #'
 #' @noRd
 scale_norm_offset <- function(offset, scale) {
-  offset_mean <- scale$offset_mean
+  offset_mean <- scale[["offset_mean"]]
   offset / offset_mean
 }
 
@@ -1685,14 +1685,14 @@ scale_norm_offset <- function(offset, scale) {
 #'
 #' @noRd
 make_outcome_offset_matrices <- function(mod, aggregate) {
-  dimnames_terms <- mod$dimnames_terms
+  dimnames_terms <- mod[["dimnames_terms"]]
   has_covariates <- has_covariates(mod)
   if (has_covariates)
-    formula_covariates <- mod$formula_covariates
+    formula_covariates <- mod[["formula_covariates"]]
   est <- make_outcome_offset_est(mod = mod, aggregate = aggregate)
-  outcome <- est$outcome
-  offset <- est$offset
-  data_df <- est$data_df
+  outcome <- est[["outcome"]]
+  offset <- est[["offset"]]
+  data_df <- est[["data_df"]]
   is_norm <- inherits(mod, "bage_mod_norm")
   needs_scale <- is_norm && is.null(mod[["stored_scale"]])
   if (needs_scale) {
@@ -1760,7 +1760,7 @@ make_priors <- function(formula, var_age, var_time, lengths_effect) {
 #'
 #' @noRd
 make_prior_class <- function(mod) {
-  priors <- mod$priors
+  priors <- mod[["priors"]]
   nms <- names(priors)
   get_class <- function(x) class(x)[[1L]]
   class <- vapply(priors, get_class, "bage_prior_norm", USE.NAMES = FALSE)
@@ -1845,7 +1845,7 @@ make_rows <- function(data, rows) {
 #'
 #' @noRd
 make_seed <- function()
-    sample.int(n = .Machine$integer.max, size = 1L)
+    sample.int(n = .Machine[["integer.max"]], size = 1L)
 
 
 ## HAS_TESTS
@@ -1870,7 +1870,7 @@ make_seed <- function()
 #'
 #' @noRd
 make_terms_const <- function(mod) {
-    priors <- mod$priors
+    priors <- mod[["priors"]]
     nms_terms <- names(priors)
     consts <- lapply(priors, const)
     lengths <- lengths(consts)
@@ -1918,7 +1918,7 @@ make_terms_effects <- function(dimnames_terms) {
 #'
 #' @noRd
 make_terms_effectfree <- function(mod) {
-    priors <- mod$priors
+    priors <- mod[["priors"]]
     matrices <- make_matrices_effectfree_effect(mod)
     lengths <- vapply(matrices, n_col, 1L)
     nms <- names(priors)
@@ -1950,7 +1950,7 @@ make_terms_effectfree <- function(mod) {
 #'
 #' @noRd
 make_terms_hyper <- function(mod) {
-    priors <- mod$priors
+    priors <- mod[["priors"]]
     nms_terms <- names(priors)
     lengths <- make_lengths_hyper(mod)
     ans <- rep(nms_terms, times = lengths)
@@ -1982,7 +1982,7 @@ make_terms_hyper <- function(mod) {
 #'
 #' @noRd
 make_terms_hyperrandfree <- function(mod) {
-  priors <- mod$priors
+  priors <- mod[["priors"]]
   nms_terms <- names(priors)
   lengths <- make_lengths_hyperrandfree(mod)
   ans <- rep(nms_terms, times = lengths)
@@ -2003,8 +2003,8 @@ make_terms_hyperrandfree <- function(mod) {
 #' @noRd
 make_use_term <- function(mod, vars_inner) {
   check_vars_inner(vars_inner)
-  formula <- mod$formula
-  priors <- mod$priors
+  formula <- mod[["formula"]]
+  priors <- mod[["priors"]]
   nms_priors <- names(priors)
   terms_formula <- stats::terms(formula) 
   factors <- attr(terms_formula, "factors")
@@ -2066,7 +2066,7 @@ make_uses_hyper <- function(mod) {
 #'
 #' @noRd
 make_uses_hyperrandfree <- function(mod) {
-  priors <- mod$priors
+  priors <- mod[["priors"]]
   1L * vapply(priors, uses_hyperrandfree, FALSE)
 }
 
@@ -2081,7 +2081,7 @@ make_uses_hyperrandfree <- function(mod) {
 #'
 #' @noRd
 make_uses_matrix_effectfree_effect <- function(mod) {
-    priors <- mod$priors
+    priors <- mod[["priors"]]
     ans <- vapply(priors, uses_matrix_effectfree_effect, TRUE)
     ans <- as.integer(ans)
     names(ans) <- names(priors)
@@ -2100,7 +2100,7 @@ make_uses_matrix_effectfree_effect <- function(mod) {
 #'
 #' @noRd
 make_uses_offset_effectfree_effect <- function(mod) {
-    priors <- mod$priors
+    priors <- mod[["priors"]]
     ans <- vapply(priors, uses_offset_effectfree_effect, TRUE)
     ans <- as.integer(ans)
     names(ans) <- names(priors)
@@ -2120,10 +2120,10 @@ make_uses_offset_effectfree_effect <- function(mod) {
 #'
 #' @noRd
 make_vars_inner <- function(mod) {
-  var_age <- mod$var_age
-  var_sexgender <- mod$var_sexgender
-  var_time <- mod$var_time
-  dimnames_terms <- mod$dimnames_terms
+  var_age <- mod[["var_age"]]
+  var_sexgender <- mod[["var_sexgender"]]
+  var_time <- mod[["var_time"]]
+  dimnames_terms <- mod[["dimnames_terms"]]
   ans <- c(var_age,
            var_sexgender,
            var_time)
@@ -2224,10 +2224,10 @@ n_col <- function(x) {
 #' @noRd
 reduce_model_terms <- function(mod, use_term) {
   mod <- unfit(mod)
-  mod$priors <- mod$priors[use_term]
-  mod$dimnames_terms <- mod$dimnames_terms[use_term]
-  formula <- mod$formula
-  nms_terms <- names(mod$priors)
+  mod[["priors"]] <- mod[["priors"]][use_term]
+  mod[["dimnames_terms"]] <- mod[["dimnames_terms"]][use_term]
+  formula <- mod[["formula"]]
+  nms_terms <- names(mod[["priors"]])
   has_intercept <- "(Intercept)" %in% nms_terms
   nms_terms <- setdiff(nms_terms, "(Intercept)")
   n_nm <- length(nms_terms)
@@ -2240,7 +2240,7 @@ reduce_model_terms <- function(mod, use_term) {
   }
   formula_new <- stats::as.formula(formula_new)
   formula <- stats::update(formula, formula_new)
-  mod$formula <- formula
+  mod[["formula"]] <- formula
   mod
 }
 
@@ -2308,7 +2308,7 @@ print_prior_slot <- function(prior, nm, slot) {
 #'
 #' @noRd
 print_prior_slot_df <- function(prior) {
-  if (!is.null(prior$specific[["df"]]))
+  if (!is.null(prior[["specific"]][["df"]]))
     print_prior_slot(prior = prior, nm = "df", slot = "df")
   invisible(NULL)
 }
@@ -2326,13 +2326,13 @@ print_prior_slot_df <- function(prior) {
 #' @noRd
 set_priors_known <- function(mod, prior_values) {
   mod <- unfit(mod)
-  priors <- mod$priors
+  priors <- mod[["priors"]]
   nms <- names(prior_values)
   for (nm in nms) {
     values <- prior_values[[nm]]
     priors[[nm]] <- Known(values)
   }
-  mod$priors <- priors
+  mod[["priors"]] <- priors
   mod
 }
 
@@ -2346,7 +2346,7 @@ set_priors_known <- function(mod, prior_values) {
 #'
 #' @noRd
 str_call_args_along <- function(prior) {
-  along <- prior$specific$along
+  along <- prior[["specific"]][["along"]]
   if  (is.null(along))
     ""
   else
@@ -2365,21 +2365,21 @@ str_call_args_along <- function(prior) {
 #'
 #' @noRd
 str_call_args_ar <- function(prior, suffix) {
-  specific <- prior$specific
-  n_coef <- specific$n_coef
+  specific <- prior[["specific"]]
+  n_coef <- specific[["n_coef"]]
   if (is.null(suffix)) {
-    scale <- specific$scale
+    scale <- specific[["scale"]]
     nm_s <- "s"
   }
   else {
     scale <- specific[[paste0("scale_", suffix)]]
     nm_s <- paste0("s_", suffix)
   }
-  shape1 <- specific$shape1
-  shape2 <- specific$shape2
-  min <- specific$min
-  max <- specific$max
-  nm <- specific$nm
+  shape1 <- specific[["shape1"]]
+  shape2 <- specific[["shape2"]]
+  min <- specific[["min"]]
+  max <- specific[["max"]]
+  nm <- specific[["nm"]]
   is_ar1 <- is_ar1(prior)
   if (is_ar1) {
     ans <- character(5L)
@@ -2417,7 +2417,7 @@ str_call_args_ar <- function(prior, suffix) {
 #'
 #' @noRd
 str_call_args_con <- function(prior) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   if (con == "by")
     sprintf('con="%s"', con)
   else
@@ -2436,7 +2436,7 @@ str_call_args_con <- function(prior) {
 #'
 #' @noRd
 str_call_args_df <- function(prior) {
-  df <- prior$specific[["df"]]
+  df <- prior[["specific"]][["df"]]
   if (is.null(df))
     ""
   else
@@ -2452,11 +2452,11 @@ str_call_args_df <- function(prior) {
 #'
 #' @noRd
 str_call_args_coef_drw <- function(prior) {
-  specific <- prior$specific
-  shape1 <- specific$shape1
-  shape2 <- specific$shape2
-  min <- specific$min
-  max <- specific$max
+  specific <- prior[["specific"]]
+  shape1 <- specific[["shape1"]]
+  shape2 <- specific[["shape2"]]
+  min <- specific[["min"]]
+  max <- specific[["max"]]
   ans <- character(4L)
   if (shape1 != 5)
     ans[[1L]] <- sprintf("shape1=%s", shape1)
@@ -2480,8 +2480,8 @@ str_call_args_coef_drw <- function(prior) {
 #'
 #' @noRd
 str_call_args_lin <- function(prior) {
-  mean_slope <- prior$specific$mean_slope
-  sd_slope <- prior$specific$sd_slope
+  mean_slope <- prior[["specific"]][["mean_slope"]]
+  sd_slope <- prior[["specific"]][["sd_slope"]]
   args <- character(2L)
   if (!identical(mean_slope, 0))
     args[[1L]] <- sprintf("mean_slope=%s", mean_slope)
@@ -2499,7 +2499,7 @@ str_call_args_lin <- function(prior) {
 #'
 #' @noRd
 str_call_args_n_comp <- function(prior) {
-  n_comp <- prior$specific$n_comp
+  n_comp <- prior[["specific"]][["n_comp"]]
   if (is.null(n_comp))
     ""
   else
@@ -2518,7 +2518,7 @@ str_call_args_n_comp <- function(prior) {
 #'
 #' @noRd
 str_call_args_n_seas <- function(prior) {
-  n_seas <- prior$specific$n_seas
+  n_seas <- prior[["specific"]][["n_seas"]]
   sprintf("n_seas=%s", n_seas)
 }
 
@@ -2531,7 +2531,7 @@ str_call_args_n_seas <- function(prior) {
 #'
 #' @noRd
 str_call_args_s_seas <- function(prior) {
-  scale_seas <- prior$specific$scale_seas
+  scale_seas <- prior[["specific"]][["scale_seas"]]
   sprintf("s_seas=%s", scale_seas)
 }
 
@@ -2545,7 +2545,7 @@ str_call_args_s_seas <- function(prior) {
 #'
 #' @noRd
 str_call_args_scale <- function(prior) {
-  scale <- prior$specific$scale
+  scale <- prior[["specific"]][["scale"]]
   if (identical(scale, 1))
     ""
   else
@@ -2562,7 +2562,7 @@ str_call_args_scale <- function(prior) {
 #'
 #' @noRd
 str_call_args_scale_ar <- function(prior) {
-  scale_ar <- prior$specific$scale_ar
+  scale_ar <- prior[["specific"]][["scale_ar"]]
   if (identical(scale_ar, 1))
     ""
   else
@@ -2579,7 +2579,7 @@ str_call_args_scale_ar <- function(prior) {
 #'
 #' @noRd
 str_call_args_scale_rw <- function(prior) {
-  scale_rw <- prior$specific$scale_rw
+  scale_rw <- prior[["specific"]][["scale_rw"]]
   if (identical(scale_rw, 1))
     ""
   else
@@ -2596,7 +2596,7 @@ str_call_args_scale_rw <- function(prior) {
 #'
 #' @noRd
 str_call_args_sd <- function(prior) {
-  sd <- prior$specific$sd
+  sd <- prior[["specific"]][["sd"]]
   if (identical(sd, 1))
     ""
   else
@@ -2613,7 +2613,7 @@ str_call_args_sd <- function(prior) {
 #'
 #' @noRd
 str_call_args_sd_seas <- function(prior) {
-  sd_seas <- prior$specific$sd_seas
+  sd_seas <- prior[["specific"]][["sd_seas"]]
   if (identical(sd_seas, 1))
     ""
   else
@@ -2630,7 +2630,7 @@ str_call_args_sd_seas <- function(prior) {
 #'
 #' @noRd
 str_call_args_sd_slope <- function(prior) {
-  sd_slope <- prior$specific$sd_slope
+  sd_slope <- prior[["specific"]][["sd_slope"]]
   if (identical(sd_slope, 1))
     ""
   else
@@ -2649,11 +2649,11 @@ str_call_args_sd_slope <- function(prior) {
 #'
 #' @noRd
 str_call_args_svd <- function(prior) {
-  specific <- prior$specific
-  ssvd <- specific$ssvd
-  nm_ssvd <- specific$nm_ssvd
-  n_comp <- specific$n_comp
-  indep <- specific$indep
+  specific <- prior[["specific"]]
+  ssvd <- specific[["ssvd"]]
+  nm_ssvd <- specific[["nm_ssvd"]]
+  n_comp <- specific[["n_comp"]]
+  indep <- specific[["indep"]]
   ans <- character(3L)
   ans[[1L]] <- nm_ssvd
   if (n_comp != 3L)

@@ -14,8 +14,8 @@
 #'
 #' @noRd
 get_labels_svd <- function(prior, dimnames_term, var_sexgender) {
-  n_comp <- prior$specific$n_comp
-  indep <- prior$specific$indep
+  n_comp <- prior[["specific"]][["n_comp"]]
+  indep <- prior[["specific"]][["indep"]]
   nm_split <- dimnames_to_nm_split(dimnames_term)
   has_sexgender <- !is.null(var_sexgender)
   if (has_sexgender) {
@@ -54,7 +54,7 @@ make_dim_svd <- function(prior,
                          var_time,
                          var_age,
                          var_sexgender) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   has_con <- !is.null(con)
   labels_svd <- get_labels_svd(prior = prior,
                                dimnames_term = dimnames_term,
@@ -289,8 +289,8 @@ make_matrix_along_by_effectfree_inner <- function(prior,
                                                   var_age,
                                                   var_sexgender,
                                                   append_zero) {
-  along <- prior$specific$along
-  con <- prior$specific$con
+  along <- prior[["specific"]][["along"]]
+  con <- prior[["specific"]][["con"]]
   i_along <- make_i_along(prior = prior,
                           dimnames_term = dimnames_term,
                           var_time = var_time,
@@ -598,7 +598,7 @@ make_matrix_effectfree_effect_inner <- function(prior,
                                                 append_zero,
                                                 con) {
   if (uses_along(prior))
-    con <- prior$specific$con
+    con <- prior[["specific"]][["con"]]
   else
     con <- "none"
   dim <- lengths(dimnames_term)
@@ -859,7 +859,7 @@ make_matrix_unconstr_constr <- function(dim_after) {
   m_constr <- make_matrix_constraints(dim_after)
   qr <- qr(t(m_constr))
   Q <- qr.Q(qr, complete = TRUE)
-  n_constr <- qr$rank
+  n_constr <- qr[["rank"]]
   Q[, -seq_len(n_constr), drop = FALSE]
 }
 
@@ -947,8 +947,8 @@ make_offset_effectfree_effect_svd <- function(prior,
                                               var_age,
                                               var_sexgender) {
   if (uses_along(prior)) {
-    along <- prior$specific$along
-    con <- prior$specific$con
+    along <- prior[["specific"]][["along"]]
+    con <- prior[["specific"]][["con"]]
   }
   else {
     along <- NULL

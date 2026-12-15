@@ -230,8 +230,8 @@ test_that("'draw_outcome_obs_given_true' works with bage_datamod_miscount - outc
                                               offset = offset,
                                               fitted = fitted)
   set.seed(1)
-  pi <- rep(components$.fitted[2:5], times = 3)
-  alpha <- rep(components$.fitted[6:8], each = 4)
+  pi <- rep(components[[".fitted"]][2:5], times = 3)
+  alpha <- rep(components[[".fitted"]][6:8], each = 4)
   u <- rvec::rbinom_rvec(n = 11, size = outcome_true[-1], prob = pi[-1])
   v <- rvec::rpois_rvec(n = 11, lambda = alpha[-1] * fitted[-1] * offset[-1])
   ans_expected <- vctrs::vec_c(NA, u + v)
@@ -278,8 +278,8 @@ test_that("'draw_outcome_obs_given_true' works with bage_datamod_miscount - outc
                                               offset = offset,
                                               fitted = fitted)
   set.seed(1)
-  pi <- rep(components$.fitted[2:5], times = 3)
-  alpha <- rep(components$.fitted[6:8], each = 4)
+  pi <- rep(components[[".fitted"]][2:5], times = 3)
+  alpha <- rep(components[[".fitted"]][6:8], each = 4)
   u <- rvec::rbinom_rvec(n = 11, size = outcome_true[-1], prob = pi[-1])
   v <- rvec::rpois_rvec(n = 11, lambda = alpha[-1] * fitted[-1] * offset[-1])
   ans_expected <- vctrs::vec_c(NA, u + v)
@@ -444,7 +444,7 @@ test_that("'draw_outcome_obs_given_true' works with bage_datamod_overcount - out
                                               offset = offset,
                                               fitted = fitted)
   set.seed(1)
-  alpha <- rep(components$.fitted[2:4], each = 4)
+  alpha <- rep(components[[".fitted"]][2:4], each = 4)
   v <- rvec::rpois_rvec(n = 11,
                         lambda = alpha[-1] * fitted[-1] * offset[-1])
   ans_expected <- vctrs::vec_c(NA, outcome_true[-1] + v)
@@ -481,7 +481,7 @@ test_that("'draw_outcome_obs_given_true' works with bage_datamod_overcount - out
                                               offset = offset,
                                               fitted = fitted)
   set.seed(1)
-  alpha <- rep(components$.fitted[2:4], each = 4)
+  alpha <- rep(components[[".fitted"]][2:4], each = 4)
   v <- rvec::rpois_rvec(n = 11,
                         lambda = alpha[-1] * fitted[-1] * offset[-1])
   ans_expected <- vctrs::vec_c(NA, outcome_true[-1] + v)
@@ -518,7 +518,7 @@ test_that("'draw_outcome_obs_given_true' works with bage_datamod_undercount - ou
                                               offset = offset,
                                               fitted = fitted)
   set.seed(1)
-  pi <- rep(components$.fitted[2:5], times = 3)
+  pi <- rep(components[[".fitted"]][2:5], times = 3)
   u <- rvec::rbinom_rvec(n = 11, size = outcome_true[-1], prob = pi[-1])
   ans_expected <- vctrs::vec_c(NA, u)
   expect_equal(ans_obtained, ans_expected)
@@ -554,7 +554,7 @@ test_that("'draw_outcome_obs_given_true' works with bage_datamod_undercount - ou
                                               offset = offset,
                                               fitted = fitted)
   set.seed(1)
-  pi <- rep(components$.fitted[2:5], times = 3)
+  pi <- rep(components[[".fitted"]][2:5], times = 3)
   u <- rvec::rbinom_rvec(n = 11, size = outcome_true[-1], prob = pi[-1])
   ans_expected <- vctrs::vec_c(NA, u)
   expect_equal(ans_obtained, ans_expected)
@@ -670,8 +670,8 @@ test_that("'draw_outcome_true_given_obs' works with bage_datamod_miscount - has 
                                               expected = expected,
                                               disp = disp)
   set.seed(1)
-  pi <- rep(components$.fitted[2:5], times = 3)
-  alpha <- rep(components$.fitted[6:8], each = 4)
+  pi <- rep(components[[".fitted"]][2:5], times = 3)
+  alpha <- rep(components[[".fitted"]][6:8], each = 4)
   u <- rvec::rbinom_rvec(n = 12, size = outcome, prob = pi / (pi + alpha))
   w <- rvec::rnbinom_rvec(n = 12,
                           size = outcome + (1/disp),
@@ -725,8 +725,8 @@ test_that("'draw_outcome_true_given_obs' works with bage_datamod_miscount - has 
                                               expected = expected,
                                               disp = disp)
   set.seed(1)
-  pi <- rep(components$.fitted[2:5], times = 3)
-  alpha <- rep(components$.fitted[6:8], each = 4)
+  pi <- rep(components[[".fitted"]][2:5], times = 3)
+  alpha <- rep(components[[".fitted"]][6:8], each = 4)
   u <- rvec::rbinom_rvec(n = 10, size = outcome[3:12], prob = pi[3:12] / (pi[3:12] + alpha[3:12]))
   w <- rvec::rnbinom_rvec(n = 10,
                           size = outcome[3:12] + (1/disp),
@@ -777,8 +777,8 @@ test_that("'draw_outcome_true_given_obs' works with bage_datamod_miscount - no d
                                               expected = expected,
                                               disp = NULL)
   set.seed(1)
-  pi <- rep(components$.fitted[2:5], times = 3)
-  alpha <- rep(components$.fitted[6:8], each = 4)
+  pi <- rep(components[[".fitted"]][2:5], times = 3)
+  alpha <- rep(components[[".fitted"]][6:8], each = 4)
   u <- rvec::rbinom_rvec(n = 12, size = outcome, prob = pi / (pi + alpha))
   w <- rvec::rpois_rvec(n = 12, lambda = (1 - pi) * expected * offset)
   ans_expected <- u + w
@@ -827,8 +827,8 @@ test_that("'draw_outcome_true_given_obs' works with bage_datamod_miscount - no d
                                               expected = expected,
                                               disp = NULL)
   set.seed(1)
-  pi <- rep(components$.fitted[2:5], times = 3)
-  alpha <- rep(components$.fitted[6:8], each = 4)
+  pi <- rep(components[[".fitted"]][2:5], times = 3)
+  alpha <- rep(components[[".fitted"]][6:8], each = 4)
   u <- rvec::rbinom_rvec(n = 11, size = outcome[-12], prob = (pi / (pi + alpha))[-12])
   w <- rvec::rpois_rvec(n = 11, lambda = ((1 - pi) * expected * offset)[-12])
   ans_expected <- vctrs::vec_c(u + w, NA)
@@ -1006,7 +1006,7 @@ test_that("'draw_outcome_true_given_obs' works with bage_datamod_overcount - no 
                                               expected = expected,
                                               disp = disp)
   set.seed(1)
-  alpha <- rep(components$.fitted[2:4], each = 4)
+  alpha <- rep(components[[".fitted"]][2:4], each = 4)
   ans_expected <- rvec::rbinom_rvec(n = 12,
                                     size = outcome,
                                     prob = 1 / (1 + alpha))
@@ -1047,7 +1047,7 @@ test_that("'draw_outcome_true_given_obs' works with bage_datamod_overcount - has
                                               expected = expected,
                                               disp = disp)
   set.seed(1)
-  alpha <- rep(components$.fitted[2:4], each = 4)
+  alpha <- rep(components[[".fitted"]][2:4], each = 4)
   ans_expected <- vctrs::vec_c(rvec::rbinom_rvec(n = 11,
                                                  size = outcome[-12],
                                                  prob = 1 / (1 + alpha[-12])),
@@ -1122,7 +1122,7 @@ test_that("'draw_outcome_true_given_obs' works with bage_datamod_undercount - Po
                                               expected = expected,
                                               disp = disp)
   set.seed(1)
-  pi <- rep(components$.fitted[2:5], times = 3)
+  pi <- rep(components[[".fitted"]][2:5], times = 3)
   p <- (1 + pi[-1] * expected[-1] * offset[-1] * disp) /
     (1 + expected[-1] * offset[-1] * disp)
   lambda <- rvec::rgamma_rvec(n = 11,
@@ -1165,7 +1165,7 @@ test_that("'draw_outcome_true_given_obs' works with bage_datamod_undercount - Po
                                               expected = expected,
                                               disp = NULL)
   set.seed(1)
-  pi <- rep(components$.fitted[2:5], times = 3)
+  pi <- rep(components[[".fitted"]][2:5], times = 3)
   w <- rvec::rpois_rvec(n = 11,
                         lambda = (1 - pi[-12])* expected[-12] * offset[-12])
   ans_expected <- vctrs::vec_c(outcome[-12] + w, NA)
@@ -1239,7 +1239,7 @@ test_that("'draw_outcome_true_given_obs' works with bage_datamod_undercount - bi
                                               expected = expected,
                                               disp = NULL)
   set.seed(1)
-  pi <- rep(components$.fitted[2:5], times = 3)
+  pi <- rep(components[[".fitted"]][2:5], times = 3)
   w <- rvec::rbinom_rvec(n = 11,
                          size = offset[-1] - outcome[-1],
                          prob = (1-pi[-1]) * expected[-1] / (1-pi[-1]*expected[-1]))
@@ -2445,8 +2445,8 @@ test_that("'make_expected_obs_miscount' works", {
   ans_obtained <- make_expected_obs_miscount(datamod = datamod,
                                              components = components,
                                              expected = expected)
-  prob <- as.matrix(prob_matrix_outcome) %*% as.matrix(components$.fitted[2:5])
-  rate <- as.matrix(rate_matrix_outcome) %*% as.matrix(components$.fitted[6:9])
+  prob <- as.matrix(prob_matrix_outcome) %*% as.matrix(components[[".fitted"]][2:5])
+  rate <- as.matrix(rate_matrix_outcome) %*% as.matrix(components[[".fitted"]][6:9])
   ans_expected <- (prob + rate) * expected
   ans <- rvec::rvec(ans_expected)
   expect_identical(ans_obtained, ans_expected)
@@ -2497,7 +2497,7 @@ test_that("'make_expected_obs_overcount' works", {
   ans_obtained <- make_expected_obs_overcount(datamod = datamod,
                                               components = components,
                                               expected = expected)
-  rate <- as.matrix(rate_matrix_outcome) %*% as.matrix(components$.fitted[-1])
+  rate <- as.matrix(rate_matrix_outcome) %*% as.matrix(components[[".fitted"]][-1])
   rate <- rvec::rvec(rate)
   ans_expected <- (1 + rate) * expected
   expect_identical(ans_obtained, ans_expected)
@@ -2528,7 +2528,7 @@ test_that("'make_expected_obs_undercount' works", {
   ans_obtained <- make_expected_obs_undercount(datamod = datamod,
                                                components = components,
                                                expected = expected)
-  prob <- as.matrix(prob_matrix_outcome) %*% as.matrix(components$.fitted[-1])
+  prob <- as.matrix(prob_matrix_outcome) %*% as.matrix(components[[".fitted"]][-1])
   prob <- rvec::rvec(prob)
   ans_expected <- prob * expected
   expect_identical(ans_obtained, ans_expected)

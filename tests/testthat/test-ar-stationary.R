@@ -36,15 +36,15 @@ logdens_mvn <- function(x, V) {
 ## in TMB, but using 'logdens_ar_seq' in place of 'ARk'
 ## 'x' is a matrix, with one column per series
 logpost_ar_r <- function(x, hyper, prior) {
-  specific <- prior$specific
-  n_coef <- specific$n_coef
+  specific <- prior[["specific"]]
+  n_coef <- specific[["n_coef"]]
   pacf_raw <- stats::plogis(hyper[seq_len(n_coef)])
-  pacf <- specific$min + (specific$max - specific$min) * pacf_raw
+  pacf <- specific[["min"]] + (specific[["max"]] - specific[["min"]]) * pacf_raw
   log_sd <- hyper[[n_coef + 1L]]
   sd <- exp(log_sd)
-  ans <- sum(stats::dbeta(pacf_raw, specific$shape1, specific$shape2, log = TRUE)) +
+  ans <- sum(stats::dbeta(pacf_raw, specific[["shape1"]], specific[["shape2"]], log = TRUE)) +
     sum(log(pacf_raw) + log1p(-pacf_raw)) +
-    stats::dnorm(sd, mean = 0, sd = specific$scale, log = TRUE) + log_sd
+    stats::dnorm(sd, mean = 0, sd = specific[["scale"]], log = TRUE) + log_sd
   for (i in seq_len(ncol(x)))
     ans <- ans + logdens_ar_seq(x = x[, i], pacf = pacf, sd = sd)
   ans
@@ -76,10 +76,10 @@ test_that("AR prior in TMB matches R calculation - AR(3), main effect", {
   mod <- mod_pois(deaths ~ time, data = data, exposure = popn) |>
     set_prior(`(Intercept)` ~ NFix()) |>
     set_prior(time ~ AR(n_coef = 3, s = 0.7, shape1 = 2, shape2 = 3))
-  prior <- mod$priors[["time"]]
+  prior <- mod[["priors"]][["time"]]
   f <- make_obj_no_data(mod)
   on.exit(TMB::FreeADFun(f))
-  par <- f$par
+  par <- f[["par"]]
   is_effect <- names(par) == "effectfree"
   is_hyper <- names(par) == "hyper"
   i_time <- which(is_effect)[-1L]
@@ -88,7 +88,7 @@ test_that("AR prior in TMB matches R calculation - AR(3), main effect", {
     par[i_time] <- rnorm(8)
     par[is_hyper] <- rnorm(4)
     x <- matrix(par[i_time])
-    totals[[i]] <- f$fn(par) + logpost_ar_r(x = x, hyper = par[is_hyper], prior = prior)
+    totals[[i]] <- f[["fn"]](par) + logpost_ar_r(x = x, hyper = par[is_hyper], prior = prior)
   }
   expect_equal(totals, rep(totals[[1]], 5))
 })
@@ -99,10 +99,10 @@ test_that("AR prior in TMB matches R calculation - AR1, main effect", {
   mod <- mod_pois(deaths ~ time, data = data, exposure = popn) |>
     set_prior(`(Intercept)` ~ NFix()) |>
     set_prior(time ~ AR1(min = 0.6, max = 0.95))
-  prior <- mod$priors[["time"]]
+  prior <- mod[["priors"]][["time"]]
   f <- make_obj_no_data(mod)
   on.exit(TMB::FreeADFun(f))
-  par <- f$par
+  par <- f[["par"]]
   is_effect <- names(par) == "effectfree"
   is_hyper <- names(par) == "hyper"
   i_time <- which(is_effect)[-1L]
@@ -111,7 +111,7 @@ test_that("AR prior in TMB matches R calculation - AR1, main effect", {
     par[i_time] <- rnorm(8)
     par[is_hyper] <- rnorm(2)
     x <- matrix(par[i_time])
-    totals[[i]] <- f$fn(par) + logpost_ar_r(x = x, hyper = par[is_hyper], prior = prior)
+    totals[[i]] <- f[["fn"]](par) + logpost_ar_r(x = x, hyper = par[is_hyper], prior = prior)
   }
   expect_equal(totals, rep(totals[[1]], 5))
 })
@@ -119,15 +119,15 @@ test_that("AR prior in TMB matches R calculation - AR1, main effect", {
 test_that("AR prior in TMB matches R calculation - AR(2), interaction with two series", {
   set.seed(0)
   data <- expand.grid(age = c("a", "b"), time = 1:7)
-  data$popn <- 100
-  data$deaths <- NA_real_
+  data[["popn"]] <- 100
+  data[["deaths"]] <- NA_real_
   mod <- mod_pois(deaths ~ age:time, data = data, exposure = popn) |>
     set_prior(`(Intercept)` ~ NFix()) |>
     set_prior(age:time ~ AR(n_coef = 2))
-  prior <- mod$priors[["age:time"]]
+  prior <- mod[["priors"]][["age:time"]]
   f <- make_obj_no_data(mod)
   on.exit(TMB::FreeADFun(f))
-  par <- f$par
+  par <- f[["par"]]
   is_effect <- names(par) == "effectfree"
   is_hyper <- names(par) == "hyper"
   i_term <- which(is_effect)[-1L]
@@ -137,7 +137,7 @@ test_that("AR prior in TMB matches R calculation - AR(2), interaction with two s
     par[i_term] <- rnorm(14)
     par[is_hyper] <- rnorm(3)
     x <- t(matrix(par[i_term], nrow = 2)) ## age varies fastest; one column per age
-    totals[[i]] <- f$fn(par) + logpost_ar_r(x = x, hyper = par[is_hyper], prior = prior)
+    totals[[i]] <- f[["fn"]](par) + logpost_ar_r(x = x, hyper = par[is_hyper], prior = prior)
   }
   expect_equal(totals, rep(totals[[1]], 5))
 })

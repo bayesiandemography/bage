@@ -69,8 +69,8 @@ test_that("RW2 AR trends and errors reconstruct constrained effects", {
 test_that("RW2 AR priors give finite TMB objectives with interaction constraints", {
   set.seed(2)
   data <- expand.grid(age = 1:3, time = 1:6)
-  data$popn <- rep(100, nrow(data))
-  data$deaths <- rpois(nrow(data), 10)
+  data[["popn"]] <- rep(100, nrow(data))
+  data[["deaths"]] <- rpois(nrow(data), 10)
   mod <- mod_pois(deaths ~ age * time, data = data, exposure = popn)
   for (formula in list(age:time ~ RW2_AR(),
                         age:time ~ RW2_AR(con = "by"),
@@ -88,8 +88,8 @@ test_that("RW2 AR priors give finite TMB objectives with interaction constraints
                         random = make_fit_random(mod_prior),
                         silent = TRUE)
     tryCatch({
-      expect_true(is.finite(f$fn()))
-      expect_true(all(is.finite(f$gr())))
+      expect_true(is.finite(f[["fn"]]()))
+      expect_true(all(is.finite(f[["gr"]]())))
     }, finally = TMB::FreeADFun(f))
   }
 })

@@ -1162,10 +1162,10 @@ test_that("'new_bage_prior_ar' works - AR interface", {
                            nm = "AR")
   expect_s3_class(obj, "bage_prior_ar")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 1L)
-  expect_identical(obj$const,
+  expect_identical(obj[["i_prior"]], 1L)
+  expect_identical(obj[["const"]],
                    c(shape1 = 5, shape2 = 5, min = -1, max = 1, scale = 1))
-  expect_identical(obj$specific, list(n_coef = 2L,
+  expect_identical(obj[["specific"]], list(n_coef = 2L,
                                       shape1 = 5,
                                       shape2 = 5,
                                       min = -1,
@@ -1188,14 +1188,14 @@ test_that("'new_bage_prior_ar' works - AR1 interface", {
                            nm = "AR1")
   expect_s3_class(obj, "bage_prior_ar")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 1L)
-  expect_identical(obj$const,
+  expect_identical(obj[["i_prior"]], 1L)
+  expect_identical(obj[["const"]],
                    c(shape1 = 5,
                      shape2 = 5,
                      min = 0.8,
                      max = 0.98,
                      scale = 1))
-  expect_identical(obj$specific,
+  expect_identical(obj[["specific"]],
                    list(n_coef = 1L,
                         shape1 = 5,
                         shape2 = 5,
@@ -1218,9 +1218,9 @@ test_that("'new_bage_prior_drwzero' works", {
                                 df = NULL)
   expect_s3_class(obj, "bage_prior_drwzero")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 27L)
+  expect_identical(obj[["i_prior"]], 27L)
   expect_null(obj[["const"]])
-  expect_identical(obj$specific, list(scale = 1,
+  expect_identical(obj[["specific"]], list(scale = 1,
                                       shape1 = 5,
                                       shape2 = 5,
                                       min = 0.8,
@@ -1242,9 +1242,9 @@ test_that("'new_bage_prior_drwrandom' works", {
                                   df = NULL)
   expect_s3_class(obj, "bage_prior_drwrandom")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 28L)
+  expect_identical(obj[["i_prior"]], 28L)
   expect_null(obj[["const"]])
-  expect_identical(obj$specific, list(scale = 1,
+  expect_identical(obj[["specific"]], list(scale = 1,
                                       sd = 1,
                                       shape1 = 5,
                                       shape2 = 5,
@@ -1267,9 +1267,9 @@ test_that("'new_bage_prior_drw2zero' works", {
                                  df = NULL)
   expect_s3_class(obj, "bage_prior_drw2zero")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 29L)
+  expect_identical(obj[["i_prior"]], 29L)
   expect_null(obj[["const"]])
-  expect_identical(obj$specific, list(scale = 1,
+  expect_identical(obj[["specific"]], list(scale = 1,
                                       sd_slope = 1,
                                       shape1 = 5,
                                       shape2 = 5,
@@ -1293,9 +1293,9 @@ test_that("'new_bage_prior_drw2random' works", {
                                    df = NULL)
   expect_s3_class(obj, "bage_prior_drw2random")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 30L)
+  expect_identical(obj[["i_prior"]], 30L)
   expect_null(obj[["const"]])
-  expect_identical(obj$specific, list(scale = 1,
+  expect_identical(obj[["specific"]], list(scale = 1,
                                       sd = 1,
                                       sd_slope = 1,
                                       shape1 = 5,
@@ -1311,9 +1311,9 @@ test_that("'new_bage_prior_known' works", {
     obj <- new_bage_prior_known(values = 1.0)
     expect_s3_class(obj, "bage_prior_known")
     expect_s3_class(obj, "bage_prior")
-    expect_identical(obj$i_prior, 0L)
-    expect_identical(obj$const, 0)
-    expect_identical(obj$specific, list(values = 1.0))
+    expect_identical(obj[["i_prior"]], 0L)
+    expect_identical(obj[["const"]], 0)
+    expect_identical(obj[["specific"]], list(values = 1.0))
 })
 
 test_that("'new_bage_prior_lin' works", {
@@ -1324,9 +1324,9 @@ test_that("'new_bage_prior_lin' works", {
                             con = "none")
   expect_s3_class(obj, "bage_prior_lin")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 2L)
-  expect_identical(obj$const, c(scale = 1, mean_slope = 0, sd_slope = 1))
-  expect_identical(obj$specific, list(scale = 1, mean_slope = 0, sd_slope = 1,
+  expect_identical(obj[["i_prior"]], 2L)
+  expect_identical(obj[["const"]], c(scale = 1, mean_slope = 0, sd_slope = 1))
+  expect_identical(obj[["specific"]], list(scale = 1, mean_slope = 0, sd_slope = 1,
                                       along = NULL, con = "none"))
 })
 
@@ -1344,8 +1344,8 @@ test_that("'new_bage_prior_linar' works - AR interface", {
                               nm = "Lin_AR")
   expect_s3_class(obj, "bage_prior_linar")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 3L)
-  expect_identical(obj$const,
+  expect_identical(obj[["i_prior"]], 3L)
+  expect_identical(obj[["const"]],
                    c(mean_slope = 0,
                      sd_slope = 1,
                      shape1 = 5,
@@ -1353,7 +1353,7 @@ test_that("'new_bage_prior_linar' works - AR interface", {
                      min = -1,
                      max = 1,
                      scale = 1))
-  expect_identical(obj$specific,
+  expect_identical(obj[["specific"]],
                    list(n_coef = 2L,
                         mean_slope = 0,
                         sd_slope = 1,
@@ -1381,15 +1381,15 @@ test_that("'new_bage_prior_linar' works - AR1 interface", {
                               nm = "Lin_AR1")
   expect_s3_class(obj, "bage_prior_linar")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 3L)
-  expect_identical(obj$const, c(mean_slope = 0,
+  expect_identical(obj[["i_prior"]], 3L)
+  expect_identical(obj[["const"]], c(mean_slope = 0,
                                 sd_slope = 1,
                                 shape1 = 5,
                                 shape2 = 5,
                                 min = 0.8,
                                 max = 0.98,
                                 scale = 1))
-  expect_identical(obj$specific,
+  expect_identical(obj[["specific"]],
                    list(n_coef = 1L,
                         mean_slope = 0,
                         sd_slope = 1,
@@ -1410,9 +1410,9 @@ test_that("'new_bage_prior_linex' works", {
                               con = "none")
   expect_s3_class(obj, "bage_prior_linex")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 17L)
-  expect_identical(obj$const, c(mean_slope = 0, sd_slope = 1))
-  expect_identical(obj$specific, list(mean_slope = 0, sd_slope = 1,
+  expect_identical(obj[["i_prior"]], 17L)
+  expect_identical(obj[["const"]], c(mean_slope = 0, sd_slope = 1))
+  expect_identical(obj[["specific"]], list(mean_slope = 0, sd_slope = 1,
                                       along = NULL, con = "none"))
 })
 
@@ -1420,18 +1420,18 @@ test_that("'new_bage_prior_norm' works", {
     obj <- new_bage_prior_norm(scale = 1)
     expect_s3_class(obj, "bage_prior_norm")
     expect_s3_class(obj, "bage_prior")
-    expect_identical(obj$i_prior, 4L)
-    expect_identical(obj$const, c(scale = 1.0))
-    expect_identical(obj$specific, list(scale = 1))
+    expect_identical(obj[["i_prior"]], 4L)
+    expect_identical(obj[["const"]], c(scale = 1.0))
+    expect_identical(obj[["specific"]], list(scale = 1))
 })
 
 test_that("'new_bage_prior_normfixed' works", {
     obj <- new_bage_prior_normfixed(sd = 1)
     expect_s3_class(obj, "bage_prior_normfixed")
     expect_s3_class(obj, "bage_prior")
-    expect_identical(obj$i_prior, 5L)
-    expect_identical(obj$const, c(sd = 1.0))
-    expect_identical(obj$specific, list(sd = 1))
+    expect_identical(obj[["i_prior"]], 5L)
+    expect_identical(obj[["const"]], c(sd = 1.0))
+    expect_identical(obj[["specific"]], list(sd = 1))
 })
 
 test_that("'RW_Seas' and 'RW2_Seas' work with valid inputs - df", {
@@ -1462,9 +1462,9 @@ test_that("'new_bage_prior_rwrandom' works", {
   obj <- new_bage_prior_rwrandom(scale = 1, sd = 1, along = NULL, con = "none", df = NULL)
   expect_s3_class(obj, "bage_prior_rwrandom")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 19L)
-  expect_null(obj$const)
-  expect_identical(obj$specific, list(scale = 1,
+  expect_identical(obj[["i_prior"]], 19L)
+  expect_null(obj[["const"]])
+  expect_identical(obj[["specific"]], list(scale = 1,
                                       sd = 1,
                                       along = NULL,
                                       con = "none",
@@ -1481,9 +1481,9 @@ test_that("'new_bage_prior_rwrandomseasfix' works", {
                                       df = NULL)
   expect_s3_class(obj, "bage_prior_rwrandomseasfix")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 20L)
-  expect_null(obj$const)
-  expect_identical(obj$specific, list(n_seas = 4,
+  expect_identical(obj[["i_prior"]], 20L)
+  expect_null(obj[["const"]])
+  expect_identical(obj[["specific"]], list(n_seas = 4,
                                       sd_seas = 1,
                                       scale = 1,
                                       sd = 1,
@@ -1503,9 +1503,9 @@ test_that("'new_bage_prior_rwrandomseasvary' works", {
                                          df = NULL)
   expect_s3_class(obj, "bage_prior_rwrandomseasvary")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 21L)
-  expect_null(obj$const)
-  expect_identical(obj$specific,
+  expect_identical(obj[["i_prior"]], 21L)
+  expect_null(obj[["const"]])
+  expect_identical(obj[["specific"]],
                    list(n_seas = 4,
                         scale_seas = 1,
                         sd_seas = 1,
@@ -1520,9 +1520,9 @@ test_that("'new_bage_prior_rwzero' works", {
   obj <- new_bage_prior_rwzero(scale = 1, along = NULL, con = "none", df = NULL)
   expect_s3_class(obj, "bage_prior_rwzero")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 6L)
-  expect_null(obj$const)
-  expect_identical(obj$specific, list(scale = 1,
+  expect_identical(obj[["i_prior"]], 6L)
+  expect_null(obj[["const"]])
+  expect_identical(obj[["specific"]], list(scale = 1,
                                       along = NULL,
                                       con = "none",
                                       df = NULL))
@@ -1537,9 +1537,9 @@ test_that("'new_bage_prior_rwzeroseasfix' works", {
                                       df = NULL)
   expect_s3_class(obj, "bage_prior_rwzeroseasfix")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 10L)
-  expect_null(obj$const)
-  expect_identical(obj$specific, list(n_seas = 4,
+  expect_identical(obj[["i_prior"]], 10L)
+  expect_null(obj[["const"]])
+  expect_identical(obj[["specific"]], list(n_seas = 4,
                                       sd_seas = 1,
                                       scale = 1,
                                       along = NULL,
@@ -1557,9 +1557,9 @@ test_that("'new_bage_prior_rwzeroseasvary' works", {
                                    df = NULL)
   expect_s3_class(obj, "bage_prior_rwzeroseasvary")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 11L)
-  expect_null(obj$const)
-  expect_identical(obj$specific,
+  expect_identical(obj[["i_prior"]], 11L)
+  expect_null(obj[["const"]])
+  expect_identical(obj[["specific"]],
                    list(n_seas = 4,
                         scale_seas = 1,
                         sd_seas = 1,
@@ -1576,9 +1576,9 @@ test_that("'new_bage_prior_rw2infant' works", {
                                   df = NULL)
   expect_s3_class(obj, "bage_prior_rw2infant")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 18L)
-  expect_null(obj$const)
-  expect_identical(obj$specific,
+  expect_identical(obj[["i_prior"]], 18L)
+  expect_null(obj[["const"]])
+  expect_identical(obj[["specific"]],
                    list(scale = 1,
                         sd_slope = 1,
                         along = NULL,
@@ -1590,9 +1590,9 @@ test_that("'new_bage_prior_rw2random' works", {
   obj <- new_bage_prior_rw2random(scale = 1, sd = 1, sd_slope = 1, along = NULL, con = "none", df = NULL)
   expect_s3_class(obj, "bage_prior_rw2random")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 22L)
-  expect_null(obj$const)
-  expect_identical(obj$specific,
+  expect_identical(obj[["i_prior"]], 22L)
+  expect_null(obj[["const"]])
+  expect_identical(obj[["specific"]],
                    list(scale = 1,
                         sd = 1,
                         sd_slope = 1,
@@ -1662,9 +1662,9 @@ test_that("'new_bage_prior_rw2randomar' works", {
                                     df = NULL)
   expect_s3_class(obj, "bage_prior_rw2randomar")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 37L)
-  expect_null(obj$const)
-  expect_identical(obj$specific,
+  expect_identical(obj[["i_prior"]], 37L)
+  expect_null(obj[["const"]])
+  expect_identical(obj[["specific"]],
                    list(scale_rw = 1,
                         sd = 1,
                         sd_slope = 1,
@@ -1691,9 +1691,9 @@ test_that("'new_bage_prior_rw2randomseasfix' works", {
                                          df = NULL)
   expect_s3_class(obj, "bage_prior_rw2randomseasfix")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 23L)
-  expect_null(obj$const)
-  expect_identical(obj$specific, list(n_seas = 4,
+  expect_identical(obj[["i_prior"]], 23L)
+  expect_null(obj[["const"]])
+  expect_identical(obj[["specific"]], list(n_seas = 4,
                                       sd_seas = 1,
                                       scale = 1,
                                       sd = 1,
@@ -1715,9 +1715,9 @@ test_that("'new_bage_prior_rw2randomseasvary' works", {
                                           df = NULL)
   expect_s3_class(obj, "bage_prior_rw2randomseasvary")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 24L)
-  expect_null(obj$const)
-  expect_identical(obj$specific, list(n_seas = 4,
+  expect_identical(obj[["i_prior"]], 24L)
+  expect_null(obj[["const"]])
+  expect_identical(obj[["specific"]], list(n_seas = 4,
                                       scale_seas = 1,
                                       sd_seas = 1,
                                       scale = 1,
@@ -1732,9 +1732,9 @@ test_that("'new_bage_prior_rw2zero' works", {
   obj <- new_bage_prior_rw2zero(scale = 1, sd_slope = 1, along = NULL, con = "none", df = NULL)
   expect_s3_class(obj, "bage_prior_rw2zero")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 7L)
-  expect_null(obj$const)
-  expect_identical(obj$specific,
+  expect_identical(obj[["i_prior"]], 7L)
+  expect_null(obj[["const"]])
+  expect_identical(obj[["specific"]],
                    list(scale = 1,
                         sd_slope = 1,
                         along = NULL,
@@ -1757,9 +1757,9 @@ test_that("'new_bage_prior_rw2zeroar' works", {
                                   df = NULL)
   expect_s3_class(obj, "bage_prior_rw2zeroar")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 38L)
-  expect_null(obj$const)
-  expect_identical(obj$specific,
+  expect_identical(obj[["i_prior"]], 38L)
+  expect_null(obj[["const"]])
+  expect_identical(obj[["specific"]],
                    list(scale_rw = 1,
                         sd_slope = 1,
                         n_coef = 2L,
@@ -1784,9 +1784,9 @@ test_that("'new_bage_prior_rw2zeroseasfix' works", {
                                        df = NULL)
   expect_s3_class(obj, "bage_prior_rw2zeroseasfix")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 12L)
-  expect_null(obj$const)
-  expect_identical(obj$specific, list(n_seas = 4,
+  expect_identical(obj[["i_prior"]], 12L)
+  expect_null(obj[["const"]])
+  expect_identical(obj[["specific"]], list(n_seas = 4,
                                       sd_seas = 1,
                                       scale = 1,
                                       sd_slope = 1,
@@ -1806,9 +1806,9 @@ test_that("'new_bage_prior_rw2zeroseasvary' works", {
                                         df = NULL)
   expect_s3_class(obj, "bage_prior_rw2zeroseasvary")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 13L)
-  expect_null(obj$const)
-  expect_identical(obj$specific, list(n_seas = 4,
+  expect_identical(obj[["i_prior"]], 13L)
+  expect_null(obj[["const"]])
+  expect_identical(obj[["specific"]], list(n_seas = 4,
                                       scale_seas = 1,
                                       sd_seas = 1,
                                       scale = 1,
@@ -1827,9 +1827,9 @@ test_that("'new_bage_prior_spline' works", {
                                con = "none")
   expect_s3_class(obj, "bage_prior_spline")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 8L)
-  expect_identical(obj$const, c(scale = 1, sd = 0.1, sd_slope = 0.2))
-  expect_identical(obj$specific,
+  expect_identical(obj[["i_prior"]], 8L)
+  expect_identical(obj[["const"]], c(scale = 1, sd = 0.1, sd_slope = 0.2))
+  expect_identical(obj[["specific"]],
                    list(n_comp = 10L, scale = 1, sd = 0.1, sd_slope = 0.2,
                         along = NULL, con = "none"))
 })
@@ -1842,9 +1842,9 @@ test_that("'new_bage_prior_svd' works", {
                             indep = TRUE)
   expect_s3_class(obj, "bage_prior_svd")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 9L)
-  expect_identical(obj$const, 0)
-  expect_identical(obj$specific,
+  expect_identical(obj[["i_prior"]], 9L)
+  expect_identical(obj[["const"]], 0)
+  expect_identical(obj[["specific"]],
                    list(ssvd = HMD,
                         v = NULL,
                         nm_ssvd = "HMD",
@@ -1857,9 +1857,9 @@ test_that("'new_bage_prior_svd' works", {
                             indep = FALSE)
   expect_s3_class(obj, "bage_prior_svd")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 9L)
-  expect_identical(obj$const, 0)
-  expect_identical(obj$specific,
+  expect_identical(obj[["i_prior"]], 9L)
+  expect_identical(obj[["const"]], 0)
+  expect_identical(obj[["specific"]],
                    list(ssvd = HMD,
                         v = "v2025",
                         nm_ssvd = "HMD",
@@ -1883,14 +1883,14 @@ test_that("'new_bage_prior_svd_ar' works", {
                                nm = "SVD_AR")
   expect_s3_class(obj, "bage_prior_svd_ar")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 14L)
-  expect_identical(obj$const,
+  expect_identical(obj[["i_prior"]], 14L)
+  expect_identical(obj[["const"]],
                    c(shape1 = 5,
                      shape2 = 5,
                      min = -1,
                      max = 1,
                      scale = 1))
-  expect_identical(obj$specific,
+  expect_identical(obj[["specific"]],
                    list(ssvd = HMD,
                         v = NULL,
                         nm_ssvd = "HMD",
@@ -1920,14 +1920,14 @@ test_that("'new_bage_prior_svd_ar' works", {
                                nm = "SVD_AR1")
   expect_s3_class(obj, "bage_prior_svd_ar")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 14L)
-  expect_identical(obj$const,
+  expect_identical(obj[["i_prior"]], 14L)
+  expect_identical(obj[["const"]],
                    c(shape1 = 5,
                      shape2 = 5,
                      min = 0.8,
                      max = 0.98,
                      scale = 0.5))
-  expect_identical(obj$specific,
+  expect_identical(obj[["specific"]],
                    list(ssvd = HMD,
                         v = "v2025",
                         nm_ssvd = "HMD",
@@ -1960,9 +1960,9 @@ test_that("'new_bage_prior_svd_drwrandom' works", {
                                       df = NULL)
   expect_s3_class(obj, "bage_prior_svd_drwrandom")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 33L)
+  expect_identical(obj[["i_prior"]], 33L)
   expect_null(obj[["const"]])
-  expect_identical(obj$specific,
+  expect_identical(obj[["specific"]],
                    list(ssvd = HMD,
                         v = "v2025",
                         nm_ssvd = "HMD",
@@ -1994,9 +1994,9 @@ test_that("'new_bage_prior_svd_drwzero' works", {
                                       df = NULL)
   expect_s3_class(obj, "bage_prior_svd_drwzero")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 31L)
+  expect_identical(obj[["i_prior"]], 31L)
   expect_null(obj[["const"]])
-  expect_identical(obj$specific,
+  expect_identical(obj[["specific"]],
                    list(ssvd = HMD,
                         v = "v2025",
                         nm_ssvd = "HMD",
@@ -2029,9 +2029,9 @@ test_that("'new_bage_prior_svd_drw2random' works", {
                                        df = NULL)
   expect_s3_class(obj, "bage_prior_svd_drw2random")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 34L)
+  expect_identical(obj[["i_prior"]], 34L)
   expect_null(obj[["const"]])
-  expect_identical(obj$specific,
+  expect_identical(obj[["specific"]],
                    list(ssvd = HMD,
                         v = "v2025",
                         nm_ssvd = "HMD",
@@ -2065,9 +2065,9 @@ test_that("'new_bage_prior_svd_drw2zero' works", {
                                      df = NULL)
   expect_s3_class(obj, "bage_prior_svd_drw2zero")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 32L)
+  expect_identical(obj[["i_prior"]], 32L)
   expect_null(obj[["const"]])
-  expect_identical(obj$specific,
+  expect_identical(obj[["specific"]],
                    list(ssvd = HMD,
                         v = "v2025",
                         nm_ssvd = "HMD",
@@ -2096,12 +2096,12 @@ test_that("'new_bage_prior_svd_lin' works", {
                                 con = "none")
   expect_s3_class(obj, "bage_prior_svd_lin")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 36L)
-  expect_identical(obj$const,
+  expect_identical(obj[["i_prior"]], 36L)
+  expect_identical(obj[["const"]],
                    c(scale = 1,
                      mean_slope = 0,
                      sd_slope = 1))
-  expect_identical(obj$specific,
+  expect_identical(obj[["specific"]],
                    list(ssvd = HMD,
                         v = "v2025",
                         nm_ssvd = "HMD",
@@ -2125,11 +2125,11 @@ test_that("'new_bage_prior_svd_linex' works", {
                                   con = "none")
   expect_s3_class(obj, "bage_prior_svd_linex")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 35L)
-  expect_identical(obj$const,
+  expect_identical(obj[["i_prior"]], 35L)
+  expect_identical(obj[["const"]],
                    c(mean_slope = 0,
                      sd_slope = 1))
-  expect_identical(obj$specific,
+  expect_identical(obj[["specific"]],
                    list(ssvd = HMD,
                         v = "v2025",
                         nm_ssvd = "HMD",
@@ -2153,9 +2153,9 @@ test_that("'new_bage_prior_svd_rwrandom' works", {
                                      df = NULL)
   expect_s3_class(obj, "bage_prior_svd_rwrandom")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 25L)
-  expect_null(obj$const)
-  expect_identical(obj$specific,
+  expect_identical(obj[["i_prior"]], 25L)
+  expect_null(obj[["const"]])
+  expect_identical(obj[["specific"]],
                    list(ssvd = HMD,
                         v = "v2025",
                         nm_ssvd = "HMD",
@@ -2179,9 +2179,9 @@ test_that("'new_bage_prior_svd_rwzero' works", {
                                    df = NULL)
   expect_s3_class(obj, "bage_prior_svd_rwzero")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 15L)
-  expect_null(obj$const)
-  expect_identical(obj$specific,
+  expect_identical(obj[["i_prior"]], 15L)
+  expect_null(obj[["const"]])
+  expect_identical(obj[["specific"]],
                    list(ssvd = HMD,
                         v = NULL,
                         nm_ssvd = "HMD",
@@ -2206,9 +2206,9 @@ test_that("'new_bage_prior_svd_rw2random' works", {
                                       df = NULL)
   expect_s3_class(obj, "bage_prior_svd_rw2random")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 26L)
-  expect_null(obj$const)
-  expect_identical(obj$specific,
+  expect_identical(obj[["i_prior"]], 26L)
+  expect_null(obj[["const"]])
+  expect_identical(obj[["specific"]],
                    list(ssvd = HMD,
                         v = NULL,
                         nm_ssvd = "HMD",
@@ -2234,9 +2234,9 @@ test_that("'new_bage_prior_svd_rw2zero' works", {
                                     df = NULL)
   expect_s3_class(obj, "bage_prior_svd_rw2zero")
   expect_s3_class(obj, "bage_prior")
-  expect_identical(obj$i_prior, 16L)
-  expect_null(obj$const)
-  expect_identical(obj$specific,
+  expect_identical(obj[["i_prior"]], 16L)
+  expect_null(obj[["const"]])
+  expect_identical(obj[["specific"]],
                    list(ssvd = HMD,
                         v = "v2025",
                         nm_ssvd = "HMD",

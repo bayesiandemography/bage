@@ -67,10 +67,10 @@ ssvd <- function(data) {
     cli::cli_abort(c("{.arg data} does not have expected variables.",
                      i = "{.arg data} has variables {.val {nms_data}}."))
   ## 'version'
-  check_na(x = data$version, nm_x = "version")
+  check_na(x = data[["version"]], nm_x = "version")
   ## 'type'
-  check_na(x = data$type, nm_x = "type")
-  is_valid_type <- data$type %in% type_valid
+  check_na(x = data[["type"]], nm_x = "type")
+  is_valid_type <- data[["type"]] %in% type_valid
   i_invalid_type <- match(FALSE, is_valid_type, nomatch = 0L)
   if (i_invalid_type > 0L) 
     cli::cli_abort(c("{.var type} has invalid category.",
@@ -92,11 +92,11 @@ ssvd <- function(data) {
       cli::cli_abort("Element {i_na_val} of {.var {nm}} has NA.")
   }
   ## 'labels_sexgender' is NULL iff 'type' is "total"
-  is_lsg_null <- vapply(data$labels_sexgender, is.null, TRUE)
-  is_total <- data$type == "total"
+  is_lsg_null <- vapply(data[["labels_sexgender"]], is.null, TRUE)
+  is_total <- data[["type"]] == "total"
   i_neq_lsg_total <- match(FALSE, is_lsg_null == is_total, nomatch = 0L)
   if (i_neq_lsg_total > 0L) {
-    val_type <- data$type[[i_neq_lsg_total]]
+    val_type <- data[["type"]][[i_neq_lsg_total]]
     val_lsg <- if (is_lsg_null[[i_neq_lsg_total]]) "NULL" else "non-NULL"
     cli::cli_abort(c("{.var type} and {.var labels_sexgender} are inconsistent.",
                      i = "Element {i_neq_lsg_total} of {.var type} is {.val {val_type}}.",
@@ -104,8 +104,8 @@ ssvd <- function(data) {
   }
   ## if 'labels_sexgender' non-NULL, then length of element
   ## equals length of element of 'labels_age'
-  len_age <- lengths(data$labels_age)
-  len_sg <- lengths(data$labels_sexgender)
+  len_age <- lengths(data[["labels_age"]])
+  len_sg <- lengths(data[["labels_sexgender"]])
   is_neq_age_sg <- (len_age != len_sg) & !is_lsg_null
   i_neq_age_sg <- match(TRUE, is_neq_age_sg, nomatch = 0L)
   if (i_neq_age_sg > 0L) {
@@ -116,30 +116,30 @@ ssvd <- function(data) {
                      i = "Element {i_neq_age_sg} of {.var labels_sexgender} has length {val_sg}."))
   }
   ## elements of 'offset' are lists of vectors, or a single NA
-  is_na_offset <- vapply(data$offset,
+  is_na_offset <- vapply(data[["offset"]],
                          function(x) is.atomic(x) && length(x) == 1L && anyNA(x),
                          TRUE)
   i_na_offset <- match(TRUE, is_na_offset, nomatch = 0L)
   if (i_na_offset > 0L)
     cli::cli_abort("Element {i_na_offset} of {.var offset} has NA.")
-  is_list_offset <- vapply(data$offset, is.list, TRUE)
+  is_list_offset <- vapply(data[["offset"]], is.list, TRUE)
   i_nonlist_offset <- match(FALSE, is_list_offset, nomatch = 0L)
   if (i_nonlist_offset > 0L) {
-    cls_offset <- class(data$offset[[i_nonlist_offset]])
+    cls_offset <- class(data[["offset"]][[i_nonlist_offset]])
     cli::cli_abort(c("Element {i_nonlist_offset} of {.var offset} is not a list.",
                      i = "Element {i_nonlist_offset} has class {.cls {cls_offset}}."))
   }
   ## 'matrix' consists of sparse matrices
-  is_mat <- vapply(data$matrix, methods::is, TRUE, "sparseMatrix")
+  is_mat <- vapply(data[["matrix"]], methods::is, TRUE, "sparseMatrix")
   i_nonmat <- match(FALSE, is_mat, nomatch = 0L)
   if (i_nonmat > 0L)
     cli::cli_abort(c("Element {i_nonmat} of {.var matrix} is not a sparse matrix.",
                      i = "Element {i_nonmat} has class {.cls {class(data$matrix[[i_nonmat]])}}."))
   ## elements of 'matrix' have 'n_comp' columns if type is "total" or "joint"
   ## and 2 * 'n_comp' columns if type is "indep"
-  ncol_matrix <- vapply(data$matrix, ncol, 1L)
-  is_joint <- data$type == "joint"
-  is_indep <- data$type == "indep"
+  ncol_matrix <- vapply(data[["matrix"]], ncol, 1L)
+  is_joint <- data[["type"]] == "joint"
+  is_indep <- data[["type"]] == "indep"
   is_total_joint <- is_total | is_joint
   ncol_total_joint_1 <- ncol_matrix[is_total_joint][[1L]]
   ncol_expected <- ifelse(is_indep, 2L * ncol_total_joint_1, ncol_total_joint_1)
@@ -157,38 +157,38 @@ ssvd <- function(data) {
   ## Element r is the offset for the first r components.
   ## When type is "indep", the list still has length n_comp.
   n_comp <- ncol_total_joint_1
-  n_offset <- lengths(data$offset)
+  n_offset <- lengths(data[["offset"]])
   is_n_offset <- n_offset == n_comp
   i_n_offset <- match(FALSE, is_n_offset, nomatch = 0L)
   if (i_n_offset > 0L) {
     val_n_offset <- n_offset[[i_n_offset]]
-    val_type <- data$type[[i_n_offset]]
+    val_type <- data[["type"]][[i_n_offset]]
     cli::cli_abort(c("Element {i_n_offset} of {.var offset} does not have one vector per component.",
                      i = "Element {i_n_offset} has length {val_n_offset}.",
                      i = "Element {i_n_offset} has type {.val {val_type}}.",
                      i = "Number of components: {n_comp}."))
   }
   ## components of 'offset' have no NA
-  has_na_comp <- lapply(data$offset, function(offset) vapply(offset, anyNA, TRUE))
+  has_na_comp <- lapply(data[["offset"]], function(offset) vapply(offset, anyNA, TRUE))
   i_na_comp <- match(TRUE, vapply(has_na_comp, any, TRUE), nomatch = 0L)
   if (i_na_comp > 0L) {
     r_na_comp <- match(TRUE, has_na_comp[[i_na_comp]], nomatch = 0L)
     cli::cli_abort("Component {r_na_comp} of element {i_na_comp} of {.var offset} has NA.")
   }
   ## components of 'offset' are numeric vectors
-  is_num_vec <- lapply(data$offset,
+  is_num_vec <- lapply(data[["offset"]],
                        function(offset) vapply(offset,
                                                function(x) is.numeric(x) && is.null(dim(x)),
                                                TRUE))
   i_nonnum <- match(FALSE, vapply(is_num_vec, all, TRUE), nomatch = 0L)
   if (i_nonnum > 0L) {
     r_nonnum <- match(FALSE, is_num_vec[[i_nonnum]], nomatch = 0L)
-    cls_comp <- class(data$offset[[i_nonnum]][[r_nonnum]])
+    cls_comp <- class(data[["offset"]][[i_nonnum]][[r_nonnum]])
     cli::cli_abort(c("Component {r_nonnum} of element {i_nonnum} of {.var offset} is not a numeric vector.",
                      i = "Component {r_nonnum} has class {.cls {cls_comp}}."))
   }
   ## each component has the same length as 'labels_age'
-  len_comp <- lapply(data$offset, lengths)
+  len_comp <- lapply(data[["offset"]], lengths)
   is_len_age <- mapply(function(len, n_age) all(len == n_age),
                        len_comp,
                        len_age)
@@ -203,7 +203,7 @@ ssvd <- function(data) {
                                "of {.var offset} has length {val_off}.")))
   }
   ## each component has length nrow(matrix)
-  nrow_matrix <- vapply(data$matrix, nrow, 1L)
+  nrow_matrix <- vapply(data[["matrix"]], nrow, 1L)
   is_len_nrow <- mapply(function(len, n_row) all(len == n_row),
                         len_comp,
                         nrow_matrix)
@@ -218,13 +218,13 @@ ssvd <- function(data) {
                                "of {.var offset} has length {val_off}.")))
   }
   ## elements of 'matrix' have rownames
-  rn_matrix <- lapply(data$matrix, rownames)
+  rn_matrix <- lapply(data[["matrix"]], rownames)
   is_rn_null <- vapply(rn_matrix, is.null, TRUE)
   i_rn_null <- match(TRUE, is_rn_null, nomatch = 0L)
   if (i_rn_null > 0L)
     cli::cli_abort("Element {i_rn_null} of {.var matrix} does not have rownames.")
   ## components of 'offset' have names
-  nm_comp <- lapply(data$offset, function(offset) lapply(offset, names))
+  nm_comp <- lapply(data[["offset"]], function(offset) lapply(offset, names))
   is_nm_null <- vapply(nm_comp,
                        function(nms) any(vapply(nms, is.null, TRUE)),
                        TRUE)

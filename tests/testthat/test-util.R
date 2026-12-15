@@ -137,17 +137,17 @@ test_that("'make_const_rw' uses Inf for df when df is NULL", {
 
 test_that("'df_innov' returns Inf when df is NULL or absent", {
   prior <- RW()
-  prior$specific$df <- NULL
+  prior[["specific"]][["df"]] <- NULL
   expect_identical(df_innov(prior), Inf)
-  prior$specific["df"] <- list(NULL)
+  prior[["specific"]]["df"] <- list(NULL)
   expect_identical(df_innov(prior), Inf)
 })
 
 test_that("'df_innov' returns df when supplied", {
   prior <- RW()
-  prior$specific$df <- 4
+  prior[["specific"]][["df"]] <- 4
   expect_identical(df_innov(prior), 4)
-  prior$specific$df <- Inf
+  prior[["specific"]][["df"]] <- Inf
   expect_identical(df_innov(prior), Inf)
 })
 
@@ -159,7 +159,7 @@ test_that("'nm_sd_innov' works", {
   expect_identical(nm_sd_innov(RW(df = 4)), "scale")
   expect_identical(nm_sd_innov(RW(df = Inf)), "scale")
   prior <- RW()
-  prior$specific$df <- NULL
+  prior[["specific"]][["df"]] <- NULL
   expect_identical(nm_sd_innov(prior), "sd")
 })
 
@@ -398,7 +398,7 @@ test_that("draw_true_given_obs_pois_skellam_approx does not return NA/NaN/Inf in
   )
   for (p in params) {
     ans <- draw_true_given_obs_pois_skellam_approx(
-      y_obs = p$y, lambda = p$lam, m = p$m, window_sd = 6L, p0_thresh = 0.02
+      y_obs = p[["y"]], lambda = p[["lam"]], m = p[["m"]], window_sd = 6L, p0_thresh = 0.02
     )
     expect_true(is.finite(ans))
     expect_gte(ans, 0L)
@@ -442,7 +442,7 @@ test_that("'draw_true_given_obs_pois_skellam_approx' non-degenerate typical case
   denom <- lambda + 2 * m
   mu_post  <- lambda + (lambda / denom) * (y_obs - lambda)
   var_post <- (lambda * 2 * m) / denom
-  sd_post  <- sqrt(max(var_post, .Machine$double.eps))
+  sd_post  <- sqrt(max(var_post, .Machine[["double.eps"]]))
   expect_true(all(out >= 0))
   expect_true(median(out) >= mu_post - 2 * sd_post &&
               median(out) <= mu_post + 2 * sd_post)
@@ -552,7 +552,7 @@ test_that("'draw_true_given_obs_pois_skellam_exact' - no NA/NaN/Inf returned for
   )
   for (p in params) {
     ans <- draw_true_given_obs_pois_skellam_exact(
-      y_obs = p$y, lambda = p$lam, m = p$m, window_sd = 8L
+      y_obs = p[["y"]], lambda = p[["lam"]], m = p[["m"]], window_sd = 8L
     )
     expect_true(is.finite(ans))
     expect_gte(ans, 0L)
@@ -682,7 +682,7 @@ test_that("'eval_prior_rhs' evaluates in supplied environment", {
   assign("my_s", 0.3, envir = env)
   ans <- eval_prior_rhs(rhs = quote(RW(s = my_s)), env = env)
   expect_s3_class(ans, "bage_prior_rwrandom")
-  expect_identical(ans$specific$scale, 0.3)
+  expect_identical(ans[["specific"]][["scale"]], 0.3)
 })
 
 

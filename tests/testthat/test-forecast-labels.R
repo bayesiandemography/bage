@@ -3,8 +3,8 @@ forecast_label_fixture <- function() {
   data <- expand.grid(age = 1:3, region = c("a", "b"), time = 2020:2022,
                       KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE)
   data <- subset(data, !(age == 3 & region == "b"))
-  data$y <- 10L
-  data$exposure <- 100
+  data[["y"]] <- 10L
+  data[["exposure"]] <- 100
   data
 }
 
@@ -12,7 +12,7 @@ forecast_label_reference <- function(data, labels, keys) {
   cells <- tibble::as_tibble(unique(data[keys]))
   vctrs::vec_rbind(!!!lapply(seq_along(labels), function(i) {
     ans <- cells
-    ans$time <- labels[i]
+    ans[["time"]] <- labels[i]
     ans
   }))
 }
@@ -37,8 +37,8 @@ test_that("forecast labels preserve complete cell/year keys across grid shapes",
       expect_equal(nrow(obtained), n_cell * n_year)
       expect_equal(anyDuplicated(obtained[names(reference)]), 0L)
       expect_identical(names(obtained), names(data))
-      expect_identical(obtained$y, rep(NA_integer_, nrow(reference)))
-      expect_identical(obtained$exposure, rep(NA_real_, nrow(reference)))
+      expect_identical(obtained[["y"]], rep(NA_integer_, nrow(reference)))
+      expect_identical(obtained[["exposure"]], rep(NA_real_, nrow(reference)))
     }
   }
 })
@@ -67,24 +67,24 @@ test_that("forecast labels preserve supported classes and covariate alignment", 
                        Date = function(x) as.Date(paste0(x, "-01-01")),
                        POSIXct = function(x) as.POSIXct(paste0(x, "-01-01"), tz = "UTC"),
                        POSIXlt = function(x) as.POSIXlt(paste0(x, "-01-01"), tz = "UTC"))
-    data$time <- convert(data$time)
-    data$region <- factor(data$region, levels = c("b", "a", "unused"))
-    data$income <- data$age * 3 + as.integer(data$region)
-    data$group <- factor(ifelse(data$age == 1, "low", "high"))
+    data[["time"]] <- convert(data[["time"]])
+    data[["region"]] <- factor(data[["region"]], levels = c("b", "a", "unused"))
+    data[["income"]] <- data[["age"]] * 3 + as.integer(data[["region"]])
+    data[["group"]] <- factor(ifelse(data[["age"]] == 1, "low", "high"))
     mod <- mod_pois(y ~ age * region + time, data = data, exposure = exposure) |>
       set_covariates(~ income + group)
     labels <- convert(2023:2025)
     obtained <- make_data_forecast_labels(mod, labels)
     reference <- forecast_label_reference(data, labels, c("age", "region"))
-    if (is.factor(data$time))
-      reference$time <- factor(reference$time,
-                               levels = union(levels(data$time), levels(labels)))
+    if (is.factor(data[["time"]]))
+      reference[["time"]] <- factor(reference[["time"]],
+                               levels = union(levels(data[["time"]]), levels(labels)))
     expect_identical(obtained[names(reference)], reference)
-    expect_identical(obtained$income,
-                     obtained$age * 3 + as.integer(obtained$region))
-    expect_identical(obtained$group,
-                     factor(ifelse(obtained$age == 1, "low", "high")))
-    expect_identical(levels(obtained$region), levels(data$region))
+    expect_identical(obtained[["income"]],
+                     obtained[["age"]] * 3 + as.integer(obtained[["region"]]))
+    expect_identical(obtained[["group"]],
+                     factor(ifelse(obtained[["age"]] == 1, "low", "high")))
+    expect_identical(levels(obtained[["region"]]), levels(data[["region"]]))
   }
 })
 
@@ -110,7 +110,7 @@ test_that("invalid forecast labels fail before constructing cells", {
     expect_error(make_data_forecast_labels(mod, labels), "already present")
   for (labels in list(list(2023), matrix(2023), TRUE))
     expect_error(make_data_forecast_labels(mod, labels), "must be a")
-  mod$data$time <- as.Date(paste0(mod$data$time, "-01-01"))
+  mod[["data"]][["time"]] <- as.Date(paste0(mod[["data"]][["time"]], "-01-01"))
   expect_error(make_data_forecast_labels(mod, list(2023)), "must be a")
   expect_error(make_data_forecast_labels(mod, 2023), "combine")
 })
@@ -118,7 +118,7 @@ test_that("invalid forecast labels fail before constructing cells", {
 test_that("public labels and independently supplied newdata give identical forecasts", {
   set.seed(403)
   data <- forecast_label_fixture()
-  data$income <- data$age * 2 + match(data$region, c("a", "b"))
+  data[["income"]] <- data[["age"]] * 2 + match(data[["region"]], c("a", "b"))
   mod <- mod_pois(y ~ age * region + time, data = data, exposure = exposure) |>
     set_n_draw(10) |>
     set_covariates(~ income) |>
@@ -141,5 +141,5 @@ test_that("large numeric labels are not coerced to missing integers", {
   data <- forecast_label_fixture()
   mod <- mod_pois(y ~ age * region + time, data = data, exposure = exposure)
   obtained <- make_data_forecast_labels(mod, "2147483648")
-  expect_identical(obtained$time, rep(2147483648, 5L))
+  expect_identical(obtained[["time"]], rep(2147483648, 5L))
 })

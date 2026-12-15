@@ -17,11 +17,11 @@ log_dinnov_r <- function(x, sd, df) {
 ## or 'logpost_rwzero' in TMB. 'x' is a matrix of free
 ## parameters, with one column per series.
 logpost_rw_r <- function(x, hyper, prior) {
-  specific <- prior$specific
+  specific <- prior[["specific"]]
   df <- df_innov(prior)
   log_sd <- hyper[[1L]]
   sd <- exp(log_sd)
-  ans <- stats::dnorm(sd, mean = 0, sd = specific$scale, log = TRUE) + log_sd
+  ans <- stats::dnorm(sd, mean = 0, sd = specific[["scale"]], log = TRUE) + log_sd
   is_zero <- is.null(specific[["sd"]])
   for (i in seq_len(ncol(x))) {
     series <- x[, i]
@@ -29,7 +29,7 @@ logpost_rw_r <- function(x, hyper, prior) {
       ans <- ans + sum(log_dinnov_r(diff(c(0, series)), sd = sd, df = df))
     }
     else {
-      ans <- ans + stats::dnorm(series[[1L]], sd = specific$sd, log = TRUE)
+      ans <- ans + stats::dnorm(series[[1L]], sd = specific[["sd"]], log = TRUE)
       ans <- ans + sum(log_dinnov_r(diff(series), sd = sd, df = df))
     }
   }
@@ -41,22 +41,22 @@ logpost_rw_r <- function(x, hyper, prior) {
 ## parameters, with one column per series. Also used for
 ## 'Sp()', which applies 'logpost_rw2random' to spline coefficients.
 logpost_rw2_r <- function(x, hyper, prior) {
-  specific <- prior$specific
+  specific <- prior[["specific"]]
   df <- df_innov(prior)
   log_sd <- hyper[[1L]]
   sd <- exp(log_sd)
-  ans <- stats::dnorm(sd, mean = 0, sd = specific$scale, log = TRUE) + log_sd
+  ans <- stats::dnorm(sd, mean = 0, sd = specific[["scale"]], log = TRUE) + log_sd
   is_zero <- is.null(specific[["sd"]])
   for (i in seq_len(ncol(x))) {
     series <- x[, i]
     if (is_zero) {
-      ans <- ans + stats::dnorm(series[[1L]], sd = specific$sd_slope, log = TRUE)
+      ans <- ans + stats::dnorm(series[[1L]], sd = specific[["sd_slope"]], log = TRUE)
       innov <- diff(c(0, series), differences = 2L)
     }
     else {
-      ans <- ans + stats::dnorm(series[[1L]], sd = specific$sd, log = TRUE)
+      ans <- ans + stats::dnorm(series[[1L]], sd = specific[["sd"]], log = TRUE)
       ans <- ans + stats::dnorm(series[[2L]] - series[[1L]],
-                                sd = specific$sd_slope,
+                                sd = specific[["sd_slope"]],
                                 log = TRUE)
       innov <- diff(series, differences = 2L)
     }
@@ -71,10 +71,10 @@ logpost_rw2_r <- function(x, hyper, prior) {
 ## 'n_series' is the number of series, with series varying fastest
 ## in the free parameters.
 expect_tmb_matches_r <- function(mod, term, n_series, logpost_r = logpost_rw_r) {
-  prior <- mod$priors[[term]]
+  prior <- mod[["priors"]][[term]]
   f <- make_obj_no_data(mod)
   on.exit(TMB::FreeADFun(f))
-  par <- f$par
+  par <- f[["par"]]
   terms_effectfree <- make_terms_effectfree(mod)
   is_effect <- names(par) == "effectfree"
   i_term <- which(is_effect)[terms_effectfree == term]
@@ -84,7 +84,7 @@ expect_tmb_matches_r <- function(mod, term, n_series, logpost_r = logpost_rw_r) 
     par[i_term] <- rnorm(length(i_term))
     par[is_hyper] <- rnorm(sum(is_hyper))
     x <- t(matrix(par[i_term], nrow = n_series))
-    totals[[i]] <- f$fn(par) + logpost_r(x = x, hyper = par[is_hyper], prior = prior)
+    totals[[i]] <- f[["fn"]](par) + logpost_r(x = x, hyper = par[is_hyper], prior = prior)
   }
   expect_equal(totals, rep(totals[[1]], 5))
 }
@@ -113,8 +113,8 @@ test_that("RW prior with t innovations in TMB matches R - zero, main effect", {
 test_that("RW prior with t innovations in TMB matches R - random, interaction", {
   set.seed(0)
   data <- expand.grid(age = 1:3, time = 1:6)
-  data$popn <- 100
-  data$deaths <- NA_real_
+  data[["popn"]] <- 100
+  data[["deaths"]] <- NA_real_
   mod <- mod_pois(deaths ~ age:time, data = data, exposure = popn) |>
     set_prior(`(Intercept)` ~ NFix()) |>
     set_prior(age:time ~ RW(df = 5))
@@ -141,9 +141,9 @@ test_that("RW prior with df = Inf gives same TMB objective as default", {
   f_null <- make_obj_no_data(mod_null)
   f_inf <- make_obj_no_data(mod_inf)
   on.exit({TMB::FreeADFun(f_null); TMB::FreeADFun(f_inf)})
-  par <- f_null$par
+  par <- f_null[["par"]]
   par[] <- rnorm(length(par))
-  expect_equal(f_inf$fn(par), f_null$fn(par))
+  expect_equal(f_inf[["fn"]](par), f_null[["fn"]](par))
 })
 
 
@@ -153,8 +153,8 @@ test_that("SVD_RW prior with t innovations in TMB matches R", {
   set.seed(0)
   data <- expand.grid(age = poputils::age_labels(type = "lt", max = 60),
                       time = 1:5)
-  data$popn <- 100
-  data$deaths <- NA_real_
+  data[["popn"]] <- 100
+  data[["deaths"]] <- NA_real_
   mod <- mod_pois(deaths ~ age:time, data = data, exposure = popn) |>
     set_prior(`(Intercept)` ~ NFix()) |>
     set_prior(age:time ~ SVD_RW(HMD, n_comp = 2, df = 4))
@@ -187,8 +187,8 @@ test_that("RW2 prior with t innovations in TMB matches R - zero, main effect", {
 test_that("RW2 prior with t innovations in TMB matches R - random, interaction", {
   set.seed(0)
   data <- expand.grid(age = 1:3, time = 1:6)
-  data$popn <- 100
-  data$deaths <- NA_real_
+  data[["popn"]] <- 100
+  data[["deaths"]] <- NA_real_
   mod <- mod_pois(deaths ~ age:time, data = data, exposure = popn) |>
     set_prior(`(Intercept)` ~ NFix()) |>
     set_prior(age:time ~ RW2(df = 5))
@@ -213,8 +213,8 @@ test_that("SVD_RW2 prior with t innovations in TMB matches R", {
   set.seed(0)
   data <- expand.grid(age = poputils::age_labels(type = "lt", max = 60),
                       time = 1:5)
-  data$popn <- 100
-  data$deaths <- NA_real_
+  data[["popn"]] <- 100
+  data[["deaths"]] <- NA_real_
   mod <- mod_pois(deaths ~ age:time, data = data, exposure = popn) |>
     set_prior(`(Intercept)` ~ NFix()) |>
     set_prior(age:time ~ SVD_RW2(HMD, n_comp = 2, df = 4))
@@ -275,8 +275,8 @@ expect_seas_df_change <- function(mod_normal, mod_t, term, n_series, n_diff) {
 test_that("RW_Seas prior with t innovations in TMB matches R", {
   set.seed(0)
   data <- expand.grid(age = 1:2, time = 1:10)
-  data$popn <- 100
-  data$deaths <- NA_real_
+  data[["popn"]] <- 100
+  data[["deaths"]] <- NA_real_
   for (s_seas in c(0, 1)) {
     for (sd in c(1, 0)) {
       mod_normal <- mod_pois(deaths ~ age:time, data = data, exposure = popn) |>
@@ -292,8 +292,8 @@ test_that("RW_Seas prior with t innovations in TMB matches R", {
 test_that("RW2_Seas prior with t innovations in TMB matches R", {
   set.seed(0)
   data <- expand.grid(age = 1:2, time = 1:10)
-  data$popn <- 100
-  data$deaths <- NA_real_
+  data[["popn"]] <- 100
+  data[["deaths"]] <- NA_real_
   for (s_seas in c(0, 1)) {
     for (sd in c(1, 0)) {
       mod_normal <- mod_pois(deaths ~ age:time, data = data, exposure = popn) |>
@@ -390,8 +390,8 @@ expect_tmb_matches_r_rw2ar <- function(mod, term, n_series) {
 test_that("RW2_AR prior in TMB matches R - random", {
   set.seed(0)
   data <- expand.grid(age = 1:2, time = 1:8)
-  data$popn <- 100
-  data$deaths <- NA_real_
+  data[["popn"]] <- 100
+  data[["deaths"]] <- NA_real_
   mod <- mod_pois(deaths ~ age:time, data = data, exposure = popn) |>
     set_prior(`(Intercept)` ~ NFix()) |>
     set_prior(age:time ~ RW2_AR(sd = 0.5, sd_slope = 0.3))
@@ -401,8 +401,8 @@ test_that("RW2_AR prior in TMB matches R - random", {
 test_that("RW2_AR prior in TMB matches R - zero", {
   set.seed(0)
   data <- expand.grid(age = 1:2, time = 1:8)
-  data$popn <- 100
-  data$deaths <- NA_real_
+  data[["popn"]] <- 100
+  data[["deaths"]] <- NA_real_
   mod <- mod_pois(deaths ~ age:time, data = data, exposure = popn) |>
     set_prior(`(Intercept)` ~ NFix()) |>
     set_prior(age:time ~ RW2_AR(sd = 0, sd_slope = 0.3))
@@ -414,8 +414,8 @@ test_that("RW2_AR prior in TMB matches R - zero", {
 test_that("RW2_AR prior with t innovations in TMB matches R", {
   set.seed(0)
   data <- expand.grid(age = 1:2, time = 1:8)
-  data$popn <- 100
-  data$deaths <- NA_real_
+  data[["popn"]] <- 100
+  data[["deaths"]] <- NA_real_
   mod <- mod_pois(deaths ~ age:time, data = data, exposure = popn) |>
     set_prior(`(Intercept)` ~ NFix()) |>
     set_prior(age:time ~ RW2_AR(sd = 0.5, sd_slope = 0.3, df = 3))
@@ -472,8 +472,8 @@ test_that("RW2_Infant prior in TMB matches R", {
   set.seed(0)
   data <- expand.grid(age = poputils::age_labels(type = "single", max = 10),
                       sex = c("f", "m"))
-  data$popn <- 100
-  data$deaths <- NA_real_
+  data[["popn"]] <- 100
+  data[["deaths"]] <- NA_real_
   for (df in list(NULL, 3, 1)) {
     mod <- mod_pois(deaths ~ age, data = data, exposure = popn) |>
       set_prior(`(Intercept)` ~ NFix())
@@ -570,10 +570,10 @@ logpost_drw2_r <- function(x, hyper, prior) {
 test_that("DRW prior in TMB matches R", {
   set.seed(0)
   data <- expand.grid(age = 1:3, time = 1:7)
-  data$popn <- 100
-  data$deaths <- NA_real_
+  data[["popn"]] <- 100
+  data[["deaths"]] <- NA_real_
   for (df in list(NULL, 3, 1)) {
-    mod <- mod_pois(deaths ~ time, data = data[data$age == 1L, ], exposure = popn) |>
+    mod <- mod_pois(deaths ~ time, data = data[data[["age"]] == 1L, ], exposure = popn) |>
       set_prior(`(Intercept)` ~ NFix())
     mod <- set_prior(mod, time ~ DRW(s = 0.7, sd = 0.5, df = df))
     expect_tmb_matches_r(mod, term = "time", n_series = 1L, logpost_r = logpost_drw_r)
@@ -589,10 +589,10 @@ test_that("DRW prior in TMB matches R", {
 test_that("DRW2 prior in TMB matches R", {
   set.seed(0)
   data <- expand.grid(age = 1:3, time = 1:7)
-  data$popn <- 100
-  data$deaths <- NA_real_
+  data[["popn"]] <- 100
+  data[["deaths"]] <- NA_real_
   for (df in list(NULL, 3, 1)) {
-    mod <- mod_pois(deaths ~ time, data = data[data$age == 1L, ], exposure = popn) |>
+    mod <- mod_pois(deaths ~ time, data = data[data[["age"]] == 1L, ], exposure = popn) |>
       set_prior(`(Intercept)` ~ NFix())
     mod <- set_prior(mod, time ~ DRW2(s = 0.7, sd = 0.5, sd_slope = 0.3, df = df))
     expect_tmb_matches_r(mod, term = "time", n_series = 1L, logpost_r = logpost_drw2_r)
@@ -609,8 +609,8 @@ test_that("SVD_DRW and SVD_DRW2 priors in TMB match R", {
   set.seed(0)
   data <- expand.grid(age = poputils::age_labels(type = "lt", max = 60),
                       time = 1:5)
-  data$popn <- 100
-  data$deaths <- NA_real_
+  data[["popn"]] <- 100
+  data[["deaths"]] <- NA_real_
   for (df in list(NULL, 4)) {
     mod <- mod_pois(deaths ~ age:time, data = data, exposure = popn) |>
       set_prior(`(Intercept)` ~ NFix())

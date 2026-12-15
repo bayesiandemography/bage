@@ -10,7 +10,7 @@ test_that("'get_from_comp_coef' works", {
   )
   expect_identical(get_from_comp_coef(components = components,
                                       term = "age"),
-                   components$.fitted[[7]])
+                   components[[".fitted"]][[7]])
   expect_error(get_from_comp_coef(components = components,
                                   term = "sex"),
                "Internal error")
@@ -27,7 +27,7 @@ test_that("'get_from_comp_effect' works", {
   )
   expect_identical(get_from_comp_effect(components = components,
                                         term = "age"),
-                   components$.fitted[1:5])
+                   components[[".fitted"]][1:5])
   expect_error(get_from_comp_effect(components = components,
                                     term = "sex"),
                "Internal error")
@@ -44,7 +44,7 @@ test_that("'get_from_comp_error' works", {
   )
   expect_identical(get_from_comp_error(components = components,
                                        term = "age"),
-                   components$.fitted[1:5])
+                   components[[".fitted"]][1:5])
   expect_error(get_from_comp_error(components = components,
                                    term = "sex"),
                "Internal error")
@@ -61,7 +61,7 @@ test_that("'get_from_comp_sd' works", {
   )
   expect_identical(get_from_comp_sd(components = components,
                                          term = "age"),
-                   components$.fitted[[6]])
+                   components[[".fitted"]][[6]])
   expect_error(get_from_comp_sd(components = components,
                                      term = "sex"),
                "internal error")
@@ -76,7 +76,7 @@ test_that("'get_from_comp_sd' finds 'scale'", {
   )
   expect_identical(get_from_comp_sd(components = components,
                                     term = "age"),
-                   components$.fitted[[7]])
+                   components[[".fitted"]][[7]])
 })
 
 test_that("'get_from_comp_sd' throws internal error if both 'sd' and 'scale'", {
@@ -102,7 +102,7 @@ test_that("'get_from_comp_sd_ar' works", {
   )
   expect_identical(get_from_comp_sd_ar(components = components,
                                        term = "age"),
-                   components$.fitted[[7]])
+                   components[[".fitted"]][[7]])
   expect_error(get_from_comp_sd_ar(components = components,
                                    term = "sex"),
                "Internal error")
@@ -119,7 +119,7 @@ test_that("'get_from_comp_sd_rw' works", {
   )
   expect_identical(get_from_comp_sd_rw(components = components,
                                        term = "age"),
-                   components$.fitted[[8]])
+                   components[[".fitted"]][[8]])
   expect_error(get_from_comp_sd_rw(components = components,
                                    term = "sex"),
                "internal error")
@@ -134,8 +134,8 @@ test_that("'get_from_comp_sd_rw' works with 'scale_rw'", {
   )
   expect_identical(get_from_comp_sd_rw(components = components,
                                        term = "age"),
-                   components$.fitted[[6]])
-  components$level[[7]] <- "sd_rw"
+                   components[[".fitted"]][[6]])
+  components[["level"]][[7]] <- "sd_rw"
   expect_error(get_from_comp_sd_rw(components = components,
                                    term = "age"),
                "More than one value")
@@ -152,7 +152,7 @@ test_that("'get_from_comp_sd_seas' works", {
   )
   expect_identical(get_from_comp_sd_seas(components = components,
                                          term = "age"),
-                   components$.fitted[[7]])
+                   components[[".fitted"]][[7]])
   expect_error(get_from_comp_sd_seas(components = components,
                                      term = "sex"),
                "Internal error")
@@ -167,7 +167,7 @@ test_that("'get_from_comp_season' works", {
   )
   expect_identical(get_from_comp_season(components = components,
                                         term = "time"),
-                   components$.fitted[6:10])
+                   components[[".fitted"]][6:10])
   expect_error(get_from_comp_season(components = components,
                                     term = "sex"),
                "Internal error")
@@ -182,7 +182,7 @@ test_that("'get_from_comp_slope' works", {
   )
   expect_identical(get_from_comp_slope(components = components,
                                        term = "time"),
-                   components$.fitted[7])
+                   components[[".fitted"]][7])
   expect_error(get_from_comp_slope(components = components,
                                    term = "sex"),
                "Internal error")
@@ -197,7 +197,7 @@ test_that("'get_from_comp_svd' works", {
   )
   expect_identical(get_from_comp_svd(components = components,
                                      term = "age"),
-                   components$.fitted[6:8])
+                   components[[".fitted"]][6:8])
   expect_error(get_from_comp_svd(components = components,
                                  term = "sex"),
                "Internal error")
@@ -212,7 +212,7 @@ test_that("'get_from_comp_trend' works", {
   )
   expect_identical(get_from_comp_trend(components = components,
                                         term = "time"),
-                   components$.fitted[11:15])
+                   components[[".fitted"]][11:15])
   expect_error(get_from_comp_trend(components = components,
                                     term = "sex"),
                "Internal error")

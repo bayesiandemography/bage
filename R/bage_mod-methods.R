@@ -144,7 +144,7 @@ augment.bage_mod <- function(x,
   check_old_version(x = x, nm_x = "x")
   is_fitted <- is_fitted(x)
   rows <- rlang::enquo(rows)
-  data <- x$data
+  data <- x[["data"]]
   rows <- make_rows(rows = rows, data = data)
   check_flag(x = quiet, nm_x = "quiet")
   check_has_no_dots(...)
@@ -364,7 +364,7 @@ components.bage_mod <- function(object,
   else {
     if (!quiet)
       cli::cli_alert_info("Model not fitted, so values drawn straight from prior distribution.")
-    n_draw <- object$n_draw
+    n_draw <- object[["n_draw"]]
     ans <- draw_vals_components_unfitted(mod = object, n_sim = n_draw)
   }
   ans <- append_implied_comp(components = ans, mod = object)
@@ -419,7 +419,7 @@ computations <- function(object) {
 computations.bage_mod <- function(object) {
   check_old_version(x = object, nm_x = "object")
   if (is_fitted(object))
-    object$computations
+    object[["computations"]]
   else {
     cli::cli_alert_warning("Model not fitted.")
     NULL
@@ -526,13 +526,13 @@ dispersion.bage_mod <- function(object,
                               "{.fun dispersion} for details."))
   if (has_disp) {
     if (is_fitted) {
-      ans <- object$draws_disp
+      ans <- object[["draws_disp"]]
       ans <- matrix(ans, nrow = 1L)
       ans <- rvec::rvec_dbl(ans)
     }
     else {
-      n_draw <- object$n_draw
-      seed_components <- object$seed_components
+      n_draw <- object[["n_draw"]]
+      seed_components <- object[["seed_components"]]
       seed_restore <- make_seed()
       set.seed(seed_components)
       ans <- draw_vals_disp(object, n_sim = n_draw)
@@ -540,8 +540,8 @@ dispersion.bage_mod <- function(object,
     }
     if (is_norm && original_scale) {
       scale <- make_norm_scale(object)
-      outcome_sd <- scale$outcome_sd
-      offset_mean <- scale$offset_mean
+      outcome_sd <- scale[["outcome_sd"]]
+      offset_mean <- scale[["offset_mean"]]
       ans <- sqrt(offset_mean) * outcome_sd * ans
     }
   }
@@ -823,13 +823,13 @@ draw_vals_augment_fitted <- function(mod, rows, quiet) {
 #' @export
 draw_vals_augment_fitted.bage_mod <- function(mod, rows, quiet) {
   ## extract values
-  data <- mod$data
-  dimnames_terms <- mod$dimnames_terms
-  outcome <- mod$outcome
-  offset <- mod$offset
-  seed_augment <- mod$seed_augment
-  confidential <- mod$confidential
-  datamod <- mod$datamod
+  data <- mod[["data"]]
+  dimnames_terms <- mod[["dimnames_terms"]]
+  outcome <- mod[["outcome"]]
+  offset <- mod[["offset"]]
+  seed_augment <- mod[["seed_augment"]]
+  confidential <- mod[["confidential"]]
+  datamod <- mod[["datamod"]]
   nm_distn <- nm_distn(mod)
   disp <- get_disp(mod)
   nm_outcome_data <- get_nm_outcome_data(mod)
@@ -845,7 +845,7 @@ draw_vals_augment_fitted.bage_mod <- function(mod, rows, quiet) {
     outcome <- outcome[rows]
     offset <- offset[rows]
     datamod <- subset_datamod_rows(datamod = datamod, rows = rows)
-    mod$datamod <- datamod
+    mod[["datamod"]] <- datamod
   }
   linpred <- make_linpred_from_components(mod = mod,
                                           components = components,
@@ -860,11 +860,11 @@ draw_vals_augment_fitted.bage_mod <- function(mod, rows, quiet) {
   has_disp <- has_disp(mod)
   user_specified_offset <- user_specified_offset(mod)
   ## create return object, possibly including '.observed'
-  ans <- mod$data
+  ans <- mod[["data"]]
   if (!is.null(rows))
     ans <- ans[rows, , drop = FALSE]
   if (user_specified_offset)
-    ans$.observed <- outcome / offset
+    ans[[".observed"]] <- outcome / offset
   ## draw values for outcome and offset, where necessary
   if (has_confidential) {
     expected_obs <- make_expected_obs(mod = mod,
@@ -903,15 +903,15 @@ draw_vals_augment_fitted.bage_mod <- function(mod, rows, quiet) {
                                    disp = disp)
   ## derive '.fitted' and, in models with dispersion, '.expected'
   if (has_disp) {
-    ans$.fitted <- draw_fitted_given_outcome(mod = mod,
+    ans[[".fitted"]] <- draw_fitted_given_outcome(mod = mod,
                                              outcome = outcome,
                                              offset = offset,
                                              expected = expected,
                                              disp = disp)
-    ans$.expected <- expected
+    ans[[".expected"]] <- expected
   }
   else
-    ans$.fitted <- expected
+    ans[[".fitted"]] <- expected
   ## restore seed
   set.seed(seed_restore) ## set randomly-generated seed, to restore randomness
   ## assemble and return answer
@@ -950,11 +950,11 @@ draw_vals_augment_fitted.bage_mod <- function(mod, rows, quiet) {
 #' @export
 draw_vals_augment_fitted.bage_mod_norm <- function(mod, rows, quiet) {
   ## extract values
-  data <- mod$data
-  outcome <- mod$outcome
-  offset <- mod$offset
-  seed_augment <- mod$seed_augment
-  datamod <- mod$datamod
+  data <- mod[["data"]]
+  outcome <- mod[["outcome"]]
+  offset <- mod[["offset"]]
+  seed_augment <- mod[["seed_augment"]]
+  datamod <- mod[["datamod"]]
   nm_distn <- nm_distn(mod)
   disp <- get_disp(mod)
   ## prepare seeds
@@ -966,7 +966,7 @@ draw_vals_augment_fitted.bage_mod_norm <- function(mod, rows, quiet) {
     outcome <- outcome[rows]
     offset <- offset[rows]
     datamod <- subset_datamod_rows(datamod = datamod, rows = rows)
-    mod$datamod <- datamod
+    mod[["datamod"]] <- datamod
   }
   linpred <- make_linpred_from_stored_draws(mod = mod,
                                             point = FALSE,
@@ -980,7 +980,7 @@ draw_vals_augment_fitted.bage_mod_norm <- function(mod, rows, quiet) {
   expected_orig_scale <- fun_orig_scale_linpred(linpred)
   disp_orig_scale <- fun_orig_scale_disp(disp)
   ## create return object
-  ans <- mod$data
+  ans <- mod[["data"]]
   if (!is.null(rows))
     ans <- ans[rows, , drop = FALSE]
   ## draw values for outcome, where necessary
@@ -1005,7 +1005,7 @@ draw_vals_augment_fitted.bage_mod_norm <- function(mod, rows, quiet) {
   ## restore seed
   set.seed(seed_restore) ## set randomly-generated seed, to restore randomness
   ## derive '.fitted', on original scale
-  ans$.fitted <- expected_orig_scale
+  ans[[".fitted"]] <- expected_orig_scale
   ## assemble and return answer
   has_modified_outcome <- (has_datamod_outcome || has_missing_outcome)
   if (has_modified_outcome) {
@@ -1044,12 +1044,12 @@ draw_vals_augment_unfitted <- function(mod, rows, quiet) {
 #' @export
 draw_vals_augment_unfitted.bage_mod <- function(mod, rows, quiet) {
   ## extract values
-  data <- mod$data
-  offset <- mod$offset
-  seed_augment <- mod$seed_augment
-  confidential <- mod$confidential
-  datamod <- mod$datamod
-  dimnames_terms <- mod$dimnames_terms
+  data <- mod[["data"]]
+  offset <- mod[["offset"]]
+  seed_augment <- mod[["seed_augment"]]
+  confidential <- mod[["confidential"]]
+  datamod <- mod[["datamod"]]
+  dimnames_terms <- mod[["dimnames_terms"]]
   n_draw <- n_draw(mod)
   nm_distn <- nm_distn(mod)
   disp <- get_disp(mod)
@@ -1066,12 +1066,12 @@ draw_vals_augment_unfitted.bage_mod <- function(mod, rows, quiet) {
   has_datamod_outcome <- has_datamod_outcome(mod)
   has_datamod_offset <- has_datamod && !has_datamod_outcome
   has_disp <- has_disp(mod)
-  ans <- mod$data
+  ans <- mod[["data"]]
   if (!is.null(rows)) {
     offset <- offset[rows]
     ans <- ans[rows, , drop = FALSE]
     datamod <- subset_datamod_rows(datamod = datamod, rows = rows)
-    mod$datamod <- datamod
+    mod[["datamod"]] <- datamod
   }
   ## draw values for components
   components <- draw_vals_components_unfitted(mod = mod,
@@ -1085,8 +1085,8 @@ draw_vals_augment_unfitted.bage_mod <- function(mod, rows, quiet) {
   expected <- inv_transform(linpred)
   ## obtain values for 'fitted', and, in models with dispersion, 'disp'
   if (has_disp) {
-    is_disp <- components$component == "disp"
-    disp <- components$.fitted[is_disp]
+    is_disp <- components[["component"]] == "disp"
+    disp <- components[[".fitted"]][is_disp]
     fitted <- draw_fitted(nm_distn = nm_distn,
                           expected = expected,
                           disp = disp)
@@ -1160,10 +1160,10 @@ draw_vals_augment_unfitted.bage_mod <- function(mod, rows, quiet) {
   ## with dispersion, '.expected', and return
   user_specified_offset <- user_specified_offset(mod)
   if (user_specified_offset)
-    ans$.observed <- ans[[nm_outcome_data]] / ans[[nm_offset_data]]
-  ans$.fitted <- fitted
+    ans[[".observed"]] <- ans[[nm_outcome_data]] / ans[[nm_offset_data]]
+  ans[[".fitted"]] <- fitted
   if (has_disp)
-    ans$.expected <- expected
+    ans[[".expected"]] <- expected
   ans
 }
 
@@ -1174,12 +1174,12 @@ draw_vals_augment_unfitted.bage_mod <- function(mod, rows, quiet) {
 #' @export
 draw_vals_augment_unfitted.bage_mod_norm <- function(mod, rows, quiet) {
   ## extract values
-  data <- mod$data
-  offset <- mod$offset
-  seed_augment <- mod$seed_augment
-  datamod <- mod$datamod
-  dimnames_terms <- mod$dimnames_terms
-  n_draw <- mod$n_draw
+  data <- mod[["data"]]
+  offset <- mod[["offset"]]
+  seed_augment <- mod[["seed_augment"]]
+  datamod <- mod[["datamod"]]
+  dimnames_terms <- mod[["dimnames_terms"]]
+  n_draw <- mod[["n_draw"]]
   nm_distn <- nm_distn(mod)
   fun_orig_scale_linpred <- get_fun_orig_scale_linpred(mod)
   fun_orig_scale_disp <- get_fun_orig_scale_disp(mod)
@@ -1190,12 +1190,12 @@ draw_vals_augment_unfitted.bage_mod_norm <- function(mod, rows, quiet) {
   set.seed(seed_augment) ## set pre-determined seed
   ## prepare inputs
   has_datamod <- has_datamod(mod)
-  ans <- mod$data
+  ans <- mod[["data"]]
   if (!is.null(rows)) {
     offset <- offset[rows]
     ans <- ans[rows, , drop = FALSE]
     datamod <- subset_datamod_rows(datamod = datamod, rows = rows)
-    mod$datamod <- datamod
+    mod[["datamod"]] <- datamod
   }
   ## draw values for components
   components <- draw_vals_components_unfitted(mod = mod,
@@ -1208,8 +1208,8 @@ draw_vals_augment_unfitted.bage_mod_norm <- function(mod, rows, quiet) {
                                           rows = rows)
   ## obtain values for 'fitted', 'disp',
   ## and 'offset' on original scale
-  is_disp <- components$component == "disp"
-  disp <- components$.fitted[is_disp]
+  is_disp <- components[["component"]] == "disp"
+  disp <- components[[".fitted"]][is_disp]
   offset_orig_scale <- offset
   fitted_orig_scale <- fun_orig_scale_linpred(linpred)
   disp_orig_scale <- fun_orig_scale_disp(disp)
@@ -1252,7 +1252,7 @@ draw_vals_augment_unfitted.bage_mod_norm <- function(mod, rows, quiet) {
   ## restore seed
   set.seed(seed_restore) ## set randomly-generated seed, to restore randomness
   ## add '.fitted' and return answer
-  ans$.fitted <- fitted_orig_scale
+  ans[[".fitted"]] <- fitted_orig_scale
   ans
 }
 
@@ -1450,7 +1450,7 @@ fit.bage_mod <- function(object,
                          ...) {
   check_old_version(x = object, nm_x = "object")
   if (!is_outcome_in_data(object)) {
-    formula <- object$formula
+    formula <- object[["formula"]]
     nm_outcome_data <- get_nm_outcome_data(object)
     nms_data <- names(object[["data"]])
     cli::cli_abort(c("Outcome variable {.var {nm_outcome_data}} is not in {.arg data}.",
@@ -1715,12 +1715,12 @@ forecast.bage_mod <- function(object,
   check_old_version(x = object, nm_x = "object")
   nm_offset_data <- get_nm_offset_data(object)
   nm_offset_mod <- get_nm_offset_mod(object)
-  data_est <- object$data
-  priors <- object$priors
-  dn_terms_est <- object$dimnames_terms
-  var_time <- object$var_time
-  var_age <- object$var_age
-  var_sexgender <- object$var_sexgender
+  data_est <- object[["data"]]
+  priors <- object[["priors"]]
+  dn_terms_est <- object[["dimnames_terms"]]
+  var_time <- object[["var_time"]]
+  var_age <- object[["var_age"]]
+  var_sexgender <- object[["var_sexgender"]]
   output <- match.arg(output)
   check_flag(x = quiet, nm_x = "quiet")
   check_flag(x = include_estimates, nm_x = "include_estimates")
@@ -1755,11 +1755,11 @@ forecast.bage_mod <- function(object,
     labels <- unique(data_forecast[[var_time]])
   }
   warn_forecast_labels_not_next(labels = labels,
-                                time_est = object$data[[var_time]],
+                                time_est = object[["data"]][[var_time]],
                                 var_time = var_time,
                                 nm_arg = if (has_newdata) "newdata" else "labels")
   nms_data_forecast <- names(data_forecast)
-  seed_forecast_components <- object$seed_forecast_components
+  seed_forecast_components <- object[["seed_forecast_components"]]
   if (!quiet && is_not_testing_or_snapshot())
     cli::cli_progress_message("{.fun components} for future values...") # nocov
   seed_restore <- make_seed() ## create randomly-generated seed
@@ -1795,7 +1795,7 @@ forecast.bage_mod <- function(object,
                                                      rows = rows)
     if (!is.null(rows))
       data_forecast <- data_forecast[rows, , drop = FALSE]
-    seed_forecast_augment <- object$seed_forecast_augment
+    seed_forecast_augment <- object[["seed_forecast_augment"]]
     seed_restore <- make_seed() ## create randomly-generated seed
     set.seed(seed_forecast_augment) ## set pre-determined seed
     ans <- forecast_augment(mod = object,
@@ -1863,10 +1863,10 @@ forecast_augment.bage_mod <- function(mod,
                                       has_offset_forecast,
                                       has_newdata) {
   ## extract values
-  outcome_est <- mod$outcome
-  datamod <- mod$datamod
-  confidential <- mod$confidential
-  seed_augment <- mod$seed_augment
+  outcome_est <- mod[["outcome"]]
+  datamod <- mod[["datamod"]]
+  confidential <- mod[["confidential"]]
+  seed_augment <- mod[["seed_augment"]]
   nm_distn <- nm_distn(mod)
   nm_outcome_data <- get_nm_outcome_data(mod)
   nm_outcome_data_true <- paste0(".", nm_outcome_data)
@@ -1875,7 +1875,7 @@ forecast_augment.bage_mod <- function(mod,
   has_offset_est <- user_specified_offset(mod)
   has_disp <- has_disp(mod)
   inv_transform <- get_fun_inv_transform(mod)
-  var_time <- mod$var_time
+  var_time <- mod[["var_time"]]
   ## prepare inputs
   has_confidential <- has_confidential(mod)
   has_datamod_outcome <- has_datamod_outcome(mod)
@@ -1952,10 +1952,10 @@ forecast_augment.bage_mod <- function(mod,
   set.seed(seed_restore) ## set randomly-generated seed, to restore randomness
   ## finish object and return
   if (has_offset_est)
-    ans$.observed <- blank
-  ans$.fitted <- fitted
+    ans[[".observed"]] <- blank
+  ans[[".fitted"]] <- fitted
   if (has_disp)
-    ans$.expected <- expected
+    ans[[".expected"]] <- expected
   ans
 }
 
@@ -1970,16 +1970,16 @@ forecast_augment.bage_mod_norm <- function(mod,
                                            has_offset_forecast,
                                            has_newdata) {
   ## extract values
-  outcome_est <- mod$outcome
-  datamod <- mod$datamod
-  seed_augment <- mod$seed_augment
+  outcome_est <- mod[["outcome"]]
+  datamod <- mod[["datamod"]]
+  seed_augment <- mod[["seed_augment"]]
   nm_distn <- nm_distn(mod)
   nm_outcome_data <- get_nm_outcome_data(mod)
   nm_outcome_data_true <- paste0(".", nm_outcome_data)
   nm_offset_data <- get_nm_offset_data(mod)
   fun_orig_scale_linpred <- get_fun_orig_scale_linpred(mod)
   fun_orig_scale_disp <- get_fun_orig_scale_disp(mod)
-  var_time <- mod$var_time
+  var_time <- mod[["var_time"]]
   ## prepare inputs
   has_datamod_outcome <- has_datamod(mod)
   has_imputed_outcome_est <- anyNA(outcome_est)
@@ -2038,7 +2038,7 @@ forecast_augment.bage_mod_norm <- function(mod,
   ## restore seed
   set.seed(seed_restore) ## set randomly-generated seed, to restore randomness
   ## finish object and return
-  ans$.fitted <- fitted_orig_scale
+  ans[[".fitted"]] <- fitted_orig_scale
   ans
 }
 
@@ -2159,8 +2159,8 @@ get_fun_orig_scale_disp <- function(mod) {
 #' @export
 get_fun_orig_scale_disp.bage_mod_norm <- function(mod) {
     scale <- make_norm_scale(mod)
-    mean <- scale$offset_mean
-    sd <- scale$outcome_sd
+    mean <- scale[["offset_mean"]]
+    sd <- scale[["outcome_sd"]]
     function(x) sqrt(mean) * sd * x
 }
 
@@ -2188,8 +2188,8 @@ get_fun_orig_scale_linpred <- function(mod) {
 #' @export
 get_fun_orig_scale_linpred.bage_mod_norm <- function(mod) {
     scale <- make_norm_scale(mod)
-    mean <- scale$outcome_mean
-    sd <- scale$outcome_sd
+    mean <- scale[["outcome_mean"]]
+    sd <- scale[["outcome_sd"]]
     function(x) x * sd + mean
 }
 
@@ -2216,7 +2216,7 @@ get_fun_orig_scale_offset <- function(mod) {
 #' @export
 get_fun_orig_scale_offset.bage_mod_norm <- function(mod) {
     scale <- make_norm_scale(mod)
-    mean <- scale$offset_mean
+    mean <- scale[["offset_mean"]]
     function(x) x * mean
 }
 
@@ -2236,7 +2236,7 @@ get_nm_offset_data <- function(mod) {
 
 ## HAS_TESTS
 #' @export
-get_nm_offset_data.bage_mod <- function(mod) mod$nm_offset_data
+get_nm_offset_data.bage_mod <- function(mod) mod[["nm_offset_data"]]
 
 
 ## 'get_nm_offset_mod' --------------------------------------------------------
@@ -2285,7 +2285,7 @@ get_nm_outcome_data <- function(mod) {
 ## HAS_TESTS
 #' @export
 get_nm_outcome_data.bage_mod <- function(mod) {
-  formula <- mod$formula
+  formula <- mod[["formula"]]
   ans <- formula[[2L]]
   ans <- deparse1(ans)
   ans
@@ -2308,7 +2308,7 @@ has_confidential <- function(mod) {
 ## HAS_TESTS
 #' @export
 has_confidential.bage_mod <- function(mod) {
-  confidential <- mod$confidential
+  confidential <- mod[["confidential"]]
   !is.null(confidential)
 }
 
@@ -2329,7 +2329,7 @@ has_covariates <- function(mod) {
 ## HAS_TESTS
 #' @export
 has_covariates.bage_mod <- function(mod) {
-  formula_covariates <- mod$formula_covariates
+  formula_covariates <- mod[["formula_covariates"]]
   !is.null(formula_covariates)
 }
 
@@ -2350,7 +2350,7 @@ has_datamod <- function(mod) {
 ## HAS_TESTS
 #' @export
 has_datamod.bage_mod <- function(mod) {
-  datamod <- mod$datamod
+  datamod <- mod[["datamod"]]
   !is.null(datamod)
 }
 
@@ -2371,7 +2371,7 @@ has_datamod_outcome <- function(mod) {
 ## HAS_TESTS
 #' @export
 has_datamod_outcome.bage_mod <- function(mod) {
-  datamod <- mod$datamod
+  datamod <- mod[["datamod"]]
   inherits(datamod, "bage_datamod_outcome")
 }
 
@@ -2395,7 +2395,7 @@ has_datamod_param <- function(mod) {
 has_datamod_param.bage_mod <- function(mod) {
   has_datamod <- has_datamod(mod)
   if (has_datamod) {
-    datamod <- mod$datamod
+    datamod <- mod[["datamod"]]
     param <- make_datamod_param(datamod)
     length(param) > 0L
   }
@@ -2425,25 +2425,25 @@ has_disp <- function(mod) {
 ## HAS_TESTS
 #' @export
 has_disp.bage_mod_pois <- function(mod) {
-    mod$mean_disp > eps_disp()
+    mod[["mean_disp"]] > eps_disp()
 }
 
 ## HAS_TESTS
 #' @export
 has_disp.bage_mod_binom <- function(mod) {
-    mod$mean_disp > eps_disp()
+    mod[["mean_disp"]] > eps_disp()
 }
 
 ## HAS_TESTS
 #' @export
 has_disp.bage_mod_norm <- function(mod) {
-    mod$mean_disp > 0
+    mod[["mean_disp"]] > 0
 }
 
 ## HAS_TESTS
 #' @export
 has_disp.bage_mod <- function(mod) {
-    mod$mean_disp > 0
+    mod[["mean_disp"]] > 0
 }
 
 
@@ -2492,7 +2492,7 @@ is_fitted <- function(x) {
 ## HAS_TESTS
 #' @export
 is_fitted.bage_mod <- function(x)
-  !is.null(x$draws_effectfree)
+  !is.null(x[["draws_effectfree"]])
 
 
 ## 'is_outcome_in_data' -------------------------------------------------------
@@ -2518,7 +2518,7 @@ is_outcome_in_data <- function(mod) {
 ## HAS_TESTS
 #' @export
 is_outcome_in_data.bage_mod <- function(mod)
-  !is.null(mod$outcome)
+  !is.null(mod[["outcome"]])
 
 
 ## 'make_disp_obs' ------------------------------------------------------------
@@ -2542,7 +2542,7 @@ make_disp_obs <- function(mod, outcome) {
 ## HAS_TESTS
 #' @export
 make_disp_obs.bage_mod_pois <- function(mod, outcome) {
-  datamod <- mod$datamod
+  datamod <- mod[["datamod"]]
   if (inherits(datamod, "bage_datamod_exposure")) {
     disp <- get_datamod_disp(datamod)
     ans <- disp / (3 * disp + 1)
@@ -2598,7 +2598,7 @@ make_expected_obs <- function(mod, components, expected) {
 ## HAS_TESTS
 #' @export
 make_expected_obs.bage_mod_pois <- function(mod, components, expected) {
-  datamod <- mod$datamod
+  datamod <- mod[["datamod"]]
   if (is.null(datamod)) {
     ans <- expected
   }
@@ -2636,7 +2636,7 @@ make_expected_obs.bage_mod_pois <- function(mod, components, expected) {
 ## HAS_TESTS
 #' @export
 make_expected_obs.bage_mod_binom <- function(mod, components, expected) {
-  datamod <- mod$datamod
+  datamod <- mod[["datamod"]]
   if (is.null(datamod)) {
     expected
   }
@@ -2687,12 +2687,12 @@ make_i_lik.bage_mod <- function(mod) {
   ans <- make_i_lik_part(mod)
   has_datamod <- has_datamod(mod)
   if (has_datamod) {
-    datamod <- mod$datamod
+    datamod <- mod[["datamod"]]
     ans <- ans + make_i_lik_part(datamod)
   }
   has_confidential <- has_confidential(mod)
   if (has_confidential) {
-    confidential <- mod$confidential
+    confidential <- mod[["confidential"]]
     ans <- ans + make_i_lik_part(confidential)
   }
   ans
@@ -2767,7 +2767,7 @@ make_mod_coef <- function(mod, disp_fixed = NULL) {
   ans <- set_priors_known(mod = mod, prior_values = point_est)
   is_norm <- inherits(ans, "bage_mod_norm")
   if (!is_norm)
-    ans$mean_disp <- 0
+    ans[["mean_disp"]] <- 0
   if (!is.null(disp_fixed))
     ans[["disp_fixed"]] <- disp_fixed
   ans
@@ -2777,16 +2777,16 @@ make_mod_coef <- function(mod, disp_fixed = NULL) {
 #' @export
 make_mod_disp.bage_mod_pois <- function(mod) {
   nrow_max <- 10000L
-  n_term <- length(mod$dimnames_terms)
+  n_term <- length(mod[["dimnames_terms"]])
   use_term <- rep(c(TRUE, FALSE), times = c(1L, n_term - 1L))
   ans <- reduce_model_terms(mod = mod, use_term = use_term)
-  nrow_data <- nrow(mod$data)
+  nrow_data <- nrow(mod[["data"]])
   is_reduce_rows <- nrow_data > nrow_max
   if (is_reduce_rows) {
     rows <- sample(nrow_data, size = nrow_max)
-    ans$data <- ans$data[rows, , drop = FALSE]
-    ans$outcome <- ans$outcome[rows]
-    ans$offset <- ans$offset[rows]
+    ans[["data"]] <- ans[["data"]][rows, , drop = FALSE]
+    ans[["outcome"]] <- ans[["outcome"]][rows]
+    ans[["offset"]] <- ans[["offset"]][rows]
   }
   else
     rows <- NULL
@@ -2794,8 +2794,8 @@ make_mod_disp.bage_mod_pois <- function(mod) {
                                             point = TRUE,
                                             rows = rows)
   mu <- exp(linpred)
-  ans$offset <- ans$offset * mu
-  ans$nm_offset_data <- "offset_inner_outer"
+  ans[["offset"]] <- ans[["offset"]] * mu
+  ans[["nm_offset_data"]] <- "offset_inner_outer"
   ans <- remove_covariates(ans)
   ans
 }
@@ -2805,19 +2805,19 @@ make_mod_disp.bage_mod_pois <- function(mod) {
 make_mod_disp.bage_mod_binom <- function(mod) {
   nrow_max <- 10000L
   point_est <- make_point_est_effects(mod)
-  coef_fixed <- mod$point_coef_covariates
+  coef_fixed <- mod[["point_coef_covariates"]]
   i_intercept <- match("(Intercept)", names(point_est), nomatch = 0L)
   if (i_intercept > 0L)
     point_est <- point_est[-i_intercept]
   ans <- set_priors_known(mod = mod, prior_values = point_est)
-  nrow_data <- nrow(mod$data)
+  nrow_data <- nrow(mod[["data"]])
   if (nrow_data > nrow_max) {
     i_keep <- sample(nrow_data, size = nrow_max)
-    ans$data <- ans$data[i_keep, , drop = FALSE]
-    ans$outcome <- ans$outcome[i_keep]
-    ans$offset <- ans$offset[i_keep]
+    ans[["data"]] <- ans[["data"]][i_keep, , drop = FALSE]
+    ans[["outcome"]] <- ans[["outcome"]][i_keep]
+    ans[["offset"]] <- ans[["offset"]][i_keep]
   }
-  ans$nm_offset_data <- "offset_inner_outer"
+  ans[["nm_offset_data"]] <- "offset_inner_outer"
   if (!is.null(coef_fixed))
     ans[["coef_fixed"]] <- as.numeric(coef_fixed)
   ans
@@ -2828,27 +2828,27 @@ make_mod_disp.bage_mod_binom <- function(mod) {
 make_mod_disp.bage_mod_norm <- function(mod) {
   scale <- make_norm_scale(mod)
   nrow_max <- 10000L
-  n_term <- length(mod$dimnames_terms)
+  n_term <- length(mod[["dimnames_terms"]])
   use_term <- rep(c(TRUE, FALSE), times = c(1L, n_term - 1L))
   ans <- reduce_model_terms(mod = mod, use_term = use_term)
-  nrow_data <- nrow(mod$data)
+  nrow_data <- nrow(mod[["data"]])
   is_reduce_rows <- nrow_data > nrow_max
   if (is_reduce_rows) {
     rows <- sample(nrow_data, size = nrow_max)
-    ans$data <- ans$data[rows, , drop = FALSE]
-    ans$outcome <- ans$outcome[rows]
-    ans$offset <- ans$offset[rows]
+    ans[["data"]] <- ans[["data"]][rows, , drop = FALSE]
+    ans[["outcome"]] <- ans[["outcome"]][rows]
+    ans[["offset"]] <- ans[["offset"]][rows]
   }
   else
     rows <- NULL
   linpred <- make_linpred_from_stored_draws(mod = mod,
                                             point = TRUE,
                                             rows = rows)
-  outcome <- scale_norm_outcome(outcome = ans$outcome, scale = scale)
-  ans$outcome <- outcome - linpred
-  ans$offset <- scale_norm_offset(offset = ans$offset, scale = scale)
+  outcome <- scale_norm_outcome(outcome = ans[["outcome"]], scale = scale)
+  ans[["outcome"]] <- outcome - linpred
+  ans[["offset"]] <- scale_norm_offset(offset = ans[["offset"]], scale = scale)
   ans[["stored_scale"]] <- scale
-  ans$nm_offset_data <- "offset_inner_outer"
+  ans[["nm_offset_data"]] <- "offset_inner_outer"
   ans <- remove_covariates(ans)
   ans
 }
@@ -2874,7 +2874,7 @@ make_mod_inner <- function(mod, use_term) {
 make_mod_inner.bage_mod <- function(mod, use_term) {
   ans <- reduce_model_terms(mod = mod, use_term = use_term)
   ans <- remove_covariates(ans)
-  ans$mean_disp <- 0
+  ans[["mean_disp"]] <- 0
   ans
 }
 
@@ -2884,8 +2884,8 @@ make_mod_inner.bage_mod_norm <- function(mod, use_term) {
   scale <- make_norm_scale(mod)
   ans <- reduce_model_terms(mod = mod, use_term = use_term)
   ans <- remove_covariates(ans)
-  ans$outcome <- scale_norm_outcome(outcome = ans$outcome, scale = scale)
-  ans$offset <- scale_norm_offset(offset = ans$offset, scale = scale)
+  ans[["outcome"]] <- scale_norm_outcome(outcome = ans[["outcome"]], scale = scale)
+  ans[["offset"]] <- scale_norm_offset(offset = ans[["offset"]], scale = scale)
   ans[["stored_scale"]] <- scale
   ans
 }
@@ -2917,9 +2917,9 @@ make_mod_outer.bage_mod_pois <- function(mod, mod_inner, use_term) {
   mu_inner <- exp(linpred_inner)
   use_term <- !use_term
   ans <- reduce_model_terms(mod = mod, use_term = use_term)
-  ans$offset <- ans$offset * mu_inner
-  ans$nm_offset_data <- "offset_inner_outer"
-  ans$mean_disp <- 0
+  ans[["offset"]] <- ans[["offset"]] * mu_inner
+  ans[["nm_offset_data"]] <- "offset_inner_outer"
+  ans[["mean_disp"]] <- 0
   ans
 }
 
@@ -2928,7 +2928,7 @@ make_mod_outer.bage_mod_pois <- function(mod, mod_inner, use_term) {
 make_mod_outer.bage_mod_binom <- function(mod, mod_inner, use_term) {
   point_est_inner <- make_point_est_effects(mod_inner)
   ans <- set_priors_known(mod = mod, prior_values = point_est_inner)
-  ans$mean_disp <- 0
+  ans[["mean_disp"]] <- 0
   ans
 }
 
@@ -2941,9 +2941,9 @@ make_mod_outer.bage_mod_norm <- function(mod, mod_inner, use_term) {
                                                   rows = NULL)
   use_term <- !use_term
   ans <- reduce_model_terms(mod = mod, use_term = use_term)
-  outcome <- scale_norm_outcome(outcome = ans$outcome, scale = scale)
-  ans$outcome <- outcome - linpred_inner
-  ans$offset <- scale_norm_offset(offset = ans$offset, scale = scale)
+  outcome <- scale_norm_outcome(outcome = ans[["outcome"]], scale = scale)
+  ans[["outcome"]] <- outcome - linpred_inner
+  ans[["offset"]] <- scale_norm_offset(offset = ans[["offset"]], scale = scale)
   ans[["stored_scale"]] <- scale
   ans
 }
@@ -2967,7 +2967,7 @@ make_sd_obs <- function(mod) {
 ## HAS_TESTS
 #' @export
 make_sd_obs.bage_mod <- function(mod) {
-  datamod <- mod$datamod
+  datamod <- mod[["datamod"]]
   if (inherits(datamod, "bage_datamod_noise"))
     get_datamod_sd(datamod)
   else
@@ -3039,7 +3039,7 @@ model_descr.bage_mod_norm <- function(mod) "normal"
 #' n_draw(mod)
 #' @export
 n_draw.bage_mod <- function(x) {
-  x$n_draw
+  x[["n_draw"]]
 }
 
 
@@ -3139,26 +3139,26 @@ print.bage_mod <- function(x, ...) {
   check_old_version(x = x, nm_x = "x")
   nchar_offset <- 10L
   ## calculations
-  formula <- x$formula
-  priors <- x$priors
-  n_draw <- x$n_draw
-  data <- x$data
+  formula <- x[["formula"]]
+  priors <- x[["priors"]]
+  n_draw <- x[["n_draw"]]
+  data <- x[["data"]]
   nm_offset_data <- get_nm_offset_data(x)
-  var_age <- x$var_age
-  var_sexgender <- x$var_sexgender
-  var_time <- x$var_time
+  var_age <- x[["var_age"]]
+  var_sexgender <- x[["var_sexgender"]]
+  var_time <- x[["var_time"]]
   has_covariates <- has_covariates(x)
   if (has_covariates)
-    formula_covariates <- x$formula_covariates
+    formula_covariates <- x[["formula_covariates"]]
   has_datamod <- has_datamod(x)
   if (has_datamod)
-    datamod <- x$datamod
+    datamod <- x[["datamod"]]
   has_confidential <- has_confidential(x)
   if (has_confidential)
-    confidential <- x$confidential
-  vars_inner <- x$vars_inner
-  optimizer <- x$optimizer
-  computations <- x$computations
+    confidential <- x[["confidential"]]
+  vars_inner <- x[["vars_inner"]]
+  optimizer <- x[["optimizer"]]
+  computations <- x[["computations"]]
   is_fitted <- is_fitted(x)
   str_title <- sprintf("    ------ %s %s model ------",
                        if (is_fitted) "Fitted" else "Unfitted",
@@ -3193,11 +3193,11 @@ print.bage_mod <- function(x, ...) {
   }
   terms <- tidy(x)
   terms <- as.data.frame(terms)
-  terms$along[is.na(terms$along)] <- "-"
+  terms[["along"]][is.na(terms[["along"]])] <- "-"
   if (is_fitted) {
-    is_na_std_dev <- is.na(terms$std_dev)
-    terms$std_dev <- sprintf("%0.2f", terms$std_dev)
-    terms$std_dev[is_na_std_dev] <- "-"
+    is_na_std_dev <- is.na(terms[["std_dev"]])
+    terms[["std_dev"]] <- sprintf("%0.2f", terms[["std_dev"]])
+    terms[["std_dev"]][is_na_std_dev] <- "-"
   }
   settings <- data.frame(n_draw = n_draw)
   for (nm in c("var_time", "var_age", "var_sexgender")) {
@@ -3218,10 +3218,10 @@ print.bage_mod <- function(x, ...) {
                       data.frame(method = "inner-outer"))
   if (is_fitted) {
     computations <- as.data.frame(computations)
-    computations$time_total <- sprintf("%0.2f", computations$time_total)
-    computations$time_max <- sprintf("%0.2f",computations$time_max)
-    computations$time_draw <- sprintf("%0.2f",computations$time_draw)
-    computations$message <- paste0("  ", computations$message)
+    computations[["time_total"]] <- sprintf("%0.2f", computations[["time_total"]])
+    computations[["time_max"]] <- sprintf("%0.2f",computations[["time_max"]])
+    computations[["time_draw"]] <- sprintf("%0.2f",computations[["time_draw"]])
+    computations[["message"]] <- paste0("  ", computations[["message"]])
   }
   is_inner_outer <- is_fitted && !is.null(vars_inner)
   ## printing
@@ -3248,7 +3248,7 @@ print.bage_mod <- function(x, ...) {
   if (has_covariates)
     cat(sprintf(" covariates: %s\n\n", deparse1(formula_covariates)))
   if (has_disp(x))
-    cat(sprintf(" disp: mean = %s\n\n", x$mean_disp))
+    cat(sprintf(" disp: mean = %s\n\n", x[["mean_disp"]]))
   print(settings, row.names = FALSE)
   if (is_fitted) {
     cat("\n")
@@ -3436,11 +3436,11 @@ replicate_data.bage_mod_pois <- function(x, condition_on = NULL, n = 19) {
   }
   check_n(n = n, nm_n = "n")
   check_is_fitted(x = x, nm_x = "x")
-  data <- x$data
-  outcome <- x$outcome
-  offset <- x$offset
-  datamod <- x$datamod
-  confidential <- x$confidential
+  data <- x[["data"]]
+  outcome <- x[["outcome"]]
+  offset <- x[["offset"]]
+  datamod <- x[["datamod"]]
+  confidential <- x[["confidential"]]
   nm_distn <- nm_distn(x)
   has_datamod <- has_datamod(x)
   has_datamod_outcome <- has_datamod_outcome(x)
@@ -3453,13 +3453,13 @@ replicate_data.bage_mod_pois <- function(x, condition_on = NULL, n = 19) {
     components <- components(x)
   augment <- augment(x, quiet = TRUE)
   if (has_disp) {
-    expected <- augment$.expected
+    expected <- augment[[".expected"]]
     disp <- get_disp(x)
   }
   else 
-    expected <- augment$.fitted
+    expected <- augment[[".fitted"]]
   if (condition_on == "fitted")
-    fitted <- augment$.fitted
+    fitted <- augment[[".fitted"]]
   else if (condition_on == "expected")
     fitted <- draw_fitted(nm_distn = "pois",
                           expected = expected,
@@ -3512,11 +3512,11 @@ replicate_data.bage_mod_binom <- function(x, condition_on = NULL, n = 19) {
   }
   check_n(n = n, nm_n = "n")
   check_is_fitted(x = x, nm_x = "x")
-  data <- x$data
-  outcome <- x$outcome
-  offset <- x$offset
-  datamod <- x$datamod
-  confidential <- x$confidential
+  data <- x[["data"]]
+  outcome <- x[["outcome"]]
+  offset <- x[["offset"]]
+  datamod <- x[["datamod"]]
+  confidential <- x[["confidential"]]
   has_datamod <- has_datamod(x)
   has_confidential <- has_confidential(x)
   nm_outcome_data <- get_nm_outcome_data(x)
@@ -3527,13 +3527,13 @@ replicate_data.bage_mod_binom <- function(x, condition_on = NULL, n = 19) {
     components <- components(x)
   augment <- augment(x, quiet = TRUE)
   if (has_disp) {
-    expected <- augment$.expected
+    expected <- augment[[".expected"]]
     disp <- get_disp(x)
   }
   else 
-    expected <- augment$.fitted
+    expected <- augment[[".fitted"]]
   if (condition_on == "fitted")
-    fitted <- augment$.fitted
+    fitted <- augment[[".fitted"]]
   else if (condition_on == "expected")
     fitted <- draw_fitted(nm_distn = "binom",
                           expected = expected,
@@ -3569,11 +3569,11 @@ replicate_data.bage_mod_norm <- function(x, condition_on = NULL, n = 19) {
                               "when {.arg x} created with {.fun mod_norm}.")))
   check_n(n = n, nm_n = "n")
   check_is_fitted(x = x, nm_x = "x")
-  data <- x$data
-  formula <- x$formula
-  outcome <- x$outcome
-  offset <- x$offset
-  datamod <- x$datamod
+  data <- x[["data"]]
+  formula <- x[["formula"]]
+  outcome <- x[["outcome"]]
+  offset <- x[["offset"]]
+  datamod <- x[["datamod"]]
   nm_outcome_data <- get_nm_outcome_data(x)
   has_datamod <- has_datamod(x)
   fun_orig_scale_disp <- get_fun_orig_scale_disp(x)
@@ -3581,7 +3581,7 @@ replicate_data.bage_mod_norm <- function(x, condition_on = NULL, n = 19) {
   disp <- get_disp(x)
   augment <- augment(x, quiet = TRUE)
   n_obs <- nrow(data)
-  fitted <- augment$.fitted
+  fitted <- augment[[".fitted"]]
   outcome_orig_scale <- outcome
   disp_orig_scale <- fun_orig_scale_disp(disp)
   offset_orig_scale <- offset
@@ -3676,8 +3676,8 @@ generics::tidy
 tidy.bage_mod <- function(x, ...) {
   check_old_version(x = x, nm_x = "x")
   check_has_no_dots(...)
-  priors <- x$priors
-  dimnames_terms <- x$dimnames_terms
+  priors <- x[["priors"]]
+  dimnames_terms <- x[["dimnames_terms"]]
   along <- make_along_mod(x)
   n_par <- make_lengths_effect(dimnames_terms)
   n_par_free <- make_lengths_effectfree(x)
@@ -3686,7 +3686,7 @@ tidy.bage_mod <- function(x, ...) {
   ans <- tibble::tibble(term, prior, along, n_par, n_par_free)
   is_fitted <- is_fitted(x)
   if (is_fitted) {
-    effectfree <- x$point_effectfree
+    effectfree <- x[["point_effectfree"]]
     effects <- make_effects(mod = x, effectfree = effectfree)
     ans[["std_dev"]] <- vapply(effects, stats::sd, 0)
   }

@@ -107,7 +107,7 @@ transforms <- list(invlogit,
                    invlogit,
                    invlogit, invlogit)
 
-has_sex_var <- function(x) "indep" %in% x$data$type
+has_sex_var <- function(x) "indep" %in% x[["data"]][["type"]]
 
 n_comp <- 5
 
@@ -155,7 +155,7 @@ for (i in seq_along(nms_svd)) {
   has_sex <- has_sex_var(obj)
   indep <- if (has_sex) FALSE else NULL
   gen <- generate(obj, indep = indep, n_comp = n_comp)
-  gen$value <- transform(gen$value)
+  gen[["value"]] <- transform(gen[["value"]])
   if (has_sex) {
     p <- ggplot(gen, aes(x = age_mid(age), y = value, color = sex))
   } else {

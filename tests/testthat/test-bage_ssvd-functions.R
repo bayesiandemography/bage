@@ -34,10 +34,10 @@ test_that("'get_matrix_or_offset_svd' works with age main effect, type is total,
 
 test_that("'get_matrix_or_offset_svd' v argument works", {
   ssvd <- sim_ssvd()
-  data1 <- ssvd$data
-  data2 <- ssvd$data
-  data2$version <- "v2"
-  ssvd$data <- rbind(data1, data2)
+  data1 <- ssvd[["data"]]
+  data2 <- ssvd[["data"]]
+  data2[["version"]] <- "v2"
+  ssvd[["data"]] <- rbind(data1, data2)
   ans_obtained <- get_matrix_or_offset_svd(ssvd,
                                            v = "v2",
                                            nm_ssvd = "SSVD",
@@ -63,9 +63,9 @@ test_that("'get_matrix_or_offset_svd' works with age main effect, type is total,
                                              agesex = "age",
                                              get_matrix = FALSE,
                                              n_comp = 3L)
-    ans_expected <- ssvd$data$offset[[1L]][[3L]]
+    ans_expected <- ssvd[["data"]][["offset"]][[1L]][[3L]]
     expect_identical(ans_obtained, ans_expected)
-    expect_false(identical(ans_obtained, ssvd$data$offset[[1L]][[10L]]))
+    expect_false(identical(ans_obtained, ssvd[["data"]][["offset"]][[1L]][[10L]]))
 })
 
 test_that("'get_matrix_or_offset_svd' works with sex-age interaction, type is joint, offset", {
@@ -79,10 +79,10 @@ test_that("'get_matrix_or_offset_svd' works with sex-age interaction, type is jo
                                              agesex = "age:sex",
                                              get_matrix = FALSE,
                                              n_comp = 3L)
-    ans_expected <- ssvd$data$offset[[2L]][[3L]][c(3L, 4L, 1L, 2L)]
+    ans_expected <- ssvd[["data"]][["offset"]][[2L]][[3L]][c(3L, 4L, 1L, 2L)]
     expect_identical(ans_obtained, ans_expected)
     expect_false(identical(ans_obtained,
-                           ssvd$data$offset[[2L]][[10L]][c(3L, 4L, 1L, 2L)]))
+                           ssvd[["data"]][["offset"]][[2L]][[10L]][c(3L, 4L, 1L, 2L)]))
 })
 
 test_that("'get_matrix_or_offset_svd' works with age-sex interaction, type is indep, matrix", {
@@ -137,10 +137,10 @@ test_that("'get_matrix_or_offset_svd' returns expected error when 'v' incorrect 
 
 test_that("'get_matrix_or_offset_svd' returns expected error when 'v' incorrect - two versions present", {
   ssvd <- sim_ssvd()
-  data1 <- ssvd$data
-  data2 <- ssvd$data
-  data2$version <- "v2"
-  ssvd$data <- rbind(data1, data2)
+  data1 <- ssvd[["data"]]
+  data2 <- ssvd[["data"]]
+  data2[["version"]] <- "v2"
+  ssvd[["data"]] <- rbind(data1, data2)
   expect_error(get_matrix_or_offset_svd(ssvd,
                                         v = "wrong",
                                         nm_ssvd = "SSVD",
@@ -278,7 +278,7 @@ test_that("'get_n_comp' works - total is present", {
 
 test_that("'get_n_comp' works - total not present but joint present", {
   ssvd <- sim_ssvd()
-  ssvd$data$type <- "joint"
+  ssvd[["data"]][["type"]] <- "joint"
   ans_obtained <- get_n_comp(ssvd)
   ans_expected <- 10L
   expect_identical(ans_obtained, ans_expected)
@@ -286,7 +286,7 @@ test_that("'get_n_comp' works - total not present but joint present", {
 
 test_that("'get_n_comp' throws error - total and joint not present", {
   ssvd <- sim_ssvd()
-  ssvd$data$type <- "indep"
+  ssvd[["data"]][["type"]] <- "indep"
   expect_error(get_n_comp(ssvd),
                "Internal error: Object does not have 'total' or 'joint'.")
 })
@@ -297,7 +297,7 @@ test_that("'get_n_comp' throws error - total and joint not present", {
 test_that("'has_sexgender' works", {
   ssvd <- sim_ssvd()
   expect_true(has_sexgender(ssvd))
-  ssvd$data <- ssvd$data[1,]
+  ssvd[["data"]] <- ssvd[["data"]][1,]
   expect_false(has_sexgender(ssvd))
 })
 

@@ -32,8 +32,8 @@ get_matrix_or_offset_svd <- function(ssvd,
                                      agesex,
                                      get_matrix,
                                      n_comp) {
-  data <- ssvd$data
-  version <- data$version
+  data <- ssvd[["data"]]
+  version <- data[["version"]]
   versions <- unique(version)
   ## subset to data for version
   if (is.null(v)) {
@@ -50,12 +50,12 @@ get_matrix_or_offset_svd <- function(ssvd,
                        i = msg_valid))
     }
   }
-  is_version <- data$version == v
+  is_version <- data[["version"]] == v
   data_version <- data[is_version, , drop = FALSE]
   ## extract values for subset
-  type <- data_version$type
-  labels_age <- data_version$labels_age
-  labels_sexgender <- data_version$labels_sexgender
+  type <- data_version[["type"]]
+  labels_age <- data_version[["labels_age"]]
+  labels_sexgender <- data_version[["labels_sexgender"]]
   n_comp_max <- get_n_comp(ssvd)
   ## check for duplicates
   for (nm in c("levels_age", "levels_sexgender")) {
@@ -80,7 +80,7 @@ get_matrix_or_offset_svd <- function(ssvd,
                                error = function(e) e)
   if (inherits(labels_age_clean, "error"))
     cli::cli_abort(c("Unable to parse age labels when processing SVD prior.",
-                     i = labels_age_clean$message))
+                     i = labels_age_clean[["message"]]))
   is_matched <- vapply(labels_age_type,
                        setequal,
                        TRUE,
@@ -97,7 +97,7 @@ get_matrix_or_offset_svd <- function(ssvd,
                                        error = function(e) e)
     if (inherits(labels_sexgender_clean, "error"))
       cli::cli_abort(c("Unable to parse sex/gender labels when processing SVD prior.",
-                       i = labels_sexgender_clean$message))
+                       i = labels_sexgender_clean[["message"]]))
     labels_sexgender_type <- labels_sexgender[is_type_req][[i_matched]]
     if (!setequal(labels_sexgender_type, labels_sexgender_clean))
       cli::cli_abort(c(paste("Unable to align sex/gender labels from {.arg data} with",
@@ -111,7 +111,7 @@ get_matrix_or_offset_svd <- function(ssvd,
   }
   ## extract matrix or offset
   if (get_matrix) {
-    ans <- data_version$matrix[is_type_req][[i_matched]]
+    ans <- data_version[["matrix"]][is_type_req][[i_matched]]
     ans <- Matrix::as.matrix(ans)
     cols <- seq_len(n_comp)
     if (type_req == "indep") {
@@ -126,7 +126,7 @@ get_matrix_or_offset_svd <- function(ssvd,
   }
   else {
     ## Element n_comp is the offset for the first n_comp components.
-    offset <- data_version$offset[is_type_req][[i_matched]]
+    offset <- data_version[["offset"]][is_type_req][[i_matched]]
     ans <- offset[[n_comp]]
     nms_ans <- names(ans)
   }
@@ -166,9 +166,9 @@ get_matrix_or_offset_svd <- function(ssvd,
 #'
 #' @noRd
 get_n_comp <- function(ssvd) {
-  data <- ssvd$data
-  type <- data$type
-  matrix <- data$matrix
+  data <- ssvd[["data"]]
+  type <- data[["type"]]
+  matrix <- data[["matrix"]]
   i <- match("total", type, nomatch = 0L)
   if (i == 0L)
     i <- match("joint", type, nomatch = 0L)
@@ -188,8 +188,8 @@ get_n_comp <- function(ssvd) {
 #'
 #' @noRd
 has_sexgender <- function(ssvd) {
-  data <- ssvd$data
-  labels_sexgender <- data$labels_sexgender
+  data <- ssvd[["data"]]
+  labels_sexgender <- data[["labels_sexgender"]]
   is_null <- vapply(labels_sexgender, is.null, TRUE)
   !all(is_null)
 }

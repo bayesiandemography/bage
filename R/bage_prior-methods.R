@@ -188,8 +188,8 @@ comp_hyperrand.bage_prior_svd_lin <- function(prior,
                                               var_age,
                                               var_time,
                                               var_sexgender) {
-  n_comp <- prior$specific$n_comp
-  indep <- prior$specific$indep
+  n_comp <- prior[["specific"]][["n_comp"]]
+  indep <- prior[["specific"]][["indep"]]
   i_along <- make_i_along(prior = prior,
                           dimnames_term = dimnames_term,
                           var_time = var_time,
@@ -226,7 +226,7 @@ const <- function(prior) {
 
 ## HAS_TESTS
 #' @export
-const.bage_prior <- function(prior) prior$const
+const.bage_prior <- function(prior) prior[["const"]]
 
 ## HAS_TESTS
 #' @export
@@ -425,9 +425,9 @@ draw_vals_effect.bage_prior_ar <- function(prior,
                                            var_age,
                                            var_sexgender,
                                            n_sim) {
-  con <- prior$specific$con
-  coef <- vals_hyper$coef
-  sd <- vals_hyper$sd
+  con <- prior[["specific"]][["con"]]
+  coef <- vals_hyper[["coef"]]
+  sd <- vals_hyper[["sd"]]
   i_along <- make_i_along(prior = prior,
                           dimnames_term = dimnames_term,
                           var_time = var_time,
@@ -464,8 +464,8 @@ draw_vals_effect.bage_prior_drwrandom <- function(prior,
                                                   var_age,
                                                   var_sexgender,
                                                   n_sim) {
-  sd_init <- prior$specific$sd
-  con <- prior$specific$con
+  sd_init <- prior[["specific"]][["sd"]]
+  con <- prior[["specific"]][["con"]]
   sd <- vals_hyper[[nm_sd_innov(prior)]]
   coef <- vals_hyper[["coef"]]
   df <- df_innov(prior)
@@ -508,7 +508,7 @@ draw_vals_effect.bage_prior_drwzero <- function(prior,
                                                 var_age,
                                                 var_sexgender,
                                                 n_sim) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   sd <- vals_hyper[[nm_sd_innov(prior)]]
   coef <- vals_hyper[["coef"]]
   df <- df_innov(prior)
@@ -551,9 +551,9 @@ draw_vals_effect.bage_prior_drw2random <- function(prior,
                                                    var_age,
                                                    var_sexgender,
                                                    n_sim) {
-  sd_init <- prior$specific$sd
-  sd_slope <- prior$specific$sd_slope
-  con <- prior$specific$con
+  sd_init <- prior[["specific"]][["sd"]]
+  sd_slope <- prior[["specific"]][["sd_slope"]]
+  con <- prior[["specific"]][["con"]]
   sd <- vals_hyper[[nm_sd_innov(prior)]]
   coef <- vals_hyper[["coef"]]
   df <- df_innov(prior)
@@ -598,8 +598,8 @@ draw_vals_effect.bage_prior_drw2zero <- function(prior,
                                                  var_age,
                                                  var_sexgender,
                                                  n_sim) {
-  sd_slope <- prior$specific$sd_slope
-  con <- prior$specific$con
+  sd_slope <- prior[["specific"]][["sd_slope"]]
+  con <- prior[["specific"]][["con"]]
   sd <- vals_hyper[[nm_sd_innov(prior)]]
   coef <- vals_hyper[["coef"]]
   df <- df_innov(prior)
@@ -644,7 +644,7 @@ draw_vals_effect.bage_prior_known <- function(prior,
                                               var_age,
                                               var_sexgender,
                                               n_sim) {
-  values <- prior$specific$values
+  values <- prior[["specific"]][["values"]]
   levels_effect <- dimnames_to_levels(dimnames_term)
   n_effect <- length(levels_effect)
   matrix(values,
@@ -665,8 +665,8 @@ draw_vals_effect.bage_prior_lin <- function(prior,
                                             var_age,
                                             var_sexgender,
                                             n_sim) {
-  trend <- vals_hyperrand$trend
-  error <- vals_hyperrand$error
+  trend <- vals_hyperrand[["trend"]]
+  error <- vals_hyperrand[["error"]]
   trend + error
 }
 
@@ -682,8 +682,8 @@ draw_vals_effect.bage_prior_linar <- function(prior,
                                               var_age,
                                               var_sexgender,
                                               n_sim) {
-  trend <- vals_hyperrand$trend
-  error <- vals_hyperrand$error
+  trend <- vals_hyperrand[["trend"]]
+  error <- vals_hyperrand[["error"]]
   trend + error
 }
 
@@ -699,9 +699,9 @@ draw_vals_effect.bage_prior_linex <- function(prior,
                                               var_age,
                                               var_sexgender,
                                               n_sim) {
-  con <- prior$specific$con
-  sd_slope <- prior$specific$sd_slope
-  mean_slope <- prior$specific$mean_slope
+  con <- prior[["specific"]][["con"]]
+  sd_slope <- prior[["specific"]][["sd_slope"]]
+  mean_slope <- prior[["specific"]][["mean_slope"]]
   i_along <- make_i_along(prior = prior,
                           dimnames_term = dimnames_term,
                           var_time = var_time,
@@ -742,7 +742,7 @@ draw_vals_effect.bage_prior_norm <- function(prior,
                                              var_age,
                                              var_sexgender,
                                              n_sim) {
-  sd <- vals_hyper$sd
+  sd <- vals_hyper[["sd"]]
   levels_effect <- dimnames_to_levels(dimnames_term)
   draw_vals_norm(sd = sd, labels = levels_effect)
 }
@@ -759,7 +759,7 @@ draw_vals_effect.bage_prior_normfixed <- function(prior,
                                                   var_age,
                                                   var_sexgender,
                                                   n_sim) {
-  sd <- prior$specific$sd
+  sd <- prior[["specific"]][["sd"]]
   levels_effect <- dimnames_to_levels(dimnames_term)
   n_effect <- length(levels_effect)
   n <- n_effect * n_sim
@@ -783,8 +783,8 @@ draw_vals_effect.bage_prior_rwrandom <- function(prior,
                                                var_age,
                                                var_sexgender,
                                                n_sim) {
-  sd_init <- prior$specific$sd
-  con <- prior$specific$con
+  sd_init <- prior[["specific"]][["sd"]]
+  con <- prior[["specific"]][["con"]]
   sd <- vals_hyper[[nm_sd_innov(prior)]]
   df <- df_innov(prior)
   i_along <- make_i_along(prior = prior,
@@ -824,8 +824,8 @@ draw_vals_effect.bage_prior_rwrandomseasfix <- function(prior,
                                                   var_age,
                                                   var_sexgender,
                                                   n_sim) {
-  trend <- vals_hyperrand$trend
-  season <- vals_hyperrand$season
+  trend <- vals_hyperrand[["trend"]]
+  season <- vals_hyperrand[["season"]]
   trend + season
 }
 
@@ -841,8 +841,8 @@ draw_vals_effect.bage_prior_rwrandomseasvary <- function(prior,
                                                    var_age,
                                                    var_sexgender,
                                                    n_sim) {
-  trend <- vals_hyperrand$trend
-  season <- vals_hyperrand$season
+  trend <- vals_hyperrand[["trend"]]
+  season <- vals_hyperrand[["season"]]
   trend + season
 }
 
@@ -859,7 +859,7 @@ draw_vals_effect.bage_prior_rwzero <- function(prior,
                                                var_age,
                                                var_sexgender,
                                                n_sim) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   sd <- vals_hyper[[nm_sd_innov(prior)]]
   df <- df_innov(prior)
   i_along <- make_i_along(prior = prior,
@@ -899,8 +899,8 @@ draw_vals_effect.bage_prior_rwzeroseasfix <- function(prior,
                                                   var_age,
                                                   var_sexgender,
                                                   n_sim) {
-  trend <- vals_hyperrand$trend
-  season <- vals_hyperrand$season
+  trend <- vals_hyperrand[["trend"]]
+  season <- vals_hyperrand[["season"]]
   trend + season
 }
 
@@ -916,8 +916,8 @@ draw_vals_effect.bage_prior_rwzeroseasvary <- function(prior,
                                                    var_age,
                                                    var_sexgender,
                                                    n_sim) {
-  trend <- vals_hyperrand$trend
-  season <- vals_hyperrand$season
+  trend <- vals_hyperrand[["trend"]]
+  season <- vals_hyperrand[["season"]]
   trend + season
 }
 
@@ -934,8 +934,8 @@ draw_vals_effect.bage_prior_rw2infant <- function(prior,
                                                   var_age,
                                                   var_sexgender,
                                                   n_sim) {
-  con <- prior$specific$con
-  sd_slope <- prior$specific$sd_slope
+  con <- prior[["specific"]][["con"]]
+  sd_slope <- prior[["specific"]][["sd_slope"]]
   sd <- vals_hyper[[nm_sd_innov(prior)]]
   df <- df_innov(prior)
   i_along <- make_i_along(prior = prior,
@@ -979,9 +979,9 @@ draw_vals_effect.bage_prior_rw2random <- function(prior,
                                                 var_age,
                                                 var_sexgender,
                                                 n_sim) {
-  sd_init <- prior$specific$sd
-  sd_slope <- prior$specific$sd_slope
-  con <- prior$specific$con
+  sd_init <- prior[["specific"]][["sd"]]
+  sd_slope <- prior[["specific"]][["sd_slope"]]
+  con <- prior[["specific"]][["con"]]
   sd <- vals_hyper[[nm_sd_innov(prior)]]
   df <- df_innov(prior)
   i_along <- make_i_along(prior = prior,
@@ -1023,8 +1023,8 @@ draw_vals_effect.bage_prior_rw2randomar <- function(prior,
                                                     var_age,
                                                     var_sexgender,
                                                     n_sim) {
-  trend <- vals_hyperrand$trend
-  error <- vals_hyperrand$error
+  trend <- vals_hyperrand[["trend"]]
+  error <- vals_hyperrand[["error"]]
   trend + error
 }
 
@@ -1040,8 +1040,8 @@ draw_vals_effect.bage_prior_rw2randomseasfix <- function(prior,
                                                        var_age,
                                                        var_sexgender,
                                                        n_sim) {
-  trend <- vals_hyperrand$trend
-  season <- vals_hyperrand$season
+  trend <- vals_hyperrand[["trend"]]
+  season <- vals_hyperrand[["season"]]
   trend + season
 }
 
@@ -1057,8 +1057,8 @@ draw_vals_effect.bage_prior_rw2randomseasvary <- function(prior,
                                                           var_age,
                                                           var_sexgender,
                                                           n_sim) {
-  trend <- vals_hyperrand$trend
-  season <- vals_hyperrand$season
+  trend <- vals_hyperrand[["trend"]]
+  season <- vals_hyperrand[["season"]]
   trend + season
 }
 
@@ -1074,8 +1074,8 @@ draw_vals_effect.bage_prior_rw2zero <- function(prior,
                                                 var_age,
                                                 var_sexgender,
                                                 n_sim) {
-  sd_slope <- prior$specific$sd_slope
-  con <- prior$specific$con
+  sd_slope <- prior[["specific"]][["sd_slope"]]
+  con <- prior[["specific"]][["con"]]
   sd <- vals_hyper[[nm_sd_innov(prior)]]
   df <- df_innov(prior)
   i_along <- make_i_along(prior = prior,
@@ -1117,8 +1117,8 @@ draw_vals_effect.bage_prior_rw2zeroar <- function(prior,
                                                   var_age,
                                                   var_sexgender,
                                                   n_sim) {
-  trend <- vals_hyperrand$trend
-  error <- vals_hyperrand$error
+  trend <- vals_hyperrand[["trend"]]
+  error <- vals_hyperrand[["error"]]
   trend + error
 }
 
@@ -1134,8 +1134,8 @@ draw_vals_effect.bage_prior_rw2zeroseasfix <- function(prior,
                                                        var_age,
                                                        var_sexgender,
                                                        n_sim) {
-  trend <- vals_hyperrand$trend
-  season <- vals_hyperrand$season
+  trend <- vals_hyperrand[["trend"]]
+  season <- vals_hyperrand[["season"]]
   trend + season
 }
 
@@ -1151,8 +1151,8 @@ draw_vals_effect.bage_prior_rw2zeroseasvary <- function(prior,
                                                         var_age,
                                                         var_sexgender,
                                                         n_sim) {
-  trend <- vals_hyperrand$trend
-  season <- vals_hyperrand$season
+  trend <- vals_hyperrand[["trend"]]
+  season <- vals_hyperrand[["season"]]
   trend + season
 }
 
@@ -1830,10 +1830,10 @@ draw_vals_hyperrand.bage_prior_lin <- function(prior,
                                                var_age,
                                                var_sexgender,
                                                n_sim) {
-  con <- prior$specific$con
-  mean_slope <- prior$const[["mean_slope"]]
-  sd_slope <- prior$const[["sd_slope"]]
-  sd <- vals_hyper$sd
+  con <- prior[["specific"]][["con"]]
+  mean_slope <- prior[["const"]][["mean_slope"]]
+  sd_slope <- prior[["const"]][["sd_slope"]]
+  sd <- vals_hyper[["sd"]]
   labels <- dimnames_to_levels(dimnames_term)
   if (con == "by") {
     i_along <- make_i_along(prior = prior,
@@ -1878,11 +1878,11 @@ draw_vals_hyperrand.bage_prior_linar <- function(prior,
                                                  var_age,
                                                  var_sexgender,
                                                  n_sim) {
-  con <- prior$specific$con
-  coef <- vals_hyper$coef
-  sd <- vals_hyper$sd
-  mean_slope <- prior$const[["mean_slope"]]
-  sd_slope <- prior$const[["sd_slope"]]
+  con <- prior[["specific"]][["con"]]
+  coef <- vals_hyper[["coef"]]
+  sd <- vals_hyper[["sd"]]
+  mean_slope <- prior[["const"]][["mean_slope"]]
+  sd_slope <- prior[["const"]][["sd_slope"]]
   labels <- dimnames_to_levels(dimnames_term)
   if (con == "by") {
     i_along <- make_i_along(prior = prior,
@@ -1930,10 +1930,10 @@ draw_vals_hyperrand.bage_prior_rwrandomseasfix <- function(prior,
                                                            var_age,
                                                            var_sexgender,
                                                            n_sim) {
-  con <- prior$specific$con
-  n_seas <- prior$specific$n_seas
-  sd_init <- prior$specific$sd
-  sd_init_seas <- prior$specific$sd_seas
+  con <- prior[["specific"]][["con"]]
+  n_seas <- prior[["specific"]][["n_seas"]]
+  sd_init <- prior[["specific"]][["sd"]]
+  sd_init_seas <- prior[["specific"]][["sd_seas"]]
   sd <- vals_hyper[[nm_sd_innov(prior)]]
   df <- df_innov(prior)
   labels <- dimnames_to_levels(dimnames_term)
@@ -1984,12 +1984,12 @@ draw_vals_hyperrand.bage_prior_rwrandomseasvary <- function(prior,
                                                             var_age,
                                                             var_sexgender,
                                                             n_sim) {
-  con <- prior$specific$con
-  n_seas <- prior$specific$n_seas
+  con <- prior[["specific"]][["con"]]
+  n_seas <- prior[["specific"]][["n_seas"]]
   sd <- vals_hyper[[nm_sd_innov(prior)]]
-  sd_init <- prior$specific$sd
-  sd_init_seas <- prior$specific$sd_seas
-  sd_innov_seas <- vals_hyper$sd_seas
+  sd_init <- prior[["specific"]][["sd"]]
+  sd_init_seas <- prior[["specific"]][["sd_seas"]]
+  sd_innov_seas <- vals_hyper[["sd_seas"]]
   df <- df_innov(prior)
   labels <- dimnames_to_levels(dimnames_term)
   if (con == "by") {
@@ -2039,9 +2039,9 @@ draw_vals_hyperrand.bage_prior_rwzeroseasfix <- function(prior,
                                                          var_age,
                                                          var_sexgender,
                                                          n_sim) {
-  con <- prior$specific$con
-  n_seas <- prior$specific$n_seas
-  sd_init_seas <- prior$specific$sd_seas
+  con <- prior[["specific"]][["con"]]
+  n_seas <- prior[["specific"]][["n_seas"]]
+  sd_init_seas <- prior[["specific"]][["sd_seas"]]
   sd <- vals_hyper[[nm_sd_innov(prior)]]
   df <- df_innov(prior)
   labels <- dimnames_to_levels(dimnames_term)
@@ -2092,11 +2092,11 @@ draw_vals_hyperrand.bage_prior_rwzeroseasvary <- function(prior,
                                                           var_age,
                                                           var_sexgender,
                                                           n_sim) {
-  con <- prior$specific$con
-  n_seas <- prior$specific$n_seas
+  con <- prior[["specific"]][["con"]]
+  n_seas <- prior[["specific"]][["n_seas"]]
   sd <- vals_hyper[[nm_sd_innov(prior)]]
-  sd_init_seas <- prior$specific$sd_seas
-  sd_innov_seas <- vals_hyper$sd_seas
+  sd_init_seas <- prior[["specific"]][["sd_seas"]]
+  sd_innov_seas <- vals_hyper[["sd_seas"]]
   df <- df_innov(prior)
   labels <- dimnames_to_levels(dimnames_term)
   if (con == "by") {
@@ -2146,9 +2146,9 @@ draw_vals_hyperrand.bage_prior_rw2randomar <- function(prior,
                                                        var_age,
                                                        var_sexgender,
                                                        n_sim) {
-  con <- prior$specific$con
-  sd_init <- prior$specific$sd
-  sd_slope <- prior$specific$sd_slope
+  con <- prior[["specific"]][["con"]]
+  sd_init <- prior[["specific"]][["sd"]]
+  sd_slope <- prior[["specific"]][["sd_slope"]]
   sd_rw <- vals_hyper[[nm_sd_innov_rw(prior)]]
   df <- df_innov(prior)
   levels_effect <- dimnames_to_levels(dimnames_term)
@@ -2196,11 +2196,11 @@ draw_vals_hyperrand.bage_prior_rw2randomseasfix <- function(prior,
                                                             var_age,
                                                             var_sexgender,
                                                             n_sim) {
-  con <- prior$specific$con
-  n_seas <- prior$specific$n_seas
-  sd_init <- prior$specific$sd
-  sd_slope <- prior$specific$sd_slope
-  sd_init_seas <- prior$specific$sd_seas
+  con <- prior[["specific"]][["con"]]
+  n_seas <- prior[["specific"]][["n_seas"]]
+  sd_init <- prior[["specific"]][["sd"]]
+  sd_slope <- prior[["specific"]][["sd_slope"]]
+  sd_init_seas <- prior[["specific"]][["sd_seas"]]
   sd <- vals_hyper[[nm_sd_innov(prior)]]
   df <- df_innov(prior)
   labels <- dimnames_to_levels(dimnames_term)
@@ -2253,12 +2253,12 @@ draw_vals_hyperrand.bage_prior_rw2randomseasvary <- function(prior,
                                                              var_age,
                                                              var_sexgender,
                                                              n_sim) {
-  con <- prior$specific$con
-  n_seas <- prior$specific$n_seas
-  sd_init <- prior$specific$sd
-  sd_slope <- prior$specific$sd_slope
-  sd_init_seas <- prior$specific$sd_seas
-  sd_innov_seas <- vals_hyper$sd_seas
+  con <- prior[["specific"]][["con"]]
+  n_seas <- prior[["specific"]][["n_seas"]]
+  sd_init <- prior[["specific"]][["sd"]]
+  sd_slope <- prior[["specific"]][["sd_slope"]]
+  sd_init_seas <- prior[["specific"]][["sd_seas"]]
+  sd_innov_seas <- vals_hyper[["sd_seas"]]
   sd <- vals_hyper[[nm_sd_innov(prior)]]
   df <- df_innov(prior)
   labels <- dimnames_to_levels(dimnames_term)
@@ -2311,8 +2311,8 @@ draw_vals_hyperrand.bage_prior_rw2zeroar <- function(prior,
                                                      var_age,
                                                      var_sexgender,
                                                      n_sim) {
-  con <- prior$specific$con
-  sd_slope <- prior$specific$sd_slope
+  con <- prior[["specific"]][["con"]]
+  sd_slope <- prior[["specific"]][["sd_slope"]]
   sd_rw <- vals_hyper[[nm_sd_innov_rw(prior)]]
   df <- df_innov(prior)
   sd_init <- 0
@@ -2361,10 +2361,10 @@ draw_vals_hyperrand.bage_prior_rw2zeroseasfix <- function(prior,
                                                           var_age,
                                                           var_sexgender,
                                                           n_sim) {
-  con <- prior$specific$con
-  n_seas <- prior$specific$n_seas
-  sd_slope <- prior$specific$sd_slope
-  sd_init_seas <- prior$specific$sd_seas
+  con <- prior[["specific"]][["con"]]
+  n_seas <- prior[["specific"]][["n_seas"]]
+  sd_slope <- prior[["specific"]][["sd_slope"]]
+  sd_init_seas <- prior[["specific"]][["sd_seas"]]
   sd <- vals_hyper[[nm_sd_innov(prior)]]
   df <- df_innov(prior)
   labels <- dimnames_to_levels(dimnames_term)
@@ -2417,11 +2417,11 @@ draw_vals_hyperrand.bage_prior_rw2zeroseasvary <- function(prior,
                                                            var_age,
                                                            var_sexgender,
                                                            n_sim) {
-  con <- prior$specific$con
-  n_seas <- prior$specific$n_seas
-  sd_slope <- prior$specific$sd_slope
-  sd_init_seas <- prior$specific$sd_seas
-  sd_innov_seas <- vals_hyper$sd_seas
+  con <- prior[["specific"]][["con"]]
+  n_seas <- prior[["specific"]][["n_seas"]]
+  sd_slope <- prior[["specific"]][["sd_slope"]]
+  sd_init_seas <- prior[["specific"]][["sd_seas"]]
+  sd_innov_seas <- vals_hyper[["sd_seas"]]
   sd <- vals_hyper[[nm_sd_innov(prior)]]
   df <- df_innov(prior)
   labels <- dimnames_to_levels(dimnames_term)
@@ -2474,9 +2474,9 @@ draw_vals_hyperrand.bage_prior_svd_lin <- function(prior,
                                                    var_age,
                                                    var_sexgender,
                                                    n_sim) {
-  mean_slope <- prior$const[["mean_slope"]]
-  sd_slope <- prior$const[["sd_slope"]]
-  sd <- vals_hyper$sd
+  mean_slope <- prior[["const"]][["mean_slope"]]
+  sd_slope <- prior[["const"]][["sd_slope"]]
+  sd <- vals_hyper[["sd"]]
   matrix_along_by <- make_matrix_along_by_effectfree_inner(prior = prior,
                                                            dimnames_term = dimnames_term,
                                                            var_time = var_time,
@@ -2560,10 +2560,10 @@ draw_vals_spline.bage_prior_spline <- function(prior,
                                                var_age,
                                                levels_spline,
                                                n_sim) {
-  sd_init <- prior$specific$sd
-  sd_slope <- prior$specific$sd_slope
-  sd <- vals_hyper$sd
-  con <- prior$specific$con
+  sd_init <- prior[["specific"]][["sd"]]
+  sd_slope <- prior[["specific"]][["sd_slope"]]
+  sd <- vals_hyper[["sd"]]
+  con <- prior[["specific"]][["con"]]
   i_along <- make_i_along(prior = prior,
                           dimnames_term = dimnames_term,
                           var_time = var_time,
@@ -2665,8 +2665,8 @@ draw_vals_svd.bage_prior_svd_ar <- function(prior,
                                             var_sexgender,
                                             levels_svd,
                                             n_sim) {
-  coef <- vals_hyper$coef
-  sd <- vals_hyper$sd
+  coef <- vals_hyper[["coef"]]
+  sd <- vals_hyper[["sd"]]
   matrix_along_by <- make_matrix_along_by_effectfree(prior = prior,
                                                      dimnames_term = dimnames_term,
                                                      var_time = var_time,
@@ -2691,7 +2691,7 @@ draw_vals_svd.bage_prior_svd_drwrandom <- function(prior,
                                                    n_sim) {
   sd <- vals_hyper[[nm_sd_innov(prior)]]
   coef <- vals_hyper[["coef"]]
-  sd_init <- prior$specific$sd
+  sd_init <- prior[["specific"]][["sd"]]
   matrix_along_by <- make_matrix_along_by_effectfree_inner(prior = prior,
                                                            dimnames_term = dimnames_term,
                                                            var_time = var_time,
@@ -2746,8 +2746,8 @@ draw_vals_svd.bage_prior_svd_drw2random <- function(prior,
                                                     n_sim) {
   sd <- vals_hyper[[nm_sd_innov(prior)]]
   coef <- vals_hyper[["coef"]]
-  sd_init <- prior$specific$sd
-  sd_slope <- prior$specific$sd_slope
+  sd_init <- prior[["specific"]][["sd"]]
+  sd_slope <- prior[["specific"]][["sd_slope"]]
   matrix_along_by <- make_matrix_along_by_effectfree_inner(prior = prior,
                                                            dimnames_term = dimnames_term,
                                                            var_time = var_time,
@@ -2776,7 +2776,7 @@ draw_vals_svd.bage_prior_svd_drw2zero <- function(prior,
                                                   n_sim) {
   sd <- vals_hyper[[nm_sd_innov(prior)]]
   coef <- vals_hyper[["coef"]]
-  sd_slope <- prior$specific$sd_slope
+  sd_slope <- prior[["specific"]][["sd_slope"]]
   matrix_along_by <- make_matrix_along_by_effectfree_inner(prior = prior,
                                                            dimnames_term = dimnames_term,
                                                            var_time = var_time,
@@ -2805,8 +2805,8 @@ draw_vals_svd.bage_prior_svd_lin <- function(prior,
                                              n_sim) {
   ## SVD coefficients are trend plus error, using the values
   ## reported as hyper-parameters, so that they are consistent
-  trend <- vals_hyperrand$trend
-  error <- vals_hyperrand$error
+  trend <- vals_hyperrand[["trend"]]
+  error <- vals_hyperrand[["error"]]
   ans <- trend + error
   dimnames(ans) <- list(levels_svd, NULL)
   ans
@@ -2823,9 +2823,9 @@ draw_vals_svd.bage_prior_svd_linex <- function(prior,
                                                var_sexgender,
                                                levels_svd,
                                                n_sim) {
-  sd <- vals_hyper$sd
-  mean_slope <- prior$specific$mean_slope
-  sd_slope <- prior$specific$sd_slope
+  sd <- vals_hyper[["sd"]]
+  mean_slope <- prior[["specific"]][["mean_slope"]]
+  sd_slope <- prior[["specific"]][["sd_slope"]]
   matrix_along_by <- make_matrix_along_by_effectfree_inner(prior = prior,
                                                            dimnames_term = dimnames_term,
                                                            var_time = var_time,
@@ -2853,7 +2853,7 @@ draw_vals_svd.bage_prior_svd_rwrandom <- function(prior,
                                             levels_svd,
                                             n_sim) {
   sd <- vals_hyper[[nm_sd_innov(prior)]]
-  sd_init <- prior$specific$sd
+  sd_init <- prior[["specific"]][["sd"]]
   matrix_along_by <- make_matrix_along_by_effectfree_inner(prior = prior,
                                                            dimnames_term = dimnames_term,
                                                            var_time = var_time,
@@ -2904,8 +2904,8 @@ draw_vals_svd.bage_prior_svd_rw2random <- function(prior,
                                                    levels_svd,
                                                    n_sim) {
   sd <- vals_hyper[[nm_sd_innov(prior)]]
-  sd_init <- prior$specific$sd
-  sd_slope <- prior$specific$sd_slope
+  sd_init <- prior[["specific"]][["sd"]]
+  sd_slope <- prior[["specific"]][["sd_slope"]]
   matrix_along_by <- make_matrix_along_by_effectfree_inner(prior = prior,
                                                            dimnames_term = dimnames_term,
                                                            var_time = var_time,
@@ -2932,7 +2932,7 @@ draw_vals_svd.bage_prior_svd_rw2zero <- function(prior,
                                                  levels_svd,
                                                  n_sim) {
   sd <- vals_hyper[[nm_sd_innov(prior)]]
-  sd_slope <- prior$specific$sd_slope
+  sd_slope <- prior[["specific"]][["sd_slope"]]
   matrix_along_by <- make_matrix_along_by_effectfree_inner(prior = prior,
                                                            dimnames_term = dimnames_term,
                                                            var_time = var_time,
@@ -3007,7 +3007,7 @@ forecast_term.bage_prior_ar <- function(prior,
                                         var_sexgender,
                                         components,
                                         labels_forecast) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   term <- dimnames_to_nm(dimnames_term)
   dimnames_forecast <- replace(dimnames_term, var_time, list(labels_forecast))
   levels_forecast <- dimnames_to_levels(dimnames_forecast)
@@ -3130,7 +3130,7 @@ forecast_term.bage_prior_lin <- function(prior,
                                          var_sexgender,
                                          components,
                                          labels_forecast) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   term <- dimnames_to_nm(dimnames_term)
   dimnames_forecast <- replace(dimnames_term, var_time, list(labels_forecast))
   levels_forecast <- dimnames_to_levels(dimnames_forecast)
@@ -3169,7 +3169,7 @@ forecast_term.bage_prior_linar <- function(prior,
                                            var_sexgender,
                                            components,
                                            labels_forecast) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   term <- dimnames_to_nm(dimnames_term)
   dimnames_forecast <- replace(dimnames_term, var_time, list(labels_forecast))
   levels_forecast <- dimnames_to_levels(dimnames_forecast)
@@ -3226,7 +3226,7 @@ forecast_term.bage_prior_linex <- function(prior,
                                            var_sexgender,
                                            components,
                                            labels_forecast) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   term <- dimnames_to_nm(dimnames_term)
   dimnames_forecast <- replace(dimnames_term, var_time, list(labels_forecast))
   levels_forecast <- dimnames_to_levels(dimnames_forecast)
@@ -3289,8 +3289,8 @@ forecast_term.bage_prior_normfixed <- function(prior,
   dimnames_forecast <- replace(dimnames_term, var_time, list(labels_forecast))
   levels_forecast <- dimnames_to_levels(dimnames_forecast)
   n_forecast <- length(levels_forecast)
-  sd <- prior$specific$sd
-  n_draw <- rvec::n_draw(components$.fitted[[1L]])
+  sd <- prior[["specific"]][["sd"]]
+  n_draw <- rvec::n_draw(components[[".fitted"]][[1L]])
   .fitted <- rvec::rnorm_rvec(n = n_forecast,
                               sd = sd,
                               n_draw = n_draw)
@@ -3309,7 +3309,7 @@ forecast_term.bage_prior_rwrandom <- function(prior,
                                               var_sexgender,
                                               components,
                                               labels_forecast) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   term <- dimnames_to_nm(dimnames_term)
   dimnames_forecast <- replace(dimnames_term, var_time, list(labels_forecast))
   levels_forecast <- dimnames_to_levels(dimnames_forecast)
@@ -3355,8 +3355,8 @@ forecast_term.bage_prior_rwrandomseasfix <- function(prior,
                                                    var_sexgender,
                                                    components,
                                                    labels_forecast) {
-  con <- prior$specific$con
-  n_seas <- prior$specific$n_seas
+  con <- prior[["specific"]][["con"]]
+  n_seas <- prior[["specific"]][["n_seas"]]
   term <- dimnames_to_nm(dimnames_term)
   dimnames_forecast <- replace(dimnames_term, var_time, list(labels_forecast))
   levels_forecast <- dimnames_to_levels(dimnames_forecast)
@@ -3419,8 +3419,8 @@ forecast_term.bage_prior_rwrandomseasvary <- function(prior,
                                                       var_sexgender,
                                                       components,
                                                       labels_forecast) {
-  con <- prior$specific$con
-  n_seas <- prior$specific$n_seas
+  con <- prior[["specific"]][["con"]]
+  n_seas <- prior[["specific"]][["n_seas"]]
   term <- dimnames_to_nm(dimnames_term)
   dimnames_forecast <- replace(dimnames_term, var_time, list(labels_forecast))
   levels_forecast <- dimnames_to_levels(dimnames_forecast)
@@ -3487,7 +3487,7 @@ forecast_term.bage_prior_rwzero <- function(prior,
                                             var_sexgender,
                                             components,
                                             labels_forecast) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   term <- dimnames_to_nm(dimnames_term)
   dimnames_forecast <- replace(dimnames_term, var_time, list(labels_forecast))
   levels_forecast <- dimnames_to_levels(dimnames_forecast)
@@ -3533,8 +3533,8 @@ forecast_term.bage_prior_rwzeroseasfix <- function(prior,
                                                    var_sexgender,
                                                    components,
                                                    labels_forecast) {
-  con <- prior$specific$con
-  n_seas <- prior$specific$n_seas
+  con <- prior[["specific"]][["con"]]
+  n_seas <- prior[["specific"]][["n_seas"]]
   term <- dimnames_to_nm(dimnames_term)
   dimnames_forecast <- replace(dimnames_term, var_time, list(labels_forecast))
   levels_forecast <- dimnames_to_levels(dimnames_forecast)
@@ -3597,8 +3597,8 @@ forecast_term.bage_prior_rwzeroseasvary <- function(prior,
                                                     var_sexgender,
                                                     components,
                                                     labels_forecast) {
-  con <- prior$specific$con
-  n_seas <- prior$specific$n_seas
+  con <- prior[["specific"]][["con"]]
+  n_seas <- prior[["specific"]][["n_seas"]]
   term <- dimnames_to_nm(dimnames_term)
   dimnames_forecast <- replace(dimnames_term, var_time, list(labels_forecast))
   levels_forecast <- dimnames_to_levels(dimnames_forecast)
@@ -3665,7 +3665,7 @@ forecast_term.bage_prior_rw2random <- function(prior,
                                                var_sexgender,
                                                components,
                                                labels_forecast) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   term <- dimnames_to_nm(dimnames_term)
   dimnames_forecast <- replace(dimnames_term, var_time, list(labels_forecast))
   levels_forecast <- dimnames_to_levels(dimnames_forecast)
@@ -3729,8 +3729,8 @@ forecast_term.bage_prior_rw2randomseasfix <- function(prior,
                                                       var_sexgender,
                                                       components,
                                                       labels_forecast) {
-  con <- prior$specific$con
-  n_seas <- prior$specific$n_seas
+  con <- prior[["specific"]][["con"]]
+  n_seas <- prior[["specific"]][["n_seas"]]
   term <- dimnames_to_nm(dimnames_term)
   dimnames_forecast <- replace(dimnames_term, var_time, list(labels_forecast))
   levels_forecast <- dimnames_to_levels(dimnames_forecast)
@@ -3793,8 +3793,8 @@ forecast_term.bage_prior_rw2randomseasvary <- function(prior,
                                                        var_sexgender,
                                                        components,
                                                        labels_forecast) {
-  con <- prior$specific$con
-  n_seas <- prior$specific$n_seas
+  con <- prior[["specific"]][["con"]]
+  n_seas <- prior[["specific"]][["n_seas"]]
   term <- dimnames_to_nm(dimnames_term)
   dimnames_forecast <- replace(dimnames_term, var_time, list(labels_forecast))
   levels_forecast <- dimnames_to_levels(dimnames_forecast)
@@ -3860,7 +3860,7 @@ forecast_term.bage_prior_rw2zero <- function(prior,
                                              var_sexgender,
                                              components,
                                              labels_forecast) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   term <- dimnames_to_nm(dimnames_term)
   dimnames_forecast <- replace(dimnames_term, var_time, list(labels_forecast))
   levels_forecast <- dimnames_to_levels(dimnames_forecast)
@@ -3925,8 +3925,8 @@ forecast_term.bage_prior_rw2zeroseasfix <- function(prior,
                                                     var_sexgender,
                                                     components,
                                                     labels_forecast) {
-  con <- prior$specific$con
-  n_seas <- prior$specific$n_seas
+  con <- prior[["specific"]][["con"]]
+  n_seas <- prior[["specific"]][["n_seas"]]
   term <- dimnames_to_nm(dimnames_term)
   dimnames_forecast <- replace(dimnames_term, var_time, list(labels_forecast))
   levels_forecast <- dimnames_to_levels(dimnames_forecast)
@@ -3989,8 +3989,8 @@ forecast_term.bage_prior_rw2zeroseasvary <- function(prior,
                                                      var_sexgender,
                                                      components,
                                                      labels_forecast) {
-  con <- prior$specific$con
-  n_seas <- prior$specific$n_seas
+  con <- prior[["specific"]][["con"]]
+  n_seas <- prior[["specific"]][["n_seas"]]
   term <- dimnames_to_nm(dimnames_term)
   dimnames_forecast <- replace(dimnames_term, var_time, list(labels_forecast))
   levels_forecast <- dimnames_to_levels(dimnames_forecast)
@@ -4103,7 +4103,7 @@ forecast_term.bage_prior_svd_drwrandom <- function(prior,
                                             var_sexgender,
                                             components,
                                             labels_forecast) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   dimnames_forecast <- replace(dimnames_term, var_time, list(labels_forecast))
   svd_forecast <- forecast_drw_svd(prior = prior,
                                   dimnames_term = dimnames_term,
@@ -4153,7 +4153,7 @@ forecast_term.bage_prior_svd_drwzero <- function(prior,
                                             var_sexgender,
                                             components,
                                             labels_forecast) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   dimnames_forecast <- replace(dimnames_term, var_time, list(labels_forecast))
   svd_forecast <- forecast_drw_svd(prior = prior,
                                   dimnames_term = dimnames_term,
@@ -4204,7 +4204,7 @@ forecast_term.bage_prior_svd_drw2random <- function(prior,
                                              var_sexgender,
                                              components,
                                              labels_forecast) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   dimnames_forecast <- replace(dimnames_term, var_time, list(labels_forecast))
   svd_forecast <- forecast_drw2_svd(prior = prior,
                                    dimnames_term = dimnames_term,
@@ -4254,7 +4254,7 @@ forecast_term.bage_prior_svd_drw2zero <- function(prior,
                                                  var_sexgender,
                                                  components,
                                                  labels_forecast) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   dimnames_forecast <- replace(dimnames_term, var_time, list(labels_forecast))
   svd_forecast <- forecast_drw2_svd(prior = prior,
                                    dimnames_term = dimnames_term,
@@ -4304,7 +4304,7 @@ forecast_term.bage_prior_svd_lin <- function(prior,
                                              var_sexgender,
                                              components,
                                              labels_forecast) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   dimnames_forecast <- replace(dimnames_term, var_time, list(labels_forecast))
   svd_forecast <- forecast_lin_svd(prior = prior,
                                    dimnames_term = dimnames_term,
@@ -4354,7 +4354,7 @@ forecast_term.bage_prior_svd_linex <- function(prior,
                                                var_sexgender,
                                                components,
                                                labels_forecast) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   dimnames_forecast <- replace(dimnames_term, var_time, list(labels_forecast))
   svd_forecast <- forecast_lin_trend_svd(prior = prior,
                                          dimnames_term = dimnames_term,
@@ -4404,7 +4404,7 @@ forecast_term.bage_prior_svd_rwrandom <- function(prior,
                                             var_sexgender,
                                             components,
                                             labels_forecast) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   dimnames_forecast <- replace(dimnames_term, var_time, list(labels_forecast))
   svd_forecast <- forecast_rw_svd(prior = prior,
                                   dimnames_term = dimnames_term,
@@ -4454,7 +4454,7 @@ forecast_term.bage_prior_svd_rwzero <- function(prior,
                                             var_sexgender,
                                             components,
                                             labels_forecast) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   dimnames_forecast <- replace(dimnames_term, var_time, list(labels_forecast))
   svd_forecast <- forecast_rw_svd(prior = prior,
                                   dimnames_term = dimnames_term,
@@ -4505,7 +4505,7 @@ forecast_term.bage_prior_svd_rw2random <- function(prior,
                                              var_sexgender,
                                              components,
                                              labels_forecast) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   dimnames_forecast <- replace(dimnames_term, var_time, list(labels_forecast))
   svd_forecast <- forecast_rw2_svd(prior = prior,
                                    dimnames_term = dimnames_term,
@@ -4555,7 +4555,7 @@ forecast_term.bage_prior_svd_rw2zero <- function(prior,
                                                  var_sexgender,
                                                  components,
                                                  labels_forecast) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   dimnames_forecast <- replace(dimnames_term, var_time, list(labels_forecast))
   svd_forecast <- forecast_rw2_svd(prior = prior,
                                    dimnames_term = dimnames_term,
@@ -4630,8 +4630,8 @@ generate_prior_helper.bage_prior <- function(x, n_element, n_along, n_by, n_draw
     ans <- vctrs::vec_expand_grid(draw = paste("Draw", seq_len(n_draw)),
                                   by = paste("By", seq_len(n_by)),
                                   along = seq_len(n_along))
-    ans$draw <- factor(ans$draw, levels = unique(ans$draw))
-    ans$by <- factor(ans$by, levels = unique(ans$by))
+    ans[["draw"]] <- factor(ans[["draw"]], levels = unique(ans[["draw"]]))
+    ans[["by"]] <- factor(ans[["by"]], levels = unique(ans[["by"]]))
     matrix_along_by <- matrix(seq_len(n_along * n_by) - 1L,
                               nrow = n_along,
                               ncol = n_by,
@@ -4641,7 +4641,7 @@ generate_prior_helper.bage_prior <- function(x, n_element, n_along, n_by, n_draw
   else {
     ans <- vctrs::vec_expand_grid(draw = paste("Draw", seq_len(n_draw)),
                                   element = seq_len(n_element))
-    ans$draw <- factor(ans$draw, levels = unique(ans$draw))
+    ans[["draw"]] <- factor(ans[["draw"]], levels = unique(ans[["draw"]]))
     matrix_along_by <- matrix(seq_len(n_element) - 1L,
                               nrow = n_element,
                               ncol = 1L,
@@ -4722,14 +4722,14 @@ generate_prior_helper.bage_prior_rwrandom <- function(x,
                                           n_along = n_along,
                                           n_by = n_by,
                                           n_draw = n_draw)
-  if (identical(x$specific$con, "by")) {
+  if (identical(x[["specific"]][["con"]], "by")) {
     n_by_free <- n_by - 1L
-    ans$matrix_along_by <- matrix(seq_len(n_along * n_by_free) - 1L,
+    ans[["matrix_along_by"]] <- matrix(seq_len(n_along * n_by_free) - 1L,
                                   nrow = n_along,
                                   ncol = n_by_free,
                                   dimnames = list(seq_len(n_along),
                                                   seq_len(n_by_free)))
-    ans$levels_effect <- seq_len(n_along * n_by_free)
+    ans[["levels_effect"]] <- seq_len(n_along * n_by_free)
   }
   ans
 }
@@ -5046,14 +5046,14 @@ generate.bage_prior_ar <- function(x,
                                    n_draw = 25,
                                    ...) {
   check_has_no_dots(...)
-  con <- x$specific$con
+  con <- x[["specific"]][["con"]]
   l <- generate_prior_helper(x = x,
                              n_along = n_along,
                              n_by = n_by,
                              n_draw = n_draw)
-  ans <- l$ans
-  matrix_along_by <- l$matrix_along_by
-  levels_effect <- l$levels_effect
+  ans <- l[["ans"]]
+  matrix_along_by <- l[["matrix_along_by"]]
+  levels_effect <- l[["levels_effect"]]
   coef <- draw_vals_coef(prior = x, n_sim = n_draw)
   sd <- draw_vals_sd(prior = x, n_sim = n_draw)
   value <- draw_vals_ar(coef = coef,
@@ -5064,7 +5064,7 @@ generate.bage_prior_ar <- function(x,
     m <- make_matrix_unconstr_constr_along(dim_after = c(n_along, n_by))
     value <- m %*% value
   }
-  ans$value <- as.double(value)
+  ans[["value"]] <- as.double(value)
   ans
 }
 
@@ -5078,15 +5078,15 @@ generate.bage_prior_drwrandom <- function(x,
                                           n_draw = 25,
                                           ...) {
   check_has_no_dots(...)
-  sd_init <- x$specific$sd
-  con <- x$specific$con
+  sd_init <- x[["specific"]][["sd"]]
+  con <- x[["specific"]][["con"]]
   l <- generate_prior_helper(x = x,
                              n_along = n_along,
                              n_by = n_by,
                              n_draw = n_draw)
-  ans <- l$ans
-  matrix_along_by <- l$matrix_along_by
-  levels_effect <- l$levels_effect
+  ans <- l[["ans"]]
+  matrix_along_by <- l[["matrix_along_by"]]
+  levels_effect <- l[["levels_effect"]]
   df <- df_innov(x)
   sd <- draw_vals_sd(prior = x, n_sim = n_draw)
   coef <- draw_vals_coef_drw(prior = x, n_sim = n_draw)
@@ -5101,7 +5101,7 @@ generate.bage_prior_drwrandom <- function(x,
     value <- m %*% value
   }
   value <- as.double(value)
-  ans$value <- value
+  ans[["value"]] <- value
   ans
 }
 
@@ -5114,14 +5114,14 @@ generate.bage_prior_drwzero <- function(x,
                                         n_draw = 25,
                                         ...) {
   check_has_no_dots(...)
-  con <- x$specific$con
+  con <- x[["specific"]][["con"]]
   l <- generate_prior_helper(x = x,
                              n_along = n_along,
                              n_by = n_by,
                              n_draw = n_draw)
-  ans <- l$ans
-  matrix_along_by <- l$matrix_along_by
-  levels_effect <- l$levels_effect
+  ans <- l[["ans"]]
+  matrix_along_by <- l[["matrix_along_by"]]
+  levels_effect <- l[["levels_effect"]]
   df <- df_innov(x)
   sd <- draw_vals_sd(prior = x, n_sim = n_draw)
   coef <- draw_vals_coef_drw(prior = x, n_sim = n_draw)
@@ -5136,7 +5136,7 @@ generate.bage_prior_drwzero <- function(x,
     value <- m %*% value
   }
   value <- as.double(value)
-  ans$value <- value
+  ans[["value"]] <- value
   ans
 }
 
@@ -5149,16 +5149,16 @@ generate.bage_prior_drw2random <- function(x,
                                            n_draw = 25,
                                            ...) {
   check_has_no_dots(...)
-  sd_init <- x$specific$sd
-  sd_slope <- x$specific$sd_slope
-  con <- x$specific$con
+  sd_init <- x[["specific"]][["sd"]]
+  sd_slope <- x[["specific"]][["sd_slope"]]
+  con <- x[["specific"]][["con"]]
   l <- generate_prior_helper(x = x,
                              n_along = n_along,
                              n_by = n_by,
                              n_draw = n_draw)
-  ans <- l$ans
-  matrix_along_by <- l$matrix_along_by
-  levels_effect <- l$levels_effect
+  ans <- l[["ans"]]
+  matrix_along_by <- l[["matrix_along_by"]]
+  levels_effect <- l[["levels_effect"]]
   df <- df_innov(x)
   sd <- draw_vals_sd(prior = x, n_sim = n_draw)
   coef <- draw_vals_coef_drw(prior = x, n_sim = n_draw)
@@ -5174,7 +5174,7 @@ generate.bage_prior_drw2random <- function(x,
     value <- m %*% value
   }
   value <- as.double(value)
-  ans$value <- value
+  ans[["value"]] <- value
   ans
 }
 
@@ -5187,15 +5187,15 @@ generate.bage_prior_drw2zero <- function(x,
                                         n_draw = 25,
                                         ...) {
   check_has_no_dots(...)
-  sd_slope <- x$specific$sd_slope  
-  con <- x$specific$con
+  sd_slope <- x[["specific"]][["sd_slope"]]  
+  con <- x[["specific"]][["con"]]
   l <- generate_prior_helper(x = x,
                              n_along = n_along,
                              n_by = n_by,
                              n_draw = n_draw)
-  ans <- l$ans
-  matrix_along_by <- l$matrix_along_by
-  levels_effect <- l$levels_effect
+  ans <- l[["ans"]]
+  matrix_along_by <- l[["matrix_along_by"]]
+  levels_effect <- l[["levels_effect"]]
   df <- df_innov(x)
   sd <- draw_vals_sd(prior = x, n_sim = n_draw)
   coef <- draw_vals_coef_drw(prior = x, n_sim = n_draw)
@@ -5211,7 +5211,7 @@ generate.bage_prior_drw2zero <- function(x,
     value <- m %*% value
   }
   value <- as.double(value)
-  ans$value <- value
+  ans[["value"]] <- value
   ans
 }
 
@@ -5228,14 +5228,14 @@ generate.bage_prior_known <- function(x,
     cli::cli_alert("Non-default value of {.arg n_element} ignored with {.val {str}} prior.")
   }
   check_has_no_dots(...)
-  value <- x$specific$values
+  value <- x[["specific"]][["values"]]
   n_element <- length(value)
   l <- generate_prior_helper(x = x,
                              n_element = n_element,
                              n_draw = n_draw)
   value <- rep(value, times = n_draw)
-  ans <- l$ans
-  ans$value <- value
+  ans <- l[["ans"]]
+  ans[["value"]] <- value
   ans
 }
 
@@ -5248,16 +5248,16 @@ generate.bage_prior_lin <- function(x,
                                     n_draw = 25,
                                     ...) {
   check_has_no_dots(...)
-  mean_slope <- x$specific$mean_slope
-  sd_slope <- x$specific$sd_slope
-  con <- x$specific$con
+  mean_slope <- x[["specific"]][["mean_slope"]]
+  sd_slope <- x[["specific"]][["sd_slope"]]
+  con <- x[["specific"]][["con"]]
   l <- generate_prior_helper(x = x,
                              n_along = n_along,
                              n_by = n_by,
                              n_draw = n_draw)
-  ans <- l$ans
-  matrix_along_by <- l$matrix_along_by
-  levels_effect <- l$levels_effect
+  ans <- l[["ans"]]
+  matrix_along_by <- l[["matrix_along_by"]]
+  levels_effect <- l[["levels_effect"]]
   slope <- draw_vals_slope(mean_slope = mean_slope,
                            sd_slope = sd_slope,
                            matrix_along_by = matrix_along_by,
@@ -5272,7 +5272,7 @@ generate.bage_prior_lin <- function(x,
     m <- make_matrix_unconstr_constr_along(dim_after = c(n_along, n_by))
     value <- m %*% value
   }
-  ans$value <- as.double(value)
+  ans[["value"]] <- as.double(value)
   ans
 }
 
@@ -5286,16 +5286,16 @@ generate.bage_prior_linar <- function(x,
                                       n_draw = 25,
                                       ...) {
   check_has_no_dots(...)
-  mean_slope <- x$specific$mean_slope
-  sd_slope <- x$specific$sd_slope
-  con <- x$specific$con
+  mean_slope <- x[["specific"]][["mean_slope"]]
+  sd_slope <- x[["specific"]][["sd_slope"]]
+  con <- x[["specific"]][["con"]]
   l <- generate_prior_helper(x = x,
                              n_along = n_along,
                              n_by = n_by,
                              n_draw = n_draw)
-  ans <- l$ans
-  matrix_along_by <- l$matrix_along_by
-  levels_effect <- l$levels_effect
+  ans <- l[["ans"]]
+  matrix_along_by <- l[["matrix_along_by"]]
+  levels_effect <- l[["levels_effect"]]
   slope <- draw_vals_slope(mean_slope = mean_slope,
                            sd_slope = sd_slope,
                            matrix_along_by = matrix_along_by,
@@ -5311,7 +5311,7 @@ generate.bage_prior_linar <- function(x,
     m <- make_matrix_unconstr_constr_along(dim_after = c(n_along, n_by))
     value <- m %*% value
   }
-  ans$value <- as.double(value)
+  ans[["value"]] <- as.double(value)
   ans
 }
 
@@ -5325,16 +5325,16 @@ generate.bage_prior_linex <- function(x,
                                       n_draw = 25,
                                       ...) {
   check_has_no_dots(...)
-  mean_slope <- x$specific$mean_slope
-  sd_slope <- x$specific$sd_slope
-  con <- x$specific$con
+  mean_slope <- x[["specific"]][["mean_slope"]]
+  sd_slope <- x[["specific"]][["sd_slope"]]
+  con <- x[["specific"]][["con"]]
   l <- generate_prior_helper(x = x,
                              n_along = n_along,
                              n_by = n_by,
                              n_draw = n_draw)
-  ans <- l$ans
-  matrix_along_by <- l$matrix_along_by
-  levels_effect <- l$levels_effect
+  ans <- l[["ans"]]
+  matrix_along_by <- l[["matrix_along_by"]]
+  levels_effect <- l[["levels_effect"]]
   slope <- draw_vals_slope(mean_slope = mean_slope,
                            sd_slope = sd_slope,
                            matrix_along_by = matrix_along_by,
@@ -5347,7 +5347,7 @@ generate.bage_prior_linex <- function(x,
     value <- m %*% value
   }
   value <- as.double(value)
-  ans$value <- value
+  ans[["value"]] <- value
   ans
 }
 
@@ -5362,11 +5362,11 @@ generate.bage_prior_norm <- function(x,
   l <- generate_prior_helper(x = x,
                              n_element = n_element,
                              n_draw = n_draw)
-  ans <- l$ans
+  ans <- l[["ans"]]
   sd <- draw_vals_sd(prior = x, n_sim = n_draw)
   sd <- rep(sd, each = n_element)
   value <- stats::rnorm(n = n_element * n_draw, sd = sd)
-  ans$value <- value
+  ans[["value"]] <- value
   ans
 }
 
@@ -5381,10 +5381,10 @@ generate.bage_prior_normfixed <- function(x,
   l <- generate_prior_helper(x = x,
                              n_element = n_element,
                              n_draw = n_draw)
-  ans <- l$ans
-  sd <- x$specific$sd
+  ans <- l[["ans"]]
+  sd <- x[["specific"]][["sd"]]
   value <- stats::rnorm(n = n_element * n_draw, sd = sd)
-  ans$value <- value
+  ans[["value"]] <- value
   ans
 }
 
@@ -5397,15 +5397,15 @@ generate.bage_prior_rwrandom <- function(x,
                                          n_draw = 25,
                                          ...) {
   check_has_no_dots(...)
-  sd_init <- x$specific$sd
-  con <- x$specific$con
+  sd_init <- x[["specific"]][["sd"]]
+  con <- x[["specific"]][["con"]]
   l <- generate_prior_helper(x = x,
                              n_along = n_along,
                              n_by = n_by,
                              n_draw = n_draw)
-  ans <- l$ans
-  matrix_along_by <- l$matrix_along_by
-  levels_effect <- l$levels_effect
+  ans <- l[["ans"]]
+  matrix_along_by <- l[["matrix_along_by"]]
+  levels_effect <- l[["levels_effect"]]
   df <- df_innov(x)
   sd_innov <- draw_vals_sd(prior = x, n_sim = n_draw)
   value <- draw_vals_rw(sd = sd_innov,
@@ -5418,7 +5418,7 @@ generate.bage_prior_rwrandom <- function(x,
     value <- m %*% value
   }
   value <- as.double(value)
-  ans$value <- value
+  ans[["value"]] <- value
   ans
 }
 
@@ -5431,17 +5431,17 @@ generate.bage_prior_rwrandomseasfix <- function(x,
                                                 n_draw = 25,
                                                 ...) {
   check_has_no_dots(...)
-  n_seas <- x$specific$n_seas
-  sd_init <- x$specific$sd
-  sd_init_seas <- x$specific$sd_seas
-  con <- x$specific$con
+  n_seas <- x[["specific"]][["n_seas"]]
+  sd_init <- x[["specific"]][["sd"]]
+  sd_init_seas <- x[["specific"]][["sd_seas"]]
+  con <- x[["specific"]][["con"]]
   l <- generate_prior_helper(x = x,
                              n_along = n_along,
                              n_by = n_by,
                              n_draw = n_draw)
-  ans <- l$ans
-  matrix_along_by <- l$matrix_along_by
-  levels_effect <- l$levels_effect
+  ans <- l[["ans"]]
+  matrix_along_by <- l[["matrix_along_by"]]
+  levels_effect <- l[["levels_effect"]]
   sd_innov <- draw_vals_sd(prior = x, n_sim = n_draw)
   alpha <- draw_vals_rw(sd = sd_innov,
                         sd_init = sd_init,
@@ -5458,7 +5458,7 @@ generate.bage_prior_rwrandomseasfix <- function(x,
     value <- m %*% value
   }
   value <- as.double(value)
-  ans$value <- value
+  ans[["value"]] <- value
   ans
 }
 
@@ -5471,17 +5471,17 @@ generate.bage_prior_rwrandomseasvary <- function(x,
                                                  n_draw = 25,
                                                  ...) {
   check_has_no_dots(...)
-  n_seas <- x$specific$n_seas
-  sd_init <- x$specific$sd
-  sd_init_seas <- x$specific$sd_seas
-  con <- x$specific$con
+  n_seas <- x[["specific"]][["n_seas"]]
+  sd_init <- x[["specific"]][["sd"]]
+  sd_init_seas <- x[["specific"]][["sd_seas"]]
+  con <- x[["specific"]][["con"]]
   l <- generate_prior_helper(x = x,
                              n_along = n_along,
                              n_by = n_by,
                              n_draw = n_draw)
-  ans <- l$ans
-  matrix_along_by <- l$matrix_along_by
-  levels_effect <- l$levels_effect
+  ans <- l[["ans"]]
+  matrix_along_by <- l[["matrix_along_by"]]
+  levels_effect <- l[["levels_effect"]]
   sd_innov <- draw_vals_sd(prior = x, n_sim = n_draw)
   sd_innov_seas <- draw_vals_sd_seas(prior = x, n_sim = n_draw)
   alpha <- draw_vals_rw(sd = sd_innov,
@@ -5499,7 +5499,7 @@ generate.bage_prior_rwrandomseasvary <- function(x,
     value <- m %*% value
   }
   value <- as.double(value)
-  ans$value <- value
+  ans[["value"]] <- value
   ans
 }
 
@@ -5512,14 +5512,14 @@ generate.bage_prior_rwzero <- function(x,
                                        n_draw = 25,
                                        ...) {
   check_has_no_dots(...)
-  con <- x$specific$con
+  con <- x[["specific"]][["con"]]
   l <- generate_prior_helper(x = x,
                              n_along = n_along,
                              n_by = n_by,
                              n_draw = n_draw)
-  ans <- l$ans
-  matrix_along_by <- l$matrix_along_by
-  levels_effect <- l$levels_effect
+  ans <- l[["ans"]]
+  matrix_along_by <- l[["matrix_along_by"]]
+  levels_effect <- l[["levels_effect"]]
   sd_innov <- draw_vals_sd(prior = x, n_sim = n_draw)
   value <- draw_vals_rw(sd = sd_innov,
                         sd_init = 0,
@@ -5531,7 +5531,7 @@ generate.bage_prior_rwzero <- function(x,
     value <- m %*% value
   }
   value <- as.double(value)
-  ans$value <- value
+  ans[["value"]] <- value
   ans
 }
 
@@ -5544,16 +5544,16 @@ generate.bage_prior_rwzeroseasfix <- function(x,
                                               n_draw = 25,
                                               ...) {
   check_has_no_dots(...)
-  n_seas <- x$specific$n_seas
-  sd_init <- x$specific$sd_seas
-  con <- x$specific$con
+  n_seas <- x[["specific"]][["n_seas"]]
+  sd_init <- x[["specific"]][["sd_seas"]]
+  con <- x[["specific"]][["con"]]
   l <- generate_prior_helper(x = x,
                              n_along = n_along,
                              n_by = n_by,
                              n_draw = n_draw)
-  ans <- l$ans
-  matrix_along_by <- l$matrix_along_by
-  levels_effect <- l$levels_effect
+  ans <- l[["ans"]]
+  matrix_along_by <- l[["matrix_along_by"]]
+  levels_effect <- l[["levels_effect"]]
   sd_innov <- draw_vals_sd(prior = x, n_sim = n_draw)
   alpha <- draw_vals_rw(sd = sd_innov,
                         sd_init = 0,
@@ -5570,7 +5570,7 @@ generate.bage_prior_rwzeroseasfix <- function(x,
     value <- m %*% value
   }
   value <- as.double(value)
-  ans$value <- value
+  ans[["value"]] <- value
   ans
 }
 
@@ -5583,16 +5583,16 @@ generate.bage_prior_rwzeroseasvary <- function(x,
                                                n_draw = 25,
                                                ...) {
   check_has_no_dots(...)
-  n_seas <- x$specific$n_seas
-  sd_init_seas <- x$specific$sd_seas
-  con <- x$specific$con
+  n_seas <- x[["specific"]][["n_seas"]]
+  sd_init_seas <- x[["specific"]][["sd_seas"]]
+  con <- x[["specific"]][["con"]]
   l <- generate_prior_helper(x = x,
                              n_along = n_along,
                              n_by = n_by,
                              n_draw = n_draw)
-  ans <- l$ans
-  matrix_along_by <- l$matrix_along_by
-  levels_effect <- l$levels_effect
+  ans <- l[["ans"]]
+  matrix_along_by <- l[["matrix_along_by"]]
+  levels_effect <- l[["levels_effect"]]
   sd_innov <- draw_vals_sd(prior = x, n_sim = n_draw)
   sd_innov_seas <- draw_vals_sd_seas(prior = x, n_sim = n_draw)
   alpha <- draw_vals_rw(sd = sd_innov,
@@ -5610,7 +5610,7 @@ generate.bage_prior_rwzeroseasvary <- function(x,
     value <- m %*% value
   }
   value <- as.double(value)
-  ans$value <- value
+  ans[["value"]] <- value
   ans
 }
 
@@ -5623,15 +5623,15 @@ generate.bage_prior_rw2infant <- function(x,
                                          n_draw = 25,
                                          ...) {
   check_has_no_dots(...)
-  sd_slope <- x$specific$sd_slope
-  con <- x$specific$con
+  sd_slope <- x[["specific"]][["sd_slope"]]
+  con <- x[["specific"]][["con"]]
   l <- generate_prior_helper(x = x,
                              n_along = n_along,
                              n_by = n_by,
                              n_draw = n_draw)
-  ans <- l$ans
-  matrix_along_by <- l$matrix_along_by
-  levels_effect <- l$levels_effect
+  ans <- l[["ans"]]
+  matrix_along_by <- l[["matrix_along_by"]]
+  levels_effect <- l[["levels_effect"]]
   df <- df_innov(x)
   sd <- draw_vals_sd(prior = x, n_sim = n_draw)
   value <- draw_vals_rw2(sd = sd,
@@ -5648,7 +5648,7 @@ generate.bage_prior_rw2infant <- function(x,
     value <- m %*% value
   }
   value <- as.double(value)
-  ans$value <- value
+  ans[["value"]] <- value
   ans
 }
 
@@ -5661,16 +5661,16 @@ generate.bage_prior_rw2random <- function(x,
                                           n_draw = 25,
                                           ...) {
   check_has_no_dots(...)
-  con <- x$specific$con
-  sd_init <- x$specific$sd
-  sd_slope <- x$specific$sd_slope
+  con <- x[["specific"]][["con"]]
+  sd_init <- x[["specific"]][["sd"]]
+  sd_slope <- x[["specific"]][["sd_slope"]]
   l <- generate_prior_helper(x = x,
                              n_along = n_along,
                              n_by = n_by,
                              n_draw = n_draw)
-  ans <- l$ans
-  matrix_along_by <- l$matrix_along_by
-  levels_effect <- l$levels_effect
+  ans <- l[["ans"]]
+  matrix_along_by <- l[["matrix_along_by"]]
+  levels_effect <- l[["levels_effect"]]
   df <- df_innov(x)
   sd <- draw_vals_sd(prior = x, n_sim = n_draw)
   value <- draw_vals_rw2(sd = sd,
@@ -5684,7 +5684,7 @@ generate.bage_prior_rw2random <- function(x,
     value <- m %*% value
   }
   value <- as.double(value)
-  ans$value <- value
+  ans[["value"]] <- value
   ans
 }
 
@@ -5697,16 +5697,16 @@ generate.bage_prior_rw2randomar <- function(x,
                                             n_draw = 25,
                                             ...) {
   check_has_no_dots(...)
-  con <- x$specific$con
-  sd_init <- x$specific$sd
-  sd_slope <- x$specific$sd_slope
+  con <- x[["specific"]][["con"]]
+  sd_init <- x[["specific"]][["sd"]]
+  sd_slope <- x[["specific"]][["sd_slope"]]
   l <- generate_prior_helper(x = x,
                              n_along = n_along,
                              n_by = n_by,
                              n_draw = n_draw)
-  ans <- l$ans
-  matrix_along_by <- l$matrix_along_by
-  levels_effect <- l$levels_effect
+  ans <- l[["ans"]]
+  matrix_along_by <- l[["matrix_along_by"]]
+  levels_effect <- l[["levels_effect"]]
   sd_rw <- draw_vals_sd_rw(prior = x, n_sim = n_draw)
   rw <- draw_vals_rw2(sd = sd_rw,
                       sd_init = sd_init,
@@ -5726,7 +5726,7 @@ generate.bage_prior_rw2randomar <- function(x,
     value <- m %*% value
   }
   value <- as.double(value)
-  ans$value <- value
+  ans[["value"]] <- value
   ans
 }
 
@@ -5741,18 +5741,18 @@ generate.bage_prior_rw2randomseasfix <- function(x,
                                                  n_draw = 25,
                                                  ...) {
   check_has_no_dots(...)
-  n_seas <- x$specific$n_seas
-  sd_init <- x$specific$sd
-  sd_slope <- x$specific$sd_slope
-  sd_init_seas <- x$specific$sd_seas
-  con <- x$specific$con
+  n_seas <- x[["specific"]][["n_seas"]]
+  sd_init <- x[["specific"]][["sd"]]
+  sd_slope <- x[["specific"]][["sd_slope"]]
+  sd_init_seas <- x[["specific"]][["sd_seas"]]
+  con <- x[["specific"]][["con"]]
   l <- generate_prior_helper(x = x,
                              n_along = n_along,
                              n_by = n_by,
                              n_draw = n_draw)
-  ans <- l$ans
-  matrix_along_by <- l$matrix_along_by
-  levels_effect <- l$levels_effect
+  ans <- l[["ans"]]
+  matrix_along_by <- l[["matrix_along_by"]]
+  levels_effect <- l[["levels_effect"]]
   sd_innov <- draw_vals_sd(prior = x, n_sim = n_draw)
   alpha <- draw_vals_rw2(sd = sd_innov,
                          sd_init = sd_init,
@@ -5770,7 +5770,7 @@ generate.bage_prior_rw2randomseasfix <- function(x,
     value <- m %*% value
   }
   value <- as.double(value)
-  ans$value <- value
+  ans[["value"]] <- value
   ans
 }
 
@@ -5783,18 +5783,18 @@ generate.bage_prior_rw2randomseasvary <- function(x,
                                                   n_draw = 25,
                                                   ...) {
   check_has_no_dots(...)
-  n_seas <- x$specific$n_seas
-  sd_init <- x$specific$sd
-  sd_slope <- x$specific$sd_slope
-  sd_init_seas <- x$specific$sd_seas
-  con <- x$specific$con
+  n_seas <- x[["specific"]][["n_seas"]]
+  sd_init <- x[["specific"]][["sd"]]
+  sd_slope <- x[["specific"]][["sd_slope"]]
+  sd_init_seas <- x[["specific"]][["sd_seas"]]
+  con <- x[["specific"]][["con"]]
   l <- generate_prior_helper(x = x,
                              n_along = n_along,
                              n_by = n_by,
                              n_draw = n_draw)
-  ans <- l$ans
-  matrix_along_by <- l$matrix_along_by
-  levels_effect <- l$levels_effect
+  ans <- l[["ans"]]
+  matrix_along_by <- l[["matrix_along_by"]]
+  levels_effect <- l[["levels_effect"]]
   sd_innov <- draw_vals_sd(prior = x, n_sim = n_draw)
   sd_innov_seas <- draw_vals_sd_seas(prior = x, n_sim = n_draw)
   alpha <- draw_vals_rw2(sd = sd_innov,
@@ -5813,7 +5813,7 @@ generate.bage_prior_rw2randomseasvary <- function(x,
     value <- m %*% value
   }
   value <- as.double(value)
-  ans$value <- value
+  ans[["value"]] <- value
   ans
 }
 
@@ -5826,15 +5826,15 @@ generate.bage_prior_rw2zero <- function(x,
                                         n_draw = 25,
                                         ...) {
   check_has_no_dots(...)
-  sd_slope <- x$specific$sd_slope
-  con <- x$specific$con
+  sd_slope <- x[["specific"]][["sd_slope"]]
+  con <- x[["specific"]][["con"]]
   l <- generate_prior_helper(x = x,
                              n_along = n_along,
                              n_by = n_by,
                              n_draw = n_draw)
-  ans <- l$ans
-  matrix_along_by <- l$matrix_along_by
-  levels_effect <- l$levels_effect
+  ans <- l[["ans"]]
+  matrix_along_by <- l[["matrix_along_by"]]
+  levels_effect <- l[["levels_effect"]]
   df <- df_innov(x)
   sd <- draw_vals_sd(prior = x, n_sim = n_draw)
   value <- draw_vals_rw2(sd = sd,
@@ -5848,7 +5848,7 @@ generate.bage_prior_rw2zero <- function(x,
     value <- m %*% value
   }
   value <- as.double(value)
-  ans$value <- value
+  ans[["value"]] <- value
   ans
 }
 
@@ -5861,15 +5861,15 @@ generate.bage_prior_rw2zeroar <- function(x,
                                           n_draw = 25,
                                           ...) {
   check_has_no_dots(...)
-  sd_slope <- x$specific$sd_slope
-  con <- x$specific$con
+  sd_slope <- x[["specific"]][["sd_slope"]]
+  con <- x[["specific"]][["con"]]
   l <- generate_prior_helper(x = x,
                              n_along = n_along,
                              n_by = n_by,
                              n_draw = n_draw)
-  ans <- l$ans
-  matrix_along_by <- l$matrix_along_by
-  levels_effect <- l$levels_effect
+  ans <- l[["ans"]]
+  matrix_along_by <- l[["matrix_along_by"]]
+  levels_effect <- l[["levels_effect"]]
   sd_rw <- draw_vals_sd_rw(prior = x, n_sim = n_draw)
   rw <- draw_vals_rw2(sd = sd_rw,
                       sd_init = 0,
@@ -5889,7 +5889,7 @@ generate.bage_prior_rw2zeroar <- function(x,
     value <- m %*% value
   }
   value <- as.double(value)
-  ans$value <- value
+  ans[["value"]] <- value
   ans
 }
 
@@ -5902,17 +5902,17 @@ generate.bage_prior_rw2zeroseasfix <- function(x,
                                                n_draw = 25,
                                                ...) {
   check_has_no_dots(...)
-  n_seas <- x$specific$n_seas
-  sd_slope <- x$specific$sd_slope
-  sd_init_seas <- x$specific$sd_seas
-  con <- x$specific$con
+  n_seas <- x[["specific"]][["n_seas"]]
+  sd_slope <- x[["specific"]][["sd_slope"]]
+  sd_init_seas <- x[["specific"]][["sd_seas"]]
+  con <- x[["specific"]][["con"]]
   l <- generate_prior_helper(x = x,
                              n_along = n_along,
                              n_by = n_by,
                              n_draw = n_draw)
-  ans <- l$ans
-  matrix_along_by <- l$matrix_along_by
-  levels_effect <- l$levels_effect
+  ans <- l[["ans"]]
+  matrix_along_by <- l[["matrix_along_by"]]
+  levels_effect <- l[["levels_effect"]]
   sd_innov <- draw_vals_sd(prior = x, n_sim = n_draw)
   alpha <- draw_vals_rw2(sd = sd_innov,
                          sd_init = 0,
@@ -5930,7 +5930,7 @@ generate.bage_prior_rw2zeroseasfix <- function(x,
     value <- m %*% value
   }
   value <- as.double(value)
-  ans$value <- value
+  ans[["value"]] <- value
   ans
 }
 
@@ -5943,17 +5943,17 @@ generate.bage_prior_rw2zeroseasvary <- function(x,
                                                 n_draw = 25,
                                                 ...) {
   check_has_no_dots(...)
-  n_seas <- x$specific$n_seas
-  sd_slope <- x$specific$sd_slope
-  sd_init_seas <- x$specific$sd_seas
-  con <- x$specific$con
+  n_seas <- x[["specific"]][["n_seas"]]
+  sd_slope <- x[["specific"]][["sd_slope"]]
+  sd_init_seas <- x[["specific"]][["sd_seas"]]
+  con <- x[["specific"]][["con"]]
   l <- generate_prior_helper(x = x,
                              n_along = n_along,
                              n_by = n_by,
                              n_draw = n_draw)
-  ans <- l$ans
-  matrix_along_by <- l$matrix_along_by
-  levels_effect <- l$levels_effect
+  ans <- l[["ans"]]
+  matrix_along_by <- l[["matrix_along_by"]]
+  levels_effect <- l[["levels_effect"]]
   sd_innov <- draw_vals_sd(prior = x, n_sim = n_draw)
   sd_innov_seas <- draw_vals_sd_seas(prior = x, n_sim = n_draw)
   alpha <- draw_vals_rw2(sd = sd_innov,
@@ -5972,7 +5972,7 @@ generate.bage_prior_rw2zeroseasvary <- function(x,
     value <- m %*% value
   }
   value <- as.double(value)
-  ans$value <- value
+  ans[["value"]] <- value
   ans
 }
 
@@ -5985,14 +5985,14 @@ generate.bage_prior_spline <- function(x,
                                        n_draw = 25,
                                        ...) {
   check_has_no_dots(...)
-  con <- x$specific$con
-  sd_init <- x$specific$sd
-  sd_slope <- x$specific$sd_slope
+  con <- x[["specific"]][["con"]]
+  sd_init <- x[["specific"]][["sd"]]
+  sd_slope <- x[["specific"]][["sd_slope"]]
   l <- generate_prior_helper(x = x,
                              n_along = n_along,
                              n_by = n_by,
                              n_draw = n_draw)
-  ans <- l$ans
+  ans <- l[["ans"]]
   sd <- draw_vals_sd(prior = x, n_sim = n_draw)
   n_comp <- get_n_comp_spline(prior = x, n_along = n_along)
   n_by_coef <- n_by
@@ -6018,7 +6018,7 @@ generate.bage_prior_spline <- function(x,
     value <- m_z %*% value
   }
   value <- as.double(value)
-  ans$value <- value
+  ans[["value"]] <- value
   ans
 }
 
@@ -6033,14 +6033,14 @@ generate.bage_prior_svd <- function(x,
   l <- generate_prior_svd_helper(x = x,
                                  n_element = n_element,
                                  n_draw = n_draw)
-  ans <- l$ans
-  matrix <- l$matrix
-  offset <- l$offset
+  ans <- l[["ans"]]
+  matrix <- l[["matrix"]]
+  offset <- l[["offset"]]
   sd <- rep(1, times = n_draw)
   labels <- seq_len(ncol(matrix))
   alpha <- draw_vals_norm(sd = sd, labels = labels)
   value <- matrix %*% alpha + offset
-  ans$value <- as.double(value)
+  ans[["value"]] <- as.double(value)
   ans
 }
 
@@ -6080,7 +6080,7 @@ generate.bage_prior_svd_drwrandom <- function(x,
                                               n_draw = 25,
                                               ...) {
   check_has_no_dots(...)
-  sd_init <- x$specific$sd
+  sd_init <- x[["specific"]][["sd"]]
   draw_alpha <- function(matrix_along_by) {
     sd_innov <- draw_vals_sd(prior = x, n_sim = n_draw)
     coef <- draw_vals_coef_drw(prior = x, n_sim = n_draw)
@@ -6139,8 +6139,8 @@ generate.bage_prior_svd_drw2random <- function(x,
                                                n_draw = 25,
                                                ...) {
   check_has_no_dots(...)
-  sd_init <- x$specific$sd
-  sd_slope <- x$specific$sd_slope
+  sd_init <- x[["specific"]][["sd"]]
+  sd_slope <- x[["specific"]][["sd_slope"]]
   draw_alpha <- function(matrix_along_by) {
     sd_innov <- draw_vals_sd(prior = x, n_sim = n_draw)
     coef <- draw_vals_coef_drw(prior = x, n_sim = n_draw)
@@ -6171,7 +6171,7 @@ generate.bage_prior_svd_drw2zero <- function(x,
                                              n_draw = 25,
                                              ...) {
   check_has_no_dots(...)
-  sd_slope <- x$specific$sd_slope
+  sd_slope <- x[["specific"]][["sd_slope"]]
   draw_alpha <- function(matrix_along_by) {
     sd_innov <- draw_vals_sd(prior = x, n_sim = n_draw)
     coef <- draw_vals_coef_drw(prior = x, n_sim = n_draw)
@@ -6202,8 +6202,8 @@ generate.bage_prior_svd_lin <- function(x,
                                         n_draw = 25,
                                         ...) {
   check_has_no_dots(...)
-  mean_slope <- x$specific$mean_slope
-  sd_slope <- x$specific$sd_slope
+  mean_slope <- x[["specific"]][["mean_slope"]]
+  sd_slope <- x[["specific"]][["sd_slope"]]
   draw_alpha <- function(matrix_along_by) {
     slope <- draw_vals_slope(mean_slope = mean_slope,
                              sd_slope = sd_slope,
@@ -6233,8 +6233,8 @@ generate.bage_prior_svd_linex <- function(x,
                                           n_draw = 25,
                                           ...) {
   check_has_no_dots(...)
-  mean_slope <- x$specific$mean_slope
-  sd_slope <- x$specific$sd_slope
+  mean_slope <- x[["specific"]][["mean_slope"]]
+  sd_slope <- x[["specific"]][["sd_slope"]]
   draw_alpha <- function(matrix_along_by) {
     slope <- draw_vals_slope(mean_slope = mean_slope,
                              sd_slope = sd_slope,
@@ -6271,18 +6271,18 @@ generate.bage_prior_svd_linex <- function(x,
 #'
 #' @noRd
 generate_svd_dynamic <- function(x, n_along, n_by, n_draw, draw_alpha) {
-  con <- x$specific$con
+  con <- x[["specific"]][["con"]]
   l <- generate_prior_svd_helper(x = x,
                                  n_along = n_along,
                                  n_by = n_by,
                                  n_draw = n_draw)
-  ans <- l$ans
+  ans <- l[["ans"]]
   if (con == "by") {
-    levels_age <- unique(ans$age)
+    levels_age <- unique(ans[["age"]])
     levels_age <- as.character(levels_age)
     has_sex <- "sex" %in% names(ans)
     if (has_sex) {
-      levels_sex <- unique(ans$sex)
+      levels_sex <- unique(ans[["sex"]])
       levels_sex <- as.character(levels_sex)
       dimnames_term <- list(age = levels_age,
                             sex = levels_sex,
@@ -6318,14 +6318,14 @@ generate_svd_dynamic <- function(x, n_along, n_by, n_draw, draw_alpha) {
     value <- matrix %*% alpha + offset
   }
   else {
-    matrix_along_by <- l$matrix_along_by
+    matrix_along_by <- l[["matrix_along_by"]]
     alpha <- draw_alpha(matrix_along_by)
-    matrix <- l$matrix
-    offset <- l$offset
+    matrix <- l[["matrix"]]
+    offset <- l[["offset"]]
     value <- matrix %*% alpha + offset
   }
   value <- as.double(value)
-  ans$value <- value
+  ans[["value"]] <- value
   ans
 }
 
@@ -6373,7 +6373,7 @@ generate.bage_prior_svd_rwrandom <- function(x,
                                              n_draw = 25,
                                              ...) {
   check_has_no_dots(...)
-  sd_init <- x$specific$sd
+  sd_init <- x[["specific"]][["sd"]]
   generate_svd_rw(x = x,
                   n_along = n_along,
                   n_by = n_by,
@@ -6406,8 +6406,8 @@ generate.bage_prior_svd_rw2random <- function(x,
                                               n_draw = 25,
                                               ...) {
   check_has_no_dots(...)
-  sd_init <- x$specific$sd
-  sd_slope <- x$specific$sd_slope
+  sd_init <- x[["specific"]][["sd"]]
+  sd_slope <- x[["specific"]][["sd_slope"]]
   draw_alpha <- function(matrix_along_by) {
     sd_innov <- draw_vals_sd(prior = x, n_sim = n_draw)
     df <- df_innov(x)
@@ -6436,7 +6436,7 @@ generate.bage_prior_svd_rw2zero <- function(x,
                                             n_draw = 25,
                                             ...) {
   check_has_no_dots(...)
-  sd_slope <- x$specific$sd_slope
+  sd_slope <- x[["specific"]][["sd_slope"]]
   draw_alpha <- function(matrix_along_by) {
     sd_innov <- draw_vals_sd(prior = x, n_sim = n_draw)
     df <- df_innov(x)
@@ -6580,7 +6580,7 @@ is_prior_ok_for_term.bage_prior_ar <- function(prior,
                                                var_time,
                                                var_age,
                                                var_sexgender) {
-  n_coef <- prior$specific$n_coef
+  n_coef <- prior[["specific"]][["n_coef"]]
   min_length_along <- n_coef + 1L
   is_prior_ok_for_term_along(prior = prior,
                              min_length_along = min_length_along,
@@ -6661,7 +6661,7 @@ is_prior_ok_for_term.bage_prior_known <- function(prior,
                                                   var_time,
                                                   var_age,
                                                   var_sexgender) {
-  values <- prior$specific$values
+  values <- prior[["specific"]][["values"]]
   nm <- dimnames_to_nm(dimnames_term)
   n_values <- length(values)
   length_effect <- prod(lengths(dimnames_term))
@@ -6697,7 +6697,7 @@ is_prior_ok_for_term.bage_prior_linar <- function(prior,
                                                   var_time,
                                                   var_age,
                                                   var_sexgender) {
-  n_coef <- prior$specific$n_coef
+  n_coef <- prior[["specific"]][["n_coef"]]
   min_length_along <- n_coef + 1L
   is_prior_ok_for_term_along(prior = prior,
                              min_length_along = min_length_along,
@@ -6778,7 +6778,7 @@ is_prior_ok_for_term.bage_prior_rwrandomseasfix <- function(prior,
                                                             var_time,
                                                             var_age,
                                                             var_sexgender) {
-  n_seas <- prior$specific$n_seas
+  n_seas <- prior[["specific"]][["n_seas"]]
   min_length_along <- max(n_seas, 2L)
   is_prior_ok_for_term_along(prior = prior,
                              min_length_along = min_length_along,
@@ -6795,7 +6795,7 @@ is_prior_ok_for_term.bage_prior_rwrandomseasvary <- function(prior,
                                                              var_time,
                                                              var_age,
                                                              var_sexgender) {
-  n_seas <- prior$specific$n_seas
+  n_seas <- prior[["specific"]][["n_seas"]]
   min_length_along <- max(n_seas, 2L)
   is_prior_ok_for_term_along(prior = prior,
                              min_length_along = min_length_along,
@@ -6828,7 +6828,7 @@ is_prior_ok_for_term.bage_prior_rwzeroseasfix <- function(prior,
                                                             var_time,
                                                             var_age,
                                                             var_sexgender) {
-  n_seas <- prior$specific$n_seas
+  n_seas <- prior[["specific"]][["n_seas"]]
   min_length_along <- max(n_seas, 2L)
   is_prior_ok_for_term_along(prior = prior,
                              min_length_along = min_length_along,
@@ -6845,7 +6845,7 @@ is_prior_ok_for_term.bage_prior_rwzeroseasvary <- function(prior,
                                                              var_time,
                                                              var_age,
                                                              var_sexgender) {
-  n_seas <- prior$specific$n_seas
+  n_seas <- prior[["specific"]][["n_seas"]]
   min_length_along <- max(n_seas, 2L)
   is_prior_ok_for_term_along(prior = prior,
                              min_length_along = min_length_along,
@@ -6894,7 +6894,7 @@ is_prior_ok_for_term.bage_prior_rw2randomar <- function(prior,
                                                         var_time,
                                                         var_age,
                                                         var_sexgender) {
-  n_coef <- prior$specific$n_coef
+  n_coef <- prior[["specific"]][["n_coef"]]
   min_length_along <- max(3L, n_coef + 1L)
   is_prior_ok_for_term_along(prior = prior,
                              min_length_along = min_length_along,
@@ -6911,7 +6911,7 @@ is_prior_ok_for_term.bage_prior_rw2randomseasfix <- function(prior,
                                                              var_time,
                                                              var_age,
                                                              var_sexgender) {
-  n_seas <- prior$specific$n_seas
+  n_seas <- prior[["specific"]][["n_seas"]]
   min_length_along <- max(n_seas, 3L)
   is_prior_ok_for_term_along(prior = prior,
                              min_length_along = min_length_along,
@@ -6928,7 +6928,7 @@ is_prior_ok_for_term.bage_prior_rw2randomseasvary <- function(prior,
                                                               var_time,
                                                               var_age,
                                                               var_sexgender) {
-  n_seas <- prior$specific$n_seas
+  n_seas <- prior[["specific"]][["n_seas"]]
   min_length_along <- max(n_seas, 3L)
   is_prior_ok_for_term_along(prior = prior,
                              min_length_along = min_length_along,
@@ -6962,7 +6962,7 @@ is_prior_ok_for_term.bage_prior_rw2zeroar <- function(prior,
                                                         var_time,
                                                         var_age,
                                                         var_sexgender) {
-  n_coef <- prior$specific$n_coef
+  n_coef <- prior[["specific"]][["n_coef"]]
   min_length_along <- max(3L, n_coef + 1L)
   is_prior_ok_for_term_along(prior = prior,
                              min_length_along = min_length_along,
@@ -6981,7 +6981,7 @@ is_prior_ok_for_term.bage_prior_rw2zeroseasfix <- function(prior,
                                                              var_time,
                                                              var_age,
                                                              var_sexgender) {
-  n_seas <- prior$specific$n_seas
+  n_seas <- prior[["specific"]][["n_seas"]]
   min_length_along <- max(n_seas, 3L)
   is_prior_ok_for_term_along(prior = prior,
                              min_length_along = min_length_along,
@@ -6998,7 +6998,7 @@ is_prior_ok_for_term.bage_prior_rw2zeroseasvary <- function(prior,
                                                               var_time,
                                                               var_age,
                                                               var_sexgender) {
-  n_seas <- prior$specific$n_seas
+  n_seas <- prior[["specific"]][["n_seas"]]
   min_length_along <- max(n_seas, 3L)
   is_prior_ok_for_term_along(prior = prior,
                              min_length_along = min_length_along,
@@ -7060,7 +7060,7 @@ is_prior_ok_for_term.bage_prior_svd_ar <- function(prior,
   check_prior_time(prior = prior,
                  nm = nm,
                  var_time = var_time)
-  n_coef <- prior$specific$n_coef
+  n_coef <- prior[["specific"]][["n_coef"]]
   min_length_along <- n_coef + 1L
   is_prior_ok_for_term_along(prior = prior,
                              min_length_along = min_length_along,
@@ -7504,7 +7504,7 @@ length_hyperrandfree.bage_prior_rwrandomseasfix <- function(prior,
                                                       var_time,
                                                       var_age,
                                                       var_sexgender) {
-  n_seas <- prior$specific$n_seas
+  n_seas <- prior[["specific"]][["n_seas"]]
   matrix_along_by_effectfree <- make_matrix_along_by_effectfree(prior = prior,
                                                                 dimnames_term = dimnames_term,
                                                                 var_time = var_time,
@@ -7521,7 +7521,7 @@ length_hyperrandfree.bage_prior_rwrandomseasvary <- function(prior,
                                                    var_time,
                                                    var_age,
                                  var_sexgender) {
-  n_seas <- prior$specific$n_seas
+  n_seas <- prior[["specific"]][["n_seas"]]
   matrix_along_by_effectfree <- make_matrix_along_by_effectfree(prior = prior,
                                                                 dimnames_term = dimnames_term,
                                                                 var_time = var_time,
@@ -7542,7 +7542,7 @@ length_hyperrandfree.bage_prior_rwzeroseasfix <- function(prior,
                                                       var_time,
                                                       var_age,
                                                       var_sexgender) {
-  n_seas <- prior$specific$n_seas
+  n_seas <- prior[["specific"]][["n_seas"]]
   matrix_along_by_effectfree <- make_matrix_along_by_effectfree(prior = prior,
                                                                 dimnames_term = dimnames_term,
                                                                 var_time = var_time,
@@ -7559,7 +7559,7 @@ length_hyperrandfree.bage_prior_rwzeroseasvary <- function(prior,
                                                    var_time,
                                                    var_age,
                                  var_sexgender) {
-  n_seas <- prior$specific$n_seas
+  n_seas <- prior[["specific"]][["n_seas"]]
   matrix_along_by_effectfree <- make_matrix_along_by_effectfree(prior = prior,
                                                                 dimnames_term = dimnames_term,
                                                                 var_time = var_time,
@@ -7597,7 +7597,7 @@ length_hyperrandfree.bage_prior_rw2randomseasfix <- function(prior,
                                                        var_time,
                                                        var_age,
                                                        var_sexgender) {
-  n_seas <- prior$specific$n_seas
+  n_seas <- prior[["specific"]][["n_seas"]]
   matrix_along_by_effectfree <- make_matrix_along_by_effectfree(prior = prior,
                                                                 dimnames_term = dimnames_term,
                                                                 var_time = var_time,
@@ -7614,7 +7614,7 @@ length_hyperrandfree.bage_prior_rw2randomseasvary <- function(prior,
                                                         var_time,
                                                         var_age,
                                                         var_sexgender) {
-  n_seas <- prior$specific$n_seas
+  n_seas <- prior[["specific"]][["n_seas"]]
   matrix_along_by_effectfree <- make_matrix_along_by_effectfree(prior = prior,
                                                                 dimnames_term = dimnames_term,
                                                                 var_time = var_time,
@@ -7652,7 +7652,7 @@ length_hyperrandfree.bage_prior_rw2zeroseasfix <- function(prior,
                                                        var_time,
                                                        var_age,
                                                        var_sexgender) {
-  n_seas <- prior$specific$n_seas
+  n_seas <- prior[["specific"]][["n_seas"]]
   matrix_along_by_effectfree <- make_matrix_along_by_effectfree(prior = prior,
                                                                 dimnames_term = dimnames_term,
                                                                 var_time = var_time,
@@ -7669,7 +7669,7 @@ length_hyperrandfree.bage_prior_rw2zeroseasvary <- function(prior,
                                                         var_time,
                                                         var_age,
                                                         var_sexgender) {
-  n_seas <- prior$specific$n_seas
+  n_seas <- prior[["specific"]][["n_seas"]]
   matrix_along_by_effectfree <- make_matrix_along_by_effectfree(prior = prior,
                                                                 dimnames_term = dimnames_term,
                                                                 var_time = var_time,
@@ -7716,7 +7716,7 @@ levels_hyper <- function(prior) {
 ## HAS_TESTS
 #' @export
 levels_hyper.bage_prior_ar <- function(prior) {
-  n_coef <- prior$specific$n_coef
+  n_coef <- prior[["specific"]][["n_coef"]]
   if (n_coef == 1L)
     coef <- "coef"
   else
@@ -7762,7 +7762,7 @@ levels_hyper.bage_prior_lin <- function(prior) {
 ## HAS_TESTS
 #' @export
 levels_hyper.bage_prior_linar <- function(prior) {
-  n_coef <- prior$specific$n_coef
+  n_coef <- prior[["specific"]][["n_coef"]]
   if (n_coef == 1L)
     coef <- "coef"
   else
@@ -7829,7 +7829,7 @@ levels_hyper.bage_prior_rw2random <- function(prior)
 ## HAS_TESTS
 #' @export
 levels_hyper.bage_prior_rw2randomar <- function(prior) {
-  n_coef <- prior$specific$n_coef
+  n_coef <- prior[["specific"]][["n_coef"]]
   if (n_coef == 1L)
     coef <- "coef"
   else
@@ -7855,7 +7855,7 @@ levels_hyper.bage_prior_rw2zero <- function(prior)
 ## HAS_TESTS
 #' @export
 levels_hyper.bage_prior_rw2zeroar <- function(prior) {
-  n_coef <- prior$specific$n_coef
+  n_coef <- prior[["specific"]][["n_coef"]]
   if (n_coef == 1L)
     coef <- "coef"
   else
@@ -7886,7 +7886,7 @@ levels_hyper.bage_prior_svd <- function(prior)
 ## HAS_TESTS
 #' @export
 levels_hyper.bage_prior_svd_ar <- function(prior) {
-  n_coef <- prior$specific$n_coef
+  n_coef <- prior[["specific"]][["n_coef"]]
   if (n_coef == 1L)
     coef <- "coef"
   else
@@ -8486,7 +8486,7 @@ make_i_along <- function(prior, dimnames_term, var_time, var_age) {
 ## HAS_TESTS
 #' @export
 make_i_along.bage_prior <- function(prior, dimnames_term, var_time, var_age) {
-  has_along <- "along" %in% names(prior$specific)
+  has_along <- "along" %in% names(prior[["specific"]])
   if (has_along)
     make_i_along_has_along(prior = prior,
                            dimnames_term = dimnames_term,
@@ -8701,7 +8701,7 @@ make_implied_comp.bage_prior_svd_linex <- function(prior,
                                                    var_time,
                                                    var_age,
                                                    var_sexgender) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   term <- dimnames_to_nm(dimnames_term)
   svd <- get_from_comp_svd(components = components,
                            term = term)
@@ -9959,7 +9959,7 @@ make_matrix_effectfree_effect.bage_prior_linex <- function(prior,
                                                            var_time,
                                                            var_age,
                                                            var_sexgender) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   i_along <- make_i_along(prior = prior,
                           dimnames_term = dimnames_term,
                           var_time = var_time,
@@ -10347,7 +10347,7 @@ make_matrix_effectfree_effect.bage_prior_svd_linex <- function(prior,
                                                                var_time,
                                                                var_age,
                                                                var_sexgender) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   dim <- lengths(dimnames_term)
   s <- seq_along(dim)
   i_along <- make_i_along(prior = prior,
@@ -10557,7 +10557,7 @@ make_matrix_sub_orig.bage_prior_svd_ar <- function(prior,
                                                    var_age,
                                                    var_sexgender,
                                                    dim_after) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   make_matrix_sub_orig_svd(prior = prior,
                            dimnames_term = dimnames_term,
                            var_age = var_age,
@@ -10574,7 +10574,7 @@ make_matrix_sub_orig.bage_prior_svd_drwrandom <- function(prior,
                                                          var_age,
                                                          var_sexgender,
                                                          dim_after) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   make_matrix_sub_orig_svd(prior = prior,
                            dimnames_term = dimnames_term,
                            var_age = var_age,
@@ -10591,7 +10591,7 @@ make_matrix_sub_orig.bage_prior_svd_drwzero <- function(prior,
                                                          var_age,
                                                          var_sexgender,
                                                          dim_after) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   make_matrix_sub_orig_svd(prior = prior,
                            dimnames_term = dimnames_term,
                            var_age = var_age,
@@ -10608,7 +10608,7 @@ make_matrix_sub_orig.bage_prior_svd_drw2random <- function(prior,
                                                           var_age,
                                                           var_sexgender,
                                                           dim_after) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   make_matrix_sub_orig_svd(prior = prior,
                            dimnames_term = dimnames_term,
                            var_age = var_age,
@@ -10625,7 +10625,7 @@ make_matrix_sub_orig.bage_prior_svd_drw2zero <- function(prior,
                                                         var_age,
                                                         var_sexgender,
                                                         dim_after) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   make_matrix_sub_orig_svd(prior = prior,
                            dimnames_term = dimnames_term,
                            var_age = var_age,
@@ -10642,7 +10642,7 @@ make_matrix_sub_orig.bage_prior_svd_lin <- function(prior,
                                                          var_age,
                                                          var_sexgender,
                                                          dim_after) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   make_matrix_sub_orig_svd(prior = prior,
                            dimnames_term = dimnames_term,
                            var_age = var_age,
@@ -10659,7 +10659,7 @@ make_matrix_sub_orig.bage_prior_svd_linex <- function(prior,
                                                       var_age,
                                                       var_sexgender,
                                                       dim_after) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   make_matrix_sub_orig_svd(prior = prior,
                            dimnames_term = dimnames_term,
                            var_age = var_age,
@@ -10676,7 +10676,7 @@ make_matrix_sub_orig.bage_prior_svd_rwrandom <- function(prior,
                                                          var_age,
                                                          var_sexgender,
                                                          dim_after) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   make_matrix_sub_orig_svd(prior = prior,
                            dimnames_term = dimnames_term,
                            var_age = var_age,
@@ -10693,7 +10693,7 @@ make_matrix_sub_orig.bage_prior_svd_rwzero <- function(prior,
                                                          var_age,
                                                          var_sexgender,
                                                          dim_after) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   make_matrix_sub_orig_svd(prior = prior,
                            dimnames_term = dimnames_term,
                            var_age = var_age,
@@ -10710,7 +10710,7 @@ make_matrix_sub_orig.bage_prior_svd_rw2random <- function(prior,
                                                           var_age,
                                                           var_sexgender,
                                                           dim_after) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   make_matrix_sub_orig_svd(prior = prior,
                            dimnames_term = dimnames_term,
                            var_age = var_age,
@@ -10727,7 +10727,7 @@ make_matrix_sub_orig.bage_prior_svd_rw2zero <- function(prior,
                                                         var_age,
                                                         var_sexgender,
                                                         dim_after) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   make_matrix_sub_orig_svd(prior = prior,
                            dimnames_term = dimnames_term,
                            var_age = var_age,
@@ -10951,7 +10951,7 @@ make_param_hyper <- function(prior) {
 ## HAS_TESTS
 #' @export
 make_param_hyper.bage_prior_ar <- function(prior) {
-  n_coef <- prior$specific$n_coef
+  n_coef <- prior[["specific"]][["n_coef"]]
   rep(c(0, init_val_sd()), times = c(n_coef, 1L))
 }
 
@@ -10993,7 +10993,7 @@ make_param_hyper.bage_prior_lin <- function(prior) {
 ## HAS_TESTS
 #' @export
 make_param_hyper.bage_prior_linar <- function(prior) {
-  n_coef <- prior$specific$n_coef
+  n_coef <- prior[["specific"]][["n_coef"]]
   rep(c(0, init_val_sd()), times = c(n_coef, 1L))
 }
 
@@ -11056,7 +11056,7 @@ make_param_hyper.bage_prior_rw2random <- function(prior)
 ## HAS_TESTS
 #' @export
 make_param_hyper.bage_prior_rw2randomar <- function(prior) {
-  n_coef <- prior$specific$n_coef
+  n_coef <- prior[["specific"]][["n_coef"]]
   rep(c(init_val_sd(), 0, init_val_sd()),
       times = c(1L, n_coef, 1L))
 }
@@ -11079,7 +11079,7 @@ make_param_hyper.bage_prior_rw2zero <- function(prior)
 ## HAS_TESTS
 #' @export
 make_param_hyper.bage_prior_rw2zeroar <- function(prior) {
-  n_coef <- prior$specific$n_coef
+  n_coef <- prior[["specific"]][["n_coef"]]
   rep(c(init_val_sd(), 0, init_val_sd()),
       times = c(1L, n_coef, 1L))
 }
@@ -11107,7 +11107,7 @@ make_param_hyper.bage_prior_svd <- function(prior)
 ## HAS_TESTS
 #' @export
 make_param_hyper.bage_prior_svd_ar <- function(prior) {
-  n_coef <- prior$specific$n_coef
+  n_coef <- prior[["specific"]][["n_coef"]]
   rep(c(0, init_val_sd()), times = c(n_coef, 1L))
 }
 
@@ -11568,7 +11568,7 @@ print.bage_prior_svd <- function(x, ...) {
   print_prior_header(x)
   print_prior_slot(prior = x, nm = "ssvd", slot = "nm_ssvd")
   print_prior_slot(prior = x, nm = "n_comp", slot = "n_comp")
-  indep <- x$specific$indep
+  indep <- x[["specific"]][["indep"]]
   if (!indep)
     print_prior_slot(prior = x, nm = "indep", slot = "indep")
   invisible(x)
@@ -11581,10 +11581,10 @@ print.bage_prior_svd_ar <- function(x, ...) {
   print_prior_header(x)
   print_prior_slot(prior = x, nm = "ssvd", slot = "nm_ssvd")
   print_prior_slot(prior = x, nm = "n_comp", slot = "n_comp")
-  indep <- x$specific$indep
+  indep <- x[["specific"]][["indep"]]
   if (!indep)
     print_prior_slot(prior = x, nm = "indep", slot = "indep")
-  nm <- x$specific$nm
+  nm <- x[["specific"]][["nm"]]
   is_ar <- identical(sub("^(.*)_(.*)$", "\\2", nm), "AR")
   if (is_ar)
     print_prior_slot(prior = x, nm = "n_coef", slot = "n_coef")
@@ -11602,7 +11602,7 @@ print.bage_prior_svd_drwrandom <- function(x, ...) {
   print_prior_header(x)
   print_prior_slot(prior = x, nm = "ssvd", slot = "nm_ssvd")
   print_prior_slot(prior = x, nm = "n_comp", slot = "n_comp")
-  indep <- x$specific$indep
+  indep <- x[["specific"]][["indep"]]
   if (!indep)
     print_prior_slot(prior = x, nm = "indep", slot = "indep")
   print_prior_slot(prior = x, nm = "s", slot = "scale")
@@ -11619,7 +11619,7 @@ print.bage_prior_svd_drwzero <- function(x, ...) {
   print_prior_header(x)
   print_prior_slot(prior = x, nm = "ssvd", slot = "nm_ssvd")
   print_prior_slot(prior = x, nm = "n_comp", slot = "n_comp")
-  indep <- x$specific$indep
+  indep <- x[["specific"]][["indep"]]
   if (!indep)
     print_prior_slot(prior = x, nm = "indep", slot = "indep")
   print_prior_slot(prior = x, nm = "s", slot = "scale")
@@ -11637,7 +11637,7 @@ print.bage_prior_svd_drw2random <- function(x, ...) {
   print_prior_header(x)
   print_prior_slot(prior = x, nm = "ssvd", slot = "nm_ssvd")
   print_prior_slot(prior = x, nm = "n_comp", slot = "n_comp")
-  indep <- x$specific$indep
+  indep <- x[["specific"]][["indep"]]
   if (!indep)
     print_prior_slot(prior = x, nm = "indep", slot = "indep")
   print_prior_slot(prior = x, nm = "s", slot = "scale")
@@ -11654,7 +11654,7 @@ print.bage_prior_svd_drw2zero <- function(x, ...) {
   print_prior_header(x)
   print_prior_slot(prior = x, nm = "ssvd", slot = "nm_ssvd")
   print_prior_slot(prior = x, nm = "n_comp", slot = "n_comp")
-  indep <- x$specific$indep
+  indep <- x[["specific"]][["indep"]]
   if (!indep)
     print_prior_slot(prior = x, nm = "indep", slot = "indep")
   print_prior_slot(prior = x, nm = "s", slot = "scale")
@@ -11672,7 +11672,7 @@ print.bage_prior_svd_lin <- function(x, ...) {
   print_prior_header(x)
   print_prior_slot(prior = x, nm = "ssvd", slot = "nm_ssvd")
   print_prior_slot(prior = x, nm = "n_comp", slot = "n_comp")
-  indep <- x$specific$indep
+  indep <- x[["specific"]][["indep"]]
   if (!indep)
     print_prior_slot(prior = x, nm = "indep", slot = "indep")
   print_prior_slot(prior = x, nm = "s", slot = "scale")
@@ -11689,7 +11689,7 @@ print.bage_prior_svd_linex <- function(x, ...) {
   print_prior_header(x)
   print_prior_slot(prior = x, nm = "ssvd", slot = "nm_ssvd")
   print_prior_slot(prior = x, nm = "n_comp", slot = "n_comp")
-  indep <- x$specific$indep
+  indep <- x[["specific"]][["indep"]]
   if (!indep)
     print_prior_slot(prior = x, nm = "indep", slot = "indep")
   cat(sprintf("% *s: %s\n", n_offset, "s", 0))
@@ -11706,7 +11706,7 @@ print.bage_prior_svd_rwrandom <- function(x, ...) {
   print_prior_header(x)
   print_prior_slot(prior = x, nm = "ssvd", slot = "nm_ssvd")
   print_prior_slot(prior = x, nm = "n_comp", slot = "n_comp")
-  indep <- x$specific$indep
+  indep <- x[["specific"]][["indep"]]
   if (!indep)
     print_prior_slot(prior = x, nm = "indep", slot = "indep")
   print_prior_slot(prior = x, nm = "s", slot = "scale")
@@ -11723,7 +11723,7 @@ print.bage_prior_svd_rwzero <- function(x, ...) {
   print_prior_header(x)
   print_prior_slot(prior = x, nm = "ssvd", slot = "nm_ssvd")
   print_prior_slot(prior = x, nm = "n_comp", slot = "n_comp")
-  indep <- x$specific$indep
+  indep <- x[["specific"]][["indep"]]
   if (!indep)
     print_prior_slot(prior = x, nm = "indep", slot = "indep")
   print_prior_slot(prior = x, nm = "s", slot = "scale")
@@ -11740,7 +11740,7 @@ print.bage_prior_svd_rw2random <- function(x, ...) {
   print_prior_header(x)
   print_prior_slot(prior = x, nm = "ssvd", slot = "nm_ssvd")
   print_prior_slot(prior = x, nm = "n_comp", slot = "n_comp")
-  indep <- x$specific$indep
+  indep <- x[["specific"]][["indep"]]
   if (!indep)
     print_prior_slot(prior = x, nm = "indep", slot = "indep")
   print_prior_slot(prior = x, nm = "s", slot = "scale")
@@ -11758,7 +11758,7 @@ print.bage_prior_svd_rw2zero <- function(x, ...) {
   print_prior_header(x)
   print_prior_slot(prior = x, nm = "ssvd", slot = "nm_ssvd")
   print_prior_slot(prior = x, nm = "n_comp", slot = "n_comp")
-  indep <- x$specific$indep
+  indep <- x[["specific"]][["indep"]]
   if (!indep)
     print_prior_slot(prior = x, nm = "indep", slot = "indep")
   print_prior_slot(prior = x, nm = "s", slot = "scale")
@@ -11790,7 +11790,7 @@ str_call_prior <- function(prior) {
 ## HAS_TESTS
 #' @export
 str_call_prior.bage_prior_ar <- function(prior) {
-  nm <- prior$specific$nm
+  nm <- prior[["specific"]][["nm"]]
   args_ar <- str_call_args_ar(prior, suffix = NULL)
   args_along <- str_call_args_along(prior)
   args_con <- str_call_args_con(prior)
@@ -11895,7 +11895,7 @@ str_call_prior.bage_prior_lin <- function(prior) {
 ## HAS_TESTS
 #' @export
 str_call_prior.bage_prior_linar <- function(prior) {
-  nm <- prior$specific$nm
+  nm <- prior[["specific"]][["nm"]]
   args_ar <- str_call_args_ar(prior, suffix = NULL)
   args_lin <- str_call_args_lin(prior)
   args_along <- str_call_args_along(prior)
@@ -12120,7 +12120,7 @@ str_call_prior.bage_prior_rw2randomar <- function(prior) {
             args_df)
   args <- args[nzchar(args)]
   args <- paste(args, collapse = ",")
-  sprintf("%s(%s)", prior$specific$nm, args)
+  sprintf("%s(%s)", prior[["specific"]][["nm"]], args)
 }
 
 ## HAS_TESTS
@@ -12215,7 +12215,7 @@ str_call_prior.bage_prior_rw2zeroar <- function(prior) {
             args_df)
   args <- args[nzchar(args)]
   args <- paste(args, collapse = ",")
-  sprintf("%s(%s)", prior$specific$nm, args)
+  sprintf("%s(%s)", prior[["specific"]][["nm"]], args)
 }
 
 
@@ -12303,7 +12303,7 @@ str_call_prior.bage_prior_svd <- function(prior) {
 ## HAS_TESTS
 #' @export
 str_call_prior.bage_prior_svd_ar <- function(prior) {
-  nm <- prior$specific$nm
+  nm <- prior[["specific"]][["nm"]]
   args_svd <- str_call_args_svd(prior)
   args_ar <- str_call_args_ar(prior, suffix = NULL)
   args_con <- str_call_args_con(prior)
@@ -12527,7 +12527,7 @@ str_nm_prior <- function(prior) {
 ## HAS_TESTS
 #' @export
 str_nm_prior.bage_prior_ar <- function(prior) {
-  nm <- prior$specific$nm
+  nm <- prior[["specific"]][["nm"]]
   sprintf("%s()", nm)
 }
 
@@ -12570,7 +12570,7 @@ str_nm_prior.bage_prior_lin <- function(prior) {
 ## HAS_TESTS
 #' @export
 str_nm_prior.bage_prior_linar <- function(prior) {
-  nm <- prior$specific$nm
+  nm <- prior[["specific"]][["nm"]]
   sprintf("%s()", nm)
 }
 
@@ -12643,7 +12643,7 @@ str_nm_prior.bage_prior_rw2random <- function(prior) {
 ## HAS_TESTS
 #' @export
 str_nm_prior.bage_prior_rw2randomar <- function(prior) {
-  nm <- prior$specific$nm
+  nm <- prior[["specific"]][["nm"]]
   sprintf("%s()", nm)
 }
 
@@ -12668,7 +12668,7 @@ str_nm_prior.bage_prior_rw2zero <- function(prior) {
 ## HAS_TESTS
 #' @export
 str_nm_prior.bage_prior_rw2zeroar <- function(prior) {
-  nm <- prior$specific$nm
+  nm <- prior[["specific"]][["nm"]]
   sprintf("%s()", nm)
 }
 
@@ -12699,7 +12699,7 @@ str_nm_prior.bage_prior_svd <- function(prior) {
 ## HAS_TESTS
 #' @export
 str_nm_prior.bage_prior_svd_ar <- function(prior) {
-  nm <- prior$specific$nm
+  nm <- prior[["specific"]][["nm"]]
   sprintf("%s()", nm)
 }
 
@@ -13317,14 +13317,14 @@ uses_matrix_effectfree_effect.bage_prior_drw2zero <- function(prior) TRUE
 ## HAS_TESTS
 #' @export
 uses_matrix_effectfree_effect.bage_prior_lin <- function(prior) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   identical(con, "by")
 }
 
 ## HAS_TESTS
 #' @export
 uses_matrix_effectfree_effect.bage_prior_linar <- function(prior) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   identical(con, "by")
 }
 
@@ -13527,4 +13527,4 @@ values_known <- function(prior) {
 
 ## HAS_TESTS
 #' @export
-values_known.bage_prior_known <- function(prior) prior$specific$values
+values_known.bage_prior_known <- function(prior) prior[["specific"]][["values"]]

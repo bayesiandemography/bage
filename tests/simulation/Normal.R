@@ -5,7 +5,7 @@ set.seed(0)
 data <- expand.grid(age = poputils::age_labels(type = "five", min = 15, max = 60),
                     sex = c("Female", "Male"),
                     time = 2001:2005)
-data$income <- NA
+data[["income"]] <- NA
 mod_est <- mod_norm(income ~ age + sex + time,
                     data = data)
 mod_est <- set_prior(mod_est, age ~ SVD(LFP))

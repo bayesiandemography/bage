@@ -13,15 +13,15 @@
 #'
 #' @noRd
 check_along_is_time <- function(mod) {
-  priors <- mod$priors
-  var_time <- mod$var_time
+  priors <- mod[["priors"]]
+  var_time <- mod[["var_time"]]
   nms_priors <- names(priors)
   for (i_prior in seq_along(priors)) {
     prior <- priors[[i_prior]]
     uses_along <- uses_along(prior)
     if (!uses_along)
       next
-    along <- prior$specific$along
+    along <- prior[["specific"]][["along"]]
     has_along <- !is.null(along)
     if (!has_along)
       next
@@ -33,7 +33,7 @@ check_along_is_time <- function(mod) {
     along_is_time <- identical(along, var_time)
     if (!along_is_time) {
       corrected_prior <- prior
-      corrected_prior$specific$along <- NULL
+      corrected_prior[["specific"]][["along"]] <- NULL
       str_cor <- sprintf("%s ~ %s",
                          nm_prior,
                          str_call_prior(corrected_prior))
@@ -245,8 +245,8 @@ check_covariates_n_category <- function(formula, data) {
 #'
 #' @noRd
 check_covariates_formula <- function(formula, mod) {
-  formula_mod <- mod$formula
-  data <- mod$data
+  formula_mod <- mod[["formula"]]
+  data <- mod[["data"]]
   nm_offset_data <- get_nm_offset_data(mod)
   nm_offset_mod <- get_nm_offset_mod(mod)
   terms_formula_mod <- stats::terms(formula_mod)
@@ -843,8 +843,8 @@ check_mod_est_sim_compatible <- function(mod_est, mod_sim) {
                          i = "Outcome variable for {.arg mod_est}: {.val {nm_outcome_data_sim}}.",
                          i = "Outcome variable for {.arg mod_sim}: {.val {nm_outcome_data_est}}."))
     ## apart from outcome variable, data are the same
-    data_sim <- mod_est$data
-    data_est <- mod_sim$data
+    data_sim <- mod_est[["data"]]
+    data_est <- mod_sim[["data"]]
     nms_sim <- names(data_sim)
     nms_est <- names(data_est)
     if (!identical(sort(nms_sim), sort(nms_est)))
@@ -1708,8 +1708,8 @@ check_widths <- function(widths) {
 #' @noRd
 check_v_ssvd <- function(v, ssvd, nm_ssvd) {
   if (!is.null(v)) {
-    data <- ssvd$data
-    version <- unique(data$version)
+    data <- ssvd[["data"]]
+    version <- unique(data[["version"]])
     if (!(v %in% version)) {
       n_version <- length(version)
       if (n_version > 1L)

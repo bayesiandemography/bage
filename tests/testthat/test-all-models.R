@@ -805,8 +805,8 @@ testthat::test_that("pois no disp rr3, no exposure - noise datamod", {
 testthat::test_that("pois no disp, use exposure - noise datamod, small numbers", {
   set.seed(0)
   data <- expand.grid(age = 0:4, time = 2021:2025)
-  data$popn <- runif(nrow(data), min = 1, max = 10)
-  data$deaths <- rpois(nrow(data), lambda = 0.2 * data$popn)
+  data[["popn"]] <- runif(nrow(data), min = 1, max = 10)
+  data[["deaths"]] <- rpois(nrow(data), lambda = 0.2 * data[["popn"]])
   mod <- mod_pois(deaths ~ age + time,
                   data = data,
                   exposure = popn) |>
@@ -843,7 +843,7 @@ testthat::test_that("pois no disp, use exposure - noise datamod, small numbers",
 testthat::test_that("pois no disp, no exposure - noise datamod, small numbers", {
   set.seed(0)
   data <- expand.grid(age = 0:4, time = 2021:2025)
-  data$deaths <- rpois(nrow(data), lambda = 20)
+  data[["deaths"]] <- rpois(nrow(data), lambda = 20)
   mod <- mod_pois(deaths ~ age + time,
                   data = data,
                   exposure = NULL) |>
@@ -880,8 +880,8 @@ testthat::test_that("pois no disp, no exposure - noise datamod, small numbers", 
 testthat::test_that("pois no disp, use exposure - noise datamod, rr3, small numbers", {
   set.seed(0)
   data <- expand.grid(age = 0:4, time = 2021:2025)
-  data$popn <- runif(nrow(data), min = 1, max = 10)
-  data$deaths <- 3 * rpois(nrow(data), lambda = 0.1 * data$popn)
+  data[["popn"]] <- runif(nrow(data), min = 1, max = 10)
+  data[["deaths"]] <- 3 * rpois(nrow(data), lambda = 0.1 * data[["popn"]])
   mod <- mod_pois(deaths ~ age + time,
                   data = data,
                   exposure = popn) |>
@@ -920,7 +920,7 @@ testthat::test_that("pois no disp, use exposure - noise datamod, rr3, small numb
 testthat::test_that("pois no disp, no exposure - noise datamod, rr3, small numbers", {
   set.seed(0)
   data <- expand.grid(age = 0:4, time = 2021:2025)
-  data$deaths <- 3 * rpois(nrow(data), lambda = 20)
+  data[["deaths"]] <- 3 * rpois(nrow(data), lambda = 20)
   mod <- mod_pois(deaths ~ age + time,
                   data = data,
                   exposure = NULL) |>

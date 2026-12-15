@@ -16,7 +16,7 @@ aggregate_report_aug <- function(report_aug) {
                 value = TRUE)
   ans <- stats::aggregate(report_aug[nms_x], report_aug[".var"], mean, na.rm = TRUE)
   ans <- tibble::tibble(ans)
-  ord <- order(match(ans$.var, report_aug$.var))
+  ord <- order(match(ans[[".var"]], report_aug[[".var"]]))
   ans <- ans[ord, , drop = FALSE]
   ans
 }
@@ -37,8 +37,8 @@ aggregate_report_comp <- function(report_comp) {
   nms_by <- c("term", "component")
   ans <- stats::aggregate(report_comp[nms_x], report_comp[nms_by], mean)
   ans <- tibble::tibble(ans)
-  ord <- order(match(ans$term, report_comp$term),
-               match(ans$component, report_comp$component))
+  ord <- order(match(ans[["term"]], report_comp[["term"]]),
+               match(ans[["component"]], report_comp[["component"]]))
   ans <- ans[ord, , drop = FALSE]
   ans
 }
@@ -300,12 +300,12 @@ draw_vals_ar_inner <- function(n, coef, sd) {
 #'
 #' @noRd
 draw_vals_coef <- function(prior, n_sim) {
-  specific <- prior$specific
-  n_coef <- specific$n_coef
-  shape1 <- specific$shape1
-  shape2 <- specific$shape2
-  min <- specific$min
-  max <- specific$max
+  specific <- prior[["specific"]]
+  n_coef <- specific[["n_coef"]]
+  shape1 <- specific[["shape1"]]
+  shape2 <- specific[["shape2"]]
+  min <- specific[["min"]]
+  max <- specific[["max"]]
   pacf_raw <- stats::rbeta(n = n_coef * n_sim,
                            shape1 = shape1,
                            shape2 = shape2)
@@ -330,10 +330,10 @@ draw_vals_coef <- function(prior, n_sim) {
 #'
 #' @noRd
 draw_vals_coef_drw <- function(prior, n_sim) {
-  shape1 <- prior$specific$shape1
-  shape2 <- prior$specific$shape2
-  min <- prior$specific$min
-  max <- prior$specific$max
+  shape1 <- prior[["specific"]][["shape1"]]
+  shape2 <- prior[["specific"]][["shape2"]]
+  min <- prior[["specific"]][["min"]]
+  max <- prior[["specific"]][["max"]]
   ans_raw <- stats::rbeta(n = n_sim,
                           shape1 = shape1,
                           shape2 = shape2)
@@ -353,16 +353,16 @@ draw_vals_coef_drw <- function(prior, n_sim) {
 #'
 #' @noRd
 draw_vals_components_unfitted <- function(mod, n_sim) {
-  data <- mod$data
-  priors <- mod$priors
-  dimnames_terms <- mod$dimnames_terms
-  var_time <- mod$var_time
-  var_age <- mod$var_age
-  var_sexgender <- mod$var_sexgender
+  data <- mod[["data"]]
+  priors <- mod[["priors"]]
+  dimnames_terms <- mod[["dimnames_terms"]]
+  var_time <- mod[["var_time"]]
+  var_age <- mod[["var_age"]]
+  var_sexgender <- mod[["var_sexgender"]]
   has_covariates <- has_covariates(mod)
   has_disp <- has_disp(mod)
   has_datamod_param <- has_datamod_param(mod)
-  seed_components <- mod$seed_components
+  seed_components <- mod[["seed_components"]]
   seed_restore <- make_seed() ## create randomly-generated seed
   set.seed(seed_components) ## set pre-determined seed
   vals_hyper <- draw_vals_hyper_mod(mod = mod,
@@ -411,7 +411,7 @@ draw_vals_components_unfitted <- function(mod, n_sim) {
     ans <- vctrs::vec_rbind(ans, vals_disp)
   }
   if (has_datamod_param) {
-    datamod <- mod$datamod
+    datamod <- mod[["datamod"]]
     vals_datamod <- draw_datamod_param(datamod = datamod,
                                        n_sim = n_sim)
     vals_datamod <- vals_datamod_to_dataframe(vals_datamod = vals_datamod,
@@ -433,7 +433,7 @@ draw_vals_components_unfitted <- function(mod, n_sim) {
 #'
 #' @noRd
 draw_vals_covariates <- function(mod, n_sim) {
-  covariates_nms <- mod$covariates_nms
+  covariates_nms <- mod[["covariates_nms"]]
   n_covariates <- length(covariates_nms)
   coef <- stats::rnorm(n = n_covariates * n_sim)
   coef <- matrix(coef,
@@ -455,7 +455,7 @@ draw_vals_covariates <- function(mod, n_sim) {
 #'
 #' @noRd
 draw_vals_disp <- function(mod, n_sim) {
-  mean <- mod$mean_disp
+  mean <- mod[["mean_disp"]]
   rate <- 1 / mean
   ans <- stats::rexp(n = n_sim, rate = rate)
   ans <- matrix(ans, nrow = 1L)
@@ -667,11 +667,11 @@ draw_vals_effect_mod <- function(mod,
                                  vals_spline,
                                  vals_svd,
                                  n_sim) {
-  priors <- mod$priors
-  dimnames_terms <- mod$dimnames_terms
-  var_time <- mod$var_time
-  var_age <- mod$var_age
-  var_sexgender <- mod$var_sexgender
+  priors <- mod[["priors"]]
+  dimnames_terms <- mod[["dimnames_terms"]]
+  var_time <- mod[["var_time"]]
+  var_age <- mod[["var_age"]]
+  var_sexgender <- mod[["var_sexgender"]]
   ans <- .mapply(draw_vals_effect,
                  dots = list(prior = priors,
                              vals_hyper = vals_hyper,
@@ -737,7 +737,7 @@ draw_vals_effect_svd_dynamic <- function(prior,
                                          var_time,
                                          var_age,
                                          var_sexgender) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   matrix <- make_matrix_effectfree_effect_inner(prior = prior,
                                                 dimnames_term = dimnames_term,
                                                 var_time = var_time,
@@ -767,7 +767,7 @@ draw_vals_effect_svd_dynamic <- function(prior,
 #'
 #' @noRd
 draw_vals_hyper_mod <- function(mod, n_sim) {
-  priors <- mod$priors
+  priors <- mod[["priors"]]
   lapply(priors, draw_vals_hyper, n_sim = n_sim)
 }
 
@@ -791,9 +791,9 @@ draw_vals_hyperrand_ar <- function(prior,
                                    dimnames_term,
                                    var_time,
                                    var_age) {
-  con <- prior$specific$con
-  coef <- vals_hyper$coef
-  sd_ar <- vals_hyper$sd_ar
+  con <- prior[["specific"]][["con"]]
+  coef <- vals_hyper[["coef"]]
+  sd_ar <- vals_hyper[["sd_ar"]]
   levels_effect <- dimnames_to_levels(dimnames_term)
   if (con == "by") {
     i_along <- make_i_along(prior = prior,
@@ -833,11 +833,11 @@ draw_vals_hyperrand_ar <- function(prior,
 #'
 #' @noRd
 draw_vals_hyperrand_mod <- function(mod, vals_hyper, n_sim) {
-  priors <- mod$priors
-  dimnames_terms <- mod$dimnames_terms
-  var_time <- mod$var_time
-  var_age <- mod$var_age
-  var_sexgender <- mod$var_sexgender
+  priors <- mod[["priors"]]
+  dimnames_terms <- mod[["dimnames_terms"]]
+  var_time <- mod[["var_time"]]
+  var_age <- mod[["var_age"]]
+  var_sexgender <- mod[["var_sexgender"]]
   ans <- .mapply(draw_vals_hyperrand,
                  dots = list(prior = priors,
                              vals_hyper = vals_hyper,
@@ -1428,7 +1428,7 @@ draw_innov <- function(n, sd, df) {
 #'
 #' @noRd
 draw_vals_sd <- function(prior, n_sim) {
-    scale <- prior$specific$scale
+    scale <- prior[["specific"]][["scale"]]
     ans <- stats::rnorm(n = n_sim, sd = scale)
     ans <- abs(ans)
     ans
@@ -1444,7 +1444,7 @@ draw_vals_sd <- function(prior, n_sim) {
 #'
 #' @noRd
 draw_vals_sd_ar <- function(prior, n_sim) {
-    scale <- prior$specific$scale_ar
+    scale <- prior[["specific"]][["scale_ar"]]
     ans <- stats::rnorm(n = n_sim, sd = scale)
     ans <- abs(ans)
     ans
@@ -1460,7 +1460,7 @@ draw_vals_sd_ar <- function(prior, n_sim) {
 #'
 #' @noRd
 draw_vals_sd_rw <- function(prior, n_sim) {
-    scale <- prior$specific$scale_rw
+    scale <- prior[["specific"]][["scale_rw"]]
     ans <- stats::rnorm(n = n_sim, sd = scale)
     ans <- abs(ans)
     ans
@@ -1476,7 +1476,7 @@ draw_vals_sd_rw <- function(prior, n_sim) {
 #'
 #' @noRd
 draw_vals_sd_seas <- function(prior, n_sim) {
-    scale <- prior$specific$scale_seas
+    scale <- prior[["specific"]][["scale_seas"]]
     ans <- stats::rnorm(n = n_sim, sd = scale)
     ans <- abs(ans)
     ans
@@ -1684,10 +1684,10 @@ draw_vals_slope <- function(mean_slope, sd_slope, matrix_along_by, n_sim) {
 #'
 #' @noRd
 draw_vals_spline_mod <- function(mod, vals_hyper, n_sim) {
-  priors <- mod$priors
-  dimnames_terms <- mod$dimnames_terms
-  var_time <- mod$var_time
-  var_age <- mod$var_age
+  priors <- mod[["priors"]]
+  dimnames_terms <- mod[["dimnames_terms"]]
+  var_time <- mod[["var_time"]]
+  var_age <- mod[["var_age"]]
   levels_spline <- make_levels_spline(mod, unlist = FALSE)
   ans <- .mapply(draw_vals_spline,
                  dots = list(prior = priors,
@@ -1714,11 +1714,11 @@ draw_vals_spline_mod <- function(mod, vals_hyper, n_sim) {
 #'
 #' @noRd
 draw_vals_svd_mod <- function(mod, vals_hyper, vals_hyperrand, n_sim) {
-  priors <- mod$priors
-  dimnames_terms <- mod$dimnames_terms
-  var_time <- mod$var_time
-  var_age <- mod$var_age
-  var_sexgender <- mod$var_sexgender
+  priors <- mod[["priors"]]
+  dimnames_terms <- mod[["dimnames_terms"]]
+  var_time <- mod[["var_time"]]
+  var_age <- mod[["var_age"]]
+  var_sexgender <- mod[["var_sexgender"]]
   levels_svd <- make_levels_svd(mod, unlist = FALSE)
   ans <- .mapply(draw_vals_svd,
                  dots = list(prior = priors,
@@ -1977,18 +1977,18 @@ make_report_comp <- function(perform_comp,
                       y = comp_sim[c("term", "component", "level")],
                       sort = FALSE)
   prior_class <- merge(prior_class_est, prior_class_sim, by = "term")
-  prior_class$is_class_diff <- prior_class$class.x != prior_class$class.y
-  is_class_diff <- prior_class$is_class_diff[match(byvar_comp$term, prior_class$term)]
-  is_hyper <- byvar_comp$component == "hyper"
+  prior_class[["is_class_diff"]] <- prior_class[["class.x"]] != prior_class[["class.y"]]
+  is_class_diff <- prior_class[["is_class_diff"]][match(byvar_comp[["term"]], prior_class[["term"]])]
+  is_hyper <- byvar_comp[["component"]] == "hyper"
   is_remove <- is_class_diff & is_hyper
   byvar_comp <- byvar_comp[!is_remove, , drop = FALSE]
   error_point_est_comp <- get_error_point_est(perform_comp)
   is_in_interval_comp <- get_is_in_interval(perform_comp)
   length_interval_comp <- get_length_interval(perform_comp)
   vctrs::vec_cbind(byvar_comp,
-                   error_point_est_comp$.fitted,
-                   is_in_interval_comp$.fitted,
-                   length_interval_comp$.fitted)
+                   error_point_est_comp[[".fitted"]],
+                   is_in_interval_comp[[".fitted"]],
+                   length_interval_comp[[".fitted"]])
 }
 
 
@@ -2077,9 +2077,9 @@ perform_comp <- function(est,
   sim[[".fitted_sim"]] <- rvec::extract_draw(sim[[".fitted_sim"]], i = i_sim)  
   merged <- merge(est, sim, sort = FALSE)
   prior_class <- merge(prior_class_est, prior_class_sim, by = "term")
-  prior_class$is_class_diff <- prior_class$class.x != prior_class$class.y
-  is_class_diff <- prior_class$is_class_diff[match(merged$term, prior_class$term)]
-  is_hyper <- merged$component == "hyper"
+  prior_class[["is_class_diff"]] <- prior_class[["class.x"]] != prior_class[["class.y"]]
+  is_class_diff <- prior_class[["is_class_diff"]][match(merged[["term"]], prior_class[["term"]])]
+  is_hyper <- merged[["component"]] == "hyper"
   is_remove <- is_class_diff & is_hyper
   merged <- merged[!is_remove, , drop = FALSE]
   var_est <- merged[[".fitted_est"]]
@@ -2261,7 +2261,7 @@ report_sim <- function(mod_est,
   report_type <- match.arg(report_type)
   check_n(n = n_core, nm_n = "n_core")
   ## use 'mod_sim' to generate 'n_sim' sets of simulation-truth
-  mod_sim$n_draw <- n_sim
+  mod_sim[["n_draw"]] <- n_sim
   comp_sim <- components(mod_sim, quiet = TRUE)
   aug_sim <- augment(mod_sim, quiet = TRUE)
   nm_outcome_obs <- get_nm_outcome_data(mod_sim)
@@ -2280,9 +2280,9 @@ report_sim <- function(mod_est,
     perform_comp <- utils::getFromNamespace("perform_comp", ns = "bage")
     perform_aug <- utils::getFromNamespace("perform_aug", ns = "bage")
     outcome <- outcome_obs_sim[, i_sim]
-    mod_est$outcome <- outcome
+    mod_est[["outcome"]] <- outcome
     if (has_offset_obs_sim)
-      mod_est$offset <- offset_obs_sim[, i_sim]
+      mod_est[["offset"]] <- offset_obs_sim[, i_sim]
     mod_est <- set_seeds(mod_est)
     mod_est <- fit(mod_est, method = method, vars_inner = vars_inner)
     comp_est <- components(mod_est, quiet = TRUE)
@@ -2504,11 +2504,11 @@ vals_hyper_to_dataframe_one <- function(nm, vals_hyper, n_sim) {
 #'
 #' @noRd
 vals_hyperrand_to_dataframe <- function(mod, vals_hyperrand, n_sim) {
-  priors <- mod$priors
-  dimnames_term <- mod$dimnames_terms
-  var_age <- mod$var_age
-  var_time <- mod$var_time
-  var_sexgender <- mod$var_sexgender
+  priors <- mod[["priors"]]
+  dimnames_term <- mod[["dimnames_terms"]]
+  var_age <- mod[["var_age"]]
+  var_time <- mod[["var_time"]]
+  var_sexgender <- mod[["var_sexgender"]]
   nms <- names(vals_hyperrand)
   ans <- .mapply(vals_hyperrand_to_dataframe_one,
                  dots = list(prior = priors,

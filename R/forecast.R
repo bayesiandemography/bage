@@ -223,12 +223,12 @@ forecast_components <- function(mod,
                                 labels_forecast,
                                 has_newdata,
                                 is_forecast_obs) {
-  priors <- mod$priors
-  dimnames_terms <- mod$dimnames_terms
-  var_time <- mod$var_time
-  var_age <- mod$var_age
-  var_sexgender <- mod$var_sexgender
-  datamod <- mod$datamod
+  priors <- mod[["priors"]]
+  dimnames_terms <- mod[["dimnames_terms"]]
+  var_time <- mod[["var_time"]]
+  var_age <- mod[["var_age"]]
+  var_sexgender <- mod[["var_sexgender"]]
+  datamod <- mod[["datamod"]]
   n_draw <- n_draw(mod)
   is_time_varying <- vapply(dimnames_terms,
                             function(x) var_time %in% names(x), TRUE)
@@ -1047,7 +1047,7 @@ forecast_rw2_ar <- function(prior,
                             var_age,
                             components,
                             labels_forecast) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   term <- dimnames_to_nm(dimnames_term)
   dimnames_forecast <- replace(dimnames_term, var_time, list(labels_forecast))
   levels_forecast <- dimnames_to_levels(dimnames_forecast)
@@ -1406,7 +1406,7 @@ forecast_term_drw <- function(prior,
                               var_sexgender,
                               components,
                               labels_forecast) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   term <- dimnames_to_nm(dimnames_term)
   dimnames_forecast <- replace(dimnames_term, var_time, list(labels_forecast))
   levels_forecast <- dimnames_to_levels(dimnames_forecast)
@@ -1470,7 +1470,7 @@ forecast_term_drw2 <- function(prior,
                                var_sexgender,
                                components,
                                labels_forecast) {
-  con <- prior$specific$con
+  con <- prior[["specific"]][["con"]]
   term <- dimnames_to_nm(dimnames_term)
   dimnames_forecast <- replace(dimnames_term, var_time, list(labels_forecast))
   levels_forecast <- dimnames_to_levels(dimnames_forecast)
@@ -1526,9 +1526,9 @@ forecast_term_drw2 <- function(prior,
 #'
 #' @noRd
 make_data_forecast_labels <- function(mod, labels_forecast) {
-  formula <- mod$formula
-  data <- mod$data
-  var_time <- mod$var_time
+  formula <- mod[["formula"]]
+  data <- mod[["data"]]
+  var_time <- mod[["var_time"]]
   vars <- all.vars(formula[-2L])
   time_est <- data[[var_time]]
   if (!(is.numeric(labels_forecast) || is.character(labels_forecast)
@@ -1556,8 +1556,8 @@ make_data_forecast_labels <- function(mod, labels_forecast) {
         cli::cli_abort("{.arg labels} must not contain infinite values.")
       labels_forecast <- labels_forecast_tmp
       is_est_inc <- is.integer(time_est)
-      can_lab_be_inc <- all(labels_forecast >= -.Machine$integer.max
-                            & labels_forecast <= .Machine$integer.max
+      can_lab_be_inc <- all(labels_forecast >= -.Machine[["integer.max"]]
+                            & labels_forecast <= .Machine[["integer.max"]]
                             & labels_forecast == trunc(labels_forecast))
       convert_to_int <- is_est_inc && can_lab_be_inc
       if (convert_to_int) {
@@ -1685,10 +1685,10 @@ warn_forecast_labels_not_next <- function(labels, time_est, var_time, nm_arg) {
 #'
 #' @noRd
 make_data_forecast_labels_covariates <- function(mod, data_forecast) {
-  data <- mod$data
-  formula <- mod$formula
-  formula_covariates <- mod$formula_covariates
-  var_time <- mod$var_time
+  data <- mod[["data"]]
+  formula <- mod[["formula"]]
+  formula_covariates <- mod[["formula_covariates"]]
+  var_time <- mod[["var_time"]]
   vars <- all.vars(formula[-2L])
   vars_covariates <- all.vars(formula_covariates)
   if (identical(length(vars), 1L))
@@ -1697,8 +1697,8 @@ make_data_forecast_labels_covariates <- function(mod, data_forecast) {
                                "variable is time variable ({.var {var_time}}).")))
   vars_no_time <- setdiff(vars, var_time)
   map_vars_cov <- vctrs::vec_split(data[vars_covariates], data[vars_no_time])
-  map_vars_cov$val <- lapply(map_vars_cov$val, unique)
-  nrow <- vapply(map_vars_cov$val, nrow, 1L)
+  map_vars_cov[["val"]] <- lapply(map_vars_cov[["val"]], unique)
+  nrow <- vapply(map_vars_cov[["val"]], nrow, 1L)
   i_gt_1 <- match(TRUE, nrow > 1L, nomatch = 0L)
   if (i_gt_1 > 0L) {
     cli::cli_abort(c("Unable to derive covariate values for forecasted periods.",
@@ -1706,9 +1706,9 @@ make_data_forecast_labels_covariates <- function(mod, data_forecast) {
                                "based only on {.var {vars_no_time}}.")))
   }
   key_data <- paste_key(data_forecast[vars_no_time])
-  key_covariates <- paste_key(map_vars_cov$key)
+  key_covariates <- paste_key(map_vars_cov[["key"]])
   i_data <- match(key_data, key_covariates)
-  covariates <- map_vars_cov$val[i_data]
+  covariates <- map_vars_cov[["val"]][i_data]
   covariates <- vctrs::vec_rbind(!!!covariates)
   ans <- tibble::tibble(data_forecast)
   for (nm in names(covariates))
@@ -1760,13 +1760,13 @@ check_newdata_covariate_categories <- function(var_data, var_newdata, nm) {
 #' @noRd
 make_data_forecast_newdata <- function(mod, newdata) {
   check_is_dataframe(x = newdata, nm_x = "newdata")
-  formula <- mod$formula
-  data <- mod$data
-  var_time <- mod$var_time
+  formula <- mod[["formula"]]
+  data <- mod[["data"]]
+  var_time <- mod[["var_time"]]
   nms_model <- all.vars(formula[-2L])
   nms_covariates <- character()
   if (has_covariates(mod)) {
-    formula_covariates <- mod$formula_covariates
+    formula_covariates <- mod[["formula_covariates"]]
     nms_covariates <- setdiff(all.vars(formula_covariates), nms_model)
     nms_model <- c(nms_model, nms_covariates)
   }
@@ -1864,8 +1864,8 @@ make_dimnames_terms_forecast <- function(dimnames_terms,
 #'
 #' @noRd
 make_mapping_final_time_effect <- function(mod, labels_forecast) {
-  var_time <- mod$var_time
-  dimnames_terms <- mod$dimnames_terms
+  var_time <- mod[["var_time"]]
+  dimnames_terms <- mod[["dimnames_terms"]]
   ans <- vector(mode = "list", length = length(dimnames_terms))
   final_time <- utils::tail(dimnames_terms[[var_time]][[var_time]], n = 1L)
   final_time <- as.character(final_time)
@@ -1901,11 +1901,11 @@ make_mapping_final_time_effect <- function(mod, labels_forecast) {
 #'
 #' @noRd
 make_mapping_final_time_svd <- function(mod, labels_forecast) {
-  priors <- mod$priors
-  dimnames_terms <- mod$dimnames_terms
-  var_time <- mod$var_time
-  var_age <- mod$var_age
-  var_sexgender <- mod$var_sexgender
+  priors <- mod[["priors"]]
+  dimnames_terms <- mod[["dimnames_terms"]]
+  var_time <- mod[["var_time"]]
+  var_age <- mod[["var_age"]]
+  var_sexgender <- mod[["var_sexgender"]]
   ans <- vector(mode = "list", length = length(dimnames_terms))
   final_time <- utils::tail(dimnames_terms[[var_time]][[var_time]], n = 1L)
   final_time <- as.character(final_time)
@@ -1949,8 +1949,8 @@ make_mapping_final_time_svd <- function(mod, labels_forecast) {
 #'
 #' @noRd
 make_term_level_final_time_effect <- function(mod) {
-  var_time <- mod$var_time
-  dimnames_terms <- mod$dimnames_terms
+  var_time <- mod[["var_time"]]
+  dimnames_terms <- mod[["dimnames_terms"]]
   ans <- vector(mode = "list", length = length(dimnames_terms))
   for (i_term in seq_along(ans)) {
     dimnames_term <- dimnames_terms[[i_term]]
@@ -1981,11 +1981,11 @@ make_term_level_final_time_effect <- function(mod) {
 #'
 #' @noRd
 make_term_level_final_time_svd <- function(mod) {
-  priors <- mod$priors
-  dimnames_terms <- mod$dimnames_terms
-  var_time <- mod$var_time
-  var_age <- mod$var_age
-  var_sexgender <- mod$var_sexgender
+  priors <- mod[["priors"]]
+  dimnames_terms <- mod[["dimnames_terms"]]
+  var_time <- mod[["var_time"]]
+  var_age <- mod[["var_age"]]
+  var_sexgender <- mod[["var_sexgender"]]
   ans <- vector(mode = "list", length = length(dimnames_terms))
   for (i_term in seq_along(ans)) {
     prior <- priors[[i_term]]

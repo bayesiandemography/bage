@@ -48,11 +48,11 @@ extract_est_prec <- function(f, has_random_effects) {
   est <- as.list(sdreport, what = "Est")
   check_est(est)
   if (has_random_effects) {
-    prec <- sdreport$jointPrecision
+    prec <- sdreport[["jointPrecision"]]
     check_var_prec(x = prec, est = est)
   }
   else {
-    var <- sdreport$cov.fixed
+    var <- sdreport[["cov.fixed"]]
     check_var_prec(x = var, est = est)
     prec <- solve(var) ## should be very low dimension
   }
@@ -89,7 +89,7 @@ fit_default <- function(mod,
     cli::cli_progress_message("Building log-posterior function...") # nocov
   if (start_oldpar) {
     if (is_fitted(mod))
-      oldpar <- mod$oldpar
+      oldpar <- mod[["oldpar"]]
     else
       cli::cli_abort("{.arg start_oldpar} is {.val {start_oldpar}} but model has not been fitted.")
   }
@@ -116,15 +116,15 @@ fit_default <- function(mod,
                                   random = random,
                                   map = map,
                                   is_test_nonconv = FALSE)
-  if (!identical(optimizer_out$f, f))
-    on.exit(TMB::FreeADFun(optimizer_out$f), add = TRUE) # nocov
+  if (!identical(optimizer_out[["f"]], f))
+    on.exit(TMB::FreeADFun(optimizer_out[["f"]]), add = TRUE) # nocov
   t_report <- Sys.time()
   if (is_not_testing_or_snapshot())
     cli::cli_progress_message("Drawing values for hyper-parameters...") # nocov
-  est_prec <- extract_est_prec(f = optimizer_out$f,
+  est_prec <- extract_est_prec(f = optimizer_out[["f"]],
                                has_random_effects = has_random_effects)
-  est <- est_prec$est
-  prec <- est_prec$prec
+  est <- est_prec[["est"]]
+  prec <- est_prec[["prec"]]
   mod <- draw_vals_and_record(mod = mod,
                               est = est,
                               prec = prec,
@@ -137,10 +137,10 @@ fit_default <- function(mod,
                           t_end = t_end)
   mod <- record_metadata(mod = mod,
                          est = est,
-                         optimizer = optimizer_out$optimizer,
-                         iter = optimizer_out$iter,
-                         converged = optimizer_out$converged,
-                         message = optimizer_out$message,
+                         optimizer = optimizer_out[["optimizer"]],
+                         iter = optimizer_out[["iter"]],
+                         converged = optimizer_out[["converged"]],
+                         message = optimizer_out[["message"]],
                          times = times)
   mod
 }
@@ -196,8 +196,8 @@ fit_inner_outer <- function(mod,
                            start_oldpar = start_oldpar,
                            max_jitter = max_jitter,
                            aggregate = aggregate_outer)
-  computations <- rbind(inner = mod_inner$computations,
-                        outer = mod_outer$computations)
+  computations <- rbind(inner = mod_inner[["computations"]],
+                        outer = mod_outer[["computations"]])
   mod <- combine_stored_draws_point_inner_outer(mod = mod,
                                                 mod_inner = mod_inner,
                                                 mod_outer = mod_outer,
@@ -205,7 +205,7 @@ fit_inner_outer <- function(mod,
   if (has_covariates(mod)) {
     disp_fixed <- NULL
     if (inherits(mod, "bage_mod_norm"))
-      disp_fixed <- as.numeric(mod_outer$point_disp)
+      disp_fixed <- as.numeric(mod_outer[["point_disp"]])
     aggregate_coef <- can_aggregate(mod)
     mod_coef <- make_mod_coef(mod, disp_fixed = disp_fixed)
     mod_coef <- fit_default(mod = mod_coef,
@@ -215,7 +215,7 @@ fit_inner_outer <- function(mod,
                             max_jitter = max_jitter,
                             aggregate = aggregate_coef)
     computations <- rbind(computations,
-                          coef = mod_coef$computations)
+                          coef = mod_coef[["computations"]])
     mod <- transfer_draws_coef(mod = mod,
                                mod_coef = mod_coef)
   }
@@ -228,15 +228,15 @@ fit_inner_outer <- function(mod,
                             max_jitter = max_jitter,
                             aggregate = FALSE)
     computations <- rbind(computations,
-                          disp = mod_disp$computations)
+                          disp = mod_disp[["computations"]])
     mod <- transfer_draws_disp(mod = mod,
                                mod_disp = mod_disp)
   }
   computations <- cbind(model = rownames(computations),
                         computations)
   rownames(computations) <- NULL
-  mod$computations <- computations
-  mod$vars_inner <- vars_inner
+  mod[["computations"]] <- computations
+  mod[["vars_inner"]] <- vars_inner
   mod
 }
 
@@ -285,11 +285,11 @@ make_f_new <- function(f_old, quiet, data, random, map, optimizer_old, optimizer
 make_fit_data <- function(mod, aggregate) {
   l <- make_outcome_offset_matrices(mod = mod,
                                     aggregate = aggregate)
-  outcome <- l$outcome
-  offset <- l$offset
-  matrices_effect_outcome <- l$matrices_effect_outcome
-  matrix_covariates <- l$matrix_covariates
-  dimnames_terms <- mod$dimnames_terms
+  outcome <- l[["outcome"]]
+  offset <- l[["offset"]]
+  matrices_effect_outcome <- l[["matrices_effect_outcome"]]
+  matrix_covariates <- l[["matrix_covariates"]]
+  dimnames_terms <- mod[["dimnames_terms"]]
   has_covariates <- has_covariates(mod)
   i_lik <- make_i_lik(mod)
   terms_effectfree <- make_terms_effectfree(mod)
@@ -309,7 +309,7 @@ make_fit_data <- function(mod, aggregate) {
   terms_const <- make_terms_const(mod)
   n_terms_const <- make_n_terms(terms_const)
   matrices_along_by_effectfree <- make_matrices_along_by_effectfree(mod)
-  mean_disp <- mod$mean_disp
+  mean_disp <- mod[["mean_disp"]]
   flag_has_disp <- as.integer(has_disp(mod))
   i_datamod <- make_fit_i_datamod(mod)
   datamod_consts <- make_fit_datamod_consts(mod)
@@ -361,13 +361,13 @@ make_fit_datamod_consts <- function(mod) {
   has_datamod <- has_datamod(mod)
   if (!has_datamod)
     return(double())
-  datamod <- mod$datamod
+  datamod <- mod[["datamod"]]
   is_norm_noise <- inherits(mod, "bage_mod_norm") &&
     inherits(datamod, "bage_datamod_noise")
   if (is_norm_noise) {
-    sd <- datamod$sd_sd
+    sd <- datamod[["sd_sd"]]
     scale <- make_norm_scale(mod)
-    outcome_sd <- scale$outcome_sd
+    outcome_sd <- scale[["outcome_sd"]]
     return(sd / outcome_sd)
   }
   make_datamod_consts(datamod)
@@ -387,7 +387,7 @@ make_fit_datamod_consts <- function(mod) {
 make_fit_datamod_matrices <- function(mod) {
   has_datamod <- has_datamod(mod)
   if (has_datamod) {
-    datamod <- mod$datamod
+    datamod <- mod[["datamod"]]
     ans <- make_datamod_matrices(datamod)
   }
   else
@@ -410,7 +410,7 @@ make_fit_datamod_matrices <- function(mod) {
 make_fit_datamod_param <- function(mod) {
   has_datamod <- has_datamod(mod)
   if (has_datamod) {
-    datamod <- mod$datamod
+    datamod <- mod[["datamod"]]
     ans <- make_datamod_param(datamod)
   }
   else
@@ -432,7 +432,7 @@ make_fit_datamod_param <- function(mod) {
 make_fit_i_datamod <- function(mod) {
   has_datamod <- has_datamod(mod)
   if (has_datamod) {
-    datamod <- mod$datamod
+    datamod <- mod[["datamod"]]
     ans <- make_i_lik_part(datamod)
   }
   else
@@ -455,7 +455,7 @@ make_fit_i_datamod <- function(mod) {
 #'
 #' @noRd
 make_fit_map <- function(mod) {
-  priors <- mod$priors
+  priors <- mod[["priors"]]
   ## determine whether any parameters fixed
   is_known <- vapply(priors, is_known, FALSE)
   is_effectfree_fixed <- any(is_known)
@@ -469,11 +469,11 @@ make_fit_map <- function(mod) {
   ## otherwise construct named list
   ans <- list()
   if (is_effectfree_fixed)
-    ans$effectfree <- make_map_effectfree_fixed(mod)
+    ans[["effectfree"]] <- make_map_effectfree_fixed(mod)
   if (is_disp_fixed)
-    ans$log_disp <- factor(NA)
+    ans[["log_disp"]] <- factor(NA)
   if (is_coef_fixed)
-    ans$coef_covariates <- factor(rep(NA, times = length(coef_fixed)))
+    ans[["coef_covariates"]] <- factor(rep(NA, times = length(coef_fixed)))
   ans
 }
 
@@ -517,7 +517,7 @@ make_fit_parameters <- function(mod) {
 #'
 #' @noRd
 make_fit_random <- function(mod) {
-  priors <- mod$priors
+  priors <- mod[["priors"]]
   has_hyper <- any(make_lengths_hyper(mod) > 0L)
   has_hyperrandfree <- any(vapply(priors, has_hyperrandfree, FALSE))
   has_covariates <- has_covariates(mod)
@@ -601,9 +601,9 @@ optimize_adfun <- function(f,
   with_optimizer_error({
     if (optimizer == "multi") {
       out <- optimize_nlminb(f = f, quiet = quiet)
-      if (!out$converged || is_test_nonconv) {
-        iter_old <- out$iter
-        message_old <- if (is.na(out$message)) "<no message>" else out$message
+      if (!out[["converged"]] || is_test_nonconv) {
+        iter_old <- out[["iter"]]
+        message_old <- if (is.na(out[["message"]])) "<no message>" else out[["message"]]
         f_new <- make_f_new(f_old = f,
                             data = data,
                             quiet = quiet,
@@ -612,10 +612,10 @@ optimize_adfun <- function(f,
                             optimizer_old = "nlminb",
                             optimizer_new = "BFGS")
         out <- optimize_bfgs(f = f_new, quiet = quiet)
-        out$iter <- paste(iter_old, out$iter, sep = " + ")
-        message_new <- if (is.na(out$message)) "<no message>" else out$message
-        out$message <- paste(message_old, message_new, sep = " + ")
-        out$optimizer <- "nlminb + BFGS"
+        out[["iter"]] <- paste(iter_old, out[["iter"]], sep = " + ")
+        message_new <- if (is.na(out[["message"]])) "<no message>" else out[["message"]]
+        out[["message"]] <- paste(message_old, message_new, sep = " + ")
+        out[["optimizer"]] <- "nlminb + BFGS"
       }
     }
     else if (optimizer == "nlminb")
@@ -625,7 +625,7 @@ optimize_adfun <- function(f,
     else
       out <- optimize_cg(f = f, quiet = quiet)
   })
-  if (!out$converged) # nocov
+  if (!out[["converged"]]) # nocov
     cli::cli_alert_warning("Optimizer did not converge.") # nocov
   out
 }
@@ -673,9 +673,9 @@ with_optimizer_error <- function(expr) {
 optimize_bfgs <- function(f, quiet) {
   if (quiet) {
     suppressWarnings(
-      out <- stats::optim(par = f$par,
-                          fn = f$fn,
-                          gr = f$gr,
+      out <- stats::optim(par = f[["par"]],
+                          fn = f[["fn"]],
+                          gr = f[["gr"]],
                           method = "BFGS",
                           control = list(maxit = 300L,
                                          trace = 0L))
@@ -683,19 +683,19 @@ optimize_bfgs <- function(f, quiet) {
   }
   else {
     cli::cli_alert("Output from {.fun optim}:")
-    out <- stats::optim(par = f$par,
-                        fn = f$fn,
-                        gr = f$gr,
+    out <- stats::optim(par = f[["par"]],
+                        fn = f[["fn"]],
+                        gr = f[["gr"]],
                         method = "BFGS",
                         control = list(trace = 1L,
                                        maxit = 300L,
                                        REPORT = 1L))
   }
-  iter <- out$counts[["gradient"]]
-  message <- out$message
+  iter <- out[["counts"]][["gradient"]]
+  message <- out[["message"]]
   if (is.null(message))
     message <- NA_character_
-  converged <- identical(out$convergence, 0L)
+  converged <- identical(out[["convergence"]], 0L)
   optimizer <- "BFGS"
   list(f = f,
        iter = iter,
@@ -720,9 +720,9 @@ optimize_bfgs <- function(f, quiet) {
 optimize_cg <- function(f, quiet) {
   if (quiet) {
     suppressWarnings(
-      out <- stats::optim(par = f$par,
-                          fn = f$fn,
-                          gr = f$gr,
+      out <- stats::optim(par = f[["par"]],
+                          fn = f[["fn"]],
+                          gr = f[["gr"]],
                           method = "CG",
                           control = list(maxit = 300L,
                                          trace = 0L))
@@ -730,19 +730,19 @@ optimize_cg <- function(f, quiet) {
   }
   else {
     cli::cli_alert("Output from {.fun optim}:")
-    out <- stats::optim(par = f$par,
-                        fn = f$fn,
-                        gr = f$gr,
+    out <- stats::optim(par = f[["par"]],
+                        fn = f[["fn"]],
+                        gr = f[["gr"]],
                         method = "CG",
                         control = list(trace = 1L,
                                        maxit = 300L,
                                        REPORT = 1L))
   }
-  iter <- out$counts[["gradient"]]
-  message <- out$message
+  iter <- out[["counts"]][["gradient"]]
+  message <- out[["message"]]
   if (is.null(message))
     message <- NA_character_
-  converged <- identical(out$convergence, 0L)
+  converged <- identical(out[["convergence"]], 0L)
   optimizer <- "CG"
   list(f = f,
        iter = iter,
@@ -767,9 +767,9 @@ optimize_cg <- function(f, quiet) {
 optimize_nlminb <- function(f, quiet) {
   if (quiet) {
     suppressWarnings(
-      out <- stats::nlminb(start = f$par,
-                           objective = f$fn,
-                           gradient = f$gr,
+      out <- stats::nlminb(start = f[["par"]],
+                           objective = f[["fn"]],
+                           gradient = f[["gr"]],
                            control = list(iter.max = 300L,
                                           eval.max = 400L,
                                           trace = 0L))
@@ -777,16 +777,16 @@ optimize_nlminb <- function(f, quiet) {
   }
   else {
     cli::cli_alert("Output from {.fun nlminb}:")
-    out <- stats::nlminb(start = f$par,
-                         objective = f$fn,
-                         gradient = f$gr,
+    out <- stats::nlminb(start = f[["par"]],
+                         objective = f[["fn"]],
+                         gradient = f[["gr"]],
                          control = list(iter.max = 300L,
                                         eval.max = 400L,
                                         trace = 1L))
   }
-  iter <- out$iterations
-  message <- out$message
-  converged <- identical(out$convergence, 0L)
+  iter <- out[["iterations"]]
+  message <- out[["message"]]
+  converged <- identical(out[["convergence"]], 0L)
   optimizer <- "nlminb"
   list(f = f,
        iter = iter,
@@ -811,14 +811,14 @@ optimize_nlminb <- function(f, quiet) {
 #'
 #' @noRd
 record_metadata <- function(mod, est, optimizer, iter, converged, message, times) {
-  mod$computations <- tibble::tibble(time_total = times$time_total,
-                                     time_max = times$time_max,
-                                     time_draw = times$time_draw,
+  mod[["computations"]] <- tibble::tibble(time_total = times[["time_total"]],
+                                     time_max = times[["time_max"]],
+                                     time_draw = times[["time_draw"]],
                                      iter = iter,
                                      converged = converged,
                                      message = message)
-  mod$optimizer <- optimizer
-  mod$oldpar <- est
+  mod[["optimizer"]] <- optimizer
+  mod[["oldpar"]] <- est
   mod
 }
 

@@ -59,8 +59,8 @@ components.bage_ssvd <- function(object,
                                  age_labels = NULL,
                                  ...) {
   nm_ssvd <- deparse1(substitute(object))
-  data <- object$data
-  version <- data$version
+  data <- object[["data"]]
+  version <- data[["version"]]
   versions <- unique(version)
   n_comp_obj <- get_n_comp(object)
   if (is.null(n_comp))
@@ -75,7 +75,7 @@ components.bage_ssvd <- function(object,
   has_indep_arg <- !is.null(indep)
   if (has_indep_arg) {
     if (identical(length(indep), 1L) && is.na(indep)) {
-      has_total <- "total" %in% data$type
+      has_total <- "total" %in% data[["type"]]
       if (has_total)
         type <- "total"
       else
@@ -92,7 +92,7 @@ components.bage_ssvd <- function(object,
     }
   }
   else {
-    has_indep <- "indep" %in% data$type
+    has_indep <- "indep" %in% data[["type"]]
     if (has_indep)
       type <- "indep"
     else
@@ -104,7 +104,7 @@ components.bage_ssvd <- function(object,
                            error = function(e) e)
     if (inherits(age_labels, "error"))
       cli::cli_abort(c("Problem with {.arg age_labels}.",
-                       i = age_labels$message))
+                       i = age_labels[["message"]]))
   }
   if (is.null(v)) {
     v <- versions[[1L]]
@@ -120,21 +120,21 @@ components.bage_ssvd <- function(object,
                        i = msg_valid))
     }
   }
-  is_version <- data$version == v
-  is_type <- data$type == type
+  is_version <- data[["version"]] == v
+  is_type <- data[["type"]] == type
   data_version_type <- data[is_version & is_type, , drop = FALSE]
   if (has_age) {
-    is_matched <- vapply(data_version_type$labels_age, setequal, TRUE, y = age_labels)
+    is_matched <- vapply(data_version_type[["labels_age"]], setequal, TRUE, y = age_labels)
     if (!any(is_matched))
       cli::cli_abort("Can't find labels from {.arg age_labels} in {.arg object}.")
     i_matched <- which(is_matched)
   }
   else {
-    lengths_labels <- lengths(data_version_type$labels_age)
+    lengths_labels <- lengths(data_version_type[["labels_age"]])
     i_matched <- which.max(lengths_labels)
   }
-  labels_age <- data_version_type$labels_age[[i_matched]]
-  labels_sexgender <- data_version_type$labels_sexgender[[i_matched]]
+  labels_age <- data_version_type[["labels_age"]][[i_matched]]
+  labels_sexgender <- data_version_type[["labels_sexgender"]][[i_matched]]
   levels_age <- unique(labels_age)
   levels_sexgender <- unique(labels_sexgender)
   agesex <- if (type == "total") "age" else "age:sex"
@@ -179,7 +179,7 @@ components.bage_ssvd <- function(object,
                                age = rep(labels_age, times = n_comp),
                                value = as.numeric(matrix))
   ans <- rbind(offset, components)
-  ans$component <- factor(ans$component, levels = unique(ans$component))
+  ans[["component"]] <- factor(ans[["component"]], levels = unique(ans[["component"]]))
   ans
 }
 
@@ -243,15 +243,15 @@ generate.bage_ssvd <- function(x,
                             n_comp = n_comp,
                             indep = indep,
                             age_labels = age_labels)
-  ans <- l$ans
-  matrix <- l$matrix
-  offset <- l$offset
+  ans <- l[["ans"]]
+  matrix <- l[["matrix"]]
+  offset <- l[["offset"]]
   sd <- rep(1, times = n_draw)
   labels <- seq_len(ncol(matrix))
   alpha <- draw_vals_norm(sd = sd, labels = labels)
   value <- matrix %*% alpha + offset
   ans <- ans[-match("element", names(ans))]
-  ans$value <- as.double(value)
+  ans[["value"]] <- as.double(value)
   ans
 }
 
@@ -263,13 +263,13 @@ print.bage_ssvd <- function(x, ...) {
   cat("\n")
   cat(paste(rep("-", times = 60), collapse = ""), "\n")
   cat("<Object of class \"", class(x), "\">\n\n", sep = "")
-  data <- x$data
-  version <- data$version
+  data <- x[["data"]]
+  version <- data[["version"]]
   versions <- unique(version)
-  type <- data$type
+  type <- data[["type"]]
   types <- unique(type)
-  sexgender <- data$labels_sexgender
-  age <- data$labels_age
+  sexgender <- data[["labels_sexgender"]]
+  age <- data[["labels_age"]]
   cat("versions:\n")
   for (v in versions)
     cat("    ", v, "\n")

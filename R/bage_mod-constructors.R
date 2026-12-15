@@ -143,7 +143,7 @@ mod_pois <- function(formula,
   args <- mod_helper(formula = formula,
                      data = data,
                      n_draw = 1000L)
-  outcome <- args$outcome
+  outcome <- args[["outcome"]]
   is_outcome_in_data <- !is.null(outcome)
   ## input checks specific to Poisson
   if (is_outcome_in_data)
@@ -295,7 +295,7 @@ mod_binom <- function(formula, data, size) {
   args <- mod_helper(formula = formula,
                      data = data,
                      n_draw = 1000L)
-  outcome <- args$outcome
+  outcome <- args[["outcome"]]
   is_outcome_in_data <- !is.null(outcome)
   ## input checks specific to binomial
   if (is_outcome_in_data)

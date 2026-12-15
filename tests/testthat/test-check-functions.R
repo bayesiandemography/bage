@@ -4,8 +4,8 @@
 test_that("'check_along_is_time' returns true with valid model object", {
     set.seed(0)
     data <- expand.grid(age = 0:9, sex = c("F", "M"), time = 2001:2005)
-    data$popn <- rpois(n = nrow(data), lambda = 100)
-    data$deaths <- rpois(n = nrow(data), lambda = 10)
+    data[["popn"]] <- rpois(n = nrow(data), lambda = 100)
+    data[["deaths"]] <- rpois(n = nrow(data), lambda = 10)
     formula <- deaths ~ (age + sex + time)^2
     mod <- mod_pois(formula = formula,
                     data = data,
@@ -18,8 +18,8 @@ test_that("'check_along_is_time' returns true with valid model object", {
 test_that("'check_along_is_time' returns true when there is no time variable", {
     set.seed(0)
     data <- expand.grid(age = 0:9, sex = c("F", "M"))
-    data$popn <- rpois(n = nrow(data), lambda = 100)
-    data$deaths <- rpois(n = nrow(data), lambda = 10)
+    data[["popn"]] <- rpois(n = nrow(data), lambda = 100)
+    data[["deaths"]] <- rpois(n = nrow(data), lambda = 10)
     formula <- deaths ~ (age + sex)^2
     mod <- mod_pois(formula = formula,
                     data = data,
@@ -31,8 +31,8 @@ test_that("'check_along_is_time' returns true when there is no time variable", {
 test_that("'check_bage_mod' returns expected error message with invalid model object", {
     set.seed(0)
     data <- expand.grid(age = 0:9, sex = c("F", "M"), time = 2001:2005)
-    data$popn <- rpois(n = nrow(data), lambda = 100)
-    data$deaths <- rpois(n = nrow(data), lambda = 10)
+    data[["popn"]] <- rpois(n = nrow(data), lambda = 100)
+    data[["deaths"]] <- rpois(n = nrow(data), lambda = 10)
     formula <- deaths ~ (age + sex + time)^2
     mod <- mod_pois(formula = formula,
                     data = data,
@@ -48,8 +48,8 @@ test_that("'check_bage_mod' returns expected error message with invalid model ob
 test_that("'check_bage_mod' returns true with valid model object", {
     set.seed(0)
     data <- expand.grid(age = 0:9, sex = c("F", "M"))
-    data$popn <- rpois(n = nrow(data), lambda = 100)
-    data$deaths <- rpois(n = nrow(data), lambda = 10)
+    data[["popn"]] <- rpois(n = nrow(data), lambda = 100)
+    data[["deaths"]] <- rpois(n = nrow(data), lambda = 10)
     formula <- deaths ~ age + sex
     mod <- mod_pois(formula = formula,
                     data = data,
@@ -174,9 +174,9 @@ test_that("'check_covariates_formula' works with valid inputs", {
     data <- expand.grid(age = 0:9,
                         region = c("a", "b"),
                         sex = c("F", "M"))
-    data$popn <- rpois(n = nrow(data), lambda = 100)
-    data$deaths <- rpois(n = nrow(data), lambda = 10)
-    data$income <- runif(n = nrow(data))
+    data[["popn"]] <- rpois(n = nrow(data), lambda = 100)
+    data[["deaths"]] <- rpois(n = nrow(data), lambda = 10)
+    data[["income"]] <- runif(n = nrow(data))
     mod <- mod_pois(formula = deaths ~ age * sex,
                     data = data,
                     exposure = popn)
@@ -189,9 +189,9 @@ test_that("'check_covariates_formula' throws the correct error when 'formula' is
     data <- expand.grid(age = 0:9,
                         region = c("a", "b"),
                         sex = c("F", "M"))
-    data$popn <- rpois(n = nrow(data), lambda = 100)
-    data$deaths <- rpois(n = nrow(data), lambda = 10)
-    data$income <- runif(n = nrow(data))
+    data[["popn"]] <- rpois(n = nrow(data), lambda = 100)
+    data[["deaths"]] <- rpois(n = nrow(data), lambda = 10)
+    data[["income"]] <- runif(n = nrow(data))
     mod <- mod_pois(formula = deaths ~ age * sex,
                     data = data,
                     exposure = popn)
@@ -205,9 +205,9 @@ test_that("'check_covariates_formula' throws the correct error when 'formula' in
     data <- expand.grid(age = 0:9,
                         region = c("a", "b"),
                         sex = c("F", "M"))
-    data$popn <- rpois(n = nrow(data), lambda = 100)
-    data$deaths <- rpois(n = nrow(data), lambda = 10)
-    data$income <- runif(n = nrow(data))
+    data[["popn"]] <- rpois(n = nrow(data), lambda = 100)
+    data[["deaths"]] <- rpois(n = nrow(data), lambda = 10)
+    data[["income"]] <- runif(n = nrow(data))
     mod <- mod_pois(formula = deaths ~ age * sex,
                     data = data,
                     exposure = popn)
@@ -221,9 +221,9 @@ test_that("'check_covariates_formula' throws the correct error when 'formula' in
     data <- expand.grid(age = 0:9,
                         region = c("a", "b"),
                         sex = c("F", "M"))
-    data$popn <- rpois(n = nrow(data), lambda = 100)
-    data$deaths <- rpois(n = nrow(data), lambda = 10)
-    data$income <- runif(n = nrow(data))
+    data[["popn"]] <- rpois(n = nrow(data), lambda = 100)
+    data[["deaths"]] <- rpois(n = nrow(data), lambda = 10)
+    data[["income"]] <- runif(n = nrow(data))
     mod <- mod_pois(formula = deaths ~ age * sex,
                     data = data,
                     exposure = popn)
@@ -237,9 +237,9 @@ test_that("'check_covariates_formula' throws the correct error when 'formula' in
     data <- expand.grid(age = 0:9,
                         region = c("a", "b"),
                         sex = c("F", "M"))
-    data$popn <- rpois(n = nrow(data), lambda = 100)
-    data$deaths <- rpois(n = nrow(data), lambda = 10)
-    data$income <- runif(n = nrow(data))
+    data[["popn"]] <- rpois(n = nrow(data), lambda = 100)
+    data[["deaths"]] <- rpois(n = nrow(data), lambda = 10)
+    data[["income"]] <- runif(n = nrow(data))
     mod <- mod_pois(formula = deaths ~ age * sex,
                     data = data,
                     exposure = popn)
@@ -256,9 +256,9 @@ test_that("'check_covariates_formula' throws the correct error when 'formula' in
     data <- expand.grid(age = 0:9,
                         region = c("a", "b"),
                         sex = c("F", "M"))
-    data$popn <- rpois(n = nrow(data), lambda = 100)
-    data$deaths <- rpois(n = nrow(data), lambda = 10)
-    data$income <- runif(n = nrow(data))
+    data[["popn"]] <- rpois(n = nrow(data), lambda = 100)
+    data[["deaths"]] <- rpois(n = nrow(data), lambda = 10)
+    data[["income"]] <- runif(n = nrow(data))
     mod <- mod_pois(formula = deaths ~ age * sex,
                     data = data,
                     exposure = popn)
@@ -275,9 +275,9 @@ test_that("'check_covariates_formula' throws the correct error when 'formula' in
   data <- expand.grid(age = 0:9,
                       region = c("a", "b"),
                       sex = c("F", "M"))
-  data$popn <- rpois(n = nrow(data), lambda = 100)
-  data$deaths <- rpois(n = nrow(data), lambda = 10)
-  data$income <- runif(n = nrow(data))
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100)
+  data[["deaths"]] <- rpois(n = nrow(data), lambda = 10)
+  data[["income"]] <- runif(n = nrow(data))
   mod <- mod_pois(formula = deaths ~ age * sex,
                   data = data,
                   exposure = popn)
@@ -291,9 +291,9 @@ test_that("'check_covariates_formula' throws the correct error when 'formula' in
     data <- expand.grid(age = 0:9,
                         region = c("a", "b"),
                         sex = c("F", "M"))
-    data$popn <- rpois(n = nrow(data), lambda = 100)
-    data$deaths <- rpois(n = nrow(data), lambda = 10)
-    data$income <- runif(n = nrow(data))
+    data[["popn"]] <- rpois(n = nrow(data), lambda = 100)
+    data[["deaths"]] <- rpois(n = nrow(data), lambda = 10)
+    data[["income"]] <- runif(n = nrow(data))
     mod <- mod_pois(formula = deaths ~ age * sex,
                     data = data,
                     exposure = popn)
@@ -355,8 +355,8 @@ test_that("'check_datamod_by_val' throws correct error when by_val missing singl
 test_that("'check_datamod_val' returns TRUE with valid inputs", {
   set.seed(0)
   x <- expand.grid(age = 0:2, sex = c("f", "m"))
-  x$mean <- runif(6)
-  x$disp <- runif(6)
+  x[["mean"]] <- runif(6)
+  x[["disp"]] <- runif(6)
   expect_true(check_datamod_val(x = x,
                                 nm_x = "prob",
                                 measure_vars = c("mean", "disp")))
@@ -365,8 +365,8 @@ test_that("'check_datamod_val' returns TRUE with valid inputs", {
 test_that("'check_datamod_val' raises correct error wtih duplicated variables", {
   set.seed(0)
   x <- expand.grid(age = 0:2, sex = c("f", "m"))
-  x$mean <- runif(6)
-  x$disp <- runif(6)
+  x[["mean"]] <- runif(6)
+  x[["disp"]] <- runif(6)
   names(x)[2] <- "age"
   expect_error(check_datamod_val(x = x,
                                  nm_x = "prob",
@@ -377,7 +377,7 @@ test_that("'check_datamod_val' raises correct error wtih duplicated variables", 
 test_that("'check_datamod_val' raises correct error missing measure var", {
   set.seed(0)
   x <- expand.grid(age = 0:2, sex = c("f", "m"))
-  x$mean <- runif(6)
+  x[["mean"]] <- runif(6)
   expect_error(check_datamod_val(x = x,
                                  nm_x = "prob",
                                  measure_vars = c("mean", "disp")),
@@ -387,8 +387,8 @@ test_that("'check_datamod_val' raises correct error missing measure var", {
 test_that("'check_datamod_val' raises correct error with non-numeric measure var", {
   set.seed(0)
   x <- expand.grid(age = 0:2, sex = c("f", "m"))
-  x$mean <- runif(6)
-  x$disp <- "a"
+  x[["mean"]] <- runif(6)
+  x[["disp"]] <- "a"
   expect_error(check_datamod_val(x = x,
                                  nm_x = "prob",
                                  measure_vars = c("mean", "disp")),
@@ -398,13 +398,13 @@ test_that("'check_datamod_val' raises correct error with non-numeric measure var
 test_that("'check_datamod_val' raises correct error with NA in measure var", {
   set.seed(0)
   x <- expand.grid(age = 0:2, sex = c("f", "m"))
-  x$mean <- runif(6)
-  x$disp <- c(runif(5), NA)
+  x[["mean"]] <- runif(6)
+  x[["disp"]] <- c(runif(5), NA)
   expect_error(check_datamod_val(x = x,
                                  nm_x = "prob",
                                  measure_vars = c("mean", "disp")),
                "Variable `disp` in `prob` has NA.")
-  x$disp <- c(NA, runif(4), NA)
+  x[["disp"]] <- c(NA, runif(4), NA)
   expect_error(check_datamod_val(x = x,
                                  nm_x = "prob",
                                  measure_vars = c("mean", "disp")),
@@ -414,13 +414,13 @@ test_that("'check_datamod_val' raises correct error with NA in measure var", {
 test_that("'check_datamod_val' raises correct error with Inf in measure var", {
   set.seed(0)
   x <- expand.grid(age = 0:2, sex = c("f", "m"))
-  x$mean <- runif(6)
-  x$disp <- c(runif(5), Inf)
+  x[["mean"]] <- runif(6)
+  x[["disp"]] <- c(runif(5), Inf)
   expect_error(check_datamod_val(x = x,
                                  nm_x = "prob",
                                  measure_vars = c("mean", "disp")),
                "Variable `disp` in `prob` has non-finite value.")
-  x$disp <- c(-Inf, runif(4), Inf)
+  x[["disp"]] <- c(-Inf, runif(4), Inf)
   expect_error(check_datamod_val(x = x,
                                  nm_x = "prob",
                                  measure_vars = c("mean", "disp")),
@@ -440,8 +440,8 @@ test_that("'check_datamod_val' raises correct error with duplicated by variables
   set.seed(0)
   x <- expand.grid(age = 0:2, sex = c("f", "m"))
   x <- rbind(x, data.frame(age = 0, sex = "f"))
-  x$mean <- runif(7)
-  x$disp <- runif(7)
+  x[["mean"]] <- runif(7)
+  x[["disp"]] <- runif(7)
   expect_error(check_datamod_val(x = x,
                                  nm_x = "prob",
                                  measure_vars = c("mean", "disp")),
@@ -451,8 +451,8 @@ test_that("'check_datamod_val' raises correct error with duplicated by variables
 test_that("'check_datamod_val' raises correct error with duplicated by variables - one variable", {
   set.seed(0)
   x <- data.frame(age = c(0:2, 0))
-  x$mean <- runif(4)
-  x$disp <- runif(4)
+  x[["mean"]] <- runif(4)
+  x[["disp"]] <- runif(4)
   expect_error(check_datamod_val(x = x,
                                  nm_x = "prob",
                                  measure_vars = c("mean", "disp")),
@@ -611,8 +611,8 @@ test_that("'check_formula_vnames_in_data' returns correct error with invalid inp
 test_that("'check_has_disp_if_condition_on_expected' works", {
     set.seed(0)
     data <- expand.grid(age = 0:9, sex = c("F", "M"))
-    data$popn <- rpois(n = nrow(data), lambda = 100)
-    data$deaths <- rpois(n = nrow(data), lambda = 10)
+    data[["popn"]] <- rpois(n = nrow(data), lambda = 100)
+    data[["deaths"]] <- rpois(n = nrow(data), lambda = 10)
     formula <- deaths ~ age + sex
     mod <- mod_pois(formula = formula,
                     data = data,
@@ -686,8 +686,8 @@ test_that("'check_is_dataframe' throws correct error with non-dataframe", {
 test_that("'check_is_fitted' works", {
     set.seed(0)
     data <- expand.grid(age = 0:9, sex = c("F", "M"))
-    data$popn <- rpois(n = nrow(data), lambda = 100)
-    data$deaths <- rpois(n = nrow(data), lambda = 10)
+    data[["popn"]] <- rpois(n = nrow(data), lambda = 100)
+    data[["deaths"]] <- rpois(n = nrow(data), lambda = 10)
     formula <- deaths ~ age + sex
     mod <- mod_pois(formula = formula,
                     data = data,
@@ -770,8 +770,8 @@ test_that("'check_lt_one' throws correct error with valid inputs", {
 test_that("'check_mod_est_sim_compatible' returns TRUE with indentical models", {
     set.seed(0)
     data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
-    data$popn <- rpois(n = nrow(data), lambda = 100)
-    data$deaths <- rpois(n = nrow(data), lambda = 10)
+    data[["popn"]] <- rpois(n = nrow(data), lambda = 100)
+    data[["deaths"]] <- rpois(n = nrow(data), lambda = 10)
     formula <- deaths ~ age + sex + time
     mod <- mod_pois(formula = formula,
                     data = data,
@@ -782,8 +782,8 @@ test_that("'check_mod_est_sim_compatible' returns TRUE with indentical models", 
 test_that("'check_mod_est_sim_compatible' raises correct error with different classes", {
     set.seed(0)
     data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
-    data$popn <- rpois(n = nrow(data), lambda = 100)
-    data$deaths <- rpois(n = nrow(data), lambda = 10)
+    data[["popn"]] <- rpois(n = nrow(data), lambda = 100)
+    data[["deaths"]] <- rpois(n = nrow(data), lambda = 10)
     formula <- deaths ~ age + sex + time
     mod <- mod_pois(formula = formula,
                     data = data,
@@ -795,9 +795,9 @@ test_that("'check_mod_est_sim_compatible' raises correct error with different cl
 test_that("'check_mod_est_sim_compatible' raises correct error with different outcomes", {
     set.seed(0)
     data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
-    data$popn <- rpois(n = nrow(data), lambda = 100)
-    data$deaths1 <- rpois(n = nrow(data), lambda = 10)
-    data$deaths2 <- rpois(n = nrow(data), lambda = 10)
+    data[["popn"]] <- rpois(n = nrow(data), lambda = 100)
+    data[["deaths1"]] <- rpois(n = nrow(data), lambda = 10)
+    data[["deaths2"]] <- rpois(n = nrow(data), lambda = 10)
     formula1 <- deaths1 ~ age + sex + time
     formula2 <- deaths2 ~ age + sex + time
     mod1 <- mod_pois(formula = formula1,
@@ -813,10 +813,10 @@ test_that("'check_mod_est_sim_compatible' raises correct error with different ou
 test_that("'check_mod_est_sim_compatible' raises correct error when data have different variables", {
     set.seed(0)
     data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
-    data$popn <- rpois(n = nrow(data), lambda = 100)
-    data$deaths <- rpois(n = nrow(data), lambda = 10)
+    data[["popn"]] <- rpois(n = nrow(data), lambda = 100)
+    data[["deaths"]] <- rpois(n = nrow(data), lambda = 10)
     data2 <- data
-    data2$region <- "a"
+    data2[["region"]] <- "a"
     formula <- deaths ~ age + sex + time
     mod1 <- mod_pois(formula = formula,
                     data = data,
@@ -831,10 +831,10 @@ test_that("'check_mod_est_sim_compatible' raises correct error when data have di
 test_that("'check_mod_est_sim_compatible' raises correct error when data have different values", {
     set.seed(0)
     data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
-    data$popn <- rpois(n = nrow(data), lambda = 100)
-    data$deaths <- rpois(n = nrow(data), lambda = 10)
+    data[["popn"]] <- rpois(n = nrow(data), lambda = 100)
+    data[["deaths"]] <- rpois(n = nrow(data), lambda = 10)
     data2 <- data
-    data2$time[118] <- 2004
+    data2[["time"]][118] <- 2004
     formula <- deaths ~ age + sex + time
     mod1 <- mod_pois(formula = formula,
                     data = data,
@@ -852,8 +852,8 @@ test_that("'check_mod_est_sim_compatible' raises correct error when data have di
 test_that("'check_mod_has_obs' returns TRUE with valid data", {
     set.seed(0)
     data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
-    data$popn <- rpois(n = nrow(data), lambda = 100)
-    data$deaths <- rpois(n = nrow(data), lambda = 10)
+    data[["popn"]] <- rpois(n = nrow(data), lambda = 100)
+    data[["deaths"]] <- rpois(n = nrow(data), lambda = 10)
     formula <- deaths ~ age + sex + time
     mod <- mod_pois(formula = formula,
                     data = data,
@@ -864,8 +864,8 @@ test_that("'check_mod_has_obs' returns TRUE with valid data", {
 test_that("'check_mod_has_obs' returns correct error with zero-row data", {
     set.seed(0)
     data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
-    data$popn <- rpois(n = nrow(data), lambda = 100)
-    data$deaths <- rpois(n = nrow(data), lambda = 10)
+    data[["popn"]] <- rpois(n = nrow(data), lambda = 100)
+    data[["deaths"]] <- rpois(n = nrow(data), lambda = 10)
     formula <- deaths ~ age + sex + time
     mod <- mod_pois(formula = formula,
                     data = data[FALSE, ],
@@ -877,12 +877,12 @@ test_that("'check_mod_has_obs' returns correct error with zero-row data", {
 test_that("'check_mod_has_obs' returns correct error with no valid rows - has exposure", {
     set.seed(0)
     data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
-    data$popn <- rpois(n = nrow(data), lambda = 100)
-    data$deaths <- rpois(n = nrow(data), lambda = 10)
-    data$popn[1:5] <- NA
-    data$popn[6] <- 0
-    data$deaths[6] <- 0
-    data$deaths[-(1:6)] <- NA
+    data[["popn"]] <- rpois(n = nrow(data), lambda = 100)
+    data[["deaths"]] <- rpois(n = nrow(data), lambda = 10)
+    data[["popn"]][1:5] <- NA
+    data[["popn"]][6] <- 0
+    data[["deaths"]][6] <- 0
+    data[["deaths"]][-(1:6)] <- NA
     formula <- deaths ~ age + sex + time
     mod <- mod_pois(formula = formula,
                     data = data,
@@ -894,10 +894,10 @@ test_that("'check_mod_has_obs' returns correct error with no valid rows - has ex
 test_that("'check_mod_has_obs' returns correct error with no valid rows - no exposure", {
     set.seed(0)
     data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
-    data$popn <- rpois(n = nrow(data), lambda = 100)
-    data$deaths <- rpois(n = nrow(data), lambda = 10)
-    data$deaths[-1] <- NA
-    data$time[1] <- NA
+    data[["popn"]] <- rpois(n = nrow(data), lambda = 100)
+    data[["deaths"]] <- rpois(n = nrow(data), lambda = 10)
+    data[["deaths"]][-1] <- NA
+    data[["time"]][1] <- NA
     formula <- deaths ~ age + sex + time
     mod <- suppressWarnings(mod_pois(formula = formula,
                     data = data,
@@ -986,8 +986,8 @@ test_that("'check_mult_high_rate' throws correct error if non-positive", {
 test_that("'check_n' accepts integer and double whole numbers invisibly", {
   for (n in list(1L, 1, c(count = 3), 1e8)) {
     ans <- withVisible(check_n(n, nm_n = "count"))
-    expect_identical(ans$value, TRUE)
-    expect_false(ans$visible)
+    expect_identical(ans[["value"]], TRUE)
+    expect_false(ans[["visible"]])
   }
 })
 
@@ -1291,8 +1291,8 @@ test_that("'check_old_version' rejects a normal model from an earlier version", 
 test_that("'check_old_version' returns TRUE with valid version model", {
   set.seed(0)
   data <- expand.grid(age = 0:9, sex = c("F", "M"), time = 2001:2005)
-  data$popn <- rpois(n = nrow(data), lambda = 100)
-  data$deaths <- rpois(n = nrow(data), lambda = 10)
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100)
+  data[["deaths"]] <- rpois(n = nrow(data), lambda = 10)
   formula <- deaths ~ (age + sex + time)^2
   mod <- mod_pois(formula = formula,
                   data = data,
@@ -1303,22 +1303,22 @@ test_that("'check_old_version' returns TRUE with valid version model", {
 test_that("'check_old_version' raises error with invalid version", {
   set.seed(0)
   data <- expand.grid(age = 0:9, sex = c("F", "M"), time = 2001:2005)
-  data$popn <- rpois(n = nrow(data), lambda = 100)
-  data$deaths <- rpois(n = nrow(data), lambda = 10)
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100)
+  data[["deaths"]] <- rpois(n = nrow(data), lambda = 10)
   formula <- deaths ~ (age + sex + time)^2
   mod <- mod_pois(formula = formula,
                   data = data,
                   exposure = popn)
   mod_no_hyper <- mod
-  mod_no_hyper$draws_hyperrandfree <- NULL
+  mod_no_hyper[["draws_hyperrandfree"]] <- NULL
   expect_error(check_old_version(mod_no_hyper, nm_x = "object"),
                "`object` appears to have been created with an old version of bage.")
   mod_has_stored <- mod
-  mod_has_stored$seed_stored_draws <- 1
+  mod_has_stored[["seed_stored_draws"]] <- 1
   expect_error(check_old_version(mod_has_stored, nm_x = "object"),
                "`object` appears to have been created with an old version of bage.")
   mod_formula_offset <- mod
-  mod_formula_offset$nm_offset_data <- "~popn + 1"
+  mod_formula_offset[["nm_offset_data"]] <- "~popn + 1"
   expect_error(check_old_version(mod_formula_offset, nm_x = "object"),
                "`object` appears to have been created with an old version of bage.")
 })
@@ -1328,8 +1328,8 @@ test_that("'check_old_version' raises error with invalid version", {
 
 test_that("'check_original_scale' returns TRUE with valid inputs - Poisson", {
   data <- expand.grid(age = 0:9, sex = c("F", "M"), time = 2001:2005)
-  data$popn <- rpois(n = nrow(data), lambda = 100)
-  data$deaths <- rpois(n = nrow(data), lambda = 10)
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100)
+  data[["deaths"]] <- rpois(n = nrow(data), lambda = 10)
   mod <- mod_pois(deaths ~ age + sex,
                   data = data,
                   exposure = popn)
@@ -1339,8 +1339,8 @@ test_that("'check_original_scale' returns TRUE with valid inputs - Poisson", {
 
 test_that("'check_original_scale' returns TRUE with valid inputs - normal", {
   data <- expand.grid(age = 0:9, sex = c("F", "M"), time = 2001:2005)
-  data$popn <- rpois(n = nrow(data), lambda = 100)
-  data$deaths <- rpois(n = nrow(data), lambda = 10)
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100)
+  data[["deaths"]] <- rpois(n = nrow(data), lambda = 10)
   mod <- mod_norm(deaths ~ age + sex,
                   data = data,
                   weights = popn)
@@ -1352,9 +1352,9 @@ test_that("'check_original_scale' returns TRUE with valid inputs - normal", {
 
 test_that("'check_original_scale' returns TRUE with valid inputs - covariates", {
   data <- expand.grid(age = 0:9, sex = c("F", "M"), time = 2001:2005)
-  data$popn <- rpois(n = nrow(data), lambda = 100)
-  data$deaths <- rpois(n = nrow(data), lambda = 10)
-  data$income <- rnorm(n = nrow(data))
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100)
+  data[["deaths"]] <- rpois(n = nrow(data), lambda = 10)
+  data[["income"]] <- rnorm(n = nrow(data))
   mod <- mod_pois(deaths ~ age + sex,
                   data = data,
                   exposure = popn) |>
@@ -1365,8 +1365,8 @@ test_that("'check_original_scale' returns TRUE with valid inputs - covariates", 
 
 test_that("'check_original_scale' raises warning when 'original_scale' ignored", {
   data <- expand.grid(age = 0:9, sex = c("F", "M"), time = 2001:2005)
-  data$popn <- rpois(n = nrow(data), lambda = 100)
-  data$deaths <- rpois(n = nrow(data), lambda = 10)
+  data[["popn"]] <- rpois(n = nrow(data), lambda = 100)
+  data[["deaths"]] <- rpois(n = nrow(data), lambda = 10)
   mod <- mod_pois(deaths ~ age + sex,
                   data = data,
                   exposure = popn)
@@ -1607,7 +1607,7 @@ test_that("'check_string' returns correct error with blank", {
 test_that("'check_ssvd_has_sexgender' works", {
   expect_true(check_ssvd_has_sexgender(x = HMD, nm_x = "ssvd"))
   HMD_nogender <- HMD
-  HMD_nogender$data <- HMD_nogender$data[sapply(HMD_nogender$data$labels_sexgender, is.null),]
+  HMD_nogender[["data"]] <- HMD_nogender[["data"]][sapply(HMD_nogender[["data"]][["labels_sexgender"]], is.null),]
   expect_error(check_ssvd_has_sexgender(x = HMD_nogender, nm_x = "ssvd"),
                "`ssvd` does not have a sex/gender dimension.")
 })
@@ -1855,9 +1855,9 @@ test_that("'warn_formula_vars_na' warns with NAs in two variables", {
 
 test_that("'mod_pois' warns about NAs in variables in formula", {
   data <- expand.grid(age = 0:2, time = 2001:2003)
-  data$popn <- 100
-  data$y <- 5
-  data$time[2] <- NA
+  data[["popn"]] <- 100
+  data[["y"]] <- 5
+  data[["time"]][2] <- NA
   expect_warning(mod_pois(y ~ age + time, data = data, exposure = popn),
                  "`time` has 1 NA.")
 })
