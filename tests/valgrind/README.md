@@ -57,16 +57,25 @@ The workflow installs Valgrind and bage on Ubuntu, then runs:
 
 ```sh
 R -d "valgrind --tool=memcheck --leak-check=full \
-  --show-leak-kinds=definite,possible --track-origins=yes \
-  --error-exitcode=1" \
+  --show-leak-kinds=definite,possible --errors-for-leak-kinds=definite \
+  --track-origins=yes --error-exitcode=1" \
   -q -e 'testthat::test_dir("tests/valgrind")'
 ```
 
-The job fails if Valgrind finds an error. A run takes much longer
+The job fails if Valgrind finds a memory error or a definite leak.
+Possible leaks are listed in the log but do not fail the job. A run takes much longer
 than an ordinary check, because Valgrind slows R down by a factor of
 20 to 50. When it fails, search the log for `Invalid read`,
 `Invalid write`, `uninitialised` or `definitely lost` to find the
 report, and the stack trace beneath it.
+
+Expect a few "possibly lost" blocks (a few kilobytes in all) inside
+TMB's `tmb_core.hpp`: in the constructor of `objective_function`, and
+in `pushParname()`. They come from Eigen's aligned allocation, which
+keeps a pointer into the middle of each block, and from TMB objects
+that are freed by finalizers, which may not run before R exits. They
+are not leaks in bage. A "possibly lost" report elsewhere, or one
+that grows with the number of fits, is worth investigating.
 
 Valgrind does not run on macOS with Apple Silicon. To run the tests
 on your own machine, use a Linux system or a Linux container, and the

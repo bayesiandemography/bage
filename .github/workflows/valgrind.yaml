@@ -49,6 +49,7 @@ jobs:
             --tool=memcheck \
             --leak-check=full \
             --show-leak-kinds=definite,possible \
+            --errors-for-leak-kinds=definite \
             --track-origins=yes \
             --error-exitcode=1" \
             -q -e 'testthat::test_dir("tests/valgrind")'
