@@ -1088,8 +1088,9 @@ test_that("make_draws_post uses sparse path when precision is sparse", {
   # Build sparse SPD precision: Q = S'S + tau*I
   n   <- 60L
   k   <- 25L                     # k <= n; rectangular S encourages PSD
-  S <- rsparsematrix(n, k, density = 0.05)   # n x k, sparse
-  Q <- tcrossprod(S) + Diagonal(n) * 1e-3    # n x n, SPD, sparse
+  S <- Matrix::rsparsematrix(n, k, density = 0.05)   # n x k, sparse
+  ## 'Matrix::' needed: in R 4.3, base 'tcrossprod' does not dispatch on sparse matrices
+  Q <- Matrix::tcrossprod(S) + Matrix::Diagonal(n) * 1e-3    # n x n, SPD, sparse
   Q <- Matrix::forceSymmetric(Q) 
   # everything free
   est <- list(effectfree = rnorm(n))
