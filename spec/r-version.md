@@ -1,6 +1,6 @@
 # Minimum R version: move from 4.2.0 to 4.3.0
 
-Status: proposed (2026-12-16). GitHub issue: #137.
+Status: bage changes done on `dev` (2026-12-16); rvec and poputils to follow at their next releases. GitHub issue: #137.
 
 ## Need
 
@@ -70,11 +70,11 @@ installed:
 
 ### bage
 
-- `rvec_matmult()` (R/util.R:890–906): replace its 10 calls in
-  R/forecast.R (lines 105, 110, 125, 352, 375, 521, 522, 547, 853,
-  875) with `%*%`. This works with the current rvec (1.0.5), which
-  registers `matrixOps.rvec` on R >= 4.3.0. It needs no new rvec
-  release.
+- `rvec_matmult()` (R/util.R): replace its calls with `%*%`. There
+  are 45 calls in R/forecast.R, R/make-outputs.R and
+  R/bage_prior-methods.R, and 28 in two test files. This works with the
+  current rvec (1.0.5), which registers `matrixOps.rvec` on
+  R >= 4.3.0. It needs no new rvec release.
 - Tests of `rvec_matmult()` (tests/testthat/test-util.R:1356–1370),
   including the `skip_if(getRversion() < "4.3.0")`.
 - DESCRIPTION: `R (>= 4.2.0)` becomes `R (>= 4.3.0)`.

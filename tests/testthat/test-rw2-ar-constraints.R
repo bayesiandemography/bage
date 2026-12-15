@@ -46,7 +46,7 @@ test_that("RW2 AR trends and errors reconstruct constrained effects", {
           next
         trend <- components[1:36]
         error <- components[37:72]
-        expect_equal(trend + error, rvec_matmult(transform, effectfree))
+        expect_equal(trend + error, transform %*% effectfree)
         for (i_draw in 1:3) {
           a_trend <- array(as.matrix(trend)[, i_draw], dim = lengths(dn))
           a_error <- array(as.matrix(error)[, i_draw], dim = lengths(dn))

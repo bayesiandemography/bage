@@ -345,6 +345,9 @@
 
 ## Maintenance
 
+* bage now requires R 4.3.0 or later (previously 4.2.0). R 4.3.0
+  introduced the generic that lets rvecs use `%*%`, and bage now
+  uses it directly.
 * Replaced deprecated `poputils::check_n()` calls with an internal
   validator. Count arguments now require exact whole numbers, avoiding
   unintended truncation of nearly whole values.

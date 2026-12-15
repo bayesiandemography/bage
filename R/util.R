@@ -887,26 +887,6 @@ rmvn_from_sparse_CH <- function(CH, mu, n_draw, prec) {
   ans
 }
 
-#' Multiple Matrix by rvec
-#'
-#' Temporary hack to accommodate pre 4.3.0 versions of R.
-#' Will remove eventually.
-#'
-#' @param A Matrix
-#' @param x Rvec
-#' @param use_new_matrixops Whether to use post-4.3.0 operator
-#'
-#' @returns An rvec
-#'
-#' @noRd
-rvec_matmult <- function(A, x, use_new_matrixops = getRversion() >= "4.3.0") {
-  if (use_new_matrixops)
-    A %*% x
-  else
-    rvec::rvec_dbl(A %*% as.matrix(x))
-}
-
-
 ## HAS_TESTS
 #' Convert Rvec Columns to Numeric Columns by Taking Means
 #'

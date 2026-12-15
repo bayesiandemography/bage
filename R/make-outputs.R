@@ -146,7 +146,7 @@ con_by_fitted <- function(prior,
   dim <- lengths(dimnames_term)
   m <- make_matrix_con_by(i_along = i_along,
                           dim = dim)
-  fitted <- rvec_matmult(m, fitted)
+  fitted <- m %*% fitted
 }
 
 
@@ -440,7 +440,7 @@ get_datamod_prob <- function(datamod, components) {
   is_prob <- (components$term == "datamod"
     & components$component == "prob")
   prob <- components$.fitted[is_prob]
-  prob <- rvec_matmult(prob_matrix_outcome, prob)
+  prob <- prob_matrix_outcome %*% prob
   prob
 }
 
@@ -459,7 +459,7 @@ get_datamod_rate <- function(datamod, components) {
   is_rate <- (components$term == "datamod"
     & components$component == "rate")
   rate <- components$.fitted[is_rate]
-  rate <- rvec_matmult(rate_matrix_outcome, rate)
+  rate <- rate_matrix_outcome %*% rate
   rate
 }
 
@@ -1161,8 +1161,8 @@ make_hyperrand_lin <- function(prior,
     trend[i_along] <- hyperrandfree[[i_by]] * v
   }
   error <- effectfree - trend
-  trend <- rvec_matmult(matrix_effectfree_effect, trend)
-  error <- rvec_matmult(matrix_effectfree_effect, error)
+  trend <- matrix_effectfree_effect %*% trend
+  error <- matrix_effectfree_effect %*% error
   ## calculate slope on constrained space
   n_by_constr <- ncol(matrix_along_by_effect)
   slope <- rvec::new_rvec_dbl(length = n_by_constr, n_draw = n_draw)
@@ -1230,8 +1230,8 @@ make_hyperrand_randomseasfix <- function(prior,
     }
   }
   trend <- effectfree - season
-  trend <- rvec_matmult(matrix_effectfree_effect, trend)
-  season <- rvec_matmult(matrix_effectfree_effect, season)
+  trend <- matrix_effectfree_effect %*% trend
+  season <- matrix_effectfree_effect %*% season
   vctrs::vec_c(trend, season)
 }
 
@@ -1294,8 +1294,8 @@ make_hyperrand_randomseasvary <- function(prior,
     }
   }
   trend <- effectfree - season
-  trend <- rvec_matmult(matrix_effectfree_effect, trend)
-  season <- rvec_matmult(matrix_effectfree_effect, season)
+  trend <- matrix_effectfree_effect %*% trend
+  season <- matrix_effectfree_effect %*% season
   vctrs::vec_c(trend, season)
 }
 
@@ -1360,8 +1360,8 @@ make_hyperrand_zeroseasfix <- function(prior,
     }
   }
   trend <- effectfree - season
-  trend <- rvec_matmult(matrix_effectfree_effect, trend)
-  season <- rvec_matmult(matrix_effectfree_effect, season)
+  trend <- matrix_effectfree_effect %*% trend
+  season <- matrix_effectfree_effect %*% season
   vctrs::vec_c(trend, season)
 }
 
@@ -1429,8 +1429,8 @@ make_hyperrand_zeroseasvary <- function(prior,
     }
   }
   trend <- effectfree - season
-  trend <- rvec_matmult(matrix_effectfree_effect, trend)
-  season <- rvec_matmult(matrix_effectfree_effect, season)
+  trend <- matrix_effectfree_effect %*% trend
+  season <- matrix_effectfree_effect %*% season
   vctrs::vec_c(trend, season)
 }
 
