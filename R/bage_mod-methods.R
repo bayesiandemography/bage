@@ -395,7 +395,13 @@ components.bage_mod <- function(object,
 #' - `time_max` Seconds used for optimisiation.
 #' - `time_draw` Seconds used by function [TMB::sdreport()].
 #' - `iter` Number of iterations required for optimization.
-#' - `message` Message about convergence returned by optimizer.
+#' - `converged` Whether the optimizer converged.
+#' - `message` Message about convergence returned by the optimizer.
+#'   With [stats::nlminb()], a message such as
+#'   `"relative convergence (4)"` or `"X-convergence (3)"`
+#'   indicates successful convergence. Messages such as
+#'   `"false convergence (8)"` or `"iteration limit reached"`
+#'   indicate problems. Printing a model does not show `message`.
 #'
 #' @seealso
 #' - [mod_pois()],[mod_binom()],[mod_norm()] Specify a model
@@ -3226,7 +3232,9 @@ print.bage_mod <- function(x, ...) {
     computations[["time_total"]] <- sprintf("%0.2f", computations[["time_total"]])
     computations[["time_max"]] <- sprintf("%0.2f",computations[["time_max"]])
     computations[["time_draw"]] <- sprintf("%0.2f",computations[["time_draw"]])
-    computations[["message"]] <- paste0("  ", computations[["message"]])
+    ## the optimizer's message is left out: its codes are mostly
+    ## uninformative to users, and it is available via 'computations()'
+    computations[["message"]] <- NULL
   }
   is_inner_outer <- is_fitted && !is.null(vars_inner)
   ## printing

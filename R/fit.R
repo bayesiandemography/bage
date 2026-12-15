@@ -628,8 +628,13 @@ optimize_adfun <- function(f,
     else
       out <- optimize_cg(f = f, quiet = quiet)
   })
-  if (!out[["converged"]]) # nocov
-    cli::cli_alert_warning("Optimizer did not converge.") # nocov
+  if (!out[["converged"]]) { # nocov start
+    message <- out[["message"]]
+    if (is.na(message))
+      cli::cli_alert_warning("Optimizer did not converge.")
+    else
+      cli::cli_alert_warning("Optimizer did not converge. Message from optimizer: {.val {message}}.")
+  } # nocov end
   out
 }
 

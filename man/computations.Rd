@@ -17,7 +17,13 @@ variables:
 \item \code{time_max} Seconds used for optimisiation.
 \item \code{time_draw} Seconds used by function \code{\link[TMB:sdreport]{TMB::sdreport()}}.
 \item \code{iter} Number of iterations required for optimization.
-\item \code{message} Message about convergence returned by optimizer.
+\item \code{converged} Whether the optimizer converged.
+\item \code{message} Message about convergence returned by the optimizer.
+With \code{\link[stats:nlminb]{stats::nlminb()}}, a message such as
+\code{"relative convergence (4)"} or \code{"X-convergence (3)"}
+indicates successful convergence. Messages such as
+\code{"false convergence (8)"} or \code{"iteration limit reached"}
+indicate problems. Printing a model does not show \code{message}.
 }
 }
 \description{

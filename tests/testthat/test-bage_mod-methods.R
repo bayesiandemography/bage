@@ -4252,6 +4252,18 @@ test_that("'print' works with mod_pois", {
     capture.output(print(fit(mod)), file = NULL)
 })
 
+test_that("'print' leaves out the optimizer message, which 'computations' keeps", {
+  set.seed(0)
+  mod <- mod_pois(injuries ~ age + sex + year,
+                  data = nzl_injuries,
+                  exposure = popn) |>
+    fit()
+  out <- capture.output(print(mod))
+  expect_true(any(grepl("converged", out)))
+  expect_false(any(grepl("message", out)))
+  expect_true("message" %in% names(computations(mod)))
+})
+
 test_that("'print' works with mod_pois - inner-outer fitting method", {
     set.seed(0)
     data <- expand.grid(age = 0:9, time = 2000:2005, sex = c("F", "M"))
