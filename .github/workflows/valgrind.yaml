@@ -3,7 +3,7 @@
 on:
   workflow_dispatch:
 
-name: valgrind
+name: valgrind and sanitizers
 
 jobs:
   valgrind:
@@ -53,3 +53,60 @@ jobs:
             --track-origins=yes \
             --error-exitcode=1" \
             -q -e 'testthat::test_dir("tests/valgrind")'
+
+  # The sanitizer jobs use R-hub's containers, in which R is built with
+  # the same sanitizers as CRAN's clang-ASAN and clang-UBSAN checks, and
+  # packages are compiled with them.
+
+  sanitizer-setup:
+    runs-on: ubuntu-latest
+    outputs:
+      containers: ${{ steps.rhub-setup.outputs.containers }}
+    steps:
+      - uses: r-hub/actions/setup@v1
+        with:
+          config: clang-asan,clang-ubsan
+        id: rhub-setup
+
+  sanitizers:
+    needs: sanitizer-setup
+    runs-on: ubuntu-latest
+    name: ${{ matrix.config.label }}
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        config: ${{ fromJson(needs.sanitizer-setup.outputs.containers) }}
+    container:
+      image: ${{ matrix.config.container }}
+
+    env:
+      ASAN_OPTIONS: detect_leaks=0
+      UBSAN_OPTIONS: print_stacktrace=1
+
+    steps:
+      - uses: r-hub/actions/checkout@v1
+      - uses: r-hub/actions/platform-info@v1
+        with:
+          token: ${{ secrets.RHUB_TOKEN }}
+          job-config: ${{ matrix.config.job-config }}
+      - uses: r-hub/actions/setup-deps@v1
+        with:
+          token: ${{ secrets.RHUB_TOKEN }}
+          job-config: ${{ matrix.config.job-config }}
+
+      - name: Install package
+        shell: bash
+        run: |
+          R CMD INSTALL .
+
+      - name: Run tests under the sanitizer
+        shell: bash
+        run: |
+          set -o pipefail
+          Rscript -e 'testthat::test_dir("tests/valgrind", stop_on_failure = TRUE)' 2>&1 | tee sanitizer.log
+          Rscript -e 'testthat::test_dir("tests/testthat", package = "bage", load_package = "installed", stop_on_failure = TRUE)' 2>&1 | tee -a sanitizer.log
+          if grep -E "runtime error:|ERROR: AddressSanitizer" sanitizer.log; then
+            echo "The sanitizer reported errors: see the log above."
+            exit 1
+          fi

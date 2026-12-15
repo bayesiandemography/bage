@@ -107,3 +107,25 @@ sim_ssvd <- function() {
                       offset_versions(offset_indep))
   ssvd(data)
 }
+
+make_mod_priors <- function() {
+  data <- expand.grid(age = 0:9, sex = c("Female", "Male"), time = 2011:2025,
+                      KEEP.OUT.ATTRS = FALSE)
+  data[["popn"]] <- runif(n = nrow(data), min = 100, max = 1000)
+  data[["deaths"]] <- rpois(n = nrow(data), lambda = 0.05 * data[["popn"]])
+  mod_pois(deaths ~ age * sex + sex * time,
+           data = data,
+           exposure = popn)
+}
+
+make_mod_svd <- function() {
+  data <- expand.grid(age = poputils::age_labels(type = "five", max = 60),
+                      sex = c("Female", "Male"),
+                      time = 2016:2025,
+                      KEEP.OUT.ATTRS = FALSE)
+  data[["popn"]] <- runif(n = nrow(data), min = 100, max = 1000)
+  data[["deaths"]] <- rpois(n = nrow(data), lambda = 0.05 * data[["popn"]])
+  mod_pois(deaths ~ age * time + sex,
+           data = data,
+           exposure = popn)
+}
