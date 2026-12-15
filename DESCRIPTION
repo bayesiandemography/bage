@@ -29,6 +29,7 @@ Imports:
     methods,
     parallel,
     poputils (>= 0.3.4),
+    rlang,
     sparseMVN,
     stats,
     tibble,
@@ -43,7 +44,6 @@ Suggests:
     mockery,
     patchwork,
     rmarkdown,
-    rlang,
     testthat (>= 3.0.0),
     tidyr
 Config/testthat/edition: 3
