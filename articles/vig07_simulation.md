@@ -118,11 +118,11 @@ res
 #>   term        component   .error .cover_50 .cover_95 .length_50 .length_95
 #>   <chr>       <chr>        <dbl>     <dbl>     <dbl>      <dbl>      <dbl>
 #> 1 (Intercept) effect     0           1         1         0           0    
-#> 2 age         effect    -0.00865     0.478     0.95      0.104       0.303
-#> 3 age         hyper      0.01000     0.46      0.79      0.0485      0.182
-#> 4 sex         effect    -0.0131      0.49      0.93      0.302       0.877
-#> 5 time        effect     0.00309     0.715     0.968     0.0671      0.195
-#> 6 time        hyper      0.00425     0.45      0.9       0.0433      0.141
+#> 2 age         effect    -0.00850     0.48      0.945     0.104       0.302
+#> 3 age         hyper      0.0100      0.46      0.79      0.0484      0.183
+#> 4 sex         effect    -0.0142      0.5       0.925     0.303       0.877
+#> 5 time        effect     0.00300     0.708     0.965     0.0672      0.195
+#> 6 time        hyper      0.00431     0.445     0.895     0.0432      0.141
 #> 7 disp        disp      -0.00204     0.51      0.98      0.261       0.770
 #> 
 #> $augment
@@ -130,7 +130,7 @@ res
 #>   .var      .observed     .error .cover_50 .cover_95 .length_50 .length_95
 #>   <chr>         <dbl>      <dbl>     <dbl>     <dbl>      <dbl>      <dbl>
 #> 1 .fitted       0.600 -0.0000291     0.477     0.948    0.00198    0.00574
-#> 2 .expected     0.600 -0.0265        0.488     0.933    0.156      0.471
+#> 2 .expected     0.600 -0.0269        0.488     0.933    0.156      0.469
 ```
 
 The output from

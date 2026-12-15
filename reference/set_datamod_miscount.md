@@ -219,7 +219,7 @@ mod
 #>    1000     time     age           sex    nlminb
 #> 
 #>  time_total time_max time_draw iter converged
-#>        0.17     0.09      0.07   17      TRUE
+#>        0.36     0.20      0.14   17      TRUE
 #> 
 
 ## original data, plus imputed values for outcome
@@ -251,8 +251,8 @@ mod |>
 #>   term    component level               .fitted
 #>   <chr>   <chr>     <chr>          <rdbl<1000>>
 #> 1 datamod prob      Female       0.96 (0.81, 1)
-#> 2 datamod prob      Male         0.98 (0.86, 1)
-#> 3 datamod rate      rate   0.028 (0.011, 0.056)
+#> 2 datamod prob      Male         0.98 (0.85, 1)
+#> 3 datamod rate      rate   0.028 (0.012, 0.054)
 
 ## the data have in fact been confidentialized,
 ## so we account for that, in addition
@@ -287,6 +287,6 @@ mod
 #>    1000     time     age           sex    nlminb
 #> 
 #>  time_total time_max time_draw iter converged
-#>        0.39     0.19      0.18   17      TRUE
+#>        0.79     0.44      0.32   17      TRUE
 #> 
 ```

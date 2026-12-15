@@ -71,7 +71,7 @@ mod_base
 #>    1000     age    nlminb
 #> 
 #>  time_total time_max time_draw iter converged
-#>        0.10     0.03      0.03   15      TRUE
+#>        0.15     0.05      0.05   15      TRUE
 ```
 
 The base model yields the following estimates for birth rates:
@@ -153,7 +153,7 @@ mod_under
 #>    1000     age    nlminb
 #> 
 #>  time_total time_max time_draw iter converged
-#>        0.04     0.01      0.02   13      TRUE
+#>        0.06     0.02      0.03   13      TRUE
 ```
 
 Calling [`augment()`](https://generics.r-lib.org/reference/augment.html)

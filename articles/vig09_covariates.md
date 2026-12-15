@@ -162,7 +162,7 @@ mod_gdp_dens
 #>    1000     time     age    nlminb
 #> 
 #>  time_total time_max time_draw iter converged
-#>        0.81     0.32      0.27   30      TRUE
+#>        1.37     0.64      0.49   30      TRUE
 ```
 
 To obtain estimates of the coefficients (ie estimates of the
@@ -179,7 +179,7 @@ mod_gdp_dens |>
 #>   term       component level                      .fitted
 #>   <chr>      <chr>     <chr>                 <rdbl<1000>>
 #> 1 covariates coef      gdp_pc_2023     -0.23 (-1.4, 0.99)
-#> 2 covariates coef      dens_2020Medium  -0.9 (-2.5, 0.63)
+#> 2 covariates coef      dens_2020Medium -0.89 (-2.4, 0.65)
 ```
 
 ### 3.3 Covariates that allow for unusual subsets
@@ -204,7 +204,7 @@ mod_dragon |>
 #> # A tibble: 1 × 4
 #>   term       component level                           .fitted
 #>   <chr>      <chr>     <chr>                      <rdbl<1000>>
-#> 1 covariates coef      is_dragon_yearTRUE 0.071 (-0.046, 0.18)
+#> 1 covariates coef      is_dragon_yearTRUE 0.065 (-0.047, 0.18)
 ```
 
 There is some evidence for extra births, though there is substantial
@@ -275,7 +275,7 @@ mod_dragon_age
 #>    1000     time     age    nlminb
 #> 
 #>  time_total time_max time_draw iter converged
-#>        0.43     0.20      0.21   22      TRUE
+#>        1.00     0.56      0.39   22      TRUE
 ```
 
 Rather than a single dragon-year coefficient, we have a coefficient for
@@ -289,17 +289,17 @@ mod_dragon_age |>
   mutate(age = sub("is_dragon_year_age", "", level)) |>
   select(age, .fitted)
 #> # A tibble: 9 × 2
-#>   age               .fitted
-#>   <chr>        <rdbl<1000>>
-#> 1 10-14   0.6 (-0.038, 1.2)
-#> 2 15-19 -0.013 (-0.21, 0.2)
-#> 3 20-24 0.043 (-0.14, 0.24)
-#> 4 25-29 0.065 (-0.12, 0.25)
-#> 5 30-34 0.079 (-0.11, 0.26)
-#> 6 35-39 0.047 (-0.14, 0.23)
-#> 7 40-44 0.071 (-0.11, 0.26)
-#> 8 45-49 0.096 (-0.17, 0.37)
-#> 9 50-54  0.33 (-0.24, 0.86)
+#>   age                .fitted
+#>   <chr>         <rdbl<1000>>
+#> 1 10-14   0.61 (-0.063, 1.2)
+#> 2 15-19 -0.012 (-0.22, 0.19)
+#> 3 20-24  0.044 (-0.15, 0.24)
+#> 4 25-29  0.064 (-0.12, 0.25)
+#> 5 30-34  0.085 (-0.12, 0.27)
+#> 6 35-39  0.048 (-0.14, 0.23)
+#> 7 40-44  0.072 (-0.12, 0.25)
+#> 8 45-49   0.09 (-0.17, 0.36)
+#> 9 50-54    0.33 (-0.25, 0.9)
 ```
 
 ### 3.4 Forecasting
@@ -315,15 +315,15 @@ mod_gdp_dens |>
 #> # A tibble: 90 × 4
 #>    age   region   time                    .fitted
 #>    <chr> <fct>   <int>               <rdbl<1000>>
-#>  1 10-14 Busan    2024 6.1e-06 (3.3e-06, 1.2e-05)
-#>  2 10-14 Daegu    2024   5.5e-06 (2.8e-06, 1e-05)
-#>  3 10-14 Gwangju  2024   7.5e-06 (4e-06, 1.4e-05)
-#>  4 10-14 Incheon  2024 7.3e-06 (3.7e-06, 1.3e-05)
-#>  5 10-14 Seoul    2024   4e-06 (2.1e-06, 7.5e-06)
-#>  6 15-19 Busan    2024 0.00034 (0.00025, 0.00047)
-#>  7 15-19 Daegu    2024 0.00027 (0.00019, 0.00037)
-#>  8 15-19 Gwangju  2024 0.00038 (0.00027, 0.00052)
-#>  9 15-19 Incheon  2024 0.00039 (0.00027, 0.00053)
+#>  1 10-14 Busan    2024 6.1e-06 (3.2e-06, 1.1e-05)
+#>  2 10-14 Daegu    2024     5.5e-06 (3e-06, 1e-05)
+#>  3 10-14 Gwangju  2024 7.4e-06 (4.1e-06, 1.4e-05)
+#>  4 10-14 Incheon  2024 7.3e-06 (4.1e-06, 1.3e-05)
+#>  5 10-14 Seoul    2024 3.9e-06 (2.2e-06, 7.2e-06)
+#>  6 15-19 Busan    2024 0.00034 (0.00024, 0.00047)
+#>  7 15-19 Daegu    2024 0.00027 (0.00019, 0.00038)
+#>  8 15-19 Gwangju  2024 0.00038 (0.00026, 0.00051)
+#>  9 15-19 Incheon  2024 0.00038 (0.00028, 0.00053)
 #> 10 15-19 Seoul    2024 0.00019 (0.00014, 0.00026)
 #> # ℹ 80 more rows
 ```
@@ -370,15 +370,15 @@ mod_dragon |>
 #> # A tibble: 90 × 4
 #>    age   region  time                    .fitted
 #>    <chr> <fct>  <int>               <rdbl<1000>>
-#>  1 10-14 Busan   2024 6.1e-06 (3.4e-06, 1.2e-05)
-#>  2 15-19 Busan   2024 0.00034 (0.00024, 0.00047)
-#>  3 20-24 Busan   2024    0.0029 (0.0021, 0.0039)
-#>  4 25-29 Busan   2024       0.017 (0.013, 0.022)
-#>  5 30-34 Busan   2024        0.06 (0.045, 0.079)
+#>  1 10-14 Busan   2024 6.2e-06 (3.2e-06, 1.1e-05)
+#>  2 15-19 Busan   2024 0.00034 (0.00025, 0.00046)
+#>  3 20-24 Busan   2024    0.0029 (0.0022, 0.0039)
+#>  4 25-29 Busan   2024       0.017 (0.013, 0.023)
+#>  5 30-34 Busan   2024        0.06 (0.045, 0.081)
 #>  6 35-39 Busan   2024       0.043 (0.032, 0.057)
-#>  7 40-44 Busan   2024      0.0076 (0.0057, 0.01)
-#>  8 45-49 Busan   2024 0.00018 (0.00013, 0.00024)
-#>  9 50-54 Busan   2024 4.8e-06 (2.7e-06, 8.8e-06)
-#> 10 10-14 Daegu   2024   5.5e-06 (3e-06, 1.1e-05)
+#>  7 40-44 Busan   2024      0.0077 (0.0056, 0.01)
+#>  8 45-49 Busan   2024 0.00018 (0.00013, 0.00025)
+#>  9 50-54 Busan   2024 4.8e-06 (2.8e-06, 8.6e-06)
+#> 10 10-14 Daegu   2024     5.5e-06 (3e-06, 1e-05)
 #> # ℹ 80 more rows
 ```

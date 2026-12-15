@@ -292,7 +292,7 @@ mod_base
 #>    1000     time     age           sex    nlminb
 #> 
 #>  time_total time_max time_draw iter converged
-#>        1.62     0.78      0.75   14      TRUE
+#>        3.20     1.54      1.45   14      TRUE
 ```
 
 ### 3.4 Extracting rates
@@ -521,7 +521,7 @@ mod_hmd
 #>    1000     time     age           sex    nlminb
 #> 
 #>  time_total time_max time_draw iter converged
-#>        1.44     0.67      0.68    9      TRUE
+#>        2.96     1.42      1.36    9      TRUE
 ```
 
 ``` r

@@ -157,25 +157,25 @@ rep_data |>
 #>    .replicate       n
 #>    <fct>        <dbl>
 #>  1 Original     21588
-#>  2 Replicate 1  20850
-#>  3 Replicate 2  20635
-#>  4 Replicate 3  20268
-#>  5 Replicate 4  21354
-#>  6 Replicate 5  22139
-#>  7 Replicate 6  21198
-#>  8 Replicate 7  20884
-#>  9 Replicate 8  21624
-#> 10 Replicate 9  20668
-#> 11 Replicate 10 21753
-#> 12 Replicate 11 20681
-#> 13 Replicate 12 21791
-#> 14 Replicate 13 21106
-#> 15 Replicate 14 21314
-#> 16 Replicate 15 20586
-#> 17 Replicate 16 21549
-#> 18 Replicate 17 22396
-#> 19 Replicate 18 21780
-#> 20 Replicate 19 20792
+#>  2 Replicate 1  20936
+#>  3 Replicate 2  20780
+#>  4 Replicate 3  20491
+#>  5 Replicate 4  21339
+#>  6 Replicate 5  22174
+#>  7 Replicate 6  21076
+#>  8 Replicate 7  20602
+#>  9 Replicate 8  21563
+#> 10 Replicate 9  20491
+#> 11 Replicate 10 21433
+#> 12 Replicate 11 20646
+#> 13 Replicate 12 21998
+#> 14 Replicate 13 21243
+#> 15 Replicate 14 21333
+#> 16 Replicate 15 20640
+#> 17 Replicate 16 21550
+#> 18 Replicate 17 22467
+#> 19 Replicate 18 21745
+#> 20 Replicate 19 20693
 
 ## when the overall model includes RR3 confidentialization,
 ## replicate data are rounded to base 3

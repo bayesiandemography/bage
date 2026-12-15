@@ -247,7 +247,7 @@ mod
 #>    1000     year     age           sex    nlminb
 #> 
 #>  time_total time_max time_draw iter converged
-#>        0.23     0.10      0.11   12      TRUE
+#>        0.46     0.21      0.22   12      TRUE
 #> 
 
 ## extract rates

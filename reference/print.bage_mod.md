@@ -152,6 +152,6 @@ mod
 #>    1000     year     age           sex    nlminb
 #> 
 #>  time_total time_max time_draw iter converged
-#>        0.23     0.10      0.11   12      TRUE
+#>        0.48     0.20      0.23   12      TRUE
 #> 
 ```

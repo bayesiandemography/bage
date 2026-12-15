@@ -11,7 +11,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/bayesiandemography/bage/blob/main/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/bayesiandemography/bage/blob/v0.11.0/DESCRIPTION)
 
 Bryant J, Zhang J (2026). *bage: Bayesian Estimation and Forecasting of
 Age-Specific Rates*. R package version 0.11.0,

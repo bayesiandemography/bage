@@ -176,7 +176,7 @@ mod
 #>    1000     time     age           sex    nlminb
 #> 
 #>  time_total time_max time_draw iter converged
-#>        0.15     0.07      0.07   17      TRUE
+#>        0.31     0.16      0.12   17      TRUE
 #> 
 
 ## original data, plus imputed values for outcome
@@ -190,7 +190,7 @@ mod |>
 #>  2 15-19 Female  2012        6     6 (6, 7)     153060 0.0000392
 #>  3 15-19 Female  2013        3     3 (3, 4)     152250 0.0000197
 #>  4 15-19 Female  2014        3     3 (3, 4)     152020 0.0000197
-#>  5 15-19 Female  2015        3     3 (3, 4)     152970 0.0000196
+#>  5 15-19 Female  2015        3     3 (3, 5)     152970 0.0000196
 #>  6 15-19 Female  2016        3     3 (3, 4)     154170 0.0000195
 #>  7 15-19 Female  2017        6     6 (6, 7)     154450 0.0000388
 #>  8 15-19 Female  2018        0     0 (0, 1)     154170 0        
@@ -242,6 +242,6 @@ mod
 #>    1000     time     age           sex    nlminb
 #> 
 #>  time_total time_max time_draw iter converged
-#>        0.34     0.19      0.14   19      TRUE
+#>        0.71     0.39      0.28   19      TRUE
 #> 
 ```

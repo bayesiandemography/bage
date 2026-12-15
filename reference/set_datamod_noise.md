@@ -168,7 +168,7 @@ mod
 #>    1000     year     age    nlminb
 #> 
 #>  time_total time_max time_draw iter converged
-#>        0.18     0.07      0.09   20      TRUE
+#>        0.37     0.16      0.18   20      TRUE
 #> 
 
 ## create new aggregated diagnostic

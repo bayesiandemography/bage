@@ -72,5 +72,5 @@ computations(mod)
 #> # A tibble: 1 × 6
 #>   time_total time_max time_draw  iter converged message                 
 #>        <dbl>    <dbl>     <dbl> <int> <lgl>     <chr>                   
-#> 1      0.103   0.0489    0.0420    13 TRUE      relative convergence (4)
+#> 1      0.195   0.0955    0.0787    13 TRUE      relative convergence (4)
 ```
