@@ -960,6 +960,14 @@ test_that("'make_matrix_perm_agesex_from_front' works - just age, age first", {
   expect_identical(unname(as.matrix(m)), diag(20))
 })
 
+test_that("'make_matrix_perm_agesex_from_front' gives a 0-by-0 matrix when a dimension has length 0", {
+  m <- make_matrix_perm_agesex_from_front(i_age = 1L,
+                                          i_sexgender = 2L,
+                                          dim_after = c(age = 3L, sex = 1L, time = 4L, by = 0L))
+  expect_identical(dim(m), c(0L, 0L))
+  expect_identical(typeof(m@Dim), "integer")
+})
+
 
 ## 'make_matrix_perm_along_from_front' ----------------------------------------
 

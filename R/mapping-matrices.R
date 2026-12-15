@@ -673,9 +673,14 @@ make_matrix_perm_agesex_from_front <- function(i_age, i_sexgender, dim_after) {
   perm <- c(i_agesex, s[-i_agesex])
   a_front <- aperm(a_standard, perm = perm)
   j <- match(a_standard, a_front)
+  ## Matrix 1.5-1 infers Dim from max(i) and max(j). For an
+  ## empty matrix that maximum is -Inf, which is not a valid Dim.
+  n_dim <- as.integer(n)
+  dims <- c(n_dim, n_dim)
   Matrix::sparseMatrix(i = seq_len(n),
                        j = j,
-                       x = rep(1, times = n))
+                       x = rep(1, times = n),
+                       dims = dims)
 }
   
 
@@ -1030,9 +1035,11 @@ make_offset_sub_orig_svd <- function(prior,
     m_constr <- make_matrix_unconstr_constr(dim_agesex_unconstr)
     ans <- crossprod(m_constr, ans)
   }
+  ## supply 'dims', since Matrix 1.5-1 can't infer it when n_by is 0
   ones <- Matrix::sparseMatrix(i = seq_len(n_by),
                                j = rep.int(1L, times = n_by),
-                               x = rep.int(1L, times = n_by))
+                               x = rep.int(1L, times = n_by),
+                               dims = c(as.integer(n_by), 1L))
   ans <- Matrix::kronecker(ones, ans)
   m_agesex <- make_matrix_perm_agesex_from_front(i_age = i_age,
                                                  i_sexgender = i_sexgender,

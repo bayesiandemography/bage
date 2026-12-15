@@ -88,6 +88,11 @@
 
 ## Bug fixes
 
+* SVD priors with `con = "by"` no longer fail with older versions
+  of Matrix, such as 1.5-1, when the term has only one 'by' level.
+  Previously, building an empty internal sparse matrix gave the
+  error "assignment of an object of class "numeric" is not valid
+  for @'Dim'".
 * In a Poisson miscount model with positive dispersion, draws of
   the unobserved true events now condition on the whole observed
   count. Previously those draws treated the recorded true events
